@@ -1,12 +1,24 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useEffect } from "react";
+import Navigation from "@/components/ui/navigation";
+import HeroSection from "@/components/hero-section";
+import ProgramsSection from "@/components/programs-section";
 
 const Index = () => {
+  useEffect(() => {
+    document.title = "Ignitia - Find Your Perfect Startup Journey";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute('content', 'Discover competitions, incubators, and accelerators that match your startup\'s vision. Connect with the right opportunities to fuel your entrepreneurial success.');
+    }
+  }, []);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <main>
+        <HeroSection />
+        <ProgramsSection />
+      </main>
     </div>
   );
 };
