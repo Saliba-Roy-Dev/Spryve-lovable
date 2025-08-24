@@ -27,7 +27,7 @@ const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
 
   const countries = [
     "United States", "United Kingdom", "Germany", "France", "Canada", 
-    "Australia", "Singapore", "Netherlands", "Sweden", "Israel"
+    "Australia", "Singapore", "Netherlands", "Sweden", "Lebanon"
   ];
 
   const industries = [
