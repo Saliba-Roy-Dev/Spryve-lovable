@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -32,6 +33,7 @@ const Navigation = () => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center space-x-4">
+            <ThemeToggle />
             <Button variant="ghost">Sign In</Button>
             <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300">
               Get Started
@@ -64,6 +66,9 @@ const Navigation = () => {
                 Contact
               </a>
               <div className="flex flex-col space-y-2 pt-4">
+                <div className="flex justify-center pb-2">
+                  <ThemeToggle />
+                </div>
                 <Button variant="ghost">Sign In</Button>
                 <Button className="bg-gradient-primary">Get Started</Button>
               </div>
