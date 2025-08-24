@@ -8,24 +8,24 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 65% 8%;
+    --background: 220 13% 9%;
+    --foreground: 0 0% 98%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 65% 8%;
+    --card: 220 13% 12%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 65% 8%;
+    --popover: 220 13% 12%;
+    --popover-foreground: 0 0% 98%;
 
     --primary: 231 98% 65%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 234 89% 74%;
 
-    --secondary: 220 20% 97%;
-    --secondary-foreground: 222 65% 8%;
+    --secondary: 220 13% 15%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 220 20% 97%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 220 13% 15%;
+    --muted-foreground: 215 16% 65%;
 
     --accent: 234 89% 74%;
     --accent-foreground: 0 0% 100%;
@@ -33,16 +33,16 @@ All colors MUST be HSL.
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
+    --border: 220 13% 20%;
+    --input: 220 13% 18%;
     --ring: 231 98% 65%;
 
     --gradient-primary: linear-gradient(135deg, hsl(231 98% 65%), hsl(234 89% 74%));
-    --gradient-hero: linear-gradient(135deg, hsl(231 98% 65%), hsl(270 100% 75%));
-    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 20% 98%));
+    --gradient-hero: linear-gradient(135deg, hsl(220 13% 9%), hsl(231 98% 65%), hsl(234 89% 74%));
+    --gradient-subtle: linear-gradient(180deg, hsl(220 13% 9%), hsl(220 13% 12%));
     
-    --shadow-elegant: 0 10px 40px -10px hsl(231 98% 65% / 0.2);
-    --shadow-glow: 0 0 30px hsl(234 89% 74% / 0.3);
+    --shadow-elegant: 0 10px 40px -10px hsl(231 98% 65% / 0.3);
+    --shadow-glow: 0 0 30px hsl(234 89% 74% / 0.4);
 
     --radius: 0.5rem;
 
