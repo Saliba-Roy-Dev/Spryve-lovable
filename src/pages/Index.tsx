@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import Navigation from "@/components/ui/navigation";
 import HeroSection from "@/components/hero-section";
-import ProgramsSection from "@/components/programs-section";
+import CategoryButtons from "@/components/category-buttons";
 
 const Index = () => {
   useEffect(() => {
@@ -17,7 +17,7 @@ const Index = () => {
       <Navigation />
       <main>
         <HeroSection />
-        <ProgramsSection />
+        <CategoryButtons />
       </main>
     </div>
   );

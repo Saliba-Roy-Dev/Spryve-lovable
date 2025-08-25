@@ -11,24 +11,22 @@ const Navigation = () => {
     <nav className="fixed top-0 w-full bg-background/80 backdrop-blur-lg border-b border-border z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex items-center">
+          {/* Logo and Navigation */}
+          <div className="flex items-center space-x-8">
             <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">
               Ignitia
             </h1>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            <a href="#programs" className="text-muted-foreground hover:text-primary transition-colors">
-              Programs
-            </a>
-            <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
-              About
-            </a>
-            <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
-              Contact
-            </a>
+            <div className="hidden md:flex items-center space-x-6">
+              <a href="#programs" className="text-muted-foreground hover:text-primary transition-colors">
+                Programs
+              </a>
+              <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
+                About
+              </a>
+              <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
+                Contact
+              </a>
+            </div>
           </div>
 
           {/* Desktop CTA */}
