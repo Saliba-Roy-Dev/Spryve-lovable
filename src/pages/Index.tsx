@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import Navigation from "@/components/ui/navigation";
-import HeroSection from "@/components/hero-section";
-import ProgramsSection from "@/components/programs-section";
+import TableOneLayout from "@/components/tableone-layout";
 
 const Index = () => {
   useEffect(() => {
@@ -15,10 +14,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main>
-        <HeroSection />
-        <ProgramsSection />
-      </main>
+      <TableOneLayout />
     </div>
   );
 };

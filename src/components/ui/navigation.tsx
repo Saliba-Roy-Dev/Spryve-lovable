@@ -20,7 +20,7 @@ const Navigation = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            <a href="#startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+            <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
               Startup Programs
             </a>
             <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
@@ -62,7 +62,7 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-4">
-              <a href="#startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+              <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
                 Startup Programs
               </a>
               <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
