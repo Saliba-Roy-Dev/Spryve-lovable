@@ -11,22 +11,30 @@ const Navigation = () => {
     <nav className="fixed top-0 w-full bg-background/80 backdrop-blur-lg border-b border-border z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo and Navigation */}
-          <div className="flex items-center space-x-8">
+          {/* Logo */}
+          <div className="flex items-center">
             <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">
               Ignitia
             </h1>
-            <div className="hidden md:flex items-center space-x-6">
-              <a href="#programs" className="text-muted-foreground hover:text-primary transition-colors">
-                Programs
-              </a>
-              <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
-                About
-              </a>
-              <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
-                Contact
-              </a>
-            </div>
+          </div>
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center space-x-8">
+            <a href="#startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+              Startup Programs
+            </a>
+            <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
+              Resources
+            </a>
+            <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
+              About Us
+            </a>
+            <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
+              Contact
+            </a>
+            <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
+              AI Tools
+            </a>
           </div>
 
           {/* Desktop CTA */}
@@ -54,14 +62,20 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-4">
-              <a href="#programs" className="text-muted-foreground hover:text-primary transition-colors">
-                Programs
+              <a href="#startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+                Startup Programs
+              </a>
+              <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
+                Resources
               </a>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
-                About
+                About Us
               </a>
               <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
                 Contact
+              </a>
+              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
+                AI Tools
               </a>
               <div className="flex flex-col space-y-2 pt-4">
                 <div className="flex justify-center pb-2">
