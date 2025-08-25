@@ -15,7 +15,7 @@ const Navigation = () => {
           {/* Logo */}
           <div className="flex items-center">
             <a href="/" className="cursor-pointer">
-              <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
+              <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
                 Ignitia
               </h1>
             </a>
@@ -23,7 +23,7 @@ const Navigation = () => {
 
           {/* Separator and Desktop Navigation */}
           <div className="hidden md:flex items-center">
-            <Separator orientation="vertical" className="h-6 mx-8" />
+            <Separator orientation="vertical" className="h-6 mx-6" />
             <div className="flex items-center space-x-8">
               <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
                 Startup Programs
@@ -31,14 +31,14 @@ const Navigation = () => {
               <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
                 Resources
               </a>
+              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
+                AI Tools
+              </a>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </a>
               <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
                 Contact
-              </a>
-              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
-                AI Tools
               </a>
             </div>
           </div>
@@ -74,14 +74,14 @@ const Navigation = () => {
               <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
                 Resources
               </a>
+              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
+                AI Tools
+              </a>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </a>
               <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
                 Contact
-              </a>
-              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
-                AI Tools
               </a>
               <div className="flex flex-col space-y-2 pt-4">
                 <div className="flex justify-center pb-2">
