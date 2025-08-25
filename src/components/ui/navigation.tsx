@@ -51,9 +51,6 @@ const Navigation = () => {
                         <DropdownMenuItem className="hover:bg-accent">
                           <a href="/startup-programs#accelerators" className="w-full">Accelerators</a>
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <a href="/startup-programs#grants" className="w-full">Grants</a>
-                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -129,9 +126,6 @@ const Navigation = () => {
                   </a>
                   <a href="/startup-programs#accelerators" className="block text-muted-foreground hover:text-primary transition-colors">
                     Accelerators
-                  </a>
-                  <a href="/startup-programs#grants" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Grants
                   </a>
                 </div>
               </div>
