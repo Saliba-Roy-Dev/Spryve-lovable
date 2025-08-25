@@ -23,7 +23,7 @@ const Navigation = () => {
 
           {/* Separator and Desktop Navigation */}
           <div className="hidden md:flex items-center">
-            <Separator orientation="vertical" className="h-6 mx-8" />
+            <Separator orientation="vertical" className="h-6 mx-4" />
             <div className="flex items-center space-x-8">
               <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
                 Startup Programs
