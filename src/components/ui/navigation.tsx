@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Search } from "lucide-react";
+import { Menu, X, Search, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Separator } from "@/components/ui/separator";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -28,20 +34,28 @@ const Navigation = () => {
               <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
                 Startup Programs
               </a>
-              <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
-                Resources
-              </a>
-              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
-                AI Tools
-              </a>
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center text-muted-foreground hover:text-primary transition-colors">
+                  Resources
+                  <ChevronDown className="ml-1 h-4 w-4" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem>
+                    <a href="#ai-tools" className="w-full">AI Tools</a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <a href="#newsletter" className="w-full">Newsletter</a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <a href="#podcasts" className="w-full">Podcasts</a>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </a>
               <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
                 Contact
-              </a>
-              <a href="#newsletter" className="text-muted-foreground hover:text-primary transition-colors">
-                Newsletter
               </a>
             </div>
           </div>
@@ -74,20 +88,25 @@ const Navigation = () => {
               <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
                 Startup Programs
               </a>
-              <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
-                Resources
-              </a>
-              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
-                AI Tools
-              </a>
+              <div className="text-muted-foreground">
+                <span className="font-medium">Resources</span>
+                <div className="ml-4 mt-2 space-y-2">
+                  <a href="#ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
+                    AI Tools
+                  </a>
+                  <a href="#newsletter" className="block text-muted-foreground hover:text-primary transition-colors">
+                    Newsletter
+                  </a>
+                  <a href="#podcasts" className="block text-muted-foreground hover:text-primary transition-colors">
+                    Podcasts
+                  </a>
+                </div>
+              </div>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </a>
               <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
                 Contact
-              </a>
-              <a href="#newsletter" className="text-muted-foreground hover:text-primary transition-colors">
-                Newsletter
               </a>
               <div className="flex flex-col space-y-2 pt-4">
                 <div className="flex justify-center pb-2">
