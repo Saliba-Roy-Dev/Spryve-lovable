@@ -31,14 +31,17 @@ const Navigation = () => {
               <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
                 Resources
               </a>
+              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
+                AI Tools
+              </a>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </a>
               <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
                 Contact
               </a>
-              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
-                AI Tools
+              <a href="#newsletter" className="text-muted-foreground hover:text-primary transition-colors">
+                Newsletter
               </a>
             </div>
           </div>
@@ -74,14 +77,17 @@ const Navigation = () => {
               <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
                 Resources
               </a>
+              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
+                AI Tools
+              </a>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </a>
               <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
                 Contact
               </a>
-              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
-                AI Tools
+              <a href="#newsletter" className="text-muted-foreground hover:text-primary transition-colors">
+                Newsletter
               </a>
               <div className="flex flex-col space-y-2 pt-4">
                 <div className="flex justify-center pb-2">
