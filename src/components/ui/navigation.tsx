@@ -31,54 +31,66 @@ const Navigation = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center">
-            <div className="flex items-center space-x-8">
-              <DropdownMenu onOpenChange={(open) => setActiveDropdown(open ? 'startup' : null)}>
-                <DropdownMenuTrigger className="flex items-center text-muted-foreground hover:text-primary transition-colors">
-                  Startup Programs
-                  <ChevronDown className="ml-1 h-4 w-4" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
-                  <DropdownMenuItem className="hover:bg-accent">
-                    <a href="#accelerators" className="w-full">Accelerators</a>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-accent">
-                    <a href="#incubators" className="w-full">Incubators</a>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-accent">
-                    <a href="#competitions" className="w-full">Competitions</a>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-accent">
-                    <a href="#grants" className="w-full">Grants</a>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <DropdownMenu onOpenChange={(open) => setActiveDropdown(open ? 'resources' : null)}>
-                <DropdownMenuTrigger className="flex items-center text-muted-foreground hover:text-primary transition-colors">
-                  Resources
-                  <ChevronDown className="ml-1 h-4 w-4" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
-                  <DropdownMenuItem className="hover:bg-accent">
-                    <a href="#ai-tools" className="w-full">AI Tools</a>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-accent">
-                    <a href="#podcasts" className="w-full">Podcasts</a>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-accent">
-                    <a href="#guides" className="w-full">Guides</a>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <a href="#newsletter" className="text-muted-foreground hover:text-primary transition-colors">
-                Newsletter
-              </a>
-              <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
-                About Us
-              </a>
-              <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
-                Contact
-              </a>
-            </div>
+              <div className="flex items-center space-x-8">
+                <div className="relative group">
+                  <div className="flex items-center">
+                    <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+                      Startup Programs
+                    </a>
+                    <DropdownMenu onOpenChange={(open) => setActiveDropdown(open ? 'startup' : null)}>
+                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
+                        <ChevronDown className="h-4 w-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
+                        <DropdownMenuItem className="hover:bg-accent">
+                          <a href="#accelerators" className="w-full">Accelerators</a>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent">
+                          <a href="#incubators" className="w-full">Incubators</a>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent">
+                          <a href="#competitions" className="w-full">Competitions</a>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent">
+                          <a href="#grants" className="w-full">Grants</a>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+                <div className="relative group">
+                  <div className="flex items-center">
+                    <a href="/resources" className="text-muted-foreground hover:text-primary transition-colors">
+                      Resources
+                    </a>
+                    <DropdownMenu onOpenChange={(open) => setActiveDropdown(open ? 'resources' : null)}>
+                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
+                        <ChevronDown className="h-4 w-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
+                        <DropdownMenuItem className="hover:bg-accent">
+                          <a href="#ai-tools" className="w-full">AI Tools</a>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent">
+                          <a href="#podcasts" className="w-full">Podcasts</a>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent">
+                          <a href="#guides" className="w-full">Guides</a>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+                <a href="#newsletter" className="text-muted-foreground hover:text-primary transition-colors">
+                  Newsletter
+                </a>
+                <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
+                  About Us
+                </a>
+                <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
+                  Contact
+                </a>
+              </div>
           </div>
 
           {/* Desktop CTA */}
@@ -107,7 +119,7 @@ const Navigation = () => {
           <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-4">
               <div className="text-muted-foreground">
-                <span className="font-medium">Startup Programs</span>
+                <a href="/startup-programs" className="font-medium hover:text-primary transition-colors">Startup Programs</a>
                 <div className="ml-4 mt-2 space-y-2">
                   <a href="#accelerators" className="block text-muted-foreground hover:text-primary transition-colors">
                     Accelerators
@@ -124,7 +136,7 @@ const Navigation = () => {
                 </div>
               </div>
               <div className="text-muted-foreground">
-                <span className="font-medium">Resources</span>
+                <a href="/resources" className="font-medium hover:text-primary transition-colors">Resources</a>
                 <div className="ml-4 mt-2 space-y-2">
                   <a href="#ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
                     AI Tools
