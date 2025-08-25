@@ -13,9 +13,11 @@ const Navigation = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-              Ignitia
-            </h1>
+            <a href="/" className="cursor-pointer">
+              <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
+                Ignitia
+              </h1>
+            </a>
           </div>
 
           {/* Desktop Navigation */}
