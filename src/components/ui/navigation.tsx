@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Separator } from "@/components/ui/separator";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -20,23 +21,26 @@ const Navigation = () => {
             </a>
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
-              Startup Programs
-            </a>
-            <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
-              Resources
-            </a>
-            <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
-              About Us
-            </a>
-            <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
-              Contact
-            </a>
-            <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
-              AI Tools
-            </a>
+          {/* Separator and Desktop Navigation */}
+          <div className="hidden md:flex items-center">
+            <Separator orientation="vertical" className="h-6 mx-8" />
+            <div className="flex items-center space-x-8">
+              <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+                Startup Programs
+              </a>
+              <a href="#resources" className="text-muted-foreground hover:text-primary transition-colors">
+                Resources
+              </a>
+              <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
+                About Us
+              </a>
+              <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
+                Contact
+              </a>
+              <a href="#ai-tools" className="text-muted-foreground hover:text-primary transition-colors">
+                AI Tools
+              </a>
+            </div>
           </div>
 
           {/* Desktop CTA */}
