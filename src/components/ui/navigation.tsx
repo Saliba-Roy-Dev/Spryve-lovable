@@ -43,16 +43,16 @@ const Navigation = () => {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="#accelerators" className="w-full">Accelerators</a>
+                          <a href="/startup-programs#competitions" className="w-full">Competitions</a>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="#incubators" className="w-full">Incubators</a>
+                          <a href="/startup-programs#incubators" className="w-full">Incubators</a>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="#competitions" className="w-full">Competitions</a>
+                          <a href="/startup-programs#accelerators" className="w-full">Accelerators</a>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="#grants" className="w-full">Grants</a>
+                          <a href="/startup-programs#grants" className="w-full">Grants</a>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -69,13 +69,13 @@ const Navigation = () => {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="#ai-tools" className="w-full">AI Tools</a>
+                          <a href="/resources#ai-tools" className="w-full">AI Tools</a>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="#podcasts" className="w-full">Podcasts</a>
+                          <a href="/resources#podcasts" className="w-full">Podcasts</a>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="#guides" className="w-full">Guides</a>
+                          <a href="/resources#guides" className="w-full">Guides</a>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -121,16 +121,16 @@ const Navigation = () => {
               <div className="text-muted-foreground">
                 <a href="/startup-programs" className="font-medium hover:text-primary transition-colors">Startup Programs</a>
                 <div className="ml-4 mt-2 space-y-2">
-                  <a href="#accelerators" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Accelerators
-                  </a>
-                  <a href="#incubators" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Incubators
-                  </a>
-                  <a href="#competitions" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <a href="/startup-programs#competitions" className="block text-muted-foreground hover:text-primary transition-colors">
                     Competitions
                   </a>
-                  <a href="#grants" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <a href="/startup-programs#incubators" className="block text-muted-foreground hover:text-primary transition-colors">
+                    Incubators
+                  </a>
+                  <a href="/startup-programs#accelerators" className="block text-muted-foreground hover:text-primary transition-colors">
+                    Accelerators
+                  </a>
+                  <a href="/startup-programs#grants" className="block text-muted-foreground hover:text-primary transition-colors">
                     Grants
                   </a>
                 </div>
@@ -138,13 +138,13 @@ const Navigation = () => {
               <div className="text-muted-foreground">
                 <a href="/resources" className="font-medium hover:text-primary transition-colors">Resources</a>
                 <div className="ml-4 mt-2 space-y-2">
-                  <a href="#ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <a href="/resources#ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
                     AI Tools
                   </a>
-                  <a href="#podcasts" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <a href="/resources#podcasts" className="block text-muted-foreground hover:text-primary transition-colors">
                     Podcasts
                   </a>
-                  <a href="#guides" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <a href="/resources#guides" className="block text-muted-foreground hover:text-primary transition-colors">
                     Guides
                   </a>
                 </div>
