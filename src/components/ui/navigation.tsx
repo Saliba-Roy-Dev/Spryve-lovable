@@ -88,7 +88,7 @@ const Navigation = () => {
                   About Us
                 </a>
                 <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
-                  Contact
+                  Contact Us
                 </a>
               </div>
           </div>
@@ -156,7 +156,7 @@ const Navigation = () => {
                 About Us
               </a>
               <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
-                Contact
+                Contact Us
               </a>
               <div className="flex flex-col space-y-2 pt-4">
                 <div className="flex justify-center pb-2">
