@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import Navigation from "@/components/ui/navigation";
 import TableOneLayout from "@/components/tableone-layout";
-import Footer from "@/components/ui/footer";
 
 const Index = () => {
   useEffect(() => {
@@ -16,7 +15,6 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <TableOneLayout />
-      <Footer />
     </div>
   );
 };
