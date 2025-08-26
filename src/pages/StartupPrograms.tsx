@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import Navigation from "@/components/ui/navigation";
+import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -148,6 +149,7 @@ const StartupPrograms = () => {
           </div>
         </section>
       </main>
+      <Footer />
     </div>
   );
 };
