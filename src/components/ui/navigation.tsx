@@ -78,9 +78,6 @@ const Navigation = () => {
                     </DropdownMenu>
                   </div>
                 </div>
-                <a href="#newsletter" className="text-muted-foreground hover:text-primary transition-colors">
-                  Newsletter
-                </a>
                 <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                   About Us
                 </a>
@@ -143,9 +140,6 @@ const Navigation = () => {
                   </a>
                 </div>
               </div>
-              <a href="#newsletter" className="text-muted-foreground hover:text-primary transition-colors">
-                Newsletter
-              </a>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </a>

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin } from "lucide-react";
 
 const TableOneLayout = () => {
@@ -264,6 +265,22 @@ const TableOneLayout = () => {
                 </Button>
                 <Button size="sm" variant="outline">
                   Learn More
+                </Button>
+              </div>
+            </div>
+            <div>
+              <h4 className="text-lg font-semibold mb-4">Newsletter</h4>
+              <p className="text-muted-foreground mb-4">
+                Stay updated with the latest startup opportunities and resources.
+              </p>
+              <div className="flex flex-col space-y-2">
+                <Input 
+                  type="email" 
+                  placeholder="Enter your email"
+                  className="bg-background"
+                />
+                <Button size="sm" className="bg-gradient-primary">
+                  Subscribe
                 </Button>
               </div>
             </div>
