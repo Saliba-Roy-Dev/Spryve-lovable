@@ -10,7 +10,7 @@ const Footer = () => {
           <div className="lg:col-span-2">
             <h3 className="text-2xl font-bold mb-4">Ignitia</h3>
             <p className="text-muted-foreground mb-6 max-w-md">
-              Connecting ambitious entrepreneurs with transformative opportunities to build the future.
+              Ayre fikon.
             </p>
             <div className="flex space-x-4">
               <Button size="sm" className="bg-gradient-primary">
@@ -55,17 +55,17 @@ const Footer = () => {
               </div>
               <div className="flex items-center space-x-3 text-muted-foreground">
                 <Phone className="h-5 w-5 text-primary" />
-                <span>+1 (555) 123-4567</span>
+                <span>+961 81 126 064</span>
               </div>
               <div className="flex items-center space-x-3 text-muted-foreground">
                 <MapPin className="h-5 w-5 text-primary" />
-                <span>San Francisco, CA</span>
+                <span>Syria, Homos </span>
               </div>
             </div>
           </div>
         </div>
         <div className="border-t border-border mt-12 pt-8 text-center text-muted-foreground">
-          <p>&copy; 2024 Ignitia. All rights reserved.</p>
+          <p>&copy; 2025 Ignitia. All rights reserved.</p>
         </div>
       </div>
     </footer>
