@@ -20,6 +20,8 @@ All colors MUST be HSL.
     --primary: 231 98% 65%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 234 89% 74%;
+    --primary-dark: 228 95% 45%;
+    --primary-light: 237 85% 85%;
 
     --secondary: 220 20% 97%;
     --secondary-foreground: 222 65% 8%;
@@ -76,6 +78,8 @@ All colors MUST be HSL.
     --primary: 231 98% 65%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 234 89% 74%;
+    --primary-dark: 228 95% 45%;
+    --primary-light: 237 85% 85%;
 
     --secondary: 220 13% 15%;
     --secondary-foreground: 0 0% 98%;
