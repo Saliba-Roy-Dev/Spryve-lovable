@@ -7,10 +7,10 @@ const Footer = () => {
     <footer className="bg-card border-t border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-2">
+          <div>
             <h3 className="text-2xl font-bold mb-4">Ignitia</h3>
-            <p className="text-muted-foreground mb-6 max-w-md">
-              Connecting ambitious entrepreneurs with transformative opportunities to build the future.
+            <p className="text-muted-foreground mb-6">
+              Connecting ambitious entrepreneurs with transformative opportunities.
             </p>
             <div className="flex space-x-4">
               <Button size="sm" className="bg-gradient-primary">
