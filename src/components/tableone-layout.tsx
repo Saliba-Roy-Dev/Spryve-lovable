@@ -78,7 +78,7 @@ const TableOneLayout = () => {
 
 
       {/* Short Description | Values Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-primary-light/20">
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -92,8 +92,8 @@ const TableOneLayout = () => {
             </div>
             <div className="space-y-6">
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-primary-dark/10 flex items-center justify-center flex-shrink-0">
-                  <Heart className="h-6 w-6 text-primary-dark" />
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Heart className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold mb-2">Passion</h3>
@@ -101,8 +101,8 @@ const TableOneLayout = () => {
                 </div>
               </div>
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Lightbulb className="h-6 w-6 text-primary" />
+                <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                  <Lightbulb className="h-6 w-6 text-secondary" />
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold mb-2">Innovation</h3>
@@ -269,6 +269,22 @@ const TableOneLayout = () => {
               </div>
             </div>
             <div>
+              <h4 className="text-lg font-semibold mb-4">Newsletter</h4>
+              <p className="text-muted-foreground mb-4">
+                Stay updated with the latest startup opportunities and resources.
+              </p>
+              <div className="flex flex-col space-y-2">
+                <Input 
+                  type="email" 
+                  placeholder="Enter your email"
+                  className="bg-background"
+                />
+                <Button size="sm" className="bg-gradient-primary">
+                  Subscribe
+                </Button>
+              </div>
+            </div>
+            <div>
               <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
               <ul className="space-y-2 text-muted-foreground">
                 <li><a href="/startup-programs" className="hover:text-primary transition-colors">Programs</a></li>
@@ -292,22 +308,6 @@ const TableOneLayout = () => {
                   <MapPin className="h-5 w-5 text-primary" />
                   <span>San Francisco, CA</span>
                 </div>
-              </div>
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Newsletter</h4>
-              <p className="text-muted-foreground mb-4">
-                Stay updated with the latest startup opportunities and resources.
-              </p>
-              <div className="flex flex-col space-y-2">
-                <Input 
-                  type="email" 
-                  placeholder="Enter your email"
-                  className="bg-background"
-                />
-                <Button size="sm" className="bg-gradient-primary">
-                  Subscribe
-                </Button>
               </div>
             </div>
           </div>
