@@ -75,34 +75,6 @@ const TableOneLayout = () => {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-16">
-            Trusted by thousands of entrepreneurs
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div>
-              <div className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-                500+
-              </div>
-              <p className="text-lg text-muted-foreground">Programs Listed</p>
-            </div>
-            <div>
-              <div className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-                10K+
-              </div>
-              <p className="text-lg text-muted-foreground">Startups Connected</p>
-            </div>
-            <div>
-              <div className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-                95%
-              </div>
-              <p className="text-lg text-muted-foreground">Success Rate</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Short Description | Values Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
