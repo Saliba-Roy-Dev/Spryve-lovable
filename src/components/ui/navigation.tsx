@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const { user, signOut } = useAuth();
+  const location = useLocation();
 
   const handleSignOut = async () => {
     await signOut();
@@ -110,7 +111,7 @@ const Navigation = () => {
                   Sign Out
                 </Button>
               </>
-            ) : (
+            ) : location.pathname !== '/auth' ? (
               <>
                 <Button variant="ghost" asChild>
                   <Link to="/auth">Sign In</Link>
@@ -119,7 +120,7 @@ const Navigation = () => {
                   <Link to="/auth?tab=signup">Get Started</Link>
                 </Button>
               </>
-            )}
+            ) : null}
           </div>
 
           {/* Mobile menu button */}
@@ -189,7 +190,7 @@ const Navigation = () => {
                       Sign Out
                     </Button>
                   </>
-                ) : (
+                ) : location.pathname !== '/auth' ? (
                   <>
                     <Button variant="ghost" asChild>
                       <Link to="/auth">Sign In</Link>
@@ -198,7 +199,7 @@ const Navigation = () => {
                       <Link to="/auth?tab=signup">Get Started</Link>
                     </Button>
                   </>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
