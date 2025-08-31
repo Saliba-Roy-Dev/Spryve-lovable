@@ -5,6 +5,7 @@ import { Menu, X, Search, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +16,11 @@ import {
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
 
   return (
     <nav className="fixed top-0 w-full bg-background/80 backdrop-blur-lg border-b border-border z-50">
@@ -91,12 +97,29 @@ const Navigation = () => {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center space-x-4">
             <ThemeToggle />
-            <Button variant="ghost" asChild>
-              <Link to="/auth">Sign In</Link>
-            </Button>
-            <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
-              <Link to="/auth?tab=signup">Get Started</Link>
-            </Button>
+            {user ? (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link to="/items">Dashboard</Link>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={handleSignOut}
+                  className="hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                >
+                  Sign Out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link to="/auth">Sign In</Link>
+                </Button>
+                <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
+                  <Link to="/auth?tab=signup">Get Started</Link>
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -153,12 +176,29 @@ const Navigation = () => {
                 <div className="flex justify-center pb-2">
                   <ThemeToggle />
                 </div>
-                <Button variant="ghost" asChild>
-                  <Link to="/auth">Sign In</Link>
-                </Button>
-                <Button className="bg-gradient-primary" asChild>
-                  <Link to="/auth?tab=signup">Get Started</Link>
-                </Button>
+                {user ? (
+                  <>
+                    <Button variant="ghost" asChild>
+                      <Link to="/items">Dashboard</Link>
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      onClick={handleSignOut}
+                      className="hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                    >
+                      Sign Out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="ghost" asChild>
+                      <Link to="/auth">Sign In</Link>
+                    </Button>
+                    <Button className="bg-gradient-primary" asChild>
+                      <Link to="/auth?tab=signup">Get Started</Link>
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>
