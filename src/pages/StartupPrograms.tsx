@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
@@ -134,8 +135,8 @@ const StartupPrograms = () => {
                       </div>
                       
                       <div className="flex gap-2 pt-4">
-                        <Button className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300">
-                          Apply Now
+                        <Button className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
+                          <Link to="/auth">Apply Now</Link>
                         </Button>
                         <Button variant="outline" className="flex-1">
                           Learn More

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin } from "lucide-react";
 
 const TableOneLayout = () => {
@@ -27,13 +28,15 @@ const TableOneLayout = () => {
             <Button 
               size="lg" 
               className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300"
-              onClick={() => window.location.href = '/startup-programs'}
+              asChild
             >
-              Explore Programs
-              <ArrowRight className="ml-2 h-5 w-5" />
+              <Link to="/startup-programs">
+                Explore Programs
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-14 px-8 text-lg">
-              Learn More
+            <Button size="lg" variant="outline" className="h-14 px-8 text-lg" asChild>
+              <Link to="/auth">Get Started</Link>
             </Button>
           </div>
         </div>

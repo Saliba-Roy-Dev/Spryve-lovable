@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -21,11 +22,11 @@ const Navigation = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo and Separator */}
           <div className="flex items-center">
-            <a href="/" className="cursor-pointer">
+            <Link to="/" className="cursor-pointer">
               <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
                 Ignitia
               </h1>
-            </a>
+            </Link>
             <Separator orientation="vertical" className="h-6 mx-4" />
           </div>
 
@@ -34,22 +35,22 @@ const Navigation = () => {
               <div className="flex items-center space-x-8">
                 <div className="relative group">
                   <div className="flex items-center">
-                    <a href="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+                    <Link to="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
                       Startup Programs
-                    </a>
+                    </Link>
                     <DropdownMenu onOpenChange={(open) => setActiveDropdown(open ? 'startup' : null)}>
                       <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
                         <ChevronDown className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="/startup-programs#competitions" className="w-full">Competitions</a>
+                          <Link to="/startup-programs#competitions" className="w-full">Competitions</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="/startup-programs#incubators" className="w-full">Incubators</a>
+                          <Link to="/startup-programs#incubators" className="w-full">Incubators</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="/startup-programs#accelerators" className="w-full">Accelerators</a>
+                          <Link to="/startup-programs#accelerators" className="w-full">Accelerators</Link>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -57,22 +58,22 @@ const Navigation = () => {
                 </div>
                 <div className="relative group">
                   <div className="flex items-center">
-                    <a href="/resources" className="text-muted-foreground hover:text-primary transition-colors">
+                    <Link to="/resources" className="text-muted-foreground hover:text-primary transition-colors">
                       Resources
-                    </a>
+                    </Link>
                     <DropdownMenu onOpenChange={(open) => setActiveDropdown(open ? 'resources' : null)}>
                       <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
                         <ChevronDown className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="/resources#ai-tools" className="w-full">AI Tools</a>
+                          <Link to="/resources#ai-tools" className="w-full">AI Tools</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="/resources#podcasts" className="w-full">Podcasts</a>
+                          <Link to="/resources#podcasts" className="w-full">Podcasts</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <a href="/resources#guides" className="w-full">Guides</a>
+                          <Link to="/resources#guides" className="w-full">Guides</Link>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -90,9 +91,11 @@ const Navigation = () => {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center space-x-4">
             <ThemeToggle />
-            <Button variant="ghost">Sign In</Button>
-            <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300">
-              Get Started
+            <Button variant="ghost" asChild>
+              <Link to="/auth">Sign In</Link>
+            </Button>
+            <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
+              <Link to="/auth">Get Started</Link>
             </Button>
           </div>
 
@@ -113,31 +116,31 @@ const Navigation = () => {
           <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-4">
               <div className="text-muted-foreground">
-                <a href="/startup-programs" className="font-medium hover:text-primary transition-colors">Startup Programs</a>
+                <Link to="/startup-programs" className="font-medium hover:text-primary transition-colors">Startup Programs</Link>
                 <div className="ml-4 mt-2 space-y-2">
-                  <a href="/startup-programs#competitions" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <Link to="/startup-programs#competitions" className="block text-muted-foreground hover:text-primary transition-colors">
                     Competitions
-                  </a>
-                  <a href="/startup-programs#incubators" className="block text-muted-foreground hover:text-primary transition-colors">
+                  </Link>
+                  <Link to="/startup-programs#incubators" className="block text-muted-foreground hover:text-primary transition-colors">
                     Incubators
-                  </a>
-                  <a href="/startup-programs#accelerators" className="block text-muted-foreground hover:text-primary transition-colors">
+                  </Link>
+                  <Link to="/startup-programs#accelerators" className="block text-muted-foreground hover:text-primary transition-colors">
                     Accelerators
-                  </a>
+                  </Link>
                 </div>
               </div>
               <div className="text-muted-foreground">
-                <a href="/resources" className="font-medium hover:text-primary transition-colors">Resources</a>
+                <Link to="/resources" className="font-medium hover:text-primary transition-colors">Resources</Link>
                 <div className="ml-4 mt-2 space-y-2">
-                  <a href="/resources#ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <Link to="/resources#ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
                     AI Tools
-                  </a>
-                  <a href="/resources#podcasts" className="block text-muted-foreground hover:text-primary transition-colors">
+                  </Link>
+                  <Link to="/resources#podcasts" className="block text-muted-foreground hover:text-primary transition-colors">
                     Podcasts
-                  </a>
-                  <a href="/resources#guides" className="block text-muted-foreground hover:text-primary transition-colors">
+                  </Link>
+                  <Link to="/resources#guides" className="block text-muted-foreground hover:text-primary transition-colors">
                     Guides
-                  </a>
+                  </Link>
                 </div>
               </div>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
@@ -150,8 +153,12 @@ const Navigation = () => {
                 <div className="flex justify-center pb-2">
                   <ThemeToggle />
                 </div>
-                <Button variant="ghost">Sign In</Button>
-                <Button className="bg-gradient-primary">Get Started</Button>
+                <Button variant="ghost" asChild>
+                  <Link to="/auth">Sign In</Link>
+                </Button>
+                <Button className="bg-gradient-primary" asChild>
+                  <Link to="/auth">Get Started</Link>
+                </Button>
               </div>
             </div>
           </div>
