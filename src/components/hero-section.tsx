@@ -48,6 +48,7 @@ const HeroSection = () => {
             How It Works
           </Button>
         </div>
+    </section>
   );
 };
 
