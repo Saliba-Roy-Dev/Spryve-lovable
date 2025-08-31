@@ -2,8 +2,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin } from "lucide-react";
+
 const TableOneLayout = () => {
-  return <div className="min-h-screen bg-background">
+  return (
+    <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
@@ -23,7 +25,11 @@ const TableOneLayout = () => {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
+            <Button 
+              size="lg" 
+              className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300"
+              asChild
+            >
               <Link to="/startup-programs">
                 Explore Programs
                 <ArrowRight className="ml-2 h-5 w-5" />
@@ -37,7 +43,41 @@ const TableOneLayout = () => {
       </section>
 
       {/* Features Grid */}
-      
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="text-center p-8 rounded-2xl bg-card/50 border border-border/50 hover:shadow-lg transition-all duration-300">
+              <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                <Target className="h-8 w-8 text-primary" />
+              </div>
+              <h3 className="text-xl font-semibold mb-4">Find Your Match</h3>
+              <p className="text-muted-foreground">
+                Discover programs that align perfectly with your startup's vision and goals.
+              </p>
+            </div>
+            
+            <div className="text-center p-8 rounded-2xl bg-card/50 border border-border/50 hover:shadow-lg transition-all duration-300">
+              <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-secondary/10 flex items-center justify-center">
+                <Users2 className="h-8 w-8 text-secondary" />
+              </div>
+              <h3 className="text-xl font-semibold mb-4">Connect & Grow</h3>
+              <p className="text-muted-foreground">
+                Join a community of entrepreneurs and access valuable resources.
+              </p>
+            </div>
+            
+            <div className="text-center p-8 rounded-2xl bg-card/50 border border-border/50 hover:shadow-lg transition-all duration-300">
+              <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-accent/10 flex items-center justify-center">
+                <Sparkles className="h-8 w-8 text-accent" />
+              </div>
+              <h3 className="text-xl font-semibold mb-4">Accelerate Success</h3>
+              <p className="text-muted-foreground">
+                Get the support and mentorship you need to scale your startup.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
 
       {/* Short Description | Values Section */}
@@ -213,6 +253,8 @@ const TableOneLayout = () => {
         </div>
       </section>
 
-    </div>;
+    </div>
+  );
 };
+
 export default TableOneLayout;
