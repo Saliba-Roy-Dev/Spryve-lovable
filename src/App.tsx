@@ -23,8 +23,8 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <AuthNav />
           <BrowserRouter>
+            <AuthNav />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/startup-programs" element={<StartupPrograms />} />
