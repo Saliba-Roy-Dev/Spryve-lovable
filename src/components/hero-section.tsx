@@ -48,6 +48,32 @@ const HeroSection = () => {
             How It Works
           </Button>
         </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-2xl mx-auto">
+          <div className="flex flex-col items-center">
+            <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mb-3">
+              <Target className="w-6 h-6 text-primary" />
+            </div>
+            <div className="text-2xl font-bold">500+</div>
+            <div className="text-muted-foreground">Programs Listed</div>
+          </div>
+          <div className="flex flex-col items-center">
+            <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mb-3">
+              <Users className="w-6 h-6 text-primary" />
+            </div>
+            <div className="text-2xl font-bold">10K+</div>
+            <div className="text-muted-foreground">Startups Connected</div>
+          </div>
+          <div className="flex flex-col items-center">
+            <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mb-3">
+              <Sparkles className="w-6 h-6 text-primary" />
+            </div>
+            <div className="text-2xl font-bold">95%</div>
+            <div className="text-muted-foreground">Success Rate</div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 };
