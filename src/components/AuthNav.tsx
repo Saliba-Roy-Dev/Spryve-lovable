@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +15,7 @@ import { User, LogOut, Settings, Database } from 'lucide-react';
 const AuthNav = () => {
   const { user, signOut, profile, userRole, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSignOut = async () => {
     await signOut();
@@ -22,6 +23,11 @@ const AuthNav = () => {
   };
 
   if (!user) {
+    // Don't show Sign In button on the auth page
+    if (location.pathname === '/auth') {
+      return null;
+    }
+    
     return (
       <div className="fixed top-4 right-4 z-50">
         <Button 
