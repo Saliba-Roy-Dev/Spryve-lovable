@@ -136,7 +136,7 @@ const StartupPrograms = () => {
                       
                       <div className="flex gap-2 pt-4">
                         <Button className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
-                          <Link to="/auth">Apply Now</Link>
+                          <Link to="/auth?tab=signup">Apply Now</Link>
                         </Button>
                         <Button variant="outline" className="flex-1">
                           Learn More

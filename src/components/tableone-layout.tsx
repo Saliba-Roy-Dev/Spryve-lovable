@@ -36,7 +36,7 @@ const TableOneLayout = () => {
               </Link>
             </Button>
             <Button size="lg" variant="outline" className="h-14 px-8 text-lg" asChild>
-              <Link to="/auth">Get Started</Link>
+              <Link to="/auth?tab=signup">Get Started</Link>
             </Button>
           </div>
         </div>

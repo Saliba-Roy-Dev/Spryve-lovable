@@ -95,7 +95,7 @@ const Navigation = () => {
               <Link to="/auth">Sign In</Link>
             </Button>
             <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
-              <Link to="/auth">Get Started</Link>
+              <Link to="/auth?tab=signup">Get Started</Link>
             </Button>
           </div>
 
@@ -157,7 +157,7 @@ const Navigation = () => {
                   <Link to="/auth">Sign In</Link>
                 </Button>
                 <Button className="bg-gradient-primary" asChild>
-                  <Link to="/auth">Get Started</Link>
+                  <Link to="/auth?tab=signup">Get Started</Link>
                 </Button>
               </div>
             </div>
