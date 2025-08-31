@@ -8,8 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader2, Home } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Link } from 'react-router-dom';
 
 interface Item {
   id: string;
@@ -178,17 +179,24 @@ const Items = () => {
     <div className="min-h-screen bg-gradient-subtle">
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-              Items Dashboard
-            </h1>
-            <div className="flex items-center gap-2 mt-2">
-              <Badge variant={isAdmin ? "default" : "secondary"}>
-                {userRole || 'user'}
-              </Badge>
-              <span className="text-muted-foreground">
-                {isAdmin ? 'Full access' : 'View only'}
-              </span>
+          <div className="flex items-center gap-4">
+            <Link to="/">
+              <Button variant="ghost" size="icon" className="hover:bg-accent">
+                <Home className="h-5 w-5" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+                Items Dashboard
+              </h1>
+              <div className="flex items-center gap-2 mt-2">
+                <Badge variant={isAdmin ? "default" : "secondary"}>
+                  {userRole || 'user'}
+                </Badge>
+                <span className="text-muted-foreground">
+                  {isAdmin ? 'Full access' : 'View only'}
+                </span>
+              </div>
             </div>
           </div>
 
