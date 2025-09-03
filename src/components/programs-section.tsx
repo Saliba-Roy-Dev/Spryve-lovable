@@ -1,6 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import ProgramFilters from "./program-filters";
 import ProgramCard, { Program } from "./program-card";
+import { getUserFavorites, toggleFavorite } from "@/lib/unified-favorites";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Mock data for demonstration
 const mockPrograms: Program[] = [
@@ -92,12 +94,36 @@ interface FilterState {
 }
 
 const ProgramsSection = () => {
+  const { user } = useAuth();
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     country: "",
     industry: "",
     type: ""
   });
+
+  // Load user favorites
+  useEffect(() => {
+    const loadFavorites = async () => {
+      if (user) {
+        try {
+          const userFavorites = await getUserFavorites();
+          setFavoriteIds(userFavorites);
+        } catch (error) {
+          console.error('Failed to load favorites:', error);
+        }
+      } else {
+        setFavoriteIds([]);
+      }
+    };
+
+    loadFavorites();
+  }, [user]);
+
+  const handleToggleFavorite = async (program: Program) => {
+    await toggleFavorite(program.id, 'program', program.name, favoriteIds, setFavoriteIds);
+  };
 
   const filteredPrograms = useMemo(() => {
     return mockPrograms.filter((program) => {
@@ -134,7 +160,12 @@ const ProgramsSection = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPrograms.map((program) => (
-              <ProgramCard key={program.id} program={program} />
+              <ProgramCard 
+                key={program.id} 
+                program={program}
+                isFavorite={favoriteIds.includes(program.id)}
+                onToggleFavorite={() => handleToggleFavorite(program)}
+              />
             ))}
           </div>
 

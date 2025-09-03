@@ -4,50 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { getUserFavoritesWithDetails, toggleFavorite, UnifiedFavorite } from "@/lib/unified-favorites";
-import FavoriteCard from "./FavoriteCard";
 
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
 
 const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
-  const [favorites, setFavorites] = useState<UnifiedFavorite[]>([]);
-  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
   const { user } = useAuth();
-
-  // Load user favorites
-  useEffect(() => {
-    const loadFavorites = async () => {
-      if (user) {
-        setLoading(true);
-        try {
-          const userFavorites = await getUserFavoritesWithDetails();
-          setFavorites(userFavorites);
-          setFavoriteIds(userFavorites.map(f => f.id));
-        } catch (error) {
-          console.error('Failed to load favorites:', error);
-        } finally {
-          setLoading(false);
-        }
-      } else {
-        // Clear favorites when user signs out
-        setFavorites([]);
-        setFavoriteIds([]);
-        setLoading(false);
-      }
-    };
-
-    loadFavorites();
-  }, [user]);
-
-  const handleToggleFavorite = async (favorite: UnifiedFavorite) => {
-    await toggleFavorite(favorite.id, favorite.type, favorite.title, favoriteIds, setFavoriteIds);
-    
-    // Remove from local state immediately for optimistic UI
-    setFavorites(prev => prev.filter(f => f.id !== favorite.id));
-  };
 
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
@@ -244,51 +207,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
         </div>
       </section>
 
-      {/* Saved Items Section - Show for authenticated users */}
-      {user && (
-        <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">Your Saved Items</h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Quick access to all your favorite resources and programs
-              </p>
-            </div>
-            
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                <p className="text-muted-foreground">Loading your saved items...</p>
-              </div>
-            ) : favorites.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {favorites.map((favorite) => (
-                  <FavoriteCard
-                    key={favorite.id}
-                    favorite={favorite}
-                    onToggleFavorite={() => handleToggleFavorite(favorite)}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <h3 className="text-xl font-semibold mb-4">No saved items yet</h3>
-                <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                  Start saving resources and programs you're interested in to see them here.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button asChild className="bg-gradient-primary hover:shadow-glow">
-                    <Link to="/resources">Browse Resources</Link>
-                  </Button>
-                  <Button variant="outline" asChild>
-                    <Link to="/programs">Explore Programs</Link>
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
 
       {/* Call to Action for Non-Authenticated Users */}
       {!user && (
