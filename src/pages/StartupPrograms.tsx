@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,9 @@ const StartupPrograms = () => {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays > 0 ? diffDays : 0;
   };
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryFilter = searchParams.get('category') || 'all';
+
   const programs = [{
     id: "1",
     slug: "techstars-accelerator",
@@ -69,7 +72,57 @@ const StartupPrograms = () => {
     subIndustry: "Deep Tech",
     deadline: new Date("2025-01-20"),
     externalUrl: "https://web.mit.edu/innovation/apply"
+  }, {
+    id: "5",
+    slug: "500-startups",
+    title: "500 Startups",
+    category: "Incubator",
+    shortDesc: "Global venture capital firm and startup accelerator",
+    longDesc: "500 Startups is a global venture capital seed fund and startup accelerator founded in 2010 by Dave McClure and Christine Tsai. The company focuses on helping early-stage companies with funding, mentoring, and networking opportunities. Our program includes intensive workshops, mentorship sessions, and demo days to help startups scale globally.",
+    logoUrl: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=100&h=100&fit=crop&crop=center",
+    location: "San Francisco",
+    industry: "Technology",
+    subIndustry: "Multiple",
+    deadline: new Date("2024-11-15"),
+    externalUrl: "https://500.co/apply"
+  }, {
+    id: "6",
+    slug: "rocket-internet",
+    title: "Rocket Internet",
+    category: "Incubator",
+    shortDesc: "Berlin-based startup incubator and venture capital firm",
+    longDesc: "Rocket Internet is a Berlin-based startup incubator and venture capital firm. We focus on building and scaling internet companies globally, with particular emphasis on e-commerce and digital marketplaces. Our incubation program provides funding, operational support, and access to our network of entrepreneurs and investors.",
+    logoUrl: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=100&h=100&fit=crop&crop=center",
+    location: "Berlin",
+    industry: "Technology",
+    subIndustry: "E-commerce",
+    deadline: new Date("2024-12-31"),
+    externalUrl: "https://rocket-internet.com/apply"
   }];
+
+  const filteredPrograms = useMemo(() => {
+    if (categoryFilter === 'all') return programs;
+    return programs.filter(program => 
+      program.category.toLowerCase() === categoryFilter.toLowerCase()
+    );
+  }, [categoryFilter]);
+
+  const handleFilterChange = (category: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (category === 'all') {
+      newParams.delete('category');
+    } else {
+      newParams.set('category', category.toLowerCase());
+    }
+    setSearchParams(newParams);
+  };
+
+  const filterButtons = [
+    { label: 'All Programs', value: 'all' },
+    { label: 'Competitions', value: 'competition' },
+    { label: 'Incubators', value: 'incubator' },
+    { label: 'Accelerators', value: 'accelerator' }
+  ];
   return <div className="min-h-screen bg-background">
       <Navigation />
       
@@ -86,19 +139,51 @@ const StartupPrograms = () => {
             
             {/* Filter Buttons */}
             <div className="flex flex-wrap justify-center gap-4 mb-12">
-              <Button variant="default" size="sm">All Programs</Button>
-              <Button variant="outline" size="sm">Competitions</Button>
-              <Button variant="outline" size="sm">Incubators</Button>
-              <Button variant="outline" size="sm">Accelerators</Button>
+              {filterButtons.map(({ label, value }) => {
+                const isActive = categoryFilter === value;
+                return (
+                  <Button
+                    key={value}
+                    variant={isActive ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => handleFilterChange(value)}
+                    aria-pressed={isActive}
+                    aria-label={`Filter: ${label}`}
+                    className={isActive ? "bg-primary text-primary-foreground" : ""}
+                  >
+                    {label}
+                  </Button>
+                );
+              })}
             </div>
           </div>
         </section>
 
         {/* Programs Grid */}
-        <section className="px-4 sm:px-6 lg:px-8 pb-20">
+        <section className="px-4 sm:px-6 lg:px-8 pb-20" aria-live="polite">
           <div className="max-w-6xl mx-auto">
-            <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
-              {programs.map(program => {
+            {filteredPrograms.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-lg text-muted-foreground mb-4">
+                  No programs found matching your filter criteria.
+                </p>
+                <Button 
+                  variant="outline" 
+                  onClick={() => handleFilterChange('all')}
+                  aria-label="Clear filter and show all programs"
+                >
+                  Clear Filter
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="text-center mb-8">
+                  <p className="text-muted-foreground">
+                    Showing {filteredPrograms.length} of {programs.length} programs
+                  </p>
+                </div>
+                <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+                  {filteredPrograms.map(program => {
               const daysRemaining = calculateDaysRemaining(program.deadline);
               return <Card key={program.id} className="bg-card/50 border-border/50 hover:shadow-lg transition-all duration-300 hover:border-primary/30">
                     <CardHeader>
@@ -174,8 +259,10 @@ const StartupPrograms = () => {
                       </div>
                     </CardContent>
                   </Card>;
-            })}
-            </div>
+                })}
+                </div>
+              </>
+            )}
           </div>
         </section>
       </main>
