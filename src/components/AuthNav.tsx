@@ -13,13 +13,31 @@ import {
 import { User, LogOut, Settings, Database } from 'lucide-react';
 
 const AuthNav = () => {
-  const { user, signOut, profile, userRole, isAdmin } = useAuth();
+  // Add error boundary for auth context
+  let auth;
+  try {
+    auth = useAuth();
+  } catch (error) {
+    console.error('AuthNav: Failed to access auth context:', error);
+    return null;
+  }
+
+  const { user, signOut, profile, userRole, isAdmin, loading } = auth;
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Don't render anything while loading
+  if (loading) {
+    return null;
+  }
+
   const handleSignOut = async () => {
-    await signOut();
-    navigate('/');
+    try {
+      await signOut();
+      navigate('/');
+    } catch (error) {
+      console.error('Sign out failed:', error);
+    }
   };
 
   if (!user) {
