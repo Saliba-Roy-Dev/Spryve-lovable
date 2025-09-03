@@ -58,7 +58,7 @@ const StartupPrograms = () => {
         {/* Header */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 text-center">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-4xl mb-6 bg-gradient-primary bg-clip-text text-transparent font-bold md:text-6xl text-center my-0 py-[2px]">
+            <h1 className="text-4xl mb-12 bg-gradient-primary bg-clip-text text-transparent font-bold md:text-6xl text-center py-[2px]">
               Startup Programs
             </h1>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto my-0 py-0">
