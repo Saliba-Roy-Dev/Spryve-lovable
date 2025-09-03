@@ -48,7 +48,7 @@ const TableOneLayout = () => {
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
                 Empowering Innovation Through Connection
               </h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
+              <p className="text-lg text-muted-foreground leading-relaxed text-justify">
                 Ignitia bridges the gap between ambitious entrepreneurs and transformative opportunities. 
                 We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
               </p>
