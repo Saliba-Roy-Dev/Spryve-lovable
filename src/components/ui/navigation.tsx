@@ -86,14 +86,9 @@ const Navigation = () => {
                     </DropdownMenu>
                   </div>
                 </div>
-                <a 
-                  href="/subscription" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-primary transition-colors"
-                >
+                <Link to="/subscription" className="text-muted-foreground hover:text-primary transition-colors">
                   Subscription
-                </a>
+                </Link>
                 <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                   About Us
                 </a>
@@ -175,14 +170,9 @@ const Navigation = () => {
                   </Link>
                 </div>
               </div>
-              <a 
-                href="/subscription" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
+              <Link to="/subscription" className="text-muted-foreground hover:text-primary transition-colors">
                 Subscription
-              </a>
+              </Link>
               <a href="#about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </a>
