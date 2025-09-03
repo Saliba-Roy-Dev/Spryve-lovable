@@ -40,29 +40,9 @@ const Navigation = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center">
               <div className="flex items-center space-x-8">
-                <div className="relative group">
-                  <div className="flex items-center">
-                    <Link to="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
-                      Startup Programs
-                    </Link>
-                    <DropdownMenu onOpenChange={(open) => setActiveDropdown(open ? 'startup' : null)}>
-                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
-                        <ChevronDown className="h-4 w-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/startup-programs#competitions" className="w-full">Competitions</Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/startup-programs#incubators" className="w-full">Incubators</Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/startup-programs#accelerators" className="w-full">Accelerators</Link>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </div>
+                <Link to="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+                  Startup Programs
+                </Link>
                 <div className="relative group">
                   <div className="flex items-center">
                     <Link to="/resources" className="text-muted-foreground hover:text-primary transition-colors">
@@ -142,20 +122,9 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-4">
-              <div className="text-muted-foreground">
-                <Link to="/startup-programs" className="font-medium hover:text-primary transition-colors">Startup Programs</Link>
-                <div className="ml-4 mt-2 space-y-2">
-                  <Link to="/startup-programs#competitions" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Competitions
-                  </Link>
-                  <Link to="/startup-programs#incubators" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Incubators
-                  </Link>
-                  <Link to="/startup-programs#accelerators" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Accelerators
-                  </Link>
-                </div>
-              </div>
+              <Link to="/startup-programs" className="font-medium hover:text-primary transition-colors">
+                Startup Programs
+              </Link>
               <div className="text-muted-foreground">
                 <Link to="/resources" className="font-medium hover:text-primary transition-colors">Resources</Link>
                 <div className="ml-4 mt-2 space-y-2">
