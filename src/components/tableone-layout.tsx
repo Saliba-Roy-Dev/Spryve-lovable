@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic } from "lucide-react";
+import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 const TableOneLayout = () => {
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
@@ -199,34 +199,34 @@ const TableOneLayout = () => {
       {/* Why Us Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-16">Why Choose Ignitia</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-16">Why Trust Ignitia</h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div className="p-8 rounded-xl bg-card border border-border">
-              <Shield className="h-16 w-16 text-primary mx-auto mb-6" />
-              <h3 className="text-2xl font-semibold mb-4">Trusted Platform</h3>
+              <Database className="h-16 w-16 text-primary mx-auto mb-6" aria-hidden="true" />
+              <h3 className="text-2xl font-semibold mb-4">Knowledge Vault</h3>
               <p className="text-muted-foreground">
-                Verified programs and opportunities vetted by our expert team to ensure quality and legitimacy.
+                A trusted vault unlocking limitless entrepreneurial knowledge and insights
               </p>
             </div>
             <div className="p-8 rounded-xl bg-card border border-border">
-              <Target className="h-16 w-16 text-primary mx-auto mb-6" />
-              <h3 className="text-2xl font-semibold mb-4">Perfect Matching</h3>
+              <BarChart3 className="h-16 w-16 text-primary mx-auto mb-6" aria-hidden="true" />
+              <h3 className="text-2xl font-semibold mb-4">Actionable Insights</h3>
               <p className="text-muted-foreground">
-                Advanced algorithms and human expertise combine to find opportunities that align with your goals.
+                Real-world insights crafted for immediate entrepreneurial growth and accelerate decision making
               </p>
             </div>
             <div className="p-8 rounded-xl bg-card border border-border">
-              <Users2 className="h-16 w-16 text-primary mx-auto mb-6" />
-              <h3 className="text-2xl font-semibold mb-4">Community Support</h3>
+              <ShieldCheck className="h-16 w-16 text-primary mx-auto mb-6" aria-hidden="true" />
+              <h3 className="text-2xl font-semibold mb-4">Trusted Knowledge</h3>
               <p className="text-muted-foreground">
-                Join thousands of entrepreneurs who support each other through challenges and celebrate successes.
+                Building confidence through credible, time-tested entrepreneurial knowledge resources
               </p>
             </div>
             <div className="p-8 rounded-xl bg-card border border-border">
-              <Sparkles className="h-16 w-16 text-primary mx-auto mb-6" />
-              <h3 className="text-2xl font-semibold mb-4">Proven Results</h3>
+              <Filter className="h-16 w-16 text-primary mx-auto mb-6" aria-hidden="true" />
+              <h3 className="text-2xl font-semibold mb-4">Curated Content</h3>
               <p className="text-muted-foreground">
-                Track record of successful startups that have grown through our platform and partner programs.
+                Hand-selected resources simplifying complex entrepreneurial landscapes at your fingertips
               </p>
             </div>
           </div>
