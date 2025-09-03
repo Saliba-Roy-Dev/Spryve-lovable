@@ -12,7 +12,7 @@ const TableOneLayout = () => {
             <span className="text-base font-medium text-primary">Welcome to Ignitia</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent">
+          <h1 className="text-5xl md:text-7xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent py-[15px]">
             Your Startup
             <br />
             Journey Starts Here
@@ -25,7 +25,7 @@ const TableOneLayout = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
             <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
               <Link to="/startup-programs">
-                Explore Services
+                Explore Programs
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
