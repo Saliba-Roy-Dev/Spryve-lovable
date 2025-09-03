@@ -8,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import StartupPrograms from "./pages/StartupPrograms";
 import Resources from "./pages/Resources";
+import Subscription from "./pages/Subscription";
 import Auth from "./pages/Auth";
 import Items from "./pages/Items";
 import NotFound from "./pages/NotFound";
@@ -29,6 +30,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/startup-programs" element={<StartupPrograms />} />
               <Route path="/resources" element={<Resources />} />
+              <Route path="/subscription" element={<Subscription />} />
               <Route path="/auth" element={<Auth />} />
               <Route 
                 path="/items" 
