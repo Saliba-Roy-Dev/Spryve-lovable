@@ -66,8 +66,8 @@ const TableOneLayout = () => {
                 </div>
               </div>
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="h-6 w-6 text-secondary" aria-hidden="true" />
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <TrendingUp className="h-6 w-6 text-primary" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold mb-2">Up-Skilling</h3>
