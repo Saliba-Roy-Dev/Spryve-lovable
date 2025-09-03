@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
@@ -7,10 +7,33 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Clock, ExternalLink, Filter } from "lucide-react";
 import { MultiSelect } from "@/components/multi-select";
+import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/unified-favorites";
+import { useAuth } from "@/contexts/AuthContext";
 const StartupPrograms = () => {
+  const { user } = useAuth();
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  
   useEffect(() => {
     document.title = "Startup Programs - Ignitia";
   }, []);
+
+  // Load favorites on mount
+  useEffect(() => {
+    const loadFavorites = async () => {
+      if (user) {
+        try {
+          const userFavorites = await getUserFavorites();
+          setFavoriteIds(userFavorites);
+        } catch (error) {
+          console.error('Failed to load favorites:', error);
+        }
+      } else {
+        setFavoriteIds(getLocalFavorites());
+      }
+    };
+
+    loadFavorites();
+  }, [user]);
 
   const calculateDaysRemaining = (deadline: Date) => {
     const now = new Date();
@@ -309,36 +332,64 @@ const StartupPrograms = () => {
                 </div>
                 <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
                   {filteredPrograms.map(program => {
-              const daysRemaining = calculateDaysRemaining(program.deadline);
-              return <Card key={program.id} className="bg-card/50 border-border/50 hover:shadow-lg transition-all duration-300 hover:border-primary/30">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-12 h-12 rounded-lg overflow-hidden bg-primary/10 flex items-center justify-center">
-                            <img 
-                              src={program.logoUrl} 
-                              alt={`${program.title} logo`}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                const img = e.currentTarget;
-                                const fallback = img.nextElementSibling as HTMLElement;
-                                img.style.display = 'none';
-                                if (fallback) fallback.style.display = 'block';
-                              }}
-                            />
-                            <div className="hidden w-full h-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-lg">
-                              {program.title.charAt(0)}
+                    const daysRemaining = calculateDaysRemaining(program.deadline);
+                    const handleToggleFavorite = () => {
+                      toggleFavorite(program.id, 'program', program.title, favoriteIds, setFavoriteIds);
+                    };
+                    
+                    return (
+                      <Card key={program.id} className="bg-card/50 border-border/50 hover:shadow-lg transition-all duration-300 hover:border-primary/30">
+                        <CardHeader>
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-12 h-12 rounded-lg overflow-hidden bg-primary/10 flex items-center justify-center">
+                                <img 
+                                  src={program.logoUrl} 
+                                  alt={`${program.title} logo`}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    const img = e.currentTarget;
+                                    const fallback = img.nextElementSibling as HTMLElement;
+                                    img.style.display = 'none';
+                                    if (fallback) fallback.style.display = 'block';
+                                  }}
+                                />
+                                <div className="hidden w-full h-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-lg">
+                                  {program.title.charAt(0)}
+                                </div>
+                              </div>
+                              <div>
+                                <CardTitle className="text-xl">{program.title}</CardTitle>
+                                <CardDescription className="text-sm text-muted-foreground">
+                                  {program.category}
+                                </CardDescription>
+                              </div>
                             </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={handleToggleFavorite}
+                              className="h-8 w-8 p-0 hover:bg-primary/10"
+                              aria-pressed={favoriteIds.includes(program.id)}
+                              aria-label={favoriteIds.includes(program.id) ? "Remove from favorites" : "Add to favorites"}
+                            >
+                              <svg 
+                                className={`h-4 w-4 transition-colors ${favoriteIds.includes(program.id) 
+                                  ? "fill-primary text-primary" 
+                                  : "text-muted-foreground hover:text-primary"
+                                }`}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round" 
+                                strokeLinejoin="round"
+                              >
+                                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                              </svg>
+                            </Button>
                           </div>
-                          <div>
-                            <CardTitle className="text-xl">{program.title}</CardTitle>
-                            <CardDescription className="text-sm text-muted-foreground">
-                              {program.category}
-                            </CardDescription>
-                          </div>
-                        </div>
-                      </div>
-                    </CardHeader>
+                        </CardHeader>
                     
                     <CardContent className="space-y-4">
                       <p className="text-muted-foreground">{program.shortDesc}</p>
@@ -381,11 +432,12 @@ const StartupPrograms = () => {
                             <ExternalLink className="h-4 w-4 ml-2" />
                           </Link>
                         </Button>
-                      </div>
-                    </CardContent>
-                  </Card>;
-                })}
-                </div>
+                       </div>
+                     </CardContent>
+                   </Card>
+                     );
+                   })}
+                 </div>
               </>
             )}
           </div>

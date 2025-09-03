@@ -1,12 +1,45 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { getUserFavoritesWithDetails, toggleFavorite, UnifiedFavorite } from "@/lib/unified-favorites";
+import FavoriteCard from "./FavoriteCard";
+
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
 
 const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
+  const [favorites, setFavorites] = useState<UnifiedFavorite[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const { user } = useAuth();
+
+  // Load user favorites
+  useEffect(() => {
+    const loadFavorites = async () => {
+      if (user) {
+        try {
+          const userFavorites = await getUserFavoritesWithDetails();
+          setFavorites(userFavorites);
+          setFavoriteIds(userFavorites.map(f => f.id));
+        } catch (error) {
+          console.error('Failed to load favorites:', error);
+        }
+      }
+    };
+
+    loadFavorites();
+  }, [user]);
+
+  const handleToggleFavorite = async (favorite: UnifiedFavorite) => {
+    await toggleFavorite(favorite.id, favorite.type, favorite.title, favoriteIds, setFavoriteIds);
+    
+    // Remove from local state immediately for optimistic UI
+    setFavorites(prev => prev.filter(f => f.id !== favorite.id));
+  };
+
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
@@ -202,42 +235,47 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
         </div>
       </section>
 
-      {/* Why Us Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-16">Why Trust Ignitia</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="p-8 rounded-xl bg-card border border-border">
-              <Database className="h-16 w-16 text-primary mx-auto mb-6" aria-hidden="true" />
-              <h3 className="text-2xl font-semibold mb-4">Knowledge Vault</h3>
-              <p className="text-muted-foreground">
-                A trusted vault unlocking limitless entrepreneurial knowledge and insights
+      {/* Saved Items Section */}
+      {signupInfo && (
+        <section className="py-20 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">Your Saved Items</h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Quick access to all your favorite resources and programs
               </p>
             </div>
-            <div className="p-8 rounded-xl bg-card border border-border">
-              <BarChart3 className="h-16 w-16 text-primary mx-auto mb-6" aria-hidden="true" />
-              <h3 className="text-2xl font-semibold mb-4">Actionable Insights</h3>
-              <p className="text-muted-foreground">
-                Real-world insights crafted for immediate entrepreneurial growth and accelerate decision making
-              </p>
-            </div>
-            <div className="p-8 rounded-xl bg-card border border-border">
-              <ShieldCheck className="h-16 w-16 text-primary mx-auto mb-6" aria-hidden="true" />
-              <h3 className="text-2xl font-semibold mb-4">Trusted Knowledge</h3>
-              <p className="text-muted-foreground">
-                Building confidence through credible, time-tested entrepreneurial knowledge resources
-              </p>
-            </div>
-            <div className="p-8 rounded-xl bg-card border border-border">
-              <Filter className="h-16 w-16 text-primary mx-auto mb-6" aria-hidden="true" />
-              <h3 className="text-2xl font-semibold mb-4">Curated Content</h3>
-              <p className="text-muted-foreground">
-                Hand-selected resources simplifying complex entrepreneurial landscapes at your fingertips
-              </p>
-            </div>
+            
+            {favorites.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {favorites.map((favorite) => (
+                  <FavoriteCard
+                    key={favorite.id}
+                    favorite={favorite}
+                    onToggleFavorite={() => handleToggleFavorite(favorite)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                
+                <h3 className="text-xl font-semibold mb-4">No saved items yet</h3>
+                <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                  Start saving resources and programs you're interested in to see them here.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Button asChild className="bg-gradient-primary hover:shadow-glow">
+                    <Link to="/resources">Browse Resources</Link>
+                  </Button>
+                  <Button variant="outline" asChild>
+                    <Link to="/startup-programs">Explore Programs</Link>
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
     </div>;
 };

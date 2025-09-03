@@ -31,11 +31,25 @@ serve(async (req) => {
     }
 
     if (req.method === 'POST') {
-      const { resourceId } = await req.json()
+      const { resourceId, programId } = await req.json()
+      
+      if (!resourceId && !programId) {
+        return new Response(
+          JSON.stringify({ error: 'Either resourceId or programId must be provided' }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 400,
+          },
+        )
+      }
+
+      const insertData: any = { user_id: user.id }
+      if (resourceId) insertData.resource_id = resourceId
+      if (programId) insertData.program_id = programId
       
       const { data, error } = await supabaseClient
         .from('favorites')
-        .insert({ user_id: user.id, resource_id: resourceId })
+        .insert(insertData)
         .select()
 
       if (error) {
@@ -53,13 +67,27 @@ serve(async (req) => {
 
     if (req.method === 'DELETE') {
       const url = new URL(req.url)
-      const resourceId = url.pathname.split('/').pop()
+      const pathParts = url.pathname.split('/')
+      const id = pathParts.pop()
+      const type = url.searchParams.get('type') // 'resource' or 'program'
 
+      if (!type || (type !== 'resource' && type !== 'program')) {
+        return new Response(
+          JSON.stringify({ error: 'Type parameter must be "resource" or "program"' }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 400,
+          },
+        )
+      }
+
+      const columnName = type === 'resource' ? 'resource_id' : 'program_id'
+      
       const { error } = await supabaseClient
         .from('favorites')
         .delete()
         .eq('user_id', user.id)
-        .eq('resource_id', resourceId)
+        .eq(columnName, id)
 
       if (error) {
         throw error
@@ -75,22 +103,87 @@ serve(async (req) => {
     }
 
     if (req.method === 'GET') {
-      const { data: favorites, error } = await supabaseClient
-        .from('favorites')
-        .select('resource_id')
-        .eq('user_id', user.id)
+      const url = new URL(req.url)
+      const withDetails = url.searchParams.get('details') === 'true'
 
-      if (error) {
-        throw error
+      if (withDetails) {
+        // Return full favorite details with resource/program info
+        const { data: favorites, error } = await supabaseClient
+          .from('favorites')
+          .select(`
+            id,
+            resource_id,
+            program_id,
+            resources (id, title, short_desc, logo_url, external_url, slug),
+            programs (id, title, short_desc, logo_url, external_url, slug)
+          `)
+          .eq('user_id', user.id)
+
+        if (error) {
+          throw error
+        }
+
+        const unifiedFavorites = []
+        favorites?.forEach(fav => {
+          if (fav.resource_id && fav.resources) {
+            const resource = Array.isArray(fav.resources) ? fav.resources[0] : fav.resources
+            unifiedFavorites.push({
+              id: resource.id,
+              type: 'resource',
+              title: resource.title,
+              shortDesc: resource.short_desc,
+              logoUrl: resource.logo_url,
+              externalUrl: resource.external_url,
+              slug: resource.slug
+            })
+          }
+          
+          if (fav.program_id && fav.programs) {
+            const program = Array.isArray(fav.programs) ? fav.programs[0] : fav.programs
+            unifiedFavorites.push({
+              id: program.id,
+              type: 'program',
+              title: program.title,
+              shortDesc: program.short_desc,
+              logoUrl: program.logo_url,
+              externalUrl: program.external_url,
+              slug: program.slug
+            })
+          }
+        })
+
+        return new Response(
+          JSON.stringify({ favorites: unifiedFavorites }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 200,
+          },
+        )
+      } else {
+        // Return just favorite IDs
+        const { data: favorites, error } = await supabaseClient
+          .from('favorites')
+          .select('resource_id, program_id')
+          .eq('user_id', user.id)
+
+        if (error) {
+          throw error
+        }
+
+        const favoriteIds = []
+        favorites?.forEach(fav => {
+          if (fav.resource_id) favoriteIds.push(fav.resource_id)
+          if (fav.program_id) favoriteIds.push(fav.program_id)
+        })
+
+        return new Response(
+          JSON.stringify({ favoriteIds }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 200,
+          },
+        )
       }
-
-      return new Response(
-        JSON.stringify({ favoriteIds: favorites.map(f => f.resource_id) }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 200,
-        },
-      )
     }
 
     throw new Error('Method not allowed')

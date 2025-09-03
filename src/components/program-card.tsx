@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, Users, ExternalLink, Clock, Award } from "lucide-react";
+import { Calendar, MapPin, Users, ExternalLink, Clock, Award, Bookmark } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface Program {
   id: string;
@@ -20,9 +21,11 @@ export interface Program {
 
 interface ProgramCardProps {
   program: Program;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
 }
 
-const ProgramCard = ({ program }: ProgramCardProps) => {
+const ProgramCard = ({ program, isFavorite = false, onToggleFavorite }: ProgramCardProps) => {
   const getTypeColor = (type: string) => {
     switch (type) {
       case "Competition":
@@ -54,11 +57,32 @@ const ProgramCard = ({ program }: ProgramCardProps) => {
               {program.name}
             </CardTitle>
           </div>
-          {program.logo && (
-            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-              <Award className="w-6 h-6 text-primary" />
-            </div>
-          )}
+          <div className="flex items-start gap-2">
+            {onToggleFavorite && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onToggleFavorite}
+                className="h-8 w-8 p-0 hover:bg-primary/10"
+                aria-pressed={isFavorite}
+                aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+              >
+                <Bookmark 
+                  className={cn(
+                    "h-4 w-4 transition-colors",
+                    isFavorite 
+                      ? "fill-primary text-primary" 
+                      : "text-muted-foreground hover:text-primary"
+                  )} 
+                />
+              </Button>
+            )}
+            {program.logo && (
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                <Award className="w-6 h-6 text-primary" />
+              </div>
+            )}
+          </div>
         </div>
         <CardDescription className="text-base leading-relaxed">
           {program.description}
