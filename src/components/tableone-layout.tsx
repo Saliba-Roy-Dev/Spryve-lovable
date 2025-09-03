@@ -145,32 +145,32 @@ const TableOneLayout = () => {
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <Target className="h-12 w-12 text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-3">Incubator Programs</h3>
-              <p className="text-muted-foreground">Early-stage support with mentorship, resources, and seed funding opportunities.</p>
+              <p className="text-muted-foreground text-justify">Early-stage support with mentorship, resources, and seed funding opportunities.</p>
             </div>
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <Rocket className="h-12 w-12 text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-3">Accelerators</h3>
-              <p className="text-muted-foreground">Intensive programs designed to rapidly scale your startup with expert guidance.</p>
+              <p className="text-muted-foreground text-justify">Intensive programs designed to rapidly scale your startup with expert guidance.</p>
             </div>
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <Award className="h-12 w-12 text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-3">Competitions</h3>
-              <p className="text-muted-foreground">Showcase your innovation and compete for prizes, funding, and recognition.</p>
+              <p className="text-muted-foreground text-justify">Showcase your innovation and compete for prizes, funding, and recognition.</p>
             </div>
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <Users2 className="h-12 w-12 text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-3">Mentorship</h3>
-              <p className="text-muted-foreground">Connect with experienced entrepreneurs and industry leaders for personalized guidance.</p>
+              <p className="text-muted-foreground text-justify">Connect with experienced entrepreneurs and industry leaders for personalized guidance.</p>
             </div>
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <Globe className="h-12 w-12 text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-3">Networking Events</h3>
-              <p className="text-muted-foreground">Access exclusive events to build valuable connections and partnerships.</p>
+              <p className="text-muted-foreground text-justify">Access exclusive events to build valuable connections and partnerships.</p>
             </div>
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <Lightbulb className="h-12 w-12 text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-3">Resources Hub</h3>
-              <p className="text-muted-foreground">Comprehensive library of tools, templates, and educational content.</p>
+              <p className="text-muted-foreground text-justify">Comprehensive library of tools, templates, and educational content.</p>
             </div>
           </div>
         </div>
