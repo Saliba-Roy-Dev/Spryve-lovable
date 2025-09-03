@@ -118,14 +118,19 @@ export const getUserFavorites = async (): Promise<string[]> => {
   }
 };
 
-// Get full favorite items with details - simplified for now
+// Get full favorite items with details
 export const getUserFavoritesWithDetails = async (): Promise<UnifiedFavorite[]> => {
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return [];
+  if (!session) {
+    console.log('No session found, returning empty favorites');
+    return [];
+  }
 
   try {
+    console.log('Fetching favorites for user:', session.user.id);
+    
     // Get resource favorites from database
-    const { data: resourceFavorites } = await supabase
+    const { data: resourceFavorites, error: resourceError } = await supabase
       .from('favorites')
       .select(`
         resource_id,
@@ -134,25 +139,34 @@ export const getUserFavoritesWithDetails = async (): Promise<UnifiedFavorite[]> 
       .eq('user_id', session.user.id)
       .not('resource_id', 'is', null);
 
+    if (resourceError) {
+      console.error('Error fetching resource favorites:', resourceError);
+      return [];
+    }
+
+    console.log('Raw resource favorites:', resourceFavorites);
+
     const unifiedFavorites: UnifiedFavorite[] = [];
     
     resourceFavorites?.forEach(fav => {
       if (fav.resource_id && fav.resources) {
         const resource = Array.isArray(fav.resources) ? fav.resources[0] : fav.resources;
-        unifiedFavorites.push({
-          id: resource.id,
-          type: 'resource',
-          title: resource.title,
-          shortDesc: resource.short_desc,
-          logoUrl: resource.logo_url,
-          externalUrl: resource.external_url,
-          slug: resource.slug
-        });
+        if (resource) {
+          console.log('Adding resource to unified favorites:', resource);
+          unifiedFavorites.push({
+            id: resource.id,
+            type: 'resource',
+            title: resource.title,
+            shortDesc: resource.short_desc,
+            logoUrl: resource.logo_url,
+            externalUrl: resource.external_url,
+            slug: resource.slug
+          });
+        }
       }
     });
 
-    // TODO: Add program favorites when programs table is available
-
+    console.log('Final unified favorites:', unifiedFavorites);
     return unifiedFavorites;
   } catch (error) {
     console.error('Error fetching favorite details:', error);
