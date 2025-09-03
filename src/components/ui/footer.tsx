@@ -10,7 +10,7 @@ const Footer = () => {
             <p className="text-muted-foreground mb-6 text-center">
               Connecting ambitious entrepreneurs with transformative opportunities.
             </p>
-            <div className="flex space-x-4">
+            <div className="flex space-x-4 mx-[22px]">
               <Button size="sm" className="bg-gradient-primary">
                 Get Started
               </Button>
@@ -25,7 +25,7 @@ const Footer = () => {
               Stay updated with the latest startup opportunities and resources.
             </p>
             <div className="flex flex-col space-y-2">
-              <Input type="email" placeholder="Enter your email" className="bg-background" />
+              <Input type="email" placeholder="Enter your email" className="bg-background mx-0" />
               <Button size="sm" className="bg-gradient-primary">
                 Subscribe
               </Button>
@@ -34,18 +34,18 @@ const Footer = () => {
           <div>
             <h4 className="text-lg font-semibold mb-4 text-center">Quick Links</h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li><a href="/startup-programs" className="hover:text-primary transition-colors">Programs</a></li>
-              <li><a href="/resources" className="hover:text-primary transition-colors">Resources</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">About Us</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">FAQ</a></li>
+              <li className="mx-[90px]"><a href="/startup-programs" className="hover:text-primary transition-colors">Programs</a></li>
+              <li className="mx-[90px]"><a href="/resources" className="hover:text-primary transition-colors">Resources</a></li>
+              <li className="mx-[90px]"><a href="#" className="hover:text-primary transition-colors">About Us</a></li>
+              <li className="mx-[110px]"><a href="#" className="hover:text-primary transition-colors">FAQ</a></li>
             </ul>
           </div>
-          <div>
-            <h4 className="text-lg font-semibold mb-4">Contact Info</h4>
+          <div className="rounded-none">
+            <h4 className="text-lg font-semibold mb-4 text-center">Contact Info</h4>
             <div className="space-y-3">
               <div className="flex items-center space-x-3 text-muted-foreground">
                 <Mail className="h-5 w-5 text-primary" />
-                <span>hello@ignitia.com</span>
+                <span className="mx-[4px] text-center">hello@ignitia.com</span>
               </div>
               <div className="flex items-center space-x-3 text-muted-foreground">
                 <Phone className="h-5 w-5 text-primary" />
@@ -53,7 +53,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center space-x-3 text-muted-foreground">
                 <MapPin className="h-5 w-5 text-primary" />
-                <span>San Francisco, CA</span>
+                <span className="text-center">San Francisco, CA</span>
               </div>
             </div>
           </div>
