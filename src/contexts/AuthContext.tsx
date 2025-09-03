@@ -202,8 +202,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       
       return { error: null };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Sign out error:', error);
+      
+      // If session is missing/expired on server, treat as successful logout
+      if (error?.message?.includes('Auth session missing') || 
+          error?.message?.includes('session_not_found') ||
+          error?.code === 'session_not_found') {
+        
+        // Clear local session state
+        setUser(null);
+        setSession(null);
+        setProfile(null);
+        setUserRole(null);
+        
+        toast({
+          title: "Signed out",
+          description: "You have been signed out successfully.",
+        });
+        
+        return { error: null };
+      }
+      
+      // For other errors, show error message
       toast({
         variant: "destructive",
         title: "Error",
