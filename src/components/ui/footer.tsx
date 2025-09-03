@@ -1,15 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mail, Phone, MapPin } from "lucide-react";
-
 const Footer = () => {
-  return (
-    <footer className="bg-card border-t border-border">
+  return <footer className="bg-card border-t border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
-            <h3 className="text-2xl font-bold mb-4">Ignitia</h3>
-            <p className="text-muted-foreground mb-6">
+            <h3 className="text-2xl font-bold mb-4 text-center">Ignitia</h3>
+            <p className="text-muted-foreground mb-6 text-center">
               Connecting ambitious entrepreneurs with transformative opportunities.
             </p>
             <div className="flex space-x-4">
@@ -22,23 +20,19 @@ const Footer = () => {
             </div>
           </div>
           <div>
-            <h4 className="text-lg font-semibold mb-4">Newsletter</h4>
-            <p className="text-muted-foreground mb-4">
+            <h4 className="text-lg font-semibold mb-4 text-center">Newsletter</h4>
+            <p className="text-muted-foreground mb-4 text-center">
               Stay updated with the latest startup opportunities and resources.
             </p>
             <div className="flex flex-col space-y-2">
-              <Input 
-                type="email" 
-                placeholder="Enter your email"
-                className="bg-background"
-              />
+              <Input type="email" placeholder="Enter your email" className="bg-background" />
               <Button size="sm" className="bg-gradient-primary">
                 Subscribe
               </Button>
             </div>
           </div>
           <div>
-            <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
+            <h4 className="text-lg font-semibold mb-4 text-center">Quick Links</h4>
             <ul className="space-y-2 text-muted-foreground">
               <li><a href="/startup-programs" className="hover:text-primary transition-colors">Programs</a></li>
               <li><a href="/resources" className="hover:text-primary transition-colors">Resources</a></li>
@@ -68,8 +62,6 @@ const Footer = () => {
           <p>&copy; 2024 Ignitia. All rights reserved.</p>
         </div>
       </div>
-    </footer>
-  );
+    </footer>;
 };
-
 export default Footer;
