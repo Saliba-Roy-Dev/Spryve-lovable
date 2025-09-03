@@ -116,27 +116,27 @@ const TableOneLayout = () => {
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">How We Help</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">How We Ignite</h2>
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <Award className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
                   <div>
-                    <h3 className="text-lg font-semibold mb-2">Curated Opportunities</h3>
+                    <h3 className="text-lg font-semibold mb-2">Tailored Opportunities</h3>
                     <p className="text-muted-foreground">Hand-picked programs that match your startup's stage and industry.</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
                   <Rocket className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
                   <div>
-                    <h3 className="text-lg font-semibold mb-2">Accelerated Growth</h3>
-                    <p className="text-muted-foreground">Fast-track your journey with proven methodologies and expert guidance.</p>
+                    <h3 className="text-lg font-semibold mb-2">Aggregated Growth</h3>
+                    <p className="text-muted-foreground">Streamline your journey with proven resources and strategic insights.</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
                   <Globe className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
                   <div>
-                    <h3 className="text-lg font-semibold mb-2">Global Network</h3>
-                    <p className="text-muted-foreground">Connect with a worldwide community of entrepreneurs and mentors.</p>
+                    <h3 className="text-lg font-semibold mb-2">Impactful Library</h3>
+                    <p className="text-muted-foreground">Knowledge hub driving innovation and entrepreneurial growth.</p>
                   </div>
                 </div>
               </div>
