@@ -427,7 +427,7 @@ const StartupPrograms = () => {
                           <Link to="/auth?tab=signup">Apply Now</Link>
                         </Button>
                         <Button variant="outline" className="flex-1" asChild>
-                          <Link to={`/startup-programs/${program.slug}`}>
+                          <Link to={`/programs/${program.slug}`}>
                             Learn More
                             <ExternalLink className="h-4 w-4 ml-2" />
                           </Link>

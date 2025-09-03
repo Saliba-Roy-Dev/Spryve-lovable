@@ -86,12 +86,12 @@ const AuthNav = () => {
             <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link to="/items" className="flex items-center gap-2">
-              <Database className="h-4 w-4" />
-              Items Dashboard
-            </Link>
-          </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/dashboard" className="flex items-center gap-2">
+                <Database className="h-4 w-4" />
+                Dashboard
+              </Link>
+            </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
             <LogOut className="h-4 w-4 mr-2" />

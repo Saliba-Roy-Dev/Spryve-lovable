@@ -40,7 +40,7 @@ const Navigation = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center">
               <div className="flex items-center space-x-8">
-                <Link to="/startup-programs" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link to="/programs" className="text-muted-foreground hover:text-primary transition-colors">
                   Startup Programs
                 </Link>
                 <div className="relative group">
@@ -84,7 +84,7 @@ const Navigation = () => {
             {user ? (
               <>
                 <Button variant="ghost" asChild>
-                  <Link to="/items">Dashboard</Link>
+                  <Link to="/dashboard">Dashboard</Link>
                 </Button>
                 <Button 
                   variant="outline" 
@@ -122,7 +122,7 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-4">
-              <Link to="/startup-programs" className="font-medium hover:text-primary transition-colors">
+              <Link to="/programs" className="font-medium hover:text-primary transition-colors">
                 Startup Programs
               </Link>
               <div className="text-muted-foreground">
@@ -155,7 +155,7 @@ const Navigation = () => {
                 {user ? (
                   <>
                     <Button variant="ghost" asChild>
-                      <Link to="/items">Dashboard</Link>
+                      <Link to="/dashboard">Dashboard</Link>
                     </Button>
                     <Button 
                       variant="outline" 

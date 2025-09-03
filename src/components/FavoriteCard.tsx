@@ -19,7 +19,7 @@ const FavoriteCard = ({ favorite, onToggleFavorite }: FavoriteCardProps) => {
   const handleProgramClick = () => {
     if (favorite.type === 'program' && favorite.slug) {
       // Navigate to program detail page
-      window.location.href = `/startup-programs/${favorite.slug}`;
+      window.location.href = `/programs/${favorite.slug}`;
     }
   };
 

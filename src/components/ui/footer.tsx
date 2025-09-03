@@ -34,7 +34,7 @@ const Footer = () => {
           <div>
             <h4 className="text-lg font-semibold mb-4 text-center">Quick Links</h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li className="mx-[90px]"><a href="/startup-programs" className="hover:text-primary transition-colors">Programs</a></li>
+              <li className="mx-[90px]"><a href="/programs" className="hover:text-primary transition-colors">Programs</a></li>
               <li className="mx-[90px]"><a href="/resources" className="hover:text-primary transition-colors">Resources</a></li>
               <li className="mx-[90px]"><a href="#" className="hover:text-primary transition-colors">About Us</a></li>
               <li className="mx-[110px]"><a href="#" className="hover:text-primary transition-colors">FAQ</a></li>

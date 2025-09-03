@@ -67,7 +67,7 @@ const programData = {
   }
 };
 
-const StartupProgramDetail = () => {
+const ProgramDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const program = slug ? programData[slug as keyof typeof programData] : null;
 
@@ -93,7 +93,7 @@ const StartupProgramDetail = () => {
             <h1 className="text-3xl font-bold mb-4">Program Not Found</h1>
             <p className="text-muted-foreground mb-8">The startup program you're looking for doesn't exist.</p>
             <Button asChild>
-              <Link to="/startup-programs">
+              <Link to="/programs">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Programs
               </Link>
@@ -115,7 +115,7 @@ const StartupProgramDetail = () => {
         {/* Back Button */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <Button variant="ghost" asChild className="mb-6">
-            <Link to="/startup-programs">
+            <Link to="/programs">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Programs
             </Link>
@@ -239,4 +239,4 @@ const StartupProgramDetail = () => {
   );
 };
 
-export default StartupProgramDetail;
+export default ProgramDetail;

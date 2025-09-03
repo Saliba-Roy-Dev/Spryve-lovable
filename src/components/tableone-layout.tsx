@@ -72,10 +72,10 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
             <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
-              <Link to="/startup-programs">
-                Explore Programs
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
+                <Link to="/programs">
+                  Explore Programs
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
             </Button>
             <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => {
             document.getElementById('what-we-offer')?.scrollIntoView({
@@ -281,7 +281,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
                     <Link to="/resources">Browse Resources</Link>
                   </Button>
                   <Button variant="outline" asChild>
-                    <Link to="/startup-programs">Explore Programs</Link>
+                    <Link to="/programs">Explore Programs</Link>
                   </Button>
                 </div>
               </div>
@@ -303,7 +303,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
                 <Link to="/auth">Sign Up Free</Link>
               </Button>
               <Button variant="outline" asChild className="h-12 px-8 text-lg">
-                <Link to="/startup-programs">Explore Programs</Link>
+                <Link to="/programs">Explore Programs</Link>
               </Button>
             </div>
           </div>

@@ -7,12 +7,13 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
-import StartupPrograms from "./pages/StartupPrograms";
-import StartupProgramDetail from "./pages/StartupProgramDetail";
+import Programs from "./pages/Programs";
+import ProgramDetail from "./pages/ProgramDetail";
 import Resources from "./pages/Resources";
 import Subscription from "./pages/Subscription";
 import Auth from "./pages/Auth";
 import Items from "./pages/Items";
+import Dashboard from "./pages/Dashboard";
 import Signup from "./pages/Signup";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -74,12 +75,20 @@ const App = () => (
               <AuthNav />
               <Routes>
                 <Route path="/" element={<Index />} />
-                <Route path="/startup-programs" element={<StartupPrograms />} />
-                <Route path="/startup-programs/:slug" element={<StartupProgramDetail />} />
+                <Route path="/programs" element={<Programs />} />
+                <Route path="/programs/:slug" element={<ProgramDetail />} />
                 <Route path="/resources" element={<Resources />} />
                 <Route path="/subscription" element={<Subscription />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/signup" element={<Signup />} />
+                <Route 
+                  path="/dashboard" 
+                  element={
+                    <ProtectedRoute>
+                      <Dashboard />
+                    </ProtectedRoute>
+                  } 
+                />
                 <Route 
                   path="/items" 
                   element={
