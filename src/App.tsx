@@ -7,6 +7,7 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import StartupPrograms from "./pages/StartupPrograms";
+import StartupProgramDetail from "./pages/StartupProgramDetail";
 import Resources from "./pages/Resources";
 import Subscription from "./pages/Subscription";
 import Auth from "./pages/Auth";
@@ -29,6 +30,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/startup-programs" element={<StartupPrograms />} />
+              <Route path="/startup-programs/:slug" element={<StartupProgramDetail />} />
               <Route path="/resources" element={<Resources />} />
               <Route path="/subscription" element={<Subscription />} />
               <Route path="/auth" element={<Auth />} />
