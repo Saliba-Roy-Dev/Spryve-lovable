@@ -29,16 +29,11 @@ const TableOneLayout = () => {
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="h-14 px-8 text-lg" 
-              onClick={() => {
-                document.getElementById('what-we-offer')?.scrollIntoView({ 
-                  behavior: 'smooth' 
-                });
-              }}
-            >
+            <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => {
+            document.getElementById('what-we-offer')?.scrollIntoView({
+              behavior: 'smooth'
+            });
+          }}>
               Learn More
             </Button>
           </div>
@@ -54,9 +49,7 @@ const TableOneLayout = () => {
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                Empowering Innovation Through Connection
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">Empowering Innovation Throu</h2>
               <p className="text-lg text-muted-foreground leading-relaxed text-justify">
                 Ignitia bridges the gap between ambitious entrepreneurs and transformative opportunities. 
                 We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
@@ -68,8 +61,8 @@ const TableOneLayout = () => {
                   <Heart className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold mb-2">Passion</h3>
-                  <p className="text-muted-foreground">Fueling entrepreneurial dreams with unwavering dedication.</p>
+                  <h3 className="text-xl font-semibold mb-2">Connectivity</h3>
+                  <p className="text-muted-foreground">Linking ideas with tailored services that matter</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
@@ -77,8 +70,8 @@ const TableOneLayout = () => {
                   <Lightbulb className="h-6 w-6 text-secondary" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold mb-2">Innovation</h3>
-                  <p className="text-muted-foreground">Embracing cutting-edge ideas that shape the future.</p>
+                  <h3 className="text-xl font-semibold mb-2">Up-Skilling</h3>
+                  <p className="text-muted-foreground">Sharpening entrepreneuial talent for lasting growth</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
@@ -86,7 +79,7 @@ const TableOneLayout = () => {
                   <Shield className="h-6 w-6 text-accent" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold mb-2">Trust</h3>
+                  <h3 className="text-xl font-semibold mb-2">Empowering</h3>
                   <p className="text-muted-foreground">Building lasting relationships based on transparency and integrity.</p>
                 </div>
               </div>
