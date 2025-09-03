@@ -5,7 +5,8 @@ import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Clock, ExternalLink } from "lucide-react";
+import { MapPin, Calendar, Clock, ExternalLink, Filter } from "lucide-react";
+import { MultiSelect } from "@/components/multi-select";
 const StartupPrograms = () => {
   useEffect(() => {
     document.title = "Startup Programs - Ignitia";
@@ -19,6 +20,8 @@ const StartupPrograms = () => {
   };
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryFilter = searchParams.get('category') || 'all';
+  const industryFilter = searchParams.get('industry')?.split(',').filter(Boolean) || [];
+  const locationFilter = searchParams.get('location')?.split(',').filter(Boolean) || [];
 
   const programs = [{
     id: "1",
@@ -81,7 +84,7 @@ const StartupPrograms = () => {
     longDesc: "500 Startups is a global venture capital seed fund and startup accelerator founded in 2010 by Dave McClure and Christine Tsai. The company focuses on helping early-stage companies with funding, mentoring, and networking opportunities. Our program includes intensive workshops, mentorship sessions, and demo days to help startups scale globally.",
     logoUrl: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=100&h=100&fit=crop&crop=center",
     location: "San Francisco",
-    industry: "Technology",
+    industry: "FinTech",
     subIndustry: "Multiple",
     deadline: new Date("2024-11-15"),
     externalUrl: "https://500.co/apply"
@@ -94,18 +97,66 @@ const StartupPrograms = () => {
     longDesc: "Rocket Internet is a Berlin-based startup incubator and venture capital firm. We focus on building and scaling internet companies globally, with particular emphasis on e-commerce and digital marketplaces. Our incubation program provides funding, operational support, and access to our network of entrepreneurs and investors.",
     logoUrl: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=100&h=100&fit=crop&crop=center",
     location: "Berlin",
-    industry: "Technology",
-    subIndustry: "E-commerce",
+    industry: "E-commerce",
+    subIndustry: "Marketplace",
     deadline: new Date("2024-12-31"),
     externalUrl: "https://rocket-internet.com/apply"
+  }, {
+    id: "7",
+    slug: "antler-global",
+    title: "Antler",
+    category: "Accelerator",
+    shortDesc: "Early-stage VC and startup generator across 6 continents",
+    longDesc: "Antler is a global early-stage VC that enables the world's most exceptional people to build technology companies from scratch. We are present on 6 continents and have enabled thousands of entrepreneurs to start and scale companies worldwide. Our program combines co-founder matching, initial funding, and ongoing support.",
+    logoUrl: "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=100&h=100&fit=crop&crop=center",
+    location: "London",
+    industry: "FinTech",
+    subIndustry: "Digital Banking",
+    deadline: new Date("2024-10-30"),
+    externalUrl: "https://antler.co/apply"
+  }, {
+    id: "8",
+    slug: "dubai-future-accelerators",
+    title: "Dubai Future Accelerators",
+    category: "Accelerator",
+    shortDesc: "Government-backed accelerator for futuristic solutions",
+    longDesc: "Dubai Future Accelerators connects companies with government entities to develop solutions to city challenges. The program provides access to live government environments to test and refine solutions, along with funding and mentorship from industry leaders.",
+    logoUrl: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=100&h=100&fit=crop&crop=center",
+    location: "Dubai",
+    industry: "HealthTech",
+    subIndustry: "Digital Health",
+    deadline: new Date("2024-12-20"),
+    externalUrl: "https://dubaifuture.ae/apply"
   }];
 
+  // Extract unique options for filters
+  const industryOptions = useMemo(() => {
+    const industries = Array.from(new Set(programs.map(p => p.industry))).sort();
+    return industries.map(industry => ({ label: industry, value: industry.toLowerCase() }));
+  }, []);
+
+  const locationOptions = useMemo(() => {
+    const locations = Array.from(new Set(programs.map(p => p.location))).sort();
+    return locations.map(location => ({ label: location, value: location.toLowerCase() }));
+  }, []);
+
   const filteredPrograms = useMemo(() => {
-    if (categoryFilter === 'all') return programs;
-    return programs.filter(program => 
-      program.category.toLowerCase() === categoryFilter.toLowerCase()
-    );
-  }, [categoryFilter]);
+    return programs.filter(program => {
+      // Category filter
+      const matchesCategory = categoryFilter === 'all' || 
+        program.category.toLowerCase() === categoryFilter.toLowerCase();
+      
+      // Industry filter (OR within selected industries)
+      const matchesIndustry = industryFilter.length === 0 || 
+        industryFilter.includes(program.industry.toLowerCase());
+      
+      // Location filter (OR within selected locations)  
+      const matchesLocation = locationFilter.length === 0 || 
+        locationFilter.includes(program.location.toLowerCase());
+
+      return matchesCategory && matchesIndustry && matchesLocation;
+    });
+  }, [categoryFilter, industryFilter, locationFilter]);
 
   const handleFilterChange = (category: string) => {
     const newParams = new URLSearchParams(searchParams);
@@ -116,6 +167,32 @@ const StartupPrograms = () => {
     }
     setSearchParams(newParams);
   };
+
+  const handleIndustryChange = (industries: string[]) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (industries.length === 0) {
+      newParams.delete('industry');
+    } else {
+      newParams.set('industry', industries.join(','));
+    }
+    setSearchParams(newParams);
+  };
+
+  const handleLocationChange = (locations: string[]) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (locations.length === 0) {
+      newParams.delete('location');
+    } else {
+      newParams.set('location', locations.join(','));
+    }
+    setSearchParams(newParams);
+  };
+
+  const clearAllFilters = () => {
+    setSearchParams({});
+  };
+
+  const hasActiveFilters = categoryFilter !== 'all' || industryFilter.length > 0 || locationFilter.length > 0;
 
   const filterButtons = [
     { label: 'All Programs', value: 'all' },
@@ -137,24 +214,71 @@ const StartupPrograms = () => {
               Discover competitions, incubators, and accelerators that match your startup's vision
             </p>
             
-            {/* Filter Buttons */}
-            <div className="flex flex-wrap justify-center gap-4 mb-12">
-              {filterButtons.map(({ label, value }) => {
-                const isActive = categoryFilter === value;
-                return (
-                  <Button
-                    key={value}
-                    variant={isActive ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => handleFilterChange(value)}
-                    aria-pressed={isActive}
-                    aria-label={`Filter: ${label}`}
-                    className={isActive ? "bg-primary text-primary-foreground" : ""}
-                  >
-                    {label}
-                  </Button>
-                );
-              })}
+            {/* Filter Controls */}
+            <div className="space-y-6 mb-12">
+              {/* Category Pills */}
+              <div className="flex flex-wrap justify-center gap-4">
+                {filterButtons.map(({ label, value }) => {
+                  const isActive = categoryFilter === value;
+                  return (
+                    <Button
+                      key={value}
+                      variant={isActive ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => handleFilterChange(value)}
+                      aria-pressed={isActive}
+                      aria-label={`Filter: ${label}`}
+                      className={isActive ? "bg-primary text-primary-foreground" : ""}
+                    >
+                      {label}
+                    </Button>
+                  );
+                })}
+              </div>
+
+              {/* Multi-select Filters */}
+              <div className="max-w-4xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Industry</label>
+                    <MultiSelect
+                      options={industryOptions}
+                      selected={industryFilter}
+                      onSelectionChange={handleIndustryChange}
+                      placeholder="Select industries..."
+                      ariaLabel="Filter by industry"
+                      emptyText="No industries found."
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Location</label>
+                    <MultiSelect
+                      options={locationOptions}
+                      selected={locationFilter}
+                      onSelectionChange={handleLocationChange}
+                      placeholder="Select locations..."
+                      ariaLabel="Filter by location"
+                      emptyText="No locations found."
+                    />
+                  </div>
+                </div>
+
+                {/* Clear All Filters */}
+                {hasActiveFilters && (
+                  <div className="flex justify-center mt-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={clearAllFilters}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <Filter className="h-4 w-4 mr-2" />
+                      Clear All Filters
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </section>
@@ -169,10 +293,11 @@ const StartupPrograms = () => {
                 </p>
                 <Button 
                   variant="outline" 
-                  onClick={() => handleFilterChange('all')}
-                  aria-label="Clear filter and show all programs"
+                  onClick={clearAllFilters}
+                  aria-label="Clear all filters and show all programs"
                 >
-                  Clear Filter
+                  <Filter className="h-4 w-4 mr-2" />
+                  Clear All Filters
                 </Button>
               </div>
             ) : (
