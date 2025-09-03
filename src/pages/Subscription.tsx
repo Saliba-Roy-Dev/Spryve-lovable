@@ -3,6 +3,7 @@ import { Check, Star } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import Navigation from "@/components/ui/navigation";
 
 const Subscription = () => {
   useEffect(() => {
@@ -54,6 +55,7 @@ const Subscription = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Navigation />
       {/* Header */}
       <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
