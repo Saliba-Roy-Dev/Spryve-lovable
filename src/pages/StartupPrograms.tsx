@@ -6,71 +6,62 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Zap, Rocket, MapPin, Calendar, Users } from "lucide-react";
-
 const StartupPrograms = () => {
   useEffect(() => {
     document.title = "Startup Programs - Ignitia";
   }, []);
-
-  const programs = [
-    {
-      id: 1,
-      title: "TechStars Accelerator",
-      type: "Accelerator",
-      description: "13-week mentorship-driven accelerator program",
-      location: "Multiple Cities",
-      duration: "3 months",
-      participants: "10-12 startups",
-      icon: Rocket,
-      tags: ["Tech", "Funding", "Mentorship"]
-    },
-    {
-      id: 2,
-      title: "Startup World Cup",
-      type: "Competition",
-      description: "Global startup competition with $1M grand prize",
-      location: "San Francisco",
-      duration: "1 day",
-      participants: "100+ startups",
-      icon: Trophy,
-      tags: ["Competition", "Prize", "Global"]
-    },
-    {
-      id: 3,
-      title: "Y Combinator",
-      type: "Accelerator",
-      description: "The world's most successful startup accelerator",
-      location: "Silicon Valley",
-      duration: "3 months",
-      participants: "200+ startups",
-      icon: Zap,
-      tags: ["Tech", "Series A", "Network"]
-    },
-    {
-      id: 4,
-      title: "MIT Innovation Challenge",
-      type: "Competition",
-      description: "University-led innovation competition",
-      location: "Boston",
-      duration: "6 months",
-      participants: "50+ teams",
-      icon: Trophy,
-      tags: ["University", "Innovation", "Research"]
-    }
-  ];
-
-  return (
-    <div className="min-h-screen bg-background">
+  const programs = [{
+    id: 1,
+    title: "TechStars Accelerator",
+    type: "Accelerator",
+    description: "13-week mentorship-driven accelerator program",
+    location: "Multiple Cities",
+    duration: "3 months",
+    participants: "10-12 startups",
+    icon: Rocket,
+    tags: ["Tech", "Funding", "Mentorship"]
+  }, {
+    id: 2,
+    title: "Startup World Cup",
+    type: "Competition",
+    description: "Global startup competition with $1M grand prize",
+    location: "San Francisco",
+    duration: "1 day",
+    participants: "100+ startups",
+    icon: Trophy,
+    tags: ["Competition", "Prize", "Global"]
+  }, {
+    id: 3,
+    title: "Y Combinator",
+    type: "Accelerator",
+    description: "The world's most successful startup accelerator",
+    location: "Silicon Valley",
+    duration: "3 months",
+    participants: "200+ startups",
+    icon: Zap,
+    tags: ["Tech", "Series A", "Network"]
+  }, {
+    id: 4,
+    title: "MIT Innovation Challenge",
+    type: "Competition",
+    description: "University-led innovation competition",
+    location: "Boston",
+    duration: "6 months",
+    participants: "50+ teams",
+    icon: Trophy,
+    tags: ["University", "Innovation", "Research"]
+  }];
+  return <div className="min-h-screen bg-background">
       <Navigation />
       
       <main className="pt-20">
         {/* Header */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 text-center">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent">
+            <h1 className="text-4xl mb-6 bg-gradient-primary bg-clip-text text-transparent font-bold md:text-6xl text-center my-0 py-[2px]">
               Startup Programs
             </h1>
-            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto my-0 py-0">
               Discover competitions, incubators, and accelerators that match your startup's vision
             </p>
             
@@ -88,10 +79,9 @@ const StartupPrograms = () => {
         <section className="px-4 sm:px-6 lg:px-8 pb-20">
           <div className="max-w-6xl mx-auto">
             <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
-              {programs.map((program) => {
-                const IconComponent = program.icon;
-                return (
-                  <Card key={program.id} className="bg-card/50 border-border/50 hover:shadow-lg transition-all duration-300 hover:border-primary/30">
+              {programs.map(program => {
+              const IconComponent = program.icon;
+              return <Card key={program.id} className="bg-card/50 border-border/50 hover:shadow-lg transition-all duration-300 hover:border-primary/30">
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div className="flex items-center space-x-3">
@@ -127,11 +117,9 @@ const StartupPrograms = () => {
                       </div>
                       
                       <div className="flex flex-wrap gap-2">
-                        {program.tags.map((tag, index) => (
-                          <Badge key={index} variant="secondary" className="text-xs">
+                        {program.tags.map((tag, index) => <Badge key={index} variant="secondary" className="text-xs">
                             {tag}
-                          </Badge>
-                        ))}
+                          </Badge>)}
                       </div>
                       
                       <div className="flex gap-2 pt-4">
@@ -143,16 +131,13 @@ const StartupPrograms = () => {
                         </Button>
                       </div>
                     </CardContent>
-                  </Card>
-                );
-              })}
+                  </Card>;
+            })}
             </div>
           </div>
         </section>
       </main>
       <Footer />
-    </div>
-  );
+    </div>;
 };
-
 export default StartupPrograms;
