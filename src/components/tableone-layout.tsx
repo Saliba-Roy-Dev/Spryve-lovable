@@ -25,7 +25,7 @@ const TableOneLayout = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
             <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
               <Link to="/startup-programs">
-                Explore Resources
+                Explore Programs
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
