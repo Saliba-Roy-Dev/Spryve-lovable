@@ -19,11 +19,13 @@ interface AuthContextType {
   session: Session | null;
   profile: Profile | null;
   userRole: 'admin' | 'user' | null;
-  loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signUp: (email: string, password: string, fullName?: string) => Promise<{ error: any }>;
-  signOut: () => Promise<void>;
+  signOut: () => Promise<{ error: Error | null }>;
   isAdmin: boolean;
+  loading: boolean;
+  isFirstTimeUser: boolean;
+  clearFirstTimeUserFlag: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -42,7 +44,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [profile, setProfile] = useState<Profile | null>(null);
   const [userRole, setUserRole] = useState<'admin' | 'user' | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isFirstTimeUser, setIsFirstTimeUser] = useState(false);
   const { toast } = useToast();
+
+  const checkIfFirstTimeUser = async (userId: string) => {
+    try {
+      const { data } = await supabase
+        .from('signup_info')
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle();
+      
+      // If no signup_info exists, this is a first-time user
+      if (!data) {
+        setIsFirstTimeUser(true);
+      }
+    } catch (error) {
+      console.error('Error checking first-time user status:', error);
+    }
+  };
 
   const fetchProfile = async (userId: string) => {
     try {
@@ -69,32 +89,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        
-        if (session?.user) {
-          setTimeout(() => {
-            fetchProfile(session.user.id);
-          }, 0);
-        } else {
-          setProfile(null);
-          setUserRole(null);
-        }
-        setLoading(false);
-      }
-    );
-
-    // Check for existing session
+    // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
         fetchProfile(session.user.id);
+      } else {
+        setLoading(false);
       }
-      setLoading(false);
+    });
+
+    // Listen for auth changes
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('Auth state changed:', event, session);
+      setSession(session);
+      setUser(session?.user ?? null);
+      
+      if (session?.user) {
+        // Check if this is a new sign-up
+        if (event === 'SIGNED_IN') {
+          checkIfFirstTimeUser(session.user.id);
+        }
+        fetchProfile(session.user.id);
+      } else {
+        setProfile(null);
+        setUserRole(null);
+        setIsFirstTimeUser(false);
+        setLoading(false);
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -162,6 +187,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const clearFirstTimeUserFlag = () => {
+    setIsFirstTimeUser(false);
+  };
+
   const signOut = async () => {
     try {
       const { error } = await supabase.auth.signOut();
@@ -171,6 +200,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         title: "Signed out",
         description: "You have been signed out successfully.",
       });
+      
+      return { error: null };
     } catch (error) {
       console.error('Sign out error:', error);
       toast({
@@ -178,6 +209,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         title: "Error",
         description: "Failed to sign out. Please try again.",
       });
+      return { error: error as Error };
     }
   };
 
@@ -186,11 +218,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     session,
     profile,
     userRole,
-    loading,
     signIn,
     signUp,
     signOut,
     isAdmin: userRole === 'admin',
+    loading,
+    isFirstTimeUser,
+    clearFirstTimeUserFlag,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
