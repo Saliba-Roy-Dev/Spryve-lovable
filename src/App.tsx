@@ -12,6 +12,7 @@ import Resources from "./pages/Resources";
 import Subscription from "./pages/Subscription";
 import Auth from "./pages/Auth";
 import Items from "./pages/Items";
+import Signup from "./pages/Signup";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthNav from "./components/AuthNav";
@@ -34,6 +35,7 @@ const App = () => (
               <Route path="/resources" element={<Resources />} />
               <Route path="/subscription" element={<Subscription />} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/signup" element={<Signup />} />
               <Route 
                 path="/items" 
                 element={

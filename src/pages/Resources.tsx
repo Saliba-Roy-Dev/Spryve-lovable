@@ -1,114 +1,183 @@
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Bot, Mic, FileText, Lightbulb } from "lucide-react";
+import ResourceCard, { Resource } from "@/components/resource-card";
+import { supabase } from "@/integrations/supabase/client";
+import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/favorites";
+import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { cn } from "@/lib/utils";
 
 const Resources = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+
+  const currentType = searchParams.get('type') || 'all';
+
+  const tabs = [
+    { label: 'All Resources', value: 'all' },
+    { label: 'Business Tools', value: 'business-tools' },
+    { label: 'AI Tools', value: 'ai-tools' },
+    { label: 'Podcasts', value: 'podcasts' },
+  ];
+
+  // Load favorites on mount
+  useEffect(() => {
+    const loadFavorites = async () => {
+      if (user) {
+        try {
+          const userFavorites = await getUserFavorites();
+          setFavoriteIds(userFavorites);
+        } catch (error) {
+          console.error('Failed to load favorites:', error);
+        }
+      } else {
+        setFavoriteIds(getLocalFavorites());
+      }
+    };
+
+    loadFavorites();
+  }, [user]);
+
+  // Load resources when type changes
+  useEffect(() => {
+    const loadResources = async () => {
+      setLoading(true);
+      try {
+        let query = supabase
+          .from('resources')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (currentType && currentType !== 'all') {
+          query = query.eq('kind', currentType);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+
+        setResources(data || []);
+      } catch (error) {
+        console.error('Failed to load resources:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load resources. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadResources();
+  }, [currentType]);
+
+  // Set page meta
   useEffect(() => {
     document.title = "Resources - Ignitia";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', 'Explore AI tools, podcasts, guides and more resources to help your startup succeed.');
+      metaDescription.setAttribute('content', 'Explore business tools, AI tools, podcasts and more resources to help your startup succeed.');
     }
   }, []);
 
-  const resources = [
-    {
-      title: "AI Tools",
-      description: "Discover cutting-edge AI tools to automate and enhance your startup operations.",
-      icon: Bot,
-      link: "#ai-tools",
-      color: "primary"
-    },
-    {
-      title: "Podcasts",
-      description: "Listen to inspiring stories and expert advice from successful entrepreneurs.",
-      icon: Mic,
-      link: "#podcasts", 
-      color: "secondary"
-    },
-    {
-      title: "Guides & Tutorials",
-      description: "Step-by-step guides to help you navigate the startup journey.",
-      icon: FileText,
-      link: "#guides",
-      color: "accent"
-    },
-    {
-      title: "Best Practices",
-      description: "Learn from industry experts and avoid common pitfalls.",
-      icon: Lightbulb,
-      link: "#best-practices",
-      color: "primary"
+  const handleTabChange = (type: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (type === 'all') {
+      newParams.delete('type');
+    } else {
+      newParams.set('type', type);
     }
-  ];
+    setSearchParams(newParams);
+  };
+
+  const handleToggleFavorite = async (resource: Resource) => {
+    await toggleFavorite(resource.id, resource.title, favoriteIds, setFavoriteIds);
+  };
+
+  const clearAllFilters = () => {
+    const newParams = new URLSearchParams();
+    setSearchParams(newParams);
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+      <section className="pt-32 pb-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-5xl md:text-6xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent">
             Resources Hub
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
-            Everything you need to build, grow, and scale your startup. From AI tools to expert insights.
+            Everything you need to build, grow, and scale your startup. From business tools to expert insights.
           </p>
         </div>
       </section>
 
-      {/* Resources Grid */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      {/* Filter Tabs */}
+      <section className="pb-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
-            {resources.map((resource, index) => (
-              <div key={index} className="group p-8 rounded-2xl bg-card/50 border border-border/50 hover:shadow-lg transition-all duration-300 hover:scale-105">
-                <div className={`w-16 h-16 mb-6 rounded-full bg-${resource.color}/10 flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                  <resource.icon className={`h-8 w-8 text-${resource.color}`} />
-                </div>
-                <h3 className="text-2xl font-semibold mb-4">{resource.title}</h3>
-                <p className="text-muted-foreground mb-6 leading-relaxed">
-                  {resource.description}
-                </p>
-                <Button 
-                  variant="outline" 
-                  className="group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-                  onClick={() => window.location.href = resource.link}
-                >
-                  Explore
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </div>
+          <div className="flex flex-wrap justify-center gap-2 mb-8" role="tablist" aria-label="Resource categories">
+            {tabs.map((tab) => (
+              <Button
+                key={tab.value}
+                variant={currentType === tab.value ? "default" : "outline"}
+                onClick={() => handleTabChange(tab.value)}
+                className={cn(
+                  "px-6 py-2 rounded-lg transition-all duration-200",
+                  currentType === tab.value
+                    ? "bg-gradient-primary shadow-glow"
+                    : "hover:bg-accent hover:text-accent-foreground"
+                )}
+                role="tab"
+                aria-selected={currentType === tab.value}
+                aria-pressed={currentType === tab.value}
+                aria-label={`Filter by ${tab.label}`}
+              >
+                {tab.label}
+              </Button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Resources */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-16">
-            Featured This Week
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="p-6 rounded-xl bg-card border border-border">
-              <h4 className="font-semibold mb-2">AI Startup Toolkit</h4>
-              <p className="text-sm text-muted-foreground">Complete guide to using AI in your startup</p>
+      {/* Resources Grid */}
+      <section className="pb-20 px-4 sm:px-6 lg:px-8" aria-live="polite">
+        <div className="max-w-6xl mx-auto">
+          {loading ? (
+            <div className="flex justify-center items-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
             </div>
-            <div className="p-6 rounded-xl bg-card border border-border">
-              <h4 className="font-semibold mb-2">Founder Stories Podcast</h4>
-              <p className="text-sm text-muted-foreground">Weekly interviews with successful entrepreneurs</p>
+          ) : resources.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {resources.map((resource) => (
+                <ResourceCard
+                  key={resource.id}
+                  resource={resource}
+                  isFavorite={favoriteIds.includes(resource.id)}
+                  onToggleFavorite={() => handleToggleFavorite(resource)}
+                />
+              ))}
             </div>
-            <div className="p-6 rounded-xl bg-card border border-border">
-              <h4 className="font-semibold mb-2">Pitch Deck Template</h4>
-              <p className="text-sm text-muted-foreground">Professional templates that get funded</p>
+          ) : (
+            <div className="text-center py-12">
+              <h3 className="text-xl font-semibold mb-4">No resources found</h3>
+              <p className="text-muted-foreground mb-6">
+                No resources match your current filter.
+              </p>
+              <Button onClick={clearAllFilters} variant="outline">
+                Clear all filters
+              </Button>
             </div>
-          </div>
+          )}
         </div>
       </section>
       <Footer />

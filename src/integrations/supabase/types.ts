@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      favorites: {
+        Row: {
+          created_at: string
+          id: string
+          resource_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          resource_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          resource_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       items: {
         Row: {
           created_at: string
@@ -62,6 +91,84 @@ export type Database = {
           full_name?: string | null
           id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      resources: {
+        Row: {
+          created_at: string
+          external_url: string
+          id: string
+          kind: string
+          logo_url: string | null
+          short_desc: string
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          external_url: string
+          id?: string
+          kind: string
+          logo_url?: string | null
+          short_desc: string
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          external_url?: string
+          id?: string
+          kind?: string
+          logo_url?: string | null
+          short_desc?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      signup_info: {
+        Row: {
+          age: number
+          brief: string
+          country: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          industry: string | null
+          phone: string | null
+          startup_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          age: number
+          brief: string
+          country: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          industry?: string | null
+          phone?: string | null
+          startup_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          age?: number
+          brief?: string
+          country?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          industry?: string | null
+          phone?: string | null
+          startup_name?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }

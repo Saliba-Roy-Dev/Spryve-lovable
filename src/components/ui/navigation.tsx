@@ -74,13 +74,13 @@ const Navigation = () => {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
                         <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/resources#ai-tools" className="w-full">AI Tools</Link>
+                          <Link to="/resources?type=business-tools" className="w-full">Business Tools</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/resources#podcasts" className="w-full">Podcasts</Link>
+                          <Link to="/resources?type=ai-tools" className="w-full">AI Tools</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/resources#guides" className="w-full">Guides</Link>
+                          <Link to="/resources?type=podcasts" className="w-full">Podcasts</Link>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -159,14 +159,14 @@ const Navigation = () => {
               <div className="text-muted-foreground">
                 <Link to="/resources" className="font-medium hover:text-primary transition-colors">Resources</Link>
                 <div className="ml-4 mt-2 space-y-2">
-                  <Link to="/resources#ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <Link to="/resources?type=business-tools" className="block text-muted-foreground hover:text-primary transition-colors">
+                    Business Tools
+                  </Link>
+                  <Link to="/resources?type=ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
                     AI Tools
                   </Link>
-                  <Link to="/resources#podcasts" className="block text-muted-foreground hover:text-primary transition-colors">
+                  <Link to="/resources?type=podcasts" className="block text-muted-foreground hover:text-primary transition-colors">
                     Podcasts
-                  </Link>
-                  <Link to="/resources#guides" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Guides
                   </Link>
                 </div>
               </div>
