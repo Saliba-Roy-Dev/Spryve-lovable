@@ -118,11 +118,11 @@ const TableOneLayout = () => {
             </div>
             <div>
               <h2 className="text-3xl md:text-4xl font-bold mb-6">Our Mission</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed mb-6">
+              <p className="text-lg text-muted-foreground leading-relaxed mb-6 text-justify">
                 To democratize access to entrepreneurial opportunities and create a world where every innovative 
                 idea has the chance to make a meaningful impact.
               </p>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-muted-foreground leading-relaxed text-justify">
                 We envision a future where geographical boundaries don't limit potential, where diversity drives 
                 innovation, and where the next breakthrough solution can come from anywhere, supported by the 
                 right ecosystem of resources and relationships.
