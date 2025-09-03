@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap } from "lucide-react";
+import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic } from "lucide-react";
 const TableOneLayout = () => {
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
@@ -157,45 +157,40 @@ const TableOneLayout = () => {
         </div>
       </section>
 
-      {/* What We Offer Section */}
+      {/* Resources Hub Section */}
       <section id="what-we-offer" className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">What We Offer</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">Igniting Every Stage of Your Entrepreneurial Journey Through Our Resources Hub</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Comprehensive support for every stage of your entrepreneurial journey
             </p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Target className="h-12 w-12 text-primary mb-4" />
-              <h3 className="text-xl font-semibold mb-3">Incubator Programs</h3>
-              <p className="text-muted-foreground text-justify">Early-stage support with mentorship, resources, and seed funding opportunities.</p>
+              <Trophy className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
+              <h3 className="text-xl font-semibold mb-3">Entrepreneurship Competitions</h3>
+              <p className="text-muted-foreground text-justify">Bootcamp programs transforming raw ideas into startup readiness</p>
             </div>
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Rocket className="h-12 w-12 text-primary mb-4" />
+              <Sprout className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
+              <h3 className="text-xl font-semibold mb-3">Startup Incubators</h3>
+              <p className="text-muted-foreground text-justify">Nurturing early stage startups with mentorship and small pre-seed grants</p>
+            </div>
+            <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
+              <Rocket className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
               <h3 className="text-xl font-semibold mb-3">Accelerators</h3>
-              <p className="text-muted-foreground text-justify">Intensive programs designed to rapidly scale your startup with expert guidance.</p>
+              <p className="text-muted-foreground text-justify">Fueling founders with equity investment and strategic mentorship</p>
             </div>
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Award className="h-12 w-12 text-primary mb-4" />
-              <h3 className="text-xl font-semibold mb-3">Competitions</h3>
-              <p className="text-muted-foreground text-justify">Showcase your innovation and compete for prizes, funding, and recognition.</p>
+              <Brain className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
+              <h3 className="text-xl font-semibold mb-3">Business Resources</h3>
+              <p className="text-muted-foreground text-justify">Smart and AI-Driven tools designed to accelerate startup building</p>
             </div>
             <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Users2 className="h-12 w-12 text-primary mb-4" />
-              <h3 className="text-xl font-semibold mb-3">Mentorship</h3>
-              <p className="text-muted-foreground text-justify">Connect with experienced entrepreneurs and industry leaders for personalized guidance.</p>
-            </div>
-            <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Globe className="h-12 w-12 text-primary mb-4" />
-              <h3 className="text-xl font-semibold mb-3">Networking Events</h3>
-              <p className="text-muted-foreground text-justify">Access exclusive events to build valuable connections and partnerships.</p>
-            </div>
-            <div className="p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Lightbulb className="h-12 w-12 text-primary mb-4" />
-              <h3 className="text-xl font-semibold mb-3">Resources Hub</h3>
-              <p className="text-muted-foreground text-justify">Comprehensive library of tools, templates, and educational content.</p>
+              <Mic className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
+              <h3 className="text-xl font-semibold mb-3">Trailblazer Podcasts</h3>
+              <p className="text-muted-foreground text-justify">Conversations with visionary disruptors sparking entrepreneurial impact</p>
             </div>
           </div>
         </div>
