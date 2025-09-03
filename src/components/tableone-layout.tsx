@@ -14,19 +14,28 @@ interface TableOneLayoutProps {
 const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
   const [favorites, setFavorites] = useState<UnifiedFavorite[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
   const { user } = useAuth();
 
   // Load user favorites
   useEffect(() => {
     const loadFavorites = async () => {
       if (user) {
+        setLoading(true);
         try {
           const userFavorites = await getUserFavoritesWithDetails();
           setFavorites(userFavorites);
           setFavoriteIds(userFavorites.map(f => f.id));
         } catch (error) {
           console.error('Failed to load favorites:', error);
+        } finally {
+          setLoading(false);
         }
+      } else {
+        // Clear favorites when user signs out
+        setFavorites([]);
+        setFavoriteIds([]);
+        setLoading(false);
       }
     };
 
@@ -235,8 +244,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
         </div>
       </section>
 
-      {/* Saved Items Section */}
-      {signupInfo && (
+      {/* Saved Items Section - Show for authenticated users */}
+      {user && (
         <section className="py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-16">
@@ -246,7 +255,12 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
               </p>
             </div>
             
-            {favorites.length > 0 ? (
+            {loading ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-muted-foreground">Loading your saved items...</p>
+              </div>
+            ) : favorites.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {favorites.map((favorite) => (
                   <FavoriteCard
@@ -258,7 +272,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
               </div>
             ) : (
               <div className="text-center py-12">
-                
                 <h3 className="text-xl font-semibold mb-4">No saved items yet</h3>
                 <p className="text-muted-foreground mb-6 max-w-md mx-auto">
                   Start saving resources and programs you're interested in to see them here.
@@ -273,6 +286,26 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
                 </div>
               </div>
             )}
+          </div>
+        </section>
+      )}
+
+      {/* Call to Action for Non-Authenticated Users */}
+      {!user && (
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Save Your Favorites?</h2>
+            <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+              Sign up to save programs and resources you're interested in and access them from your dashboard.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild className="bg-gradient-primary hover:shadow-glow h-12 px-8 text-lg">
+                <Link to="/auth">Sign Up Free</Link>
+              </Button>
+              <Button variant="outline" asChild className="h-12 px-8 text-lg">
+                <Link to="/startup-programs">Explore Programs</Link>
+              </Button>
+            </div>
           </div>
         </section>
       )}
