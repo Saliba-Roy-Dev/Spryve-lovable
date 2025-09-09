@@ -3,91 +3,35 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText } from "lucide-react";
+import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText, AlertCircle, RefreshCw } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { useAuth } from "@/contexts/AuthContext";
-import { useSignupInfo } from "@/hooks/useSignupInfo";
-import { getUserFavoritesWithDetails } from "@/lib/unified-favorites";
-import { toggleFavorite } from "@/lib/unified-favorites";
-import type { UnifiedFavorite } from "@/lib/unified-favorites";
+import { useSignupInfoSWR } from "@/hooks/useSignupInfoSWR";
+import { useFavorites } from "@/hooks/useFavorites";
 import ProfileEditModal from "@/components/ProfileEditModal";
+import PersonalizationCard from "@/components/PersonalizationCard";
 import { toast } from "@/hooks/use-toast";
 
 const Dashboard = () => {
   const { user } = useAuth();
-  const { signupInfo, loading: profileLoading, refetch: refetchProfile } = useSignupInfo();
-  const [favorites, setFavorites] = useState<UnifiedFavorite[]>([]);
-  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
-  const [favoritesLoading, setFavoritesLoading] = useState(true);
+  const { signupInfo, isLoading: profileLoading, updateSignupInfo } = useSignupInfoSWR();
+  const { favorites, isLoading: favoritesLoading, error: favoritesError, toggleFavorite, refetch: refetchFavorites } = useFavorites();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   useEffect(() => {
     document.title = "Dashboard - Ignitia";
   }, []);
 
-  // Load favorites
-  useEffect(() => {
-    const loadFavorites = async () => {
-      if (!user?.id) {
-        setFavoritesLoading(false);
-        return;
-      }
-
-      try {
-        setFavoritesLoading(true);
-        const favoritesData = await getUserFavoritesWithDetails();
-        setFavorites(favoritesData);
-        setFavoriteIds(favoritesData.map(f => f.id));
-      } catch (error) {
-        console.error('Failed to load favorites:', error);
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to load your saved items.",
-        });
-      } finally {
-        setFavoritesLoading(false);
-      }
-    };
-
-    loadFavorites();
-  }, [user?.id]);
-
-  const handleToggleFavorite = async (favorite: UnifiedFavorite) => {
-    try {
-      // Optimistically update UI
-      const newFavorites = favorites.filter(f => f.id !== favorite.id);
-      const newFavoriteIds = favoriteIds.filter(id => id !== favorite.id);
-      setFavorites(newFavorites);
-      setFavoriteIds(newFavoriteIds);
-
-      // Toggle favorite in backend
-      await toggleFavorite(favorite.id, favorite.type, favorite.title, favoriteIds, setFavoriteIds);
-      
-      toast({
-        title: "Removed from favorites",
-        description: `${favorite.title} has been removed from your saved items.`,
-      });
-    } catch (error) {
-      console.error('Error toggling favorite:', error);
-      // Revert optimistic update on error
-      setFavorites([...favorites]);
-      setFavoriteIds([...favoriteIds]);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to update favorite status.",
-      });
-    }
+  const handleToggleFavorite = async (favorite: any) => {
+    await toggleFavorite(favorite, true); // true = removing
   };
 
-  const handleProfileUpdate = () => {
-    refetchProfile();
-    toast({
-      title: "Profile updated",
-      description: "Your profile has been updated successfully.",
-    });
+  const handleProfileUpdate = (updatedData?: any) => {
+    // The hook handles optimistic updates automatically
+    if (updatedData) {
+      // Additional actions if needed
+    }
   };
 
   if (!user) {
@@ -127,7 +71,7 @@ const Dashboard = () => {
           {/* Dashboard Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Profile & Questionnaire */}
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 space-y-6">
               <Card className="bg-card/50 border-border/50">
                 <CardHeader>
                   <div className="flex items-center justify-between">
@@ -237,6 +181,12 @@ const Dashboard = () => {
                   )}
                 </CardContent>
               </Card>
+
+              {/* Personalization Card */}
+              <PersonalizationCard 
+                industry={signupInfo?.industry} 
+                country={signupInfo?.country} 
+              />
             </div>
 
             {/* Saved Items */}
@@ -254,6 +204,25 @@ const Dashboard = () => {
                       {[...Array(4)].map((_, i) => (
                         <div key={i} className="h-48 bg-muted animate-pulse rounded-lg" />
                       ))}
+                    </div>
+                  ) : favoritesError ? (
+                    <div className="text-center py-12">
+                      <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+                      <h3 className="font-semibold text-lg mb-2">Failed to load saved items</h3>
+                      <p className="text-muted-foreground mb-6">
+                        {favoritesError.message === 'Request timed out' ? 
+                          'The request timed out. Please check your connection.' :
+                          'There was an error loading your saved items.'
+                        }
+                      </p>
+                      <Button 
+                        onClick={refetchFavorites}
+                        variant="outline"
+                        className="gap-2"
+                      >
+                        <RefreshCw className="h-4 w-4" />
+                        Retry
+                      </Button>
                     </div>
                   ) : favorites.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
