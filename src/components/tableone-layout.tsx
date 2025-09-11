@@ -179,28 +179,38 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
           </div>
           <div className="flex flex-wrap justify-center gap-6">
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Trophy className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
-              <h3 className="text-xl font-semibold mb-3">Entrepreneurship Competitions</h3>
+              <div className="flex items-center gap-3 mb-4">
+                <Trophy className="h-8 w-8 text-primary" aria-hidden="true" />
+                <h3 className="text-xl font-semibold">Entrepreneurship Competitions</h3>
+              </div>
               <p className="text-muted-foreground text-justify">Bootcamp programs transforming raw ideas into startup readiness</p>
             </div>
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Sprout className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
-              <h3 className="text-xl font-semibold mb-3">Startup Incubators</h3>
+              <div className="flex items-center gap-3 mb-4">
+                <Sprout className="h-8 w-8 text-primary" aria-hidden="true" />
+                <h3 className="text-xl font-semibold">Startup Incubators</h3>
+              </div>
               <p className="text-muted-foreground text-justify">Nurturing early stage startups with mentorship and small pre-seed grants</p>
             </div>
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Rocket className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
-              <h3 className="text-xl font-semibold mb-3">Accelerators</h3>
+              <div className="flex items-center gap-3 mb-4">
+                <Rocket className="h-8 w-8 text-primary" aria-hidden="true" />
+                <h3 className="text-xl font-semibold">Accelerators</h3>
+              </div>
               <p className="text-muted-foreground text-justify">Fueling founders with equity investment and strategic mentorship</p>
             </div>
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Brain className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
-              <h3 className="text-xl font-semibold mb-3">Business Resources</h3>
+              <div className="flex items-center gap-3 mb-4">
+                <Brain className="h-8 w-8 text-primary" aria-hidden="true" />
+                <h3 className="text-xl font-semibold">Business Resources</h3>
+              </div>
               <p className="text-muted-foreground text-justify">Smart and AI-Driven tools designed to accelerate startup building</p>
             </div>
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
-              <Mic className="h-8 w-8 text-primary mb-4" aria-hidden="true" />
-              <h3 className="text-xl font-semibold mb-3">Trailblazer Podcasts</h3>
+              <div className="flex items-center gap-3 mb-4">
+                <Mic className="h-8 w-8 text-primary" aria-hidden="true" />
+                <h3 className="text-xl font-semibold">Trailblazer Podcasts</h3>
+              </div>
               <p className="text-muted-foreground text-justify">Conversations with visionary disruptors sparking entrepreneurial impact</p>
             </div>
           </div>
