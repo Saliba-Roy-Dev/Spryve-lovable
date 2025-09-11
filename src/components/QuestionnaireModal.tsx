@@ -45,7 +45,7 @@ const QuestionnaireModal: React.FC<QuestionnaireModalProps> = ({ open, onClose, 
   });
 
   const countries = [
-    'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 
+    'Lebanon', 'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 
     'Japan', 'Singapore', 'United Arab Emirates', 'Netherlands', 'Sweden', 'Other'
   ];
 
