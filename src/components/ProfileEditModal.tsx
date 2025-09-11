@@ -14,13 +14,13 @@ import { Loader2 } from "lucide-react";
 
 const profileSchema = z.object({
   full_name: z.string().min(1, "Full name is required"),
-  age: z.number().min(14, "Must be at least 14 years old").max(120, "Must be under 120 years old"),
+  age: z.number().min(14, "Age must be at least 14").max(120, "Age must be less than 120"),
   country: z.string().min(1, "Country is required"),
-  email: z.string().email("Invalid email format"),
-  phone: z.string().min(1, "Phone number is required"),
-  industry: z.string().min(1, "Industry is required"),
+  email: z.string().email("Invalid email address"),
+  phone: z.string().optional(),
+  industry: z.string().optional(),
   startup_name: z.string().optional(),
-  brief: z.string().min(1, "Brief description is required").max(50, "Brief must be 50 characters or less"),
+  brief: z.string().max(50, "Brief must be 50 characters or less"),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -28,7 +28,7 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 interface ProfileEditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (data?: any) => void;
+  onSuccess: () => void;
   currentData?: any;
 }
 
@@ -70,29 +70,41 @@ const ProfileEditModal = ({ isOpen, onClose, onSuccess, currentData }: ProfileEd
   const briefLength = briefValue?.length || 0;
 
   const onSubmit = async (data: ProfileFormData) => {
+    if (!user?.id) return;
+
+    setIsSubmitting(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      const profileData = {
+        user_id: user.id,
+        full_name: data.full_name,
+        age: data.age,
+        country: data.country,
+        email: data.email,
+        phone: data.phone || null,
+        industry: data.industry || null,
+        startup_name: data.startup_name || null,
+        brief: data.brief,
+      };
 
-      const { data: savedData, error } = await supabase
-        .from('signup_info')
-        .upsert({
-          user_id: user.id,
-          email: user.email || data.email,
-          full_name: data.full_name,
-          age: data.age,
-          country: data.country,
-          phone: data.phone || '',
-          industry: data.industry || '',
-          startup_name: data.startup_name || '',
-          brief: data.brief,
-        })
-        .select()
-        .single();
+      if (currentData?.id) {
+        // Update existing record
+        const { error } = await supabase
+          .from('signup_info')
+          .update(profileData)
+          .eq('id', currentData.id)
+          .eq('user_id', user.id);
 
-      if (error) throw error;
+        if (error) throw error;
+      } else {
+        // Insert new record
+        const { error } = await supabase
+          .from('signup_info')
+          .insert(profileData);
 
-      onSuccess(savedData);
+        if (error) throw error;
+      }
+
+      onSuccess();
       onClose();
     } catch (error) {
       console.error('Error saving profile:', error);
@@ -101,6 +113,8 @@ const ProfileEditModal = ({ isOpen, onClose, onSuccess, currentData }: ProfileEd
         title: "Error",
         description: "Failed to save profile. Please try again.",
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -192,7 +206,7 @@ const ProfileEditModal = ({ isOpen, onClose, onSuccess, currentData }: ProfileEd
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone *</FormLabel>
+                  <FormLabel>Phone</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="Enter your phone number" />
                   </FormControl>
@@ -206,7 +220,7 @@ const ProfileEditModal = ({ isOpen, onClose, onSuccess, currentData }: ProfileEd
               name="industry"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Industry Preference *</FormLabel>
+                  <FormLabel>Industry Preference</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="e.g., Technology, Healthcare, Finance" />
                   </FormControl>
@@ -222,7 +236,7 @@ const ProfileEditModal = ({ isOpen, onClose, onSuccess, currentData }: ProfileEd
                 <FormItem>
                   <FormLabel>Startup Name</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="Enter your startup name (optional)" />
+                    <Input {...field} placeholder="Enter your startup name (if applicable)" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
