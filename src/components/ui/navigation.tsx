@@ -72,9 +72,9 @@ const Navigation = () => {
                 <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors">
                   About Us
                 </Link>
-                <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">
                   Contact Us
-                </a>
+                </Link>
               </div>
           </div>
 
@@ -145,9 +145,9 @@ const Navigation = () => {
               <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors">
                 About Us
               </Link>
-              <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
+              <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">
                 Contact Us
-              </a>
+              </Link>
               <div className="flex flex-col space-y-2 pt-4">
                 <div className="flex justify-center pb-2">
                   <ThemeToggle />
