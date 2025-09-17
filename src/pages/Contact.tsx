@@ -5,17 +5,25 @@ import { Link } from "react-router-dom";
 const Contact = () => {
   return (
     <div className="min-h-screen bg-gradient-subtle pt-16">
-      <main className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <div className="text-center space-y-8">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {/* Hero Section */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
+            <Mail className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">Contact Ignitia</span>
+          </div>
+          
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent">
             Contact Us
           </h1>
           
-          <p className="text-lg text-muted-foreground">
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Have questions or need support? We'd love to hear from you.
           </p>
+        </div>
 
-          <div className="space-y-6 pt-8">
+        {/* Contact Information */}
+        <div className="space-y-6 max-w-2xl mx-auto">
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
               <Mail className="h-5 w-5 text-primary" />
               <a 
@@ -35,13 +43,12 @@ const Contact = () => {
                 +1 (555) 123-4567
               </a>
             </div>
-          </div>
+        </div>
 
-          <div className="pt-8">
-            <Button variant="outline" asChild>
-              <Link to="/">Back to Home</Link>
-            </Button>
-          </div>
+        <div className="text-center pt-8">
+          <Button variant="outline" asChild>
+            <Link to="/">Back to Home</Link>
+          </Button>
         </div>
       </main>
     </div>
