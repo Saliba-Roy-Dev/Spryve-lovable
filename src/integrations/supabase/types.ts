@@ -18,22 +18,19 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          program_id: string | null
-          resource_id: string | null
+          resource_id: string
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
-          program_id?: string | null
-          resource_id?: string | null
+          resource_id: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          program_id?: string | null
-          resource_id?: string | null
+          resource_id?: string
           user_id?: string
         }
         Relationships: [
@@ -142,9 +139,9 @@ export type Database = {
           email: string
           full_name: string
           id: string
-          industry: string
-          phone: string
-          startup_name: string
+          industry: string | null
+          phone: string | null
+          startup_name: string | null
           user_id: string | null
         }
         Insert: {
@@ -155,9 +152,9 @@ export type Database = {
           email: string
           full_name: string
           id?: string
-          industry: string
-          phone: string
-          startup_name: string
+          industry?: string | null
+          phone?: string | null
+          startup_name?: string | null
           user_id?: string | null
         }
         Update: {
@@ -168,9 +165,9 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
-          industry?: string
-          phone?: string
-          startup_name?: string
+          industry?: string | null
+          phone?: string | null
+          startup_name?: string | null
           user_id?: string | null
         }
         Relationships: []
@@ -201,10 +198,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_favorite_type: {
-        Args: { fav: Database["public"]["Tables"]["favorites"]["Row"] }
-        Returns: string
-      }
       get_user_role: {
         Args: { user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
