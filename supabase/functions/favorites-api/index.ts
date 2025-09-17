@@ -114,12 +114,10 @@ serve(async (req) => {
             id,
             resource_id,
             program_id,
-            created_at,
             resources (id, title, short_desc, logo_url, external_url, slug),
-            programs (id, name, description, type, country, industry, deadline, duration, funding, website, participants, logo)
+            programs (id, title, short_desc, logo_url, external_url, slug)
           `)
           .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
 
         if (error) {
           throw error
@@ -131,16 +129,12 @@ serve(async (req) => {
             const resource = Array.isArray(fav.resources) ? fav.resources[0] : fav.resources
             unifiedFavorites.push({
               id: resource.id,
-              type: 'AI tool',
-              name: resource.title,
+              type: 'resource',
               title: resource.title,
               shortDesc: resource.short_desc,
               logoUrl: resource.logo_url,
               externalUrl: resource.external_url,
-              slug: resource.slug,
-              isFavorite: true,
-              favoriteId: fav.id,
-              createdAt: fav.created_at
+              slug: resource.slug
             })
           }
           
@@ -148,40 +142,25 @@ serve(async (req) => {
             const program = Array.isArray(fav.programs) ? fav.programs[0] : fav.programs
             unifiedFavorites.push({
               id: program.id,
-              type: 'Program',
-              name: program.name,
-              title: program.name,
-              shortDesc: program.description,
-              logoUrl: program.logo,
-              externalUrl: program.website,
-              slug: `/programs/${program.id}`,
-              isFavorite: true,
-              favoriteId: fav.id,
-              createdAt: fav.created_at,
-              // Additional program-specific fields
-              programType: program.type,
-              country: program.country,
-              industry: program.industry,
-              deadline: program.deadline,
-              duration: program.duration,
-              funding: program.funding,
-              participants: program.participants
+              type: 'program',
+              title: program.title,
+              shortDesc: program.short_desc,
+              logoUrl: program.logo_url,
+              externalUrl: program.external_url,
+              slug: program.slug
             })
           }
         })
 
         return new Response(
-          JSON.stringify({ 
-            favorites: unifiedFavorites,
-            total: unifiedFavorites.length
-          }),
+          JSON.stringify({ favorites: unifiedFavorites }),
           {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             status: 200,
           },
         )
       } else {
-        // Return favorite IDs grouped by type for easy lookup
+        // Return just favorite IDs
         const { data: favorites, error } = await supabaseClient
           .from('favorites')
           .select('resource_id, program_id')
@@ -192,27 +171,13 @@ serve(async (req) => {
         }
 
         const favoriteIds = []
-        const resourceIds = []
-        const programIds = []
-        
         favorites?.forEach(fav => {
-          if (fav.resource_id) {
-            favoriteIds.push(fav.resource_id)
-            resourceIds.push(fav.resource_id)
-          }
-          if (fav.program_id) {
-            favoriteIds.push(fav.program_id)
-            programIds.push(fav.program_id)
-          }
+          if (fav.resource_id) favoriteIds.push(fav.resource_id)
+          if (fav.program_id) favoriteIds.push(fav.program_id)
         })
 
         return new Response(
-          JSON.stringify({ 
-            favoriteIds, 
-            resourceIds,
-            programIds,
-            total: favoriteIds.length
-          }),
+          JSON.stringify({ favoriteIds }),
           {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             status: 200,
