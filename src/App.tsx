@@ -15,6 +15,7 @@ import Auth from "./pages/Auth";
 import Items from "./pages/Items";
 import Dashboard from "./pages/Dashboard";
 import Signup from "./pages/Signup";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthNav from "./components/AuthNav";
@@ -79,6 +80,7 @@ const App = () => (
                 <Route path="/programs/:slug" element={<ProgramDetail />} />
                 <Route path="/resources" element={<Resources />} />
                 <Route path="/subscription" element={<Subscription />} />
+                <Route path="/about" element={<About />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route 
