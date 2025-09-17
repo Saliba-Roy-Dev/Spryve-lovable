@@ -1,10 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users, Rocket } from "lucide-react";
+import Navigation from "@/components/ui/navigation";
+import Footer from "@/components/ui/footer";
 
 const About = () => {
   return (
-    <div className="min-h-screen bg-gradient-subtle pt-16">
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="bg-gradient-subtle pt-16">
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Hero Section */}
         <div className="text-center mb-16">
@@ -88,6 +92,8 @@ const About = () => {
           </div>
         </div>
       </main>
+      </div>
+      <Footer />
     </div>
   );
 };

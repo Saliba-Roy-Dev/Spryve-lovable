@@ -1,11 +1,15 @@
-import { Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { Mail, Phone } from "lucide-react";
+import Navigation from "@/components/ui/navigation";
+import Footer from "@/components/ui/footer";
 
 const Contact = () => {
   return (
-    <div className="min-h-screen bg-gradient-subtle pt-16">
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="bg-gradient-subtle pt-16">
+        <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Hero Section */}
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
@@ -51,6 +55,8 @@ const Contact = () => {
           </Button>
         </div>
       </main>
+      </div>
+      <Footer />
     </div>
   );
 };
