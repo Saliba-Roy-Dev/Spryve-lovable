@@ -3,10 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users, Rocket } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
-
 const About = () => {
-  return (
-    <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
       <Navigation />
       <div className="bg-gradient-subtle pt-16">
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -35,7 +33,7 @@ const About = () => {
                 <Target className="h-5 w-5 text-primary" />
                 <h2 className="text-2xl font-semibold">Why Ignitia Exists</h2>
               </div>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-muted-foreground leading-relaxed text-justify">
                 Too many brilliant startups struggle to find the right incubators and accelerators. The gap between innovative founders and growth opportunities shouldn't exist. We're here to bridge that divide, making connections that fuel the next generation of breakthrough companies.
               </p>
             </div>
@@ -62,7 +60,7 @@ const About = () => {
                 <Users className="h-5 w-5 text-primary" />
                 <h2 className="text-2xl font-semibold">How We Connect</h2>
               </div>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-muted-foreground leading-relaxed text-justify">
                 Ignitia creates a seamless platform where startups discover and connect with incubators and accelerators worldwide. Our smart matching system considers industry, stage, location, and goals to ensure perfect partnerships that drive real growth.
               </p>
             </div>
@@ -94,8 +92,6 @@ const About = () => {
       </main>
       </div>
       <Footer />
-    </div>
-  );
+    </div>;
 };
-
 export default About;
