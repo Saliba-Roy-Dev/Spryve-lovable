@@ -4,6 +4,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/ui/navigation";
+import Footer from "@/components/ui/footer";
+import { ComingSoonGate } from "@/components/coming-soon-gate";
 
 const Subscription = () => {
   useEffect(() => {
@@ -54,8 +56,9 @@ const Subscription = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
+    <ComingSoonGate section="subscription">
+      <div className="min-h-screen bg-background">
+        <Navigation />
       {/* Header */}
       <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
@@ -136,7 +139,9 @@ const Subscription = () => {
           </p>
         </div>
       </div>
-    </div>
+      <Footer />
+      </div>
+    </ComingSoonGate>
   );
 };
 

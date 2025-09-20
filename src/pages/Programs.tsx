@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
+import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -223,10 +224,12 @@ const StartupPrograms = () => {
     { label: 'Incubators', value: 'incubator' },
     { label: 'Accelerators', value: 'accelerator' }
   ];
-  return <div className="min-h-screen bg-background">
-      <Navigation />
-      
-      <main className="pt-20">
+  return (
+    <ComingSoonGate section="programs">
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        
+        <main className="pt-20">
         {/* Header */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 text-center">
           <div className="max-w-4xl mx-auto">
@@ -444,6 +447,8 @@ const StartupPrograms = () => {
         </section>
       </main>
       <Footer />
-    </div>;
+      </div>
+    </ComingSoonGate>
+  );
 };
 export default StartupPrograms;

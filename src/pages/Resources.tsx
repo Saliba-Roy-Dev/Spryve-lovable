@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
+import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
 import ResourceCard, { Resource } from "@/components/resource-card";
 import { supabase } from "@/integrations/supabase/client";
@@ -106,82 +107,84 @@ const Resources = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
-      
-      {/* Hero Section */}
-      <section className="pt-32 pb-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent">
-            Resources Hub
-          </h1>
-          
-          <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
-            Everything you need to build, grow, and scale your startup. From business tools to expert insights.
-          </p>
-        </div>
-      </section>
-
-      {/* Filter Tabs */}
-      <section className="pb-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-wrap justify-center gap-2 mb-8" role="tablist" aria-label="Resource categories">
-            {tabs.map((tab) => (
-              <Button
-                key={tab.value}
-                variant={currentType === tab.value ? "default" : "outline"}
-                onClick={() => handleTabChange(tab.value)}
-                className={cn(
-                  "px-6 py-2 rounded-lg transition-all duration-200",
-                  currentType === tab.value
-                    ? "bg-gradient-primary shadow-glow"
-                    : "hover:bg-accent hover:text-accent-foreground"
-                )}
-                role="tab"
-                aria-selected={currentType === tab.value}
-                aria-pressed={currentType === tab.value}
-                aria-label={`Filter by ${tab.label}`}
-              >
-                {tab.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Resources Grid */}
-      <section className="pb-20 px-4 sm:px-6 lg:px-8" aria-live="polite">
-        <div className="max-w-6xl mx-auto">
-          {loading ? (
-            <div className="flex justify-center items-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+    <ComingSoonGate section="resources">
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <div className="bg-gradient-subtle pt-16">
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            {/* Hero Section */}
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
+                <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span className="text-sm font-medium text-foreground">Startup Resources</span>
+              </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6">
+                Essential Tools & Resources
+                <span className="block text-primary">For Your Startup</span>
+              </h1>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Discover curated tools, guides, and resources to help you build, grow, and scale your startup effectively.
+              </p>
             </div>
-          ) : resources.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {resources.map((resource) => (
-                <ResourceCard
-                  key={resource.id}
-                  resource={resource}
-                  isFavorite={favoriteIds.includes(resource.id)}
-                  onToggleFavorite={() => handleToggleFavorite(resource)}
-                />
+
+            {/* Filter Tabs */}
+            <div className="flex flex-wrap justify-center gap-2 mb-12">
+              {tabs.map((tab) => (
+                <Button
+                  key={tab.value}
+                  variant={currentType === tab.value ? "default" : "outline"}
+                  onClick={() => handleTabChange(tab.value)}
+                  className={cn(
+                    "transition-all duration-300",
+                    currentType === tab.value
+                      ? "bg-primary text-primary-foreground shadow-lg"
+                      : "hover:bg-accent/50"
+                  )}
+                >
+                  {tab.label}
+                </Button>
               ))}
             </div>
-          ) : (
-            <div className="text-center py-12">
-              <h3 className="text-xl font-semibold mb-4">No resources found</h3>
-              <p className="text-muted-foreground mb-6">
-                No resources match your current filter.
-              </p>
-              <Button onClick={clearAllFilters} variant="outline">
-                Clear all filters
-              </Button>
-            </div>
-          )}
+
+            {/* Resources Grid */}
+            {loading ? (
+              <div className="flex justify-center items-center py-20">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+              </div>
+            ) : resources.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {resources.map((resource) => (
+                  <ResourceCard
+                    key={resource.id}
+                    resource={resource}
+                    isFavorite={favoriteIds.includes(resource.id)}
+                    onToggleFavorite={() => handleToggleFavorite(resource)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-20">
+                <div className="mb-6">
+                  <svg className="w-16 h-16 text-muted-foreground mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">No resources found</h3>
+                  <p className="text-muted-foreground mb-6">
+                    We couldn't find any resources matching your current filter.
+                  </p>
+                  <Button onClick={clearAllFilters} variant="outline">
+                    Show all resources
+                  </Button>
+                </div>
+              </div>
+            )}
+          </main>
         </div>
-      </section>
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </ComingSoonGate>
   );
 };
 

@@ -18,19 +18,22 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          resource_id: string
+          program_id: string | null
+          resource_id: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
-          resource_id: string
+          program_id?: string | null
+          resource_id?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          resource_id?: string
+          program_id?: string | null
+          resource_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -139,9 +142,9 @@ export type Database = {
           email: string
           full_name: string
           id: string
-          industry: string | null
-          phone: string | null
-          startup_name: string | null
+          industry: string
+          phone: string
+          startup_name: string
           user_id: string | null
         }
         Insert: {
@@ -152,9 +155,9 @@ export type Database = {
           email: string
           full_name: string
           id?: string
-          industry?: string | null
-          phone?: string | null
-          startup_name?: string | null
+          industry: string
+          phone: string
+          startup_name: string
           user_id?: string | null
         }
         Update: {
@@ -165,9 +168,9 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
-          industry?: string | null
-          phone?: string | null
-          startup_name?: string | null
+          industry?: string
+          phone?: string
+          startup_name?: string
           user_id?: string | null
         }
         Relationships: []
@@ -193,11 +196,36 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          source: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          source: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          source?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      get_favorite_type: {
+        Args: { fav: Database["public"]["Tables"]["favorites"]["Row"] }
+        Returns: string
+      }
       get_user_role: {
         Args: { user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
