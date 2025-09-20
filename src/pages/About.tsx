@@ -19,7 +19,7 @@ const About = () => {
             Connecting Dreams with Opportunity
           </h1>
           
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-justify">
             We believe every startup deserves the right guidance, funding, and network to turn bold ideas into world-changing companies.
           </p>
         </div>
@@ -72,7 +72,7 @@ const About = () => {
               <Rocket className="h-5 w-5 text-primary" />
               <h2 className="text-2xl font-semibold">Our Vision</h2>
             </div>
-            <p className="text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8">
+            <p className="text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8 text-justify">
               We envision a world where every startup, regardless of location or background, has access to the resources and mentorship needed to succeed. Join us in building a more connected, innovative future where the best ideas thrive.
             </p>
             
