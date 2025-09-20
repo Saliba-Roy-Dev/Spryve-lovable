@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Mail, Phone } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
+import { ContactForm } from "@/components/ContactForm";
 
 const Contact = () => {
   return (
@@ -26,8 +27,13 @@ const Contact = () => {
           </p>
         </div>
 
-        {/* Contact Information */}
-        <div className="space-y-6 max-w-2xl mx-auto">
+        {/* Contact Form */}
+        <ContactForm />
+
+        {/* Alternative Contact Information */}
+        <div className="mt-16 text-center">
+          <h2 className="text-xl font-semibold mb-6">Alternative Contact Methods</h2>
+          <div className="space-y-4 max-w-xl mx-auto">
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
               <Mail className="h-5 w-5 text-primary" />
               <a 
@@ -47,6 +53,7 @@ const Contact = () => {
                 +1 (555) 123-4567
               </a>
             </div>
+          </div>
         </div>
 
         <div className="text-center pt-8">
