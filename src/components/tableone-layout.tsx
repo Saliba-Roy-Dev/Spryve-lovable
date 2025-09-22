@@ -4,14 +4,15 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
-
-const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
-  const { user } = useAuth();
-
+const TableOneLayout: React.FC<TableOneLayoutProps> = ({
+  signupInfo
+}) => {
+  const {
+    user
+  } = useAuth();
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
@@ -29,9 +30,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
             Journey Starts Here
           </h1>
           
-          <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
-            Connect with the perfect opportunities, programs, and resources to accelerate your entrepreneurial success.
-          </p>
+          <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">One-Stop Hub For Your Start-up Growth </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
             <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
@@ -109,12 +108,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
             </p>
           </div>
           <div className="aspect-video w-full rounded-lg shadow-lg overflow-hidden bg-muted/20">
-            <video 
-              controls 
-              className="w-full h-full object-cover"
-              poster="/placeholder.svg"
-              aria-label="Company introduction video"
-            >
+            <video controls className="w-full h-full object-cover" poster="/placeholder.svg" aria-label="Company introduction video">
               <source src="/videos/intro.mp4" type="video/mp4" />
               Your browser does not support the video tag.
             </video>
@@ -219,8 +213,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
 
 
       {/* Call to Action for Non-Authenticated Users */}
-      {!user && (
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
+      {!user && <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Save Your Favorites?</h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
@@ -235,8 +228,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
               </Button>
             </div>
           </div>
-        </section>
-      )}
+        </section>}
 
     </div>;
 };
