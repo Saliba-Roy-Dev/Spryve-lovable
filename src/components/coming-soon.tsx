@@ -165,15 +165,17 @@ const ComingSoon = ({ title, subtitle, launchIso, section }: ComingSoonProps) =>
               </div>
             </form>
 
-            <div className="text-center text-sm text-muted-foreground">
-              Have access?{' '}
-              <a 
-                href="?preview=1" 
-                className="text-primary hover:text-primary/80 underline transition-smooth"
-              >
-                Preview mode
-              </a>
-            </div>
+            {section !== 'subscription' && (
+              <div className="text-center text-sm text-muted-foreground">
+                Have access?{' '}
+                <a 
+                  href="?preview=1" 
+                  className="text-primary hover:text-primary/80 underline transition-smooth"
+                >
+                  Preview mode
+                </a>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
