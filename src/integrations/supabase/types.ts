@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string
+          actor: string
+          created_at: string
+          id: string
+          metadata: Json | null
+          subject_id: string
+          subject_type: string
+        }
+        Insert: {
+          action: string
+          actor: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          subject_id: string
+          subject_type: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          subject_id?: string
+          subject_type?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string
@@ -73,6 +103,62 @@ export type Database = {
         }
         Relationships: []
       }
+      org_members: {
+        Row: {
+          created_at: string
+          id: string
+          org_id: string
+          role: Database["public"]["Enums"]["app_org_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          org_id: string
+          role?: Database["public"]["Enums"]["app_org_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          org_id?: string
+          role?: Database["public"]["Enums"]["app_org_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -102,10 +188,12 @@ export type Database = {
           created_at: string
           external_url: string
           id: string
+          is_public: boolean | null
           kind: string
           logo_url: string | null
           short_desc: string
           slug: string
+          tags: string[] | null
           title: string
           updated_at: string
         }
@@ -113,10 +201,12 @@ export type Database = {
           created_at?: string
           external_url: string
           id?: string
+          is_public?: boolean | null
           kind: string
           logo_url?: string | null
           short_desc: string
           slug: string
+          tags?: string[] | null
           title: string
           updated_at?: string
         }
@@ -124,10 +214,12 @@ export type Database = {
           created_at?: string
           external_url?: string
           id?: string
+          is_public?: boolean | null
           kind?: string
           logo_url?: string | null
           short_desc?: string
           slug?: string
+          tags?: string[] | null
           title?: string
           updated_at?: string
         }
@@ -239,6 +331,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_org_role: "owner" | "admin" | "editor" | "viewer"
       app_role: "admin" | "user"
     }
     CompositeTypes: {
@@ -367,6 +460,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_org_role: ["owner", "admin", "editor", "viewer"],
       app_role: ["admin", "user"],
     },
   },

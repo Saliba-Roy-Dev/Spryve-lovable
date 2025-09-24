@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
-import { User, LogOut, Settings, Database } from 'lucide-react';
+import { User, LogOut, Settings, Database, Shield } from 'lucide-react';
 
 const AuthNav = () => {
   // Add error boundary for auth context
@@ -92,6 +92,14 @@ const AuthNav = () => {
                 Dashboard
               </Link>
             </DropdownMenuItem>
+            {isAdmin && (
+              <DropdownMenuItem asChild>
+                <Link to="/admin" className="flex items-center gap-2">
+                  <Shield className="h-4 w-4" />
+                  Admin Panel
+                </Link>
+              </DropdownMenuItem>
+            )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
             <LogOut className="h-4 w-4 mr-2" />

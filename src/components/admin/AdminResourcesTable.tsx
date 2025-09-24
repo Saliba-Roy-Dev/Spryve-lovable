@@ -1,4 +1,3 @@
-'use client';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -7,69 +6,59 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { X } from 'lucide-react';
 
-type Kind = 'resources' | 'programs' | 'podcasts' | 'episodes';
-
-interface ContentItem {
+interface Resource {
   id: string;
-  title?: string;
-  name?: string;
+  title: string;
+  short_desc: string;
+  slug: string;
+  logo_url?: string;
+  kind: string;
+  external_url: string;
   is_public?: boolean;
   tags?: string[];
   created_at: string;
-  updated_at?: string;
+  updated_at: string;
 }
 
-interface AdminContentTableProps {
-  orgId: string;
-  kind: Kind;
-  title: string;
-}
-
-export default function AdminContentTable({ orgId, kind, title }: AdminContentTableProps) {
-  const [rows, setRows] = useState<ContentItem[]>([]);
+export default function AdminResourcesTable() {
+  const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadData = async () => {
+    const loadResources = async () => {
       setLoading(true);
       try {
-        let query = supabase.from(kind).select('*');
-        
-        // Order by updated_at for most tables, created_at for others
-        if (kind === 'podcasts' || kind === 'episodes') {
-          query = query.order('created_at', { ascending: false });
-        } else {
-          query = query.order('updated_at', { ascending: false });
-        }
-
-        const { data, error } = await query;
+        const { data, error } = await supabase
+          .from('resources')
+          .select('*')
+          .order('updated_at', { ascending: false });
         
         if (error) {
-          console.error(`Error loading ${kind}:`, error);
+          console.error('Error loading resources:', error);
         } else {
-          setRows(data || []);
+          setResources(data || []);
         }
       } catch (error) {
-        console.error(`Error loading ${kind}:`, error);
+        console.error('Error loading resources:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    loadData();
-  }, [kind, orgId]);
+    loadResources();
+  }, []);
 
   const updateVisibility = async (id: string, isPublic: boolean) => {
     try {
       const { error } = await supabase
-        .from(kind)
+        .from('resources')
         .update({ is_public: isPublic })
         .eq('id', id);
 
       if (error) throw error;
 
-      setRows((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, is_public: isPublic } : p))
+      setResources((prev) =>
+        prev.map((resource) => (resource.id === id ? { ...resource, is_public: isPublic } : resource))
       );
     } catch (error) {
       console.error('Error updating visibility:', error);
@@ -79,14 +68,14 @@ export default function AdminContentTable({ orgId, kind, title }: AdminContentTa
   const updateTags = async (id: string, tags: string[]) => {
     try {
       const { error } = await supabase
-        .from(kind)
+        .from('resources')
         .update({ tags })
         .eq('id', id);
 
       if (error) throw error;
 
-      setRows((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, tags } : p))
+      setResources((prev) =>
+        prev.map((resource) => (resource.id === id ? { ...resource, tags } : resource))
       );
     } catch (error) {
       console.error('Error updating tags:', error);
@@ -96,57 +85,67 @@ export default function AdminContentTable({ orgId, kind, title }: AdminContentTa
   if (loading) {
     return (
       <div className="border rounded-2xl p-4">
-        <div className="text-sm">Loading {title}…</div>
+        <div className="text-sm">Loading resources…</div>
       </div>
     );
   }
 
   return (
     <div className="border rounded-2xl p-4">
-      <h2 className="font-medium mb-3">{title}</h2>
+      <h2 className="font-medium mb-3">Resources</h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left">
               <th className="py-2">Title</th>
+              <th className="py-2">Type</th>
               <th className="py-2">Public</th>
               <th className="py-2">Tags</th>
               <th className="py-2">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} className="border-t">
-                <td className="py-2 pr-2 truncate max-w-[260px]">
-                  {r.title || r.name}
+            {resources.map((resource) => (
+              <tr key={resource.id} className="border-t">
+                <td className="py-2 pr-2 truncate max-w-[200px]">
+                  <div className="font-medium">{resource.title}</div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {resource.short_desc}
+                  </div>
+                </td>
+                <td className="py-2">
+                  <Badge variant="secondary" className="text-xs">
+                    {resource.kind}
+                  </Badge>
                 </td>
                 <td className="py-2">
                   <Checkbox
-                    checked={r.is_public || false}
-                    onCheckedChange={(checked) => updateVisibility(r.id, !!checked)}
+                    checked={resource.is_public || false}
+                    onCheckedChange={(checked) => updateVisibility(resource.id, !!checked)}
                   />
                 </td>
                 <td className="py-2">
                   <TagEditor
-                    value={r.tags || []}
-                    onChange={(tags) => updateTags(r.id, tags)}
+                    value={resource.tags || []}
+                    onChange={(tags) => updateTags(resource.id, tags)}
                   />
                 </td>
                 <td className="py-2">
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => alert(JSON.stringify(r, null, 2))}
+                    onClick={() => window.open(resource.external_url, '_blank')}
+                    className="text-xs"
                   >
                     View
                   </Button>
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && (
+            {resources.length === 0 && (
               <tr>
-                <td colSpan={4} className="py-4 text-center text-muted-foreground">
-                  No {title.toLowerCase()} found
+                <td colSpan={5} className="py-4 text-center text-muted-foreground">
+                  No resources found
                 </td>
               </tr>
             )}
