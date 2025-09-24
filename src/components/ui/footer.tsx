@@ -2,66 +2,115 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mail, Phone, MapPin } from "lucide-react";
 const Footer = () => {
-  return <footer className="bg-card border-t border-border">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div>
-            <h3 className="text-2xl font-bold mb-4 text-center">Ignitia</h3>
-            <p className="text-muted-foreground mb-6 text-center">
-              Connecting ambitious entrepreneurs with transformative opportunities.
-            </p>
-            <div className="flex space-x-4 mx-[22px]">
-              <Button size="sm" className="bg-gradient-primary">
-                Get Started
-              </Button>
-              <Button size="sm" variant="outline">
-                Learn More
-              </Button>
-            </div>
+  return (
+    <footer className="w-full bg-background/95">
+      <div className="w-full max-w-screen-sm md:max-w-screen-lg mx-auto px-4 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))] space-y-8 md:space-y-10">
+        {/* Brand + CTAs */}
+        <section className="text-center md:text-left">
+          <h3 className="text-2xl font-semibold tracking-tight">Ignitia</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground mx-auto md:mx-0 max-w-prose">
+            Connecting ambitious entrepreneurs with transformative opportunities.
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-3 md:inline-grid md:grid-cols-2 md:auto-cols-max">
+            <Button className="w-full md:w-auto h-10 rounded-xl bg-gradient-primary hover:shadow-glow">
+              Get Started
+            </Button>
+            <Button variant="outline" className="w-full md:w-auto h-10 rounded-xl">
+              Learn More
+            </Button>
           </div>
-          <div>
-            <h4 className="text-lg font-semibold mb-4 text-center">Newsletter</h4>
-            <p className="text-muted-foreground mb-4 text-center">
-              Stay updated with the latest startup opportunities and resources.
-            </p>
-            <div className="flex flex-col space-y-2">
-              <Input type="email" placeholder="Enter your email" className="bg-background mx-0" />
-              <Button size="sm" className="bg-gradient-primary">
-                Subscribe
-              </Button>
-            </div>
-          </div>
-          <div>
-            <h4 className="text-lg font-semibold mb-4 text-center">Quick Links</h4>
-            <ul className="space-y-2 text-muted-foreground">
-              <li className="mx-[90px]"><a href="/programs" className="hover:text-primary transition-colors">Programs</a></li>
-              <li className="mx-[90px]"><a href="/resources" className="hover:text-primary transition-colors">Resources</a></li>
-              <li className="mx-[90px]"><a href="#" className="hover:text-primary transition-colors">About Us</a></li>
-              <li className="mx-[110px]"><a href="#" className="hover:text-primary transition-colors">FAQ</a></li>
-            </ul>
-          </div>
-          <div className="rounded-none">
-            <h4 className="text-lg font-semibold mb-4 text-center">Contact Info</h4>
-            <div className="space-y-3">
-              <div className="flex items-center space-x-3 text-muted-foreground">
-                <Mail className="h-5 w-5 text-primary" />
-                <span className="mx-[4px] text-center">hello@ignitia.com</span>
+        </section>
+
+        {/* Newsletter */}
+        <section className="text-center md:text-left">
+          <h4 className="text-lg font-semibold tracking-tight">Newsletter</h4>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground mx-auto md:mx-0 max-w-prose">
+            Stay updated with the latest startup opportunities and resources.
+          </p>
+          <form className="mt-3 grid grid-cols-1 gap-2 md:flex md:items-center md:gap-2">
+            <Input 
+              type="email" 
+              required 
+              autoComplete="email" 
+              placeholder="Enter your email" 
+              className="h-10 rounded-xl md:flex-1" 
+            />
+            <Button 
+              type="submit" 
+              className="h-10 rounded-xl w-full md:w-32 bg-gradient-primary hover:shadow-glow"
+            >
+              Subscribe
+            </Button>
+          </form>
+        </section>
+
+        {/* Grid on desktop */}
+        <div className="grid md:grid-cols-2 md:gap-10 space-y-8 md:space-y-0">
+          {/* Quick Links */}
+          <section className="text-center md:text-left">
+            <h4 className="text-lg font-semibold tracking-tight">Quick Links</h4>
+            <nav className="mt-3 space-y-2 text-sm">
+              <div>
+                <a 
+                  href="/programs" 
+                  className="inline-flex items-center justify-center md:justify-start h-9 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Programs
+                </a>
               </div>
-              <div className="flex items-center space-x-3 text-muted-foreground">
-                <Phone className="h-5 w-5 text-primary" />
+              <div>
+                <a 
+                  href="/resources" 
+                  className="inline-flex items-center justify-center md:justify-start h-9 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Resources
+                </a>
+              </div>
+              <div>
+                <a 
+                  href="/about" 
+                  className="inline-flex items-center justify-center md:justify-start h-9 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  About Us
+                </a>
+              </div>
+              <div>
+                <a 
+                  href="/contact" 
+                  className="inline-flex items-center justify-center md:justify-start h-9 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  FAQ
+                </a>
+              </div>
+            </nav>
+          </section>
+
+          {/* Contact Info */}
+          <section className="text-center md:text-left">
+            <h4 className="text-lg font-semibold tracking-tight">Contact Info</h4>
+            <div className="mt-3 space-y-2 text-sm">
+              <div className="flex items-center justify-center md:justify-start gap-2 text-muted-foreground">
+                <Mail className="h-4 w-4 shrink-0 text-primary" />
+                <span>hello@ignitia.com</span>
+              </div>
+              <div className="flex items-center justify-center md:justify-start gap-2 text-muted-foreground">
+                <Phone className="h-4 w-4 shrink-0 text-primary" />
                 <span>+1 (555) 123-4567</span>
               </div>
-              <div className="flex items-center space-x-3 text-muted-foreground">
-                <MapPin className="h-5 w-5 text-primary" />
-                <span className="text-center">San Francisco, CA</span>
+              <div className="flex items-center justify-center md:justify-start gap-2 text-muted-foreground">
+                <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                <span>San Francisco, CA</span>
               </div>
             </div>
-          </div>
+          </section>
         </div>
-        <div className="border-t border-border mt-12 pt-8 text-center text-muted-foreground">
+
+        {/* Bottom line */}
+        <div className="mt-10 border-t border-border/40 pt-6 text-center text-xs text-muted-foreground">
           <p>&copy; 2024 Ignitia. All rights reserved.</p>
         </div>
       </div>
-    </footer>;
+    </footer>
+  );
 };
 export default Footer;
