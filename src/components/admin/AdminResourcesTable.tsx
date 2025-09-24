@@ -35,14 +35,16 @@ export default function AdminResourcesTable() {
         
         if (error) {
           console.error('Error loading resources:', error);
+          setResources([]); // Set empty array on error to prevent undefined issues
         } else {
           setResources(data || []);
         }
       } catch (error) {
         console.error('Error loading resources:', error);
-      } finally {
-        setLoading(false);
+        setResources([]); // Set empty array on error to prevent undefined issues
       }
+      // Always set loading false in finally block to prevent infinite loading
+      setLoading(false);
     };
 
     loadResources();

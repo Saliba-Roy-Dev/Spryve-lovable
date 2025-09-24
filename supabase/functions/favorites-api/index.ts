@@ -123,7 +123,7 @@ serve(async (req) => {
           throw error
         }
 
-        const unifiedFavorites = []
+        const unifiedFavorites: any[] = []
         favorites?.forEach(fav => {
           if (fav.resource_id && fav.resources) {
             const resource = Array.isArray(fav.resources) ? fav.resources[0] : fav.resources
@@ -170,7 +170,7 @@ serve(async (req) => {
           throw error
         }
 
-        const favoriteIds = []
+        const favoriteIds: string[] = []
         favorites?.forEach(fav => {
           if (fav.resource_id) favoriteIds.push(fav.resource_id)
           if (fav.program_id) favoriteIds.push(fav.program_id)
@@ -188,7 +188,7 @@ serve(async (req) => {
 
     throw new Error('Method not allowed')
 
-  } catch (error) {
+  } catch (error: any) {
     return new Response(
       JSON.stringify({ error: error.message }),
       {
