@@ -183,6 +183,72 @@ export type Database = {
         }
         Relationships: []
       }
+      programs: {
+        Row: {
+          category: string | null
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          deadline: string | null
+          description: string | null
+          id: string
+          industry: string | null
+          is_public: boolean
+          location: string | null
+          logo_url: string | null
+          name: string | null
+          short_desc: string | null
+          slug: string
+          start_date: string | null
+          sub_industry: string | null
+          tags: string[] | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          industry?: string | null
+          is_public?: boolean
+          location?: string | null
+          logo_url?: string | null
+          name?: string | null
+          short_desc?: string | null
+          slug: string
+          start_date?: string | null
+          sub_industry?: string | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          industry?: string | null
+          is_public?: boolean
+          location?: string | null
+          logo_url?: string | null
+          name?: string | null
+          short_desc?: string | null
+          slug?: string
+          start_date?: string | null
+          sub_industry?: string | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       resources: {
         Row: {
           created_at: string

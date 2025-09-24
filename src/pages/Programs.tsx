@@ -47,13 +47,13 @@ export default function StartupPrograms() {
       setLoading(true);
       try {
         let q = supabase
-          .from("resources")
-          .select("id, slug, title, short_desc:description, description, kind:category, location:tags, industry:tags, logo_url, created_at, tags, is_public")
+          .from("programs")
+          .select("id, slug, name, title, short_desc, description, category, location, industry, sub_industry, logo_url, deadline, created_at, tags, is_public")
           .eq("is_public", true)
           .order("created_at", { ascending: false });
 
         // Filter on server where possible
-        if (categoryFilter !== "all") q = q.ilike("kind", categoryFilter);
+        if (categoryFilter !== "all") q = q.ilike("category", categoryFilter);
 
         const { data, error } = await q;
         if (error) throw error;
@@ -62,11 +62,7 @@ export default function StartupPrograms() {
           ...r,
           // Normalize some field names to match ProgramCard props
           title: r.title ?? r.name,
-          category: r.kind,
-          // Extract location/industry from tags if needed
-          location: Array.isArray(r.tags) && r.tags.length > 0 ? r.tags[0] : null,
-          industry: Array.isArray(r.tags) && r.tags.length > 1 ? r.tags[1] : null,
-          deadline: null, // programs table would have actual deadline
+          subIndustry: r.sub_industry,
         })) as Program[];
 
         // Client-side filters for industry/location (OR matching)
