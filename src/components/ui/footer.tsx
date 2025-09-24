@@ -7,11 +7,11 @@ const Footer = () => {
       <div className="w-full max-w-screen-sm mx-auto px-4 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))] space-y-8 md:max-w-6xl md:px-6 lg:px-8 md:py-12 md:space-y-0">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="text-center md:text-left">
-            <h3 className="text-2xl font-bold mb-4">Ignitia</h3>
-            <p className="text-muted-foreground mb-6 text-sm leading-relaxed mx-auto md:mx-0 max-w-prose">
+            <h3 className="text-2xl font-bold mb-4 md:text-left">Ignitia</h3>
+            <p className="text-muted-foreground mb-6 text-sm leading-relaxed mx-auto md:mx-0 max-w-prose md:text-left">
               Connecting ambitious entrepreneurs with transformative opportunities.
             </p>
-            <div className="grid grid-cols-1 gap-3 md:flex md:space-x-4 md:gap-0">
+            <div className="grid grid-cols-1 gap-3 md:flex md:space-x-4 md:gap-0 md:justify-start">
               <Button size="sm" className="w-full md:w-auto bg-gradient-primary hover:shadow-glow">
                 Get Started
               </Button>
@@ -21,8 +21,8 @@ const Footer = () => {
             </div>
           </div>
           <div className="text-center md:text-left">
-            <h4 className="text-lg font-semibold mb-4">Newsletter</h4>
-            <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
+            <h4 className="text-lg font-semibold mb-4 md:text-left">Newsletter</h4>
+            <p className="text-muted-foreground mb-4 text-sm leading-relaxed md:text-left">
               Stay updated with the latest startup opportunities and resources.
             </p>
             <div className="grid grid-cols-1 gap-2 md:flex md:flex-col md:space-y-2 md:gap-0">
@@ -30,20 +30,20 @@ const Footer = () => {
                 type="email" 
                 placeholder="Enter your email" 
                 autoComplete="email"
-                className="h-10 rounded-xl bg-background" 
+                className="h-10 rounded-xl bg-background md:text-left" 
               />
-              <Button size="sm" className="h-10 rounded-xl bg-gradient-primary hover:shadow-glow md:w-auto">
+              <Button size="sm" className="h-10 rounded-xl bg-gradient-primary hover:shadow-glow md:w-auto md:justify-start">
                 Subscribe
               </Button>
             </div>
           </div>
           <div className="text-center md:text-left">
-            <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
+            <h4 className="text-lg font-semibold mb-4 md:text-left">Quick Links</h4>
             <ul className="space-y-2 text-muted-foreground text-sm">
               <li>
                 <a 
                   href="/programs" 
-                  className="inline-flex items-center justify-center md:justify-start h-9 w-full hover:text-primary transition-colors"
+                  className="inline-flex items-center justify-center md:justify-start h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Programs
                 </a>
@@ -51,7 +51,7 @@ const Footer = () => {
               <li>
                 <a 
                   href="/resources" 
-                  className="inline-flex items-center justify-center md:justify-start h-9 w-full hover:text-primary transition-colors"
+                  className="inline-flex items-center justify-center md:justify-start h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Resources
                 </a>
@@ -59,7 +59,7 @@ const Footer = () => {
               <li>
                 <a 
                   href="#" 
-                  className="inline-flex items-center justify-center md:justify-start h-9 w-full hover:text-primary transition-colors"
+                  className="inline-flex items-center justify-center md:justify-start h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   About Us
                 </a>
@@ -67,7 +67,7 @@ const Footer = () => {
               <li>
                 <a 
                   href="#" 
-                  className="inline-flex items-center justify-center md:justify-start h-9 w-full hover:text-primary transition-colors"
+                  className="inline-flex items-center justify-center md:justify-start h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   FAQ
                 </a>
@@ -75,7 +75,7 @@ const Footer = () => {
             </ul>
           </div>
           <div className="text-center md:text-left">
-            <h4 className="text-lg font-semibold mb-4">Contact Info</h4>
+            <h4 className="text-lg font-semibold mb-4 md:text-left">Contact Info</h4>
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-center md:justify-start gap-2 text-muted-foreground">
                 <Mail className="h-4 w-4 shrink-0 text-primary" />
