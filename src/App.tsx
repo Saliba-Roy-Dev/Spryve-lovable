@@ -1,4 +1,4 @@
-import * as React from "react";
+import React from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -74,11 +74,6 @@ class ErrorBoundary extends React.Component<
 }
 
 const App: React.FC = () => {
-  // Add console log to debug React availability
-  React.useEffect(() => {
-    console.log('App component mounted successfully');
-  }, []);
-
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
