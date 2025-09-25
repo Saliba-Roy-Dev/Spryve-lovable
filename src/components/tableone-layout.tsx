@@ -18,7 +18,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center px-6 py-3 rounded-full bg-primary/10 border border-primary/20 mb-8">
-            <Sparkles className="h-5 w-5 mr-2 text-primary" />
+            
             <span className="text-base font-medium text-primary">
               {signupInfo ? `Welcome back, ${signupInfo.full_name}!` : 'Welcome to Ignitia'}
             </span>
