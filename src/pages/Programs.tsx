@@ -20,6 +20,7 @@ export default function StartupPrograms() {
   const [loading, setLoading] = useState(true);
 
   // query params for filters
+  const categoryFilter = searchParams.get("category") || "";
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
   const countryFilter = (searchParams.get("country") || "").split(",").filter(Boolean);
 
@@ -113,6 +114,14 @@ export default function StartupPrograms() {
     { label: "Japan", value: "japan" },
   ];
 
+  // Category options for pills
+  const categoryOptions = [
+    { label: "All Programs", value: "" },
+    { label: "Competition", value: "competition" },
+    { label: "Incubator", value: "incubator" },
+    { label: "Accelerator", value: "accelerator" },
+  ];
+
   // Build industry options from loaded programs
   const industryOptions = useMemo(() => {
     const set = new Set<string>();
@@ -126,13 +135,25 @@ export default function StartupPrograms() {
   // Filter programs based on selections
   const filteredPrograms = useMemo(() => {
     return programs.filter((program) => {
+      const matchesCategory = !categoryFilter || 
+        String(program.category || "").toLowerCase() === categoryFilter.toLowerCase();
       const matchesIndustry = industryFilter.length === 0 || 
         industryFilter.includes(String(program.industry || "").toLowerCase().replace(/\s+/g, '-'));
       const matchesCountry = countryFilter.length === 0 || 
         countryFilter.includes(program.country || "");
-      return matchesIndustry && matchesCountry;
+      return matchesCategory && matchesIndustry && matchesCountry;
     });
-  }, [programs, industryFilter, countryFilter]);
+  }, [programs, categoryFilter, industryFilter, countryFilter]);
+
+  const handleCategoryChange = (category: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (!category) {
+      next.delete("category");
+    } else {
+      next.set("category", category);
+    }
+    setSearchParams(next);
+  };
 
   const handleIndustryChange = (selected: string[]) => {
     const next = new URLSearchParams(searchParams);
@@ -181,6 +202,20 @@ export default function StartupPrograms() {
                 Discover competitions, incubators, and accelerators that match your startup's vision and help you scale.
               </p>
 
+              {/* Category Pills */}
+              <div className="flex flex-wrap justify-center gap-2 mb-8">
+                {categoryOptions.map((option) => (
+                  <Button
+                    key={option.value}
+                    variant={categoryFilter === option.value ? "default" : "outline"}
+                    onClick={() => handleCategoryChange(option.value)}
+                    className="rounded-full px-6 py-2 transition-all duration-300"
+                  >
+                    {option.label}
+                  </Button>
+                ))}
+              </div>
+
               {/* Filter Controls */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-8">
                 <MultiSelect
@@ -204,7 +239,7 @@ export default function StartupPrograms() {
               </div>
 
               {/* Clear Filters Button */}
-              {(industryFilter.length > 0 || countryFilter.length > 0) && (
+              {(categoryFilter || industryFilter.length > 0 || countryFilter.length > 0) && (
                 <div className="flex justify-center">
                   <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
                     Clear All Filters
