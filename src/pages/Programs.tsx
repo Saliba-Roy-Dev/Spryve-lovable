@@ -5,6 +5,7 @@ import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
 import ProgramCard, { Program } from "@/components/program-card";
+import { MultiSelect } from "@/components/multi-select";
 import { supabase } from "@/integrations/supabase/client";
 import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/unified-favorites";
 import { toast } from "@/hooks/use-toast";
@@ -18,10 +19,9 @@ export default function StartupPrograms() {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // query params (match previous UI)
-  const categoryFilter = (searchParams.get("category") || "all").toLowerCase();
+  // query params for filters
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
-  const locationFilter = (searchParams.get("location") || "").split(",").filter(Boolean);
+  const countryFilter = (searchParams.get("country") || "").split(",").filter(Boolean);
 
   // load favorites (same pattern used in Programs before)
   useEffect(() => {
@@ -41,21 +41,17 @@ export default function StartupPrograms() {
     loadFavorites();
   }, [user]);
 
-  // fetch programs from Supabase (mirrors Resources page behavior)
+  // fetch programs from Supabase
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       try {
-        let q = supabase
+        const { data, error } = await supabase
           .from("programs")
           .select("id, slug, name, title, short_desc, description, category, location, industry, sub_industry, logo_url, deadline, created_at, tags, is_public")
           .eq("is_public", true)
-          .order("created_at", { ascending: false });
+          .order("deadline", { ascending: true }); // earliest deadline first
 
-        // Filter on server where possible
-        if (categoryFilter !== "all") q = q.ilike("category", categoryFilter);
-
-        const { data, error } = await q;
         if (error) throw error;
 
         const rows = (data || []).map((r: any) => ({
@@ -63,16 +59,11 @@ export default function StartupPrograms() {
           // Normalize some field names to match ProgramCard props
           title: r.title ?? r.name,
           subIndustry: r.sub_industry,
+          // Add country field (you may need to map location to country or add country field to DB)
+          country: mapLocationToCountry(r.location || ""),
         })) as Program[];
 
-        // Client-side filters for industry/location (OR matching)
-        const filtered = rows.filter((p) => {
-          const okIndustry = industryFilter.length === 0 || industryFilter.includes(String(p.industry || "").toLowerCase());
-          const okLocation = locationFilter.length === 0 || locationFilter.includes(String(p.location || "").toLowerCase());
-          return okIndustry && okLocation;
-        });
-
-        setPrograms(filtered);
+        setPrograms(rows);
       } catch (e: any) {
         console.error("Failed to load programs:", e);
         toast({
@@ -82,40 +73,83 @@ export default function StartupPrograms() {
         });
         setPrograms([]);
       } finally {
-        setLoading(false); // avoid infinite spinner
+        setLoading(false);
       }
     };
     load();
-  }, [categoryFilter, industryFilter.join(","), locationFilter.join(",")]);
+  }, []);
 
-  // build filter options from loaded rows (like Resources UX)
+  // Helper function to map location to country (temporary until DB has country field)
+  const mapLocationToCountry = (location: string): string => {
+    const loc = location.toLowerCase();
+    if (loc.includes('lebanon') || loc.includes('beirut')) return 'lebanon';
+    if (loc.includes('france') || loc.includes('paris')) return 'france';
+    if (loc.includes('uk') || loc.includes('london') || loc.includes('united kingdom')) return 'uk';
+    if (loc.includes('saudi') || loc.includes('riyadh')) return 'saudi-arabia';
+    if (loc.includes('usa') || loc.includes('united states') || loc.includes('america')) return 'usa';
+    if (loc.includes('germany') || loc.includes('berlin')) return 'germany';
+    if (loc.includes('uae') || loc.includes('dubai') || loc.includes('emirates')) return 'uae';
+    if (loc.includes('qatar') || loc.includes('doha')) return 'qatar';
+    if (loc.includes('egypt') || loc.includes('cairo')) return 'egypt';
+    if (loc.includes('canada') || loc.includes('toronto')) return 'canada';
+    if (loc.includes('singapore')) return 'singapore';
+    if (loc.includes('japan') || loc.includes('tokyo')) return 'japan';
+    return 'lebanon'; // default
+  };
+
+  // Fixed country options
+  const countryOptions = [
+    { label: "Lebanon", value: "lebanon" },
+    { label: "France", value: "france" },
+    { label: "United Kingdom", value: "uk" },
+    { label: "Saudi Arabia", value: "saudi-arabia" },
+    { label: "United States", value: "usa" },
+    { label: "Germany", value: "germany" },
+    { label: "United Arab Emirates", value: "uae" },
+    { label: "Qatar", value: "qatar" },
+    { label: "Egypt", value: "egypt" },
+    { label: "Canada", value: "canada" },
+    { label: "Singapore", value: "singapore" },
+    { label: "Japan", value: "japan" },
+  ];
+
+  // Build industry options from loaded programs
   const industryOptions = useMemo(() => {
     const set = new Set<string>();
     programs.forEach((p) => p.industry && set.add(String(p.industry)));
-    return Array.from(set).sort().map((x) => ({ label: x, value: x.toLowerCase() }));
+    return Array.from(set).sort().map((industry) => ({
+      label: industry.charAt(0).toUpperCase() + industry.slice(1), // Title Case
+      value: industry.toLowerCase().replace(/\s+/g, '-') // lowercase slug
+    }));
   }, [programs]);
 
-  const locationOptions = useMemo(() => {
-    const set = new Set<string>();
-    programs.forEach((p) => p.location && set.add(String(p.location)));
-    return Array.from(set).sort().map((x) => ({ label: x, value: x.toLowerCase() }));
-  }, [programs]);
+  // Filter programs based on selections
+  const filteredPrograms = useMemo(() => {
+    return programs.filter((program) => {
+      const matchesIndustry = industryFilter.length === 0 || 
+        industryFilter.includes(String(program.industry || "").toLowerCase().replace(/\s+/g, '-'));
+      const matchesCountry = countryFilter.length === 0 || 
+        countryFilter.includes(program.country || "");
+      return matchesIndustry && matchesCountry;
+    });
+  }, [programs, industryFilter, countryFilter]);
 
-  const filterButtons = [
-    { label: "All Programs", value: "all" },
-    { label: "Competitions", value: "competition" },
-    { label: "Incubators", value: "incubator" },
-    { label: "Accelerators", value: "accelerator" },
-  ];
-
-  const handleFilterChange = (key: "category"|"industry"|"location", values: string | string[]) => {
+  const handleIndustryChange = (selected: string[]) => {
     const next = new URLSearchParams(searchParams);
-    if (key === "category") {
-      const v = String(values);
-      if (v === "all") next.delete("category"); else next.set("category", v);
+    if (selected.length === 0) {
+      next.delete("industry");
     } else {
-      const arr = Array.isArray(values) ? values : [values];
-      if (arr.length === 0) next.delete(key); else next.set(key, arr.join(","));
+      next.set("industry", selected.join(","));
+    }
+    setSearchParams(next);
+  };
+
+  const handleCountryChange = (selected: string[]) => {
+    const next = new URLSearchParams(searchParams);
+    if (selected.length === 0) {
+      next.delete("country");
+    } else {
+      next.set("country", selected.join(","));
     }
     setSearchParams(next);
   };
@@ -129,89 +163,90 @@ export default function StartupPrograms() {
     <ComingSoonGate section="programs">
       <div className="min-h-screen bg-background">
         <Navigation />
-        <main className="pt-20">
-          {/* Header + filters match Resources look & feel */}
-          <section className="py-16 px-4 sm:px-6 lg:px-8 text-center">
-            <div className="max-w-4xl mx-auto">
-              <h1 className="text-4xl mb-6 bg-gradient-primary bg-clip-text text-transparent font-bold md:text-6xl">
-                Startup Programs
+        <div className="bg-gradient-subtle pt-16">
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            {/* Hero Section */}
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
+                <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span className="text-sm font-medium text-foreground">Startup Programs</span>
+              </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6">
+                Startup Programs & Accelerators
+                <span className="block text-primary">For Your Growth</span>
               </h1>
-              <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                Discover competitions, incubators, and accelerators that match your startup's vision.
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12">
+                Discover competitions, incubators, and accelerators that match your startup's vision and help you scale.
               </p>
 
-              {/* Category pills */}
-              <div className="flex flex-wrap justify-center gap-4 mb-6">
-                {filterButtons.map(({ label, value }) => {
-                  const active = categoryFilter === value;
-                  return (
-                    <Button
-                      key={value}
-                      variant={active ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => handleFilterChange("category", value)}
-                      aria-pressed={active}
-                      className={active ? "bg-primary text-primary-foreground" : ""}
-                    >
-                      {label}
-                    </Button>
-                  );
-                })}
+              {/* Filter Controls */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-8">
+                <MultiSelect
+                  options={industryOptions}
+                  selected={industryFilter}
+                  onSelectionChange={handleIndustryChange}
+                  placeholder="Select Industries..."
+                  emptyText="No industries found."
+                  ariaLabel="Filter by industry"
+                  className="h-12 text-base rounded-xl"
+                />
+                <MultiSelect
+                  options={countryOptions}
+                  selected={countryFilter}
+                  onSelectionChange={handleCountryChange}
+                  placeholder="Select Countries..."
+                  emptyText="No countries found."
+                  ariaLabel="Filter by country"
+                  className="h-12 text-base rounded-xl"
+                />
               </div>
 
-              {/* Industry and Location dropdowns */}
-              <div className="flex justify-center gap-4 flex-wrap">
-                <select
-                  value={industryFilter.join(",")}
-                  onChange={(e) => handleFilterChange("industry", e.target.value ? [e.target.value] : [])}
-                  className="border border-border bg-background rounded-lg px-4 py-2 text-sm min-w-[140px] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                >
-                  <option value="">All Industries</option>
-                  {industryOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-                <select
-                  value={locationFilter.join(",")}
-                  onChange={(e) => handleFilterChange("location", e.target.value ? [e.target.value] : [])}
-                  className="border border-border bg-background rounded-lg px-4 py-2 text-sm min-w-[140px] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                >
-                  <option value="">All Locations</option>
-                  {locationOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-                {(categoryFilter !== "all" || industryFilter.length || locationFilter.length) && (
-                  <Button variant="outline" size="sm" onClick={clearAllFilters}>Clear All Filters</Button>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Programs grid — identical rhythm to Resources */}
-          <section className="px-4 sm:px-6 lg:px-8 pb-20" aria-live="polite">
-            <div className="max-w-7xl mx-auto">
-              {loading ? (
-                <div className="flex justify-center items-center py-20">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-                </div>
-              ) : programs.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {programs.map((p) => (
-                    <ProgramCard
-                      key={p.id}
-                      program={p}
-                      isFavorite={favoriteIds.includes(p.id)}
-                      onToggleFavorite={() => onToggleFavorite(p.id, p.title ?? p.name ?? "Program")}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-20">
-                  <h3 className="text-xl font-semibold mb-2">No programs found</h3>
-                  <p className="text-muted-foreground mb-6">Try clearing your filters.</p>
-                  <Button onClick={clearAllFilters} variant="outline">Show all programs</Button>
+              {/* Clear Filters Button */}
+              {(industryFilter.length > 0 || countryFilter.length > 0) && (
+                <div className="flex justify-center">
+                  <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
+                    Clear All Filters
+                  </Button>
                 </div>
               )}
             </div>
-          </section>
-        </main>
+
+            {/* Programs Grid */}
+            {loading ? (
+              <div className="flex justify-center items-center py-20">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+              </div>
+            ) : filteredPrograms.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {filteredPrograms.map((p) => (
+                  <ProgramCard
+                    key={p.id}
+                    program={p}
+                    isFavorite={favoriteIds.includes(p.id)}
+                    onToggleFavorite={() => onToggleFavorite(p.id, p.title ?? p.name ?? "Program")}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-20">
+                <div className="mb-6">
+                  <svg className="w-16 h-16 text-muted-foreground mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">No programs found</h3>
+                  <p className="text-muted-foreground mb-6">
+                    We couldn't find any programs matching your current filters.
+                  </p>
+                  <Button onClick={clearAllFilters} variant="outline">
+                    Show all programs
+                  </Button>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
         <Footer />
       </div>
     </ComingSoonGate>

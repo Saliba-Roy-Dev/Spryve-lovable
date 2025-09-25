@@ -19,6 +19,7 @@ export type Program = {
   deadline?: string | null;     // ISO
   created_at?: string;
   tags?: string[] | null;
+  country?: string;      // country field for filtering
 };
 
 export default function ProgramCard({
