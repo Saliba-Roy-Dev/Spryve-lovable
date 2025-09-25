@@ -159,22 +159,22 @@ export default function StartupPrograms() {
                 })}
               </div>
 
-              {/* Simple selects built from loaded rows (kept minimal to avoid extra component deps) */}
+              {/* Industry and Location dropdowns */}
               <div className="flex justify-center gap-4 flex-wrap">
                 <select
                   value={industryFilter.join(",")}
                   onChange={(e) => handleFilterChange("industry", e.target.value ? [e.target.value] : [])}
-                  className="border rounded px-3 py-2 text-sm"
+                  className="border border-border bg-background rounded-lg px-4 py-2 text-sm min-w-[140px] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
-                  <option value="">All industries</option>
+                  <option value="">All Industries</option>
                   {industryOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
                 <select
                   value={locationFilter.join(",")}
                   onChange={(e) => handleFilterChange("location", e.target.value ? [e.target.value] : [])}
-                  className="border rounded px-3 py-2 text-sm"
+                  className="border border-border bg-background rounded-lg px-4 py-2 text-sm min-w-[140px] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
-                  <option value="">All locations</option>
+                  <option value="">All Locations</option>
                   {locationOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
                 {(categoryFilter !== "all" || industryFilter.length || locationFilter.length) && (
@@ -192,7 +192,7 @@ export default function StartupPrograms() {
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
                 </div>
               ) : programs.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {programs.map((p) => (
                     <ProgramCard
                       key={p.id}
