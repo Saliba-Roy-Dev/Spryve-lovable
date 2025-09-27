@@ -9,7 +9,6 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import OrgAdmin from "./pages/OrgAdmin";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
-import ProgramDetail from "./pages/ProgramDetail";
 import Resources from "./pages/Resources";
 import Subscription from "./pages/Subscription";
 import Auth from "./pages/Auth";
@@ -87,7 +86,6 @@ const App: React.FC = () => {
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/programs" element={<Programs />} />
-                  <Route path="/programs/:slug" element={<ProgramDetail />} />
                   <Route path="/resources" element={<Resources />} />
                   <Route path="/subscription" element={<Subscription />} />
                   <Route path="/about" element={<About />} />
