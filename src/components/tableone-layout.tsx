@@ -211,9 +211,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       {!user && <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Save Your Favorites?</h2>
-            <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Sign up to save programs and resources you're interested in and access them from your dashboard.
-            </p>
+            <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">Sign Up For Free</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild className="bg-gradient-primary hover:shadow-glow h-12 px-8 text-lg">
                 <Link to="/auth">Sign Up Free</Link>

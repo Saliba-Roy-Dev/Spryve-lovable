@@ -6,25 +6,19 @@ import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const { user, signOut } = useAuth();
+  const {
+    user,
+    signOut
+  } = useAuth();
   const location = useLocation();
-
   const handleSignOut = async () => {
     await signOut();
   };
-
-  return (
-    <nav className="fixed top-0 w-full bg-background/80 backdrop-blur-lg border-b border-border z-50">
+  return <nav className="fixed top-0 w-full bg-background/80 backdrop-blur-lg border-b border-border z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo and Separator */}
@@ -48,7 +42,7 @@ const Navigation = () => {
                     <Link to="/resources" className="text-muted-foreground hover:text-primary transition-colors">
                       Resources
                     </Link>
-                    <DropdownMenu onOpenChange={(open) => setActiveDropdown(open ? 'resources' : null)}>
+                    <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
                       <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
                         <ChevronDown className="h-4 w-4" />
                       </DropdownMenuTrigger>
@@ -81,46 +75,34 @@ const Navigation = () => {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center space-x-4">
             <ThemeToggle />
-            {user ? (
-              <>
+            {user ? <>
                 <Button variant="ghost" asChild>
                   <Link to="/dashboard">Dashboard</Link>
                 </Button>
-                <Button 
-                  variant="outline" 
-                  onClick={handleSignOut}
-                  className="hover:bg-destructive hover:text-destructive-foreground transition-colors"
-                >
+                <Button variant="outline" onClick={handleSignOut} className="hover:bg-destructive hover:text-destructive-foreground transition-colors">
                   Sign Out
                 </Button>
-              </>
-            ) : location.pathname !== '/auth' ? (
-              <>
+              </> : location.pathname !== '/auth' ? <>
                 <Button variant="ghost" asChild>
                   <Link to="/auth">Sign In</Link>
                 </Button>
                 <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
-                  <Link to="/auth?tab=signup">Get Started</Link>
+                  <Link to="/auth?tab=signup">Get Started For Free
+              </Link>
                 </Button>
-              </>
-            ) : null}
+              </> : null}
           </div>
 
           {/* Mobile menu button */}
           <div className="md:hidden">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            >
+            <Button variant="ghost" size="sm" onClick={() => setIsMenuOpen(!isMenuOpen)}>
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
           </div>
         </div>
 
         {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border">
+        {isMenuOpen && <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-4">
               <Link to="/programs" className="font-medium hover:text-primary transition-colors">
                 Startup Programs
@@ -152,36 +134,25 @@ const Navigation = () => {
                 <div className="flex justify-center pb-2">
                   <ThemeToggle />
                 </div>
-                {user ? (
-                  <>
+                {user ? <>
                     <Button variant="ghost" asChild>
                       <Link to="/dashboard">Dashboard</Link>
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      onClick={handleSignOut}
-                      className="hover:bg-destructive hover:text-destructive-foreground transition-colors"
-                    >
+                    <Button variant="outline" onClick={handleSignOut} className="hover:bg-destructive hover:text-destructive-foreground transition-colors">
                       Sign Out
                     </Button>
-                  </>
-                ) : location.pathname !== '/auth' ? (
-                  <>
+                  </> : location.pathname !== '/auth' ? <>
                     <Button variant="ghost" asChild>
                       <Link to="/auth">Sign In</Link>
                     </Button>
                     <Button className="bg-gradient-primary" asChild>
                       <Link to="/auth?tab=signup">Get Started</Link>
                     </Button>
-                  </>
-                ) : null}
+                  </> : null}
               </div>
             </div>
-          </div>
-        )}
+          </div>}
       </div>
-    </nav>
-  );
+    </nav>;
 };
-
 export default Navigation;
