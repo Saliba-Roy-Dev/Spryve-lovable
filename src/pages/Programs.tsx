@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import ProgramCard, { Program } from "@/components/program-card";
 import { MultiSelect } from "@/components/multi-select";
 import { supabase } from "@/integrations/supabase/client";
-import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/unified-favorites";
+import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/favorites";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { cn } from "@/lib/utils";
 
-export default function StartupPrograms() {
+const StartupPrograms = () => {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -24,60 +25,67 @@ export default function StartupPrograms() {
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
   const countryFilter = (searchParams.get("country") || "").split(",").filter(Boolean);
 
-  // load favorites (same pattern used in Programs before)
+  // Load favorites on mount (same pattern as Resources)
   useEffect(() => {
-    document.title = "Startup Programs - Ignitia";
     const loadFavorites = async () => {
       if (user) {
         try {
-          const ids = await getUserFavorites();
-          setFavoriteIds(ids);
-        } catch (e) {
-          console.error("Failed to load favorites", e);
+          const userFavorites = await getUserFavorites();
+          setFavoriteIds(userFavorites);
+        } catch (error) {
+          console.error('Failed to load favorites:', error);
         }
       } else {
         setFavoriteIds(getLocalFavorites());
       }
     };
+
     loadFavorites();
   }, [user]);
 
-  // fetch programs from Supabase
+  // Load programs on mount (same pattern as Resources)
   useEffect(() => {
-    const load = async () => {
+    const loadPrograms = async () => {
       setLoading(true);
       try {
         const { data, error } = await supabase
           .from("programs")
-          .select("id, slug, name, title, short_desc, description, category, location, industry, sub_industry, logo_url, deadline, created_at, tags, is_public")
+          .select("*")
           .eq("is_public", true)
-          .order("deadline", { ascending: true }); // earliest deadline first
+          .order("deadline", { ascending: true });
 
         if (error) throw error;
 
         const rows = (data || []).map((r: any) => ({
           ...r,
-          // Normalize some field names to match ProgramCard props
           title: r.title ?? r.name,
           subIndustry: r.sub_industry,
-          // Add country field (you may need to map location to country or add country field to DB)
           country: mapLocationToCountry(r.location || ""),
         })) as Program[];
 
         setPrograms(rows);
-      } catch (e: any) {
-        console.error("Failed to load programs:", e);
+      } catch (error) {
+        console.error('Failed to load programs:', error);
         toast({
           title: "Error",
           description: "Failed to load programs. Please try again.",
           variant: "destructive",
         });
-        setPrograms([]);
       } finally {
         setLoading(false);
       }
     };
-    load();
+
+    loadPrograms();
+  }, []);
+
+  // Set page meta (same pattern as Resources)
+  useEffect(() => {
+    document.title = "Startup Programs - Ignitia";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute('content', 'Discover competitions, incubators, and accelerators that match your startup vision and help you scale.');
+    }
   }, []);
 
   // Helper function to map location to country (temporary until DB has country field)
@@ -122,28 +130,26 @@ export default function StartupPrograms() {
     { label: "Accelerator", value: "accelerator" },
   ];
 
-  // Build industry options from loaded programs
-  const industryOptions = useMemo(() => {
+  // Build industry options from loaded programs (simple approach to avoid infinite re-renders)
+  const industryOptions = (() => {
     const set = new Set<string>();
     programs.forEach((p) => p.industry && set.add(String(p.industry)));
     return Array.from(set).sort().map((industry) => ({
-      label: industry.charAt(0).toUpperCase() + industry.slice(1), // Title Case
-      value: industry.toLowerCase().replace(/\s+/g, '-') // lowercase slug
+      label: industry.charAt(0).toUpperCase() + industry.slice(1),
+      value: industry.toLowerCase().replace(/\s+/g, '-')
     }));
-  }, [programs]);
+  })();
 
-  // Filter programs based on selections
-  const filteredPrograms = useMemo(() => {
-    return programs.filter((program) => {
-      const matchesCategory = !categoryFilter || 
-        String(program.category || "").toLowerCase() === categoryFilter.toLowerCase();
-      const matchesIndustry = industryFilter.length === 0 || 
-        industryFilter.includes(String(program.industry || "").toLowerCase().replace(/\s+/g, '-'));
-      const matchesCountry = countryFilter.length === 0 || 
-        countryFilter.includes(program.country || "");
-      return matchesCategory && matchesIndustry && matchesCountry;
-    });
-  }, [programs, categoryFilter, industryFilter, countryFilter]);
+  // Filter programs based on selections (simple approach to avoid infinite re-renders)
+  const filteredPrograms = programs.filter((program) => {
+    const matchesCategory = !categoryFilter || 
+      String(program.category || "").toLowerCase() === categoryFilter.toLowerCase();
+    const matchesIndustry = industryFilter.length === 0 || 
+      industryFilter.includes(String(program.industry || "").toLowerCase().replace(/\s+/g, '-'));
+    const matchesCountry = countryFilter.length === 0 || 
+      countryFilter.includes(program.country || "");
+    return matchesCategory && matchesIndustry && matchesCountry;
+  });
 
   const handleCategoryChange = (category: string) => {
     const next = new URLSearchParams(searchParams);
@@ -175,10 +181,14 @@ export default function StartupPrograms() {
     setSearchParams(next);
   };
 
-  const clearAllFilters = () => setSearchParams({});
+  const clearAllFilters = () => {
+    const newParams = new URLSearchParams();
+    setSearchParams(newParams);
+  };
 
-  const onToggleFavorite = (id: string, title: string) =>
-    toggleFavorite(id, "program", title, favoriteIds, setFavoriteIds);
+  const handleToggleFavorite = async (program: Program) => {
+    await toggleFavorite(program.id, program.title || program.name || "Program", favoriteIds, setFavoriteIds);
+  };
 
   return (
     <ComingSoonGate section="programs">
@@ -209,7 +219,12 @@ export default function StartupPrograms() {
                     key={option.value}
                     variant={categoryFilter === option.value ? "default" : "outline"}
                     onClick={() => handleCategoryChange(option.value)}
-                    className="rounded-full px-6 py-2 transition-all duration-300"
+                    className={cn(
+                      "transition-all duration-300",
+                      categoryFilter === option.value
+                        ? "bg-primary text-primary-foreground shadow-lg"
+                        : "hover:bg-accent/50"
+                    )}
                   >
                     {option.label}
                   </Button>
@@ -255,12 +270,12 @@ export default function StartupPrograms() {
               </div>
             ) : filteredPrograms.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {filteredPrograms.map((p) => (
+                {filteredPrograms.map((program) => (
                   <ProgramCard
-                    key={p.id}
-                    program={p}
-                    isFavorite={favoriteIds.includes(p.id)}
-                    onToggleFavorite={() => onToggleFavorite(p.id, p.title ?? p.name ?? "Program")}
+                    key={program.id}
+                    program={program}
+                    isFavorite={favoriteIds.includes(program.id)}
+                    onToggleFavorite={() => handleToggleFavorite(program)}
                   />
                 ))}
               </div>
@@ -286,4 +301,6 @@ export default function StartupPrograms() {
       </div>
     </ComingSoonGate>
   );
-}
+};
+
+export default StartupPrograms;
