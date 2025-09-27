@@ -152,7 +152,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 To democratize access to entrepreneurial opportunities and create a world where every innovative 
                 idea has the chance to make a meaningful impact.
               </p>
-              <p className="text-muted-foreground leading-relaxed text-justify">
+              <p className="text-muted-foreground leading-relaxed text-justify text-lg">
                 We envision a future where geographical boundaries don't limit potential, where diversity drives 
                 innovation, and where the next breakthrough solution can come from anywhere, supported by the 
                 right ecosystem of resources and relationships.
@@ -175,37 +175,37 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-4 mb-3">
                 <Trophy className="h-8 w-8 text-primary" aria-hidden="true" />
-                <h3 className="text-xl font-semibold">Entrepreneurship Competitions</h3>
+                <h3 className="text-xl font-semibold text-justify">Entrepreneurship Competitions</h3>
               </div>
-              <p className="text-muted-foreground text-justify">Bootcamp programs transforming raw ideas into startup readiness</p>
+              <p className="text-muted-foreground text-center">Bootcamp programs transforming raw ideas into startup readiness</p>
             </div>
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-4 mb-3">
                 <Sprout className="h-8 w-8 text-primary" aria-hidden="true" />
-                <h3 className="text-xl font-semibold">Startup Incubators</h3>
+                <h3 className="text-xl font-semibold text-center">Startup Incubators</h3>
               </div>
-              <p className="text-muted-foreground text-justify">Nurturing early stage startups with mentorship and small pre-seed grants</p>
+              <p className="text-muted-foreground text-center">Nurturing early stage startups with mentorship and small pre-seed grants</p>
             </div>
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-4 mb-3">
                 <Rocket className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Accelerators</h3>
               </div>
-              <p className="text-muted-foreground text-justify">Fueling founders with equity investment and strategic mentorship</p>
+              <p className="text-muted-foreground text-center">Fueling founders with equity investment and strategic mentorship</p>
             </div>
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-4 mb-3">
                 <Brain className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Business Resources</h3>
               </div>
-              <p className="text-muted-foreground text-justify">Smart and AI-Driven tools designed to accelerate startup building</p>
+              <p className="text-muted-foreground text-center">Smart and AI-Driven tools designed to accelerate startup building</p>
             </div>
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-4 mb-3">
                 <Mic className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Trailblazer Podcasts</h3>
               </div>
-              <p className="text-muted-foreground text-justify">Conversations with visionary disruptors sparking entrepreneurial impact</p>
+              <p className="text-muted-foreground text-center">Conversations with visionary disruptors sparking entrepreneurial impact</p>
             </div>
           </div>
         </div>
