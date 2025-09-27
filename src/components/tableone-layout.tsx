@@ -203,7 +203,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
               <div className="flex items-center gap-4 mb-3">
                 <Mic className="h-8 w-8 text-primary" aria-hidden="true" />
-                <h3 className="text-xl font-semibold">Trailblazer Podcasts</h3>
+                <h3 className="text-xl font-semibold">Podcasts</h3>
               </div>
               <p className="text-muted-foreground text-center">Conversations with visionary disruptors sparking entrepreneurial impact</p>
             </div>
