@@ -1,14 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Sparkles, Target, Users } from "lucide-react";
-import HoneycombBackground from "@/components/HoneycombBackground";
 
 const HeroSection = () => {
   return (
-    <section className="relative min-h-screen flex items-center justify-center bg-gradient-subtle overflow-visible">
-      {/* Honeycomb Background */}
-      <HoneycombBackground className="text-violet-500/20" />
-      
+    <section className="relative min-h-screen flex items-center justify-center bg-gradient-subtle overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[size:60px_60px]" />
       <div className="absolute top-20 right-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
