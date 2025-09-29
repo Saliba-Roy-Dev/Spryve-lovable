@@ -81,11 +81,11 @@ export default function ProgramDetailDialog({
           )}
 
           {/* Description */}
-          {program.description && (
+          {(program.description || program.short_desc) && (
             <div>
               <h3 className="text-lg font-semibold mb-3">About This Program</h3>
               <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                {program.description}
+                {program.description || program.short_desc}
               </p>
             </div>
           )}
