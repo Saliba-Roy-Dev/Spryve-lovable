@@ -15,7 +15,7 @@ export default function HoneycombLayer({
   color = "#8b5cf6",
   gradient = true,
 }: Props) {
-  const common = `pointer-events-none absolute inset-0 z-0`;
+  const common = `pointer-events-none absolute inset-0 z-[5]`;
   
   // Use gradient colors from the design system
   const gradientId = `hx-gradient-${Math.random().toString(36).substr(2, 9)}`;
