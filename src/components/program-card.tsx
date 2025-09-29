@@ -20,6 +20,7 @@ export type Program = {
   created_at?: string;
   tags?: string[] | null;
   country?: string;      // country field for filtering
+  "Link to apply"?: string | null;  // external URL
 };
 
 export default function ProgramCard({
@@ -119,12 +120,19 @@ export default function ProgramCard({
           <Button className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
             <Link to="/auth?tab=signup">Apply Now</Link>
           </Button>
-          <Button variant="outline" className="flex-1" asChild>
-            <Link to={`/programs/${program.slug}`}>
+          {program["Link to apply"] ? (
+            <Button variant="outline" className="flex-1" asChild>
+              <a href={program["Link to apply"]} target="_blank" rel="noopener noreferrer">
+                Learn More
+                <ExternalLink className="h-4 w-4 ml-2" />
+              </a>
+            </Button>
+          ) : (
+            <Button variant="outline" className="flex-1" disabled>
               Learn More
               <ExternalLink className="h-4 w-4 ml-2" />
-            </Link>
-          </Button>
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
