@@ -16,8 +16,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
   } = useAuth();
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-visible">
-        <HoneycombBackground className="text-violet-500/20" />
+      <section className="relative isolate pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-visible">
+        <HoneycombBackground className="text-violet-500/20 -z-20" />
         <div className="relative z-10 max-w-4xl mx-auto text-center">
           
           
