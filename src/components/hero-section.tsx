@@ -7,7 +7,7 @@ const HeroSection = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-gradient-subtle overflow-hidden">
       {/* Honeycomb Background */}
-      <HoneycombSection variant="corner" />
+      <HoneycombSection variant="grid" />
       
       {/* Background Elements */}
       <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[size:60px_60px]" />

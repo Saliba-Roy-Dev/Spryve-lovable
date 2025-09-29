@@ -1,7 +1,7 @@
 :root {
-  --hx-color: #8b5cf6;
-  --hx-size: 340px;
-  --hx-opacity: 0.25;
+  --hx-color: hsl(231 98% 65%);
+  --hx-size: 280px;
+  --hx-opacity: 0.45;
   --hx-rotate: 0deg;
   --hx-pulse-duration: 14s;
 }
