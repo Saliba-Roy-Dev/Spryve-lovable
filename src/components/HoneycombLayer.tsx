@@ -13,7 +13,7 @@ export default function HoneycombLayer({
   opacity = 0.25,
   color = "#8b5cf6",
 }: Props) {
-  const common = `pointer-events-none fixed inset-0 z-0`;
+  const common = `pointer-events-none fixed inset-0 z-50`;
   
   if (variant === "corner") {
     return (

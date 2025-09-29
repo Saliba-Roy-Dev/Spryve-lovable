@@ -76,8 +76,8 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <div className="relative min-h-screen">
-        {/* Site-wide honeycomb background */}
-        <HoneycombLayer variant="grid" opacity={0.5} color="#7c5cff" />
+        {/* Site-wide honeycomb background - VERY VISIBLE FOR TESTING */}
+        <HoneycombLayer variant="grid" opacity={1} color="#ff00ff" />
         
         <div className="relative z-10">
           <QueryClientProvider client={queryClient}>
