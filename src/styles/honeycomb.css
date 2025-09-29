@@ -1,54 +1,16 @@
-:root{
-  --hx-color: #8b5cf6;         /* purple tint */
-  --hx-opacity: 0.22;          /* faint but visible */
-  --hx-size: 320px;            /* tile size for grid */
-  --hx-pulse: 14s;             /* slow pulse */
+/* subtle slow pulse */
+.hx-pulse {
+  animation: hxPulse 16s ease-in-out infinite;
 }
 
-/* Base hook – attach to any section wrapper */
-.honeycomb-bg{
-  position: relative;          /* critical: creates stacking context */
-  overflow: hidden;
+@keyframes hxPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
 }
 
-/* shared layer behind content */
-.honeycomb-bg::before{
-  content:"";
-  position:absolute; inset:0;
-  z-index:0;                   /* content must sit above (z-index:1) */
-  pointer-events:none;
-  opacity: var(--hx-opacity);
-  color: var(--hx-color);
-  animation: hxPulse var(--hx-pulse) ease-in-out infinite;
-}
-
-/* content helper to guarantee it's above */
-.hx-content{ position: relative; z-index: 1; }
-
-/* Grid variant – full tiling */
-.honeycomb-grid::before{
-  /* inline SVG uses currentColor for strokes, so it picks up --hx-color */
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='208' viewBox='0 0 240 208'><defs><g id='hx' fill='none' stroke='currentColor' stroke-opacity='0.9' stroke-width='1.8'><polygon points='40,0 80,23 80,69 40,92 0,69 0,23'/></g></defs><use href='%23hx' x='0' y='0'/><use href='%23hx' x='0' y='92'/><use href='%23hx' x='60' y='46'/><use href='%23hx' x='60' y='138'/><use href='%23hx' x='120' y='0'/><use href='%23hx' x='120' y='92'/><use href='%23hx' x='180' y='46'/><use href='%23hx' x='180' y='138'/></svg>");
-  background-repeat: repeat;
-  background-size: var(--hx-size);
-  transform: translateZ(0);    /* ensure painting behind */
-}
-
-/* Corner variant – cluster like the reference image */
-.honeycomb-corner::before{
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='360' viewBox='0 0 420 360'><g fill='none' stroke='currentColor' stroke-width='1.6' stroke-opacity='0.9'><polygon points='60,10 110,38 110,94 60,122 10,94 10,38'/><polygon points='165,10 215,38 215,94 165,122 115,94 115,38'/><polygon points='270,10 320,38 320,94 270,122 220,94 220,38'/><polygon points='112,94 162,122 162,178 112,206 62,178 62,122'/><polygon points='217,94 267,122 267,178 217,206 167,178 167,122'/><polygon points='322,94 372,122 372,178 322,206 272,178 272,122'/><polygon points='165,178 215,206 215,262 165,290 115,262 115,206'/></g><g fill='currentColor' fill-opacity='0.8'><circle cx='112' cy='94' r='3'/><circle cx='165' cy='10' r='3'/><circle cx='270' cy='10' r='3'/><circle cx='322' cy='94' r='3'/><circle cx='165' cy='178' r='3'/></g></svg>");
-  background-repeat: no-repeat;
-  background-position: top left;
-  background-size: min(540px, 60vw);
-}
-
-@keyframes hxPulse{
-  0%   { transform: scale(1);    }
-  50%  { transform: scale(1.02); }
-  100% { transform: scale(1);    }
-}
-
-/* accessibility: disable motion if preferred */
-@media (prefers-reduced-motion: reduce){
-  .honeycomb-bg::before{ animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hx-pulse {
+    animation: none;
+  }
 }
