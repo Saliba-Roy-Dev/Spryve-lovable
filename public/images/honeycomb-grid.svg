@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="240" viewBox="0 0 280 240">
+  <defs>
+    <pattern id="hex-grid" x="0" y="0" width="140" height="120" patternUnits="userSpaceOnUse">
+      <polygon points="35,5 70,25 70,65 35,85 0,65 0,25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.22"/>
+      <polygon points="105,5 140,25 140,65 105,85 70,65 70,25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.22"/>
+      <polygon points="70,65 105,85 105,125 70,145 35,125 35,85" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.22"/>
+    </pattern>
+  </defs>
+  <rect width="280" height="240" fill="url(#hex-grid)"/>
+</svg>

@@ -20,8 +20,6 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthNav from "./components/AuthNav";
-import HoneycombBackground from "./components/HoneycombBackground";
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -76,7 +74,6 @@ class ErrorBoundary extends React.Component<
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <HoneycombBackground />
       <QueryClientProvider client={queryClient}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <AuthProvider>
