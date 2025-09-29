@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, ExternalLink, MapPin } from "lucide-react";
+import ProgramDetailDialog from "./program-detail-dialog";
 
 export type Program = {
   id: string;
@@ -32,6 +34,7 @@ export default function ProgramCard({
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }) {
+  const [dialogOpen, setDialogOpen] = useState(false);
   const title = program.title ?? program.name ?? "Program";
   const deadlineText = program.deadline
     ? new Date(program.deadline).toLocaleDateString()
@@ -120,23 +123,22 @@ export default function ProgramCard({
           <Button className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
             <Link to="/auth?tab=signup">Apply Now</Link>
           </Button>
-          <Button variant="outline" className="flex-1" asChild>
-            <a 
-              href={program["Link to apply"] || "#"} 
-              target={program["Link to apply"] ? "_blank" : "_self"}
-              rel={program["Link to apply"] ? "noopener noreferrer" : undefined}
-              onClick={(e) => {
-                if (!program["Link to apply"]) {
-                  e.preventDefault();
-                }
-              }}
-            >
-              Learn More
-              <ExternalLink className="h-4 w-4 ml-2" />
-            </a>
+          <Button 
+            variant="outline" 
+            className="flex-1"
+            onClick={() => setDialogOpen(true)}
+          >
+            Learn More
+            <ExternalLink className="h-4 w-4 ml-2" />
           </Button>
         </div>
       </CardContent>
+
+      <ProgramDetailDialog
+        program={program}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+      />
     </Card>
   );
 }
