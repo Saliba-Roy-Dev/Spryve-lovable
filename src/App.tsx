@@ -20,6 +20,7 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthNav from "./components/AuthNav";
+import HoneycombBackground from "./components/HoneycombBackground";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -79,6 +80,7 @@ const App: React.FC = () => {
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <AuthProvider>
             <TooltipProvider>
+              <HoneycombBackground />
               <Toaster />
               <Sonner />
               <BrowserRouter>
