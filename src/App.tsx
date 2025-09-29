@@ -20,6 +20,7 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthNav from "./components/AuthNav";
+import HoneycombLayer from "./components/HoneycombLayer";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -74,14 +75,19 @@ class ErrorBoundary extends React.Component<
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <AuthNav />
+      <div className="relative min-h-screen">
+        {/* Site-wide honeycomb background */}
+        <HoneycombLayer variant="grid" opacity={0.5} color="#7c5cff" />
+        
+        <div className="relative z-10">
+          <QueryClientProvider client={queryClient}>
+            <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+              <AuthProvider>
+                <TooltipProvider>
+                  <Toaster />
+                  <Sonner />
+                  <BrowserRouter>
+                    <AuthNav />
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/programs" element={<Programs />} />
@@ -115,14 +121,16 @@ const App: React.FC = () => {
                       </ProtectedRoute>
                     } 
                   />
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </BrowserRouter>
-            </TooltipProvider>
-          </AuthProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
+                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </BrowserRouter>
+              </TooltipProvider>
+            </AuthProvider>
+          </ThemeProvider>
+        </QueryClientProvider>
+        </div>
+      </div>
     </ErrorBoundary>
   );
 };
