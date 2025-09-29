@@ -120,19 +120,21 @@ export default function ProgramCard({
           <Button className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
             <Link to="/auth?tab=signup">Apply Now</Link>
           </Button>
-          {program["Link to apply"] ? (
-            <Button variant="outline" className="flex-1" asChild>
-              <a href={program["Link to apply"]} target="_blank" rel="noopener noreferrer">
-                Learn More
-                <ExternalLink className="h-4 w-4 ml-2" />
-              </a>
-            </Button>
-          ) : (
-            <Button variant="outline" className="flex-1" disabled>
+          <Button variant="outline" className="flex-1" asChild>
+            <a 
+              href={program["Link to apply"] || "#"} 
+              target={program["Link to apply"] ? "_blank" : "_self"}
+              rel={program["Link to apply"] ? "noopener noreferrer" : undefined}
+              onClick={(e) => {
+                if (!program["Link to apply"]) {
+                  e.preventDefault();
+                }
+              }}
+            >
               Learn More
               <ExternalLink className="h-4 w-4 ml-2" />
-            </Button>
-          )}
+            </a>
+          </Button>
         </div>
       </CardContent>
     </Card>
