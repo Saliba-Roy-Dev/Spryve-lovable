@@ -1,20 +1,25 @@
 :root {
   /* tweak as needed */
-  --honeycomb-color: #7c4dff; /* theme purple */
-  --honeycomb-opacity: 0.18;  /* overall faintness */
+  --honeycomb-color: hsl(var(--primary)); /* theme purple */
+  --honeycomb-opacity: 0.35;  /* overall faintness */
   --honeycomb-size: 320px;    /* tile size */
   --honeycomb-rotate: 0deg;   /* set to 15deg for angled pattern */
-  --honeycomb-z: -1;          /* draw behind content */
+  --honeycomb-z: 0;          /* draw behind content */
 }
 
 .honeycomb-bg {
   position: fixed;
   inset: 0;
-  z-index: var(--honeycomb-z);
+  z-index: 0;
   pointer-events: none;
   opacity: var(--honeycomb-opacity);
   transform: rotate(var(--honeycomb-rotate));
   transform-origin: center;
+}
+
+.honeycomb-bg ~ * {
+  position: relative;
+  z-index: 1;
 }
 
 .honeycomb-bg::before {
