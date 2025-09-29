@@ -76,11 +76,11 @@ class ErrorBoundary extends React.Component<
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
+      <HoneycombBackground />
       <QueryClientProvider client={queryClient}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <AuthProvider>
             <TooltipProvider>
-              <HoneycombBackground />
               <Toaster />
               <Sonner />
               <BrowserRouter>
