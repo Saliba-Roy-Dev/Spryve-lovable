@@ -1,14 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Sparkles, Target, Users } from "lucide-react";
+import HoneycombLayer from "@/components/HoneycombLayer";
 
 const HeroSection = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-gradient-subtle overflow-hidden">
+      {/* Honeycomb gradient background behind content */}
+      <HoneycombLayer variant="grid" opacity={0.35} gradient={true} />
+      
       {/* Background Elements */}
-      <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[size:60px_60px]" />
-      <div className="absolute top-20 right-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-20 left-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
+      <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[size:60px_60px] z-1" />
+      <div className="absolute top-20 right-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl z-1" />
+      <div className="absolute bottom-20 left-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl z-1" />
       
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {/* Badge */}

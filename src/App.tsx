@@ -20,7 +20,6 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthNav from "./components/AuthNav";
-import HoneycombLayer from "./components/HoneycombLayer";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -75,19 +74,14 @@ class ErrorBoundary extends React.Component<
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <div className="relative min-h-screen">
-        {/* Site-wide honeycomb background - VERY VISIBLE FOR TESTING */}
-        <HoneycombLayer variant="grid" opacity={1} color="#ff00ff" />
-        
-        <div className="relative z-10">
-          <QueryClientProvider client={queryClient}>
-            <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-              <AuthProvider>
-                <TooltipProvider>
-                  <Toaster />
-                  <Sonner />
-                  <BrowserRouter>
-                    <AuthNav />
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <AuthProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <AuthNav />
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/programs" element={<Programs />} />
@@ -129,8 +123,6 @@ const App: React.FC = () => {
             </AuthProvider>
           </ThemeProvider>
         </QueryClientProvider>
-        </div>
-      </div>
     </ErrorBoundary>
   );
 };
