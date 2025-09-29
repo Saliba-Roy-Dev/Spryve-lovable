@@ -1,7 +1,7 @@
 :root {
   --hx-color: hsl(231 98% 65%);
-  --hx-size: 280px;
-  --hx-opacity: 0.45;
+  --hx-size: 200px;
+  --hx-opacity: 0.8;
   --hx-rotate: 0deg;
   --hx-pulse-duration: 14s;
 }
@@ -9,7 +9,7 @@
 .hx-wrap {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
 }
 
