@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -22,7 +23,8 @@ const AuthNav = () => {
     return null;
   }
 
-  const { user, signOut, profile, userRole, isAdmin, loading } = auth;
+  const { user, signOut, profile, userRole, loading } = auth;
+  const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -60,7 +62,20 @@ const AuthNav = () => {
   }
 
   return (
-    <div className="fixed top-4 right-4 z-50">
+    <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+      {isAdmin && (
+        <Button 
+          asChild
+          variant="outline"
+          size="sm"
+          className="bg-card/90 backdrop-blur-sm border border-border/50 hover:bg-card/95"
+        >
+          <Link to="/admin" className="flex items-center gap-2">
+            <Shield className="h-4 w-4" />
+            Admin
+          </Link>
+        </Button>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button 
@@ -92,14 +107,6 @@ const AuthNav = () => {
                 Dashboard
               </Link>
             </DropdownMenuItem>
-            {isAdmin && (
-              <DropdownMenuItem asChild>
-                <Link to="/admin" className="flex items-center gap-2">
-                  <Shield className="h-4 w-4" />
-                  Admin Panel
-                </Link>
-              </DropdownMenuItem>
-            )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
             <LogOut className="h-4 w-4 mr-2" />
