@@ -66,25 +66,58 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchProfile = async (userId: string) => {
     try {
+      // Fetch profile - use maybeSingle to avoid errors if profile doesn't exist
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
 
-      if (profileError) throw profileError;
-      setProfile(profileData);
+      if (profileError) {
+        console.error('Error fetching profile:', profileError);
+        setLoading(false);
+        return;
+      }
 
+      // If no profile exists, create one
+      if (!profileData) {
+        const { data: userData } = await supabase.auth.getUser();
+        const { data: newProfile, error: insertError } = await supabase
+          .from('profiles')
+          .insert({
+            id: userId,
+            email: userData.user?.email || null,
+            full_name: userData.user?.user_metadata?.full_name || null,
+          })
+          .select()
+          .single();
+
+        if (insertError) {
+          console.error('Error creating profile:', insertError);
+          setLoading(false);
+          return;
+        }
+        setProfile(newProfile);
+      } else {
+        setProfile(profileData);
+      }
+
+      // Fetch role - use maybeSingle to avoid errors
       const { data: roleData, error: roleError } = await supabase
         .from('user_roles')
         .select('role')
         .eq('user_id', userId)
-        .single();
+        .maybeSingle();
 
-      if (roleError) throw roleError;
-      setUserRole(roleData.role);
+      if (roleError) {
+        console.error('Error fetching role:', roleError);
+      }
+      
+      setUserRole(roleData?.role || 'user');
+      setLoading(false);
     } catch (error) {
       console.error('Error fetching profile:', error);
+      setLoading(false);
     }
   };
 
