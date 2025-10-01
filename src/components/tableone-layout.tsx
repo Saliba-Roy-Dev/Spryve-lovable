@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import HoneycombBackground from "@/components/HoneycombBackground";
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
@@ -16,9 +15,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
   } = useAuth();
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative isolate pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-visible">
-        <HoneycombBackground className="text-violet-500/20 -z-20" />
-        <div className="relative z-10 max-w-4xl mx-auto text-center">
+      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto text-center">
           
           
           <h1 className="text-5xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent md:text-7xl">
