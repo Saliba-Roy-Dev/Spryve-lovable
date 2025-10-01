@@ -1,17 +1,20 @@
 import React from 'react';
 
 const HoneycombBackground = () => {
-  // Generate random positions for hexagon clusters
+  // Generate random positions for hexagon clusters distributed across viewport
   const clusters = [
-    { x: 5, y: 10, count: 8, rotation: 0 },
-    { x: 85, y: 15, count: 6, rotation: 30 },
-    { x: 15, y: 40, count: 7, rotation: 15 },
-    { x: 75, y: 45, count: 9, rotation: -20 },
-    { x: 10, y: 70, count: 6, rotation: 25 },
-    { x: 80, y: 75, count: 8, rotation: -15 },
-    { x: 40, y: 85, count: 7, rotation: 10 },
-    { x: 92, y: 55, count: 5, rotation: 40 },
-    { x: 3, y: 90, count: 6, rotation: -25 },
+    { x: '8%', y: '12%', count: 8, rotation: 0 },
+    { x: '88%', y: '18%', count: 6, rotation: 30 },
+    { x: '15%', y: '35%', count: 7, rotation: 15 },
+    { x: '78%', y: '48%', count: 9, rotation: -20 },
+    { x: '25%', y: '65%', count: 6, rotation: 25 },
+    { x: '85%', y: '78%', count: 8, rotation: -15 },
+    { x: '45%', y: '88%', count: 7, rotation: 10 },
+    { x: '92%', y: '58%', count: 5, rotation: 40 },
+    { x: '5%', y: '92%', count: 6, rotation: -25 },
+    { x: '55%', y: '25%', count: 7, rotation: -10 },
+    { x: '35%', y: '55%', count: 6, rotation: 20 },
+    { x: '65%', y: '8%', count: 8, rotation: -30 },
   ];
 
   // Hexagon path for SVG
@@ -27,13 +30,13 @@ const HoneycombBackground = () => {
         <defs>
           {/* Gradient for hexagons */}
           <linearGradient id="hexGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(231 98% 65%)" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="hsl(234 89% 74%)" stopOpacity="0.15" />
+            <stop offset="0%" stopColor="hsl(231 98% 65%)" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="hsl(234 89% 74%)" stopOpacity="0.08" />
           </linearGradient>
           
           <linearGradient id="hexGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(234 89% 74%)" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="hsl(231 98% 65%)" stopOpacity="0.1" />
+            <stop offset="0%" stopColor="hsl(234 89% 74%)" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="hsl(231 98% 65%)" stopOpacity="0.06" />
           </linearGradient>
 
           {/* Glow filter for accent hexagons */}
@@ -51,6 +54,7 @@ const HoneycombBackground = () => {
           <g
             key={clusterIndex}
             className="honeycomb-cluster"
+            transform={`translate(${cluster.x}, ${cluster.y})`}
             style={{
               animationDelay: `${clusterIndex * 1.2}s`,
             }}
@@ -66,16 +70,18 @@ const HoneycombBackground = () => {
                 <path
                   key={hexIndex}
                   d={hexagonPath}
-                  transform={`translate(${cluster.x}%, ${cluster.y}%) 
-                             translate(${offsetX}, ${offsetY}) 
+                  transform={`translate(${offsetX}, ${offsetY}) 
                              rotate(${cluster.rotation}) 
                              scale(0.${5 + (hexIndex % 4)})`}
                   fill={isAccent ? "url(#hexGradient1)" : "url(#hexGradient2)"}
                   stroke="hsl(231 98% 65%)"
                   strokeWidth="1"
-                  strokeOpacity="0.2"
+                  strokeOpacity="0.1"
                   filter={isAccent ? "url(#hexGlow)" : undefined}
                   className="honeycomb-hex"
+                  style={{
+                    transformOrigin: 'center',
+                  }}
                 />
               );
             })}
