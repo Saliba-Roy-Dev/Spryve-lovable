@@ -23,17 +23,17 @@ const HoneycombBackground = () => {
 
   // Create honeycomb clusters around edges
   const leftEdgeHexagons = [
-    ...createEdgePattern(-20, 50, 8, 3, 'left'),
-    ...createEdgePattern(-20, 600, 6, 3, 'left'),
+    ...createEdgePattern(-20, 50, 10, 3, 'left'),
+    ...createEdgePattern(-20, 600, 7, 3, 'left'),
   ];
   
   const rightEdgeHexagons = [
-    ...createEdgePattern(92, 50, 8, 3, 'right'),
-    ...createEdgePattern(92, 600, 6, 3, 'right'),
+    ...createEdgePattern(92, 50, 10, 3, 'right'),
+    ...createEdgePattern(92, 600, 7, 3, 'right'),
   ];
   
-  const topEdgeHexagons = createEdgePattern(30, -30, 2, 6, 'right');
-  const bottomEdgeHexagons = createEdgePattern(30, 95, 2, 6, 'left');
+  const topEdgeHexagons = createEdgePattern(30, -30, 3, 7, 'right');
+  const bottomEdgeHexagons = createEdgePattern(30, 95, 3, 7, 'left');
   
   const allHexagons = [
     ...leftEdgeHexagons,
@@ -65,13 +65,13 @@ const HoneycombBackground = () => {
         <defs>
           {/* Gradient for hexagons */}
           <linearGradient id="hexGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(231 98% 65%)" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="hsl(234 89% 74%)" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="hsl(231 98% 65%)" stopOpacity="0.084" />
+            <stop offset="100%" stopColor="hsl(234 89% 74%)" stopOpacity="0.053" />
           </linearGradient>
           
           <linearGradient id="hexGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(234 89% 74%)" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="hsl(231 98% 65%)" stopOpacity="0.04" />
+            <stop offset="0%" stopColor="hsl(234 89% 74%)" stopOpacity="0.063" />
+            <stop offset="100%" stopColor="hsl(231 98% 65%)" stopOpacity="0.042" />
           </linearGradient>
 
           {/* Glow filter for accent hexagons */}
@@ -97,7 +97,7 @@ const HoneycombBackground = () => {
               fill={isAccent ? "url(#hexGradient1)" : "url(#hexGradient2)"}
               stroke="hsl(231 98% 65%)"
               strokeWidth="0.03"
-              strokeOpacity="0.08"
+              strokeOpacity="0.084"
               filter={isAccent ? "url(#hexGlow)" : undefined}
               className="honeycomb-hex"
               style={{
