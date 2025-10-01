@@ -1,16 +1,16 @@
 import React from 'react';
 
 const HoneycombBackground = () => {
-  // Generate more hexagon clusters distributed across viewport
+  // Generate more hexagon clusters - denser on right side for encasing effect
   const clusters = [
     { x: 8, y: 12, count: 8, rotation: 0 },
-    { x: 88, y: 18, count: 6, rotation: 30 },
+    { x: 88, y: 18, count: 9, rotation: 30 },
     { x: 15, y: 35, count: 7, rotation: 15 },
-    { x: 78, y: 48, count: 9, rotation: -20 },
+    { x: 78, y: 48, count: 10, rotation: -20 },
     { x: 25, y: 65, count: 6, rotation: 25 },
-    { x: 85, y: 78, count: 8, rotation: -15 },
+    { x: 85, y: 78, count: 9, rotation: -15 },
     { x: 45, y: 88, count: 7, rotation: 10 },
-    { x: 92, y: 58, count: 5, rotation: 40 },
+    { x: 92, y: 58, count: 8, rotation: 40 },
     { x: 5, y: 92, count: 6, rotation: -25 },
     { x: 55, y: 25, count: 7, rotation: -10 },
     { x: 35, y: 55, count: 6, rotation: 20 },
@@ -19,12 +19,23 @@ const HoneycombBackground = () => {
     { x: 20, y: 20, count: 6, rotation: -15 },
     { x: 70, y: 30, count: 8, rotation: 25 },
     { x: 10, y: 50, count: 7, rotation: -5 },
-    { x: 90, y: 40, count: 6, rotation: 35 },
+    { x: 90, y: 40, count: 8, rotation: 35 },
     { x: 40, y: 70, count: 8, rotation: -20 },
     { x: 60, y: 85, count: 7, rotation: 10 },
     { x: 30, y: 10, count: 6, rotation: -25 },
-    { x: 75, y: 65, count: 7, rotation: 5 },
+    { x: 75, y: 65, count: 9, rotation: 5 },
     { x: 12, y: 80, count: 6, rotation: 30 },
+    // Additional right-side clusters for encasing effect
+    { x: 82, y: 25, count: 10, rotation: 20 },
+    { x: 93, y: 35, count: 8, rotation: -15 },
+    { x: 87, y: 52, count: 9, rotation: 10 },
+    { x: 94, y: 68, count: 8, rotation: -25 },
+    { x: 80, y: 85, count: 9, rotation: 30 },
+    { x: 89, y: 12, count: 7, rotation: 15 },
+    { x: 95, y: 45, count: 8, rotation: -10 },
+    { x: 84, y: 60, count: 9, rotation: 25 },
+    { x: 91, y: 75, count: 8, rotation: -20 },
+    { x: 86, y: 90, count: 7, rotation: 5 },
   ];
 
   // Hexagon path for SVG
