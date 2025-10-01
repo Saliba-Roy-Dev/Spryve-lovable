@@ -1,20 +1,30 @@
 import React from 'react';
 
 const HoneycombBackground = () => {
-  // Generate random positions for hexagon clusters distributed across viewport
+  // Generate more hexagon clusters distributed across viewport
   const clusters = [
-    { x: '8%', y: '12%', count: 8, rotation: 0 },
-    { x: '88%', y: '18%', count: 6, rotation: 30 },
-    { x: '15%', y: '35%', count: 7, rotation: 15 },
-    { x: '78%', y: '48%', count: 9, rotation: -20 },
-    { x: '25%', y: '65%', count: 6, rotation: 25 },
-    { x: '85%', y: '78%', count: 8, rotation: -15 },
-    { x: '45%', y: '88%', count: 7, rotation: 10 },
-    { x: '92%', y: '58%', count: 5, rotation: 40 },
-    { x: '5%', y: '92%', count: 6, rotation: -25 },
-    { x: '55%', y: '25%', count: 7, rotation: -10 },
-    { x: '35%', y: '55%', count: 6, rotation: 20 },
-    { x: '65%', y: '8%', count: 8, rotation: -30 },
+    { x: 8, y: 12, count: 8, rotation: 0 },
+    { x: 88, y: 18, count: 6, rotation: 30 },
+    { x: 15, y: 35, count: 7, rotation: 15 },
+    { x: 78, y: 48, count: 9, rotation: -20 },
+    { x: 25, y: 65, count: 6, rotation: 25 },
+    { x: 85, y: 78, count: 8, rotation: -15 },
+    { x: 45, y: 88, count: 7, rotation: 10 },
+    { x: 92, y: 58, count: 5, rotation: 40 },
+    { x: 5, y: 92, count: 6, rotation: -25 },
+    { x: 55, y: 25, count: 7, rotation: -10 },
+    { x: 35, y: 55, count: 6, rotation: 20 },
+    { x: 65, y: 8, count: 8, rotation: -30 },
+    { x: 50, y: 5, count: 7, rotation: 15 },
+    { x: 20, y: 20, count: 6, rotation: -15 },
+    { x: 70, y: 30, count: 8, rotation: 25 },
+    { x: 10, y: 50, count: 7, rotation: -5 },
+    { x: 90, y: 40, count: 6, rotation: 35 },
+    { x: 40, y: 70, count: 8, rotation: -20 },
+    { x: 60, y: 85, count: 7, rotation: 10 },
+    { x: 30, y: 10, count: 6, rotation: -25 },
+    { x: 75, y: 65, count: 7, rotation: 5 },
+    { x: 12, y: 80, count: 6, rotation: 30 },
   ];
 
   // Hexagon path for SVG
@@ -25,7 +35,8 @@ const HoneycombBackground = () => {
       <svg
         className="absolute inset-0 w-full h-full"
         xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="xMidYMid slice"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
       >
         <defs>
           {/* Gradient for hexagons */}
@@ -54,34 +65,31 @@ const HoneycombBackground = () => {
           <g
             key={clusterIndex}
             className="honeycomb-cluster"
-            transform={`translate(${cluster.x}, ${cluster.y})`}
             style={{
-              animationDelay: `${clusterIndex * 1.2}s`,
+              animationDelay: `${clusterIndex * 0.8}s`,
             }}
           >
             {Array.from({ length: cluster.count }).map((_, hexIndex) => {
               const angle = (hexIndex / cluster.count) * 360;
-              const radius = 40 + (hexIndex % 3) * 25;
+              const radius = 0.4 + (hexIndex % 3) * 0.25;
               const offsetX = Math.cos((angle * Math.PI) / 180) * radius;
               const offsetY = Math.sin((angle * Math.PI) / 180) * radius;
               const isAccent = hexIndex % 4 === 0;
+              const scale = 0.05 + (hexIndex % 4) * 0.01;
               
               return (
                 <path
                   key={hexIndex}
                   d={hexagonPath}
-                  transform={`translate(${offsetX}, ${offsetY}) 
+                  transform={`translate(${cluster.x + offsetX}, ${cluster.y + offsetY}) 
                              rotate(${cluster.rotation}) 
-                             scale(0.${5 + (hexIndex % 4)})`}
+                             scale(${scale})`}
                   fill={isAccent ? "url(#hexGradient1)" : "url(#hexGradient2)"}
                   stroke="hsl(231 98% 65%)"
-                  strokeWidth="1"
+                  strokeWidth="0.05"
                   strokeOpacity="0.1"
                   filter={isAccent ? "url(#hexGlow)" : undefined}
                   className="honeycomb-hex"
-                  style={{
-                    transformOrigin: 'center',
-                  }}
                 />
               );
             })}
