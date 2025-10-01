@@ -81,15 +81,34 @@ export const toggleAuthenticatedFavorite = async (
       return true;
     }
   } else {
-    // For programs, store in localStorage for now (until programs table exists)
-    const localFavorites = getLocalFavorites();
-    const isFavorited = localFavorites.includes(id);
-    
-    if (isFavorited) {
-      setLocalFavorites(localFavorites.filter(fid => fid !== id));
+    // Handle program favorites
+    const { data: existing } = await supabase
+      .from('favorites')
+      .select('id')
+      .eq('user_id', session.user.id)
+      .eq('program_id', id)
+      .single();
+
+    if (existing) {
+      // Remove favorite
+      const { error } = await supabase
+        .from('favorites')
+        .delete()
+        .eq('user_id', session.user.id)
+        .eq('program_id', id);
+
+      if (error) throw error;
       return false;
     } else {
-      setLocalFavorites([...localFavorites, id]);
+      // Add favorite
+      const { error } = await supabase
+        .from('favorites')
+        .insert({ 
+          user_id: session.user.id,
+          program_id: id
+        });
+
+      if (error) throw error;
       return true;
     }
   }
@@ -103,15 +122,13 @@ export const getUserFavorites = async (): Promise<string[]> => {
   try {
     const { data: favorites } = await supabase
       .from('favorites')
-      .select('resource_id')
+      .select('resource_id, program_id')
       .eq('user_id', session.user.id);
 
     const resourceIds = favorites?.map(f => f.resource_id).filter(Boolean) || [];
+    const programIds = favorites?.map(f => f.program_id).filter(Boolean) || [];
     
-    // For now, also include locally stored program favorites
-    const localFavorites = getLocalFavorites();
-    
-    return [...resourceIds, ...localFavorites];
+    return [...resourceIds, ...programIds];
   } catch (error) {
     console.error('Error fetching favorites:', error);
     return getLocalFavorites();
@@ -129,6 +146,8 @@ export const getUserFavoritesWithDetails = async (): Promise<UnifiedFavorite[]> 
   try {
     console.log('Fetching favorites for user:', session.user.id);
     
+    const unifiedFavorites: UnifiedFavorite[] = [];
+    
     // Get resource favorites from database
     const { data: resourceFavorites, error: resourceError } = await supabase
       .from('favorites')
@@ -141,30 +160,61 @@ export const getUserFavoritesWithDetails = async (): Promise<UnifiedFavorite[]> 
 
     if (resourceError) {
       console.error('Error fetching resource favorites:', resourceError);
-      return [];
+    } else {
+      console.log('Raw resource favorites:', resourceFavorites);
+      
+      resourceFavorites?.forEach(fav => {
+        if (fav.resource_id && fav.resources) {
+          const resource = Array.isArray(fav.resources) ? fav.resources[0] : fav.resources;
+          if (resource) {
+            console.log('Adding resource to unified favorites:', resource);
+            unifiedFavorites.push({
+              id: resource.id,
+              type: 'resource',
+              title: resource.title,
+              shortDesc: resource.short_desc,
+              logoUrl: resource.logo_url,
+              externalUrl: resource.external_url,
+              slug: resource.slug
+            });
+          }
+        }
+      });
     }
 
-    console.log('Raw resource favorites:', resourceFavorites);
+    // Get program favorites from database
+    const { data: programFavorites, error: programError } = await supabase
+      .from('favorites')
+      .select(`
+        program_id,
+        programs (id, title, short_desc, logo_url, slug)
+      `)
+      .eq('user_id', session.user.id)
+      .not('program_id', 'is', null);
 
-    const unifiedFavorites: UnifiedFavorite[] = [];
-    
-    resourceFavorites?.forEach(fav => {
-      if (fav.resource_id && fav.resources) {
-        const resource = Array.isArray(fav.resources) ? fav.resources[0] : fav.resources;
-        if (resource) {
-          console.log('Adding resource to unified favorites:', resource);
-          unifiedFavorites.push({
-            id: resource.id,
-            type: 'resource',
-            title: resource.title,
-            shortDesc: resource.short_desc,
-            logoUrl: resource.logo_url,
-            externalUrl: resource.external_url,
-            slug: resource.slug
-          });
+    if (programError) {
+      console.error('Error fetching program favorites:', programError);
+    } else {
+      console.log('Raw program favorites:', programFavorites);
+      
+      programFavorites?.forEach(fav => {
+        if (fav.program_id && fav.programs) {
+          const program = Array.isArray(fav.programs) ? fav.programs[0] : fav.programs;
+          if (program) {
+            console.log('Adding program to unified favorites:', program);
+            unifiedFavorites.push({
+              id: program.id,
+              type: 'program',
+              title: program.title,
+              shortDesc: program.short_desc,
+              logoUrl: program.logo_url,
+              externalUrl: `/programs?program=${program.slug}`,
+              slug: program.slug
+            });
+          }
         }
-      }
-    });
+      });
+    }
 
     console.log('Final unified favorites:', unifiedFavorites);
     return unifiedFavorites;

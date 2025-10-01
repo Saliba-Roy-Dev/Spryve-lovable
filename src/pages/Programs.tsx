@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import ProgramCard, { Program } from "@/components/program-card";
 import { MultiSelect } from "@/components/multi-select";
 import { supabase } from "@/integrations/supabase/client";
-import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/favorites";
+import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/unified-favorites";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -187,7 +187,7 @@ const StartupPrograms = () => {
   };
 
   const handleToggleFavorite = async (program: Program) => {
-    await toggleFavorite(program.id, program.title || program.name || "Program", favoriteIds, setFavoriteIds);
+    await toggleFavorite(program.id, 'program', program.title || program.name || "Program", favoriteIds, setFavoriteIds);
   };
 
   return (
