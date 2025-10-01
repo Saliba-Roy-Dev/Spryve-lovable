@@ -68,6 +68,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "favorites_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "favorites_resource_id_fkey"
             columns: ["resource_id"]
             isOneToOne: false
@@ -188,12 +195,12 @@ export type Database = {
           category: string | null
           cover_url: string | null
           created_at: string
-          created_by: string | null
           deadline: string | null
           description: string | null
           id: string
           industry: string | null
           is_public: boolean
+          "Link to apply": string | null
           location: string | null
           logo_url: string | null
           name: string | null
@@ -209,12 +216,12 @@ export type Database = {
           category?: string | null
           cover_url?: string | null
           created_at?: string
-          created_by?: string | null
           deadline?: string | null
           description?: string | null
           id?: string
           industry?: string | null
           is_public?: boolean
+          "Link to apply"?: string | null
           location?: string | null
           logo_url?: string | null
           name?: string | null
@@ -230,12 +237,12 @@ export type Database = {
           category?: string | null
           cover_url?: string | null
           created_at?: string
-          created_by?: string | null
           deadline?: string | null
           description?: string | null
           id?: string
           industry?: string | null
           is_public?: boolean
+          "Link to apply"?: string | null
           location?: string | null
           logo_url?: string | null
           name?: string | null
@@ -330,6 +337,45 @@ export type Database = {
           phone?: string
           startup_name?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      sponsors: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          kind: string
+          logo_url: string | null
+          name: string
+          priority: number
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          logo_url?: string | null
+          name: string
+          priority?: number
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          logo_url?: string | null
+          name?: string
+          priority?: number
+          updated_at?: string
+          url?: string | null
         }
         Relationships: []
       }

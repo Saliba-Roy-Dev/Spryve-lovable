@@ -119,3 +119,30 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  /* Sponsors marquee animation */
+  @keyframes scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .sponsors-scroll {
+    animation: scroll 40s linear infinite;
+  }
+
+  .sponsors-scroll:hover,
+  .sponsors-scroll:focus-within {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sponsors-scroll {
+      animation: none;
+    }
+  }
+}

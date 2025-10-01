@@ -74,9 +74,7 @@ const Footer = () => {
               </li>
               <li>
                 <a 
-                  href="/terms-and-conditions" 
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/terms"
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Terms & Conditions

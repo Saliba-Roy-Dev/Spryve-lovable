@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import SponsorsMarquee from "@/components/SponsorsMarquee";
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
@@ -41,6 +42,11 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           }}>
               Learn More
             </Button>
+          </div>
+
+          {/* Sponsors/Programs Banner */}
+          <div className="mt-12">
+            <SponsorsMarquee />
           </div>
         </div>
       </section>
