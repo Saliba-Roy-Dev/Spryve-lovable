@@ -4,52 +4,64 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import SponsorsMarquee from "@/components/SponsorsMarquee";
-
+import HoneycombBackground from "@/components/HoneycombBackground";
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
+const TableOneLayout: React.FC<TableOneLayoutProps> = ({
+  signupInfo
+}) => {
+  const {
+    user
+  } = useAuth();
+  return <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <section className="relative isolate pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-visible">
+        <HoneycombBackground className="text-violet-500/20 -z-20" />
+        <div className="relative z-10 max-w-4xl mx-auto text-center">
+          
+          
+          <h1 className="text-5xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent md:text-7xl">
+            Your Startup
+            <br />
+            Journey Starts Here
+          </h1>
+          
+          <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">One-Stop Hub For Your Startup Growth </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+            <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
+                <Link to="/programs">
+                  Explore Programs
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => {
+            document.getElementById('what-we-offer')?.scrollIntoView({
+              behavior: 'smooth'
+            });
+          }}>
+              Learn More
+            </Button>
+          </div>
+        </div>
+      </section>
 
-const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
-  const { user } = useAuth();
-  
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Section - Two Column Layout */}
-      <section className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+      {/* Features Grid */}
+      
+
+
+      {/* Short Description | Values Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-start">
-            {/* Left Column - Headline, Paragraph, CTAs */}
-            <div className="space-y-8">
-              <h1 className="text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent md:text-7xl leading-tight">
-                Your Startup Journey Ignites Here
-              </h1>
-              
-              <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed">
-                One-Stop Hub For Your Startup Growth
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">Your Startup Journey Ignites Here</h2>
+              <p className="text-lg text-muted-foreground leading-relaxed text-justify">
+                Ignitia bridges the gap between ambitious entrepreneurs and transformative opportunities. 
+                We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
               </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
-                  <Link to="/programs">
-                    Explore Programs
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-                <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => {
-                  document.getElementById('what-we-offer')?.scrollIntoView({
-                    behavior: 'smooth'
-                  });
-                }}>
-                  Learn More
-                </Button>
-              </div>
-
-              {/* Sponsors Marquee */}
-              <SponsorsMarquee />
             </div>
-
-            {/* Right Column - Three Features */}
             <div className="space-y-6">
               <div className="flex items-start space-x-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -80,16 +92,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Short Description Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-lg text-muted-foreground leading-relaxed">
-            Ignitia bridges the gap between ambitious entrepreneurs and transformative opportunities. 
-            We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
-          </p>
         </div>
       </section>
 
@@ -206,9 +208,9 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
         </div>
       </section>
 
+
       {/* Call to Action for Non-Authenticated Users */}
-      {!user && (
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
+      {!user && <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Save Your Favorites?</h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">Sign Up For Free</p>
@@ -221,10 +223,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
               </Button>
             </div>
           </div>
-        </section>
-      )}
-    </div>
-  );
-};
+        </section>}
 
+    </div>;
+};
 export default TableOneLayout;

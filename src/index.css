@@ -2,27 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes ticker {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-ticker {
-  animation-name: ticker;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.animate-ticker:hover {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-ticker {
-    animation: none;
-  }
-}
-
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */

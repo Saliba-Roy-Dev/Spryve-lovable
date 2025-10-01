@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mail, Phone, MapPin } from "lucide-react";
-import { Link } from "react-router-dom";
 const Footer = () => {
   return (
     <footer className="bg-card border-t border-border">
@@ -42,44 +41,36 @@ const Footer = () => {
             <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
             <ul className="space-y-2 text-muted-foreground text-sm">
               <li>
-                <Link 
-                  to="/programs" 
+                <a 
+                  href="/programs" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Programs
-                </Link>
+                </a>
               </li>
               <li>
-                <Link 
-                  to="/resources" 
+                <a 
+                  href="/resources" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Resources
-                </Link>
+                </a>
               </li>
               <li>
-                <Link 
-                  to="/about" 
+                <a 
+                  href="#" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   About Us
-                </Link>
+                </a>
               </li>
               <li>
-                <Link 
-                  to="/contact" 
+                <a 
+                  href="#" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/terms" 
-                  className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
-                >
-                  Terms & Conditions
-                </Link>
+                  FAQ
+                </a>
               </li>
             </ul>
           </div>

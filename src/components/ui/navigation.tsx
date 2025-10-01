@@ -79,9 +79,6 @@ const Navigation = () => {
                 <Button variant="ghost" asChild>
                   <Link to="/dashboard">Dashboard</Link>
                 </Button>
-                <Button variant="ghost" asChild>
-                  <Link to="/admin/sponsors">Admin</Link>
-                </Button>
                 <Button variant="outline" onClick={handleSignOut} className="hover:bg-destructive hover:text-destructive-foreground transition-colors">
                   Sign Out
                 </Button>
@@ -140,9 +137,6 @@ const Navigation = () => {
                 {user ? <>
                     <Button variant="ghost" asChild>
                       <Link to="/dashboard">Dashboard</Link>
-                    </Button>
-                    <Button variant="ghost" asChild>
-                      <Link to="/admin/sponsors">Admin</Link>
                     </Button>
                     <Button variant="outline" onClick={handleSignOut} className="hover:bg-destructive hover:text-destructive-foreground transition-colors">
                       Sign Out

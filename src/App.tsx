@@ -17,8 +17,6 @@ import Dashboard from "./pages/Dashboard";
 import Signup from "./pages/Signup";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
-import Terms from "./pages/Terms";
-import Sponsors from "./pages/admin/Sponsors";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthNav from "./components/AuthNav";
@@ -92,7 +90,6 @@ const App: React.FC = () => {
                   <Route path="/subscription" element={<Subscription />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
-                  <Route path="/terms" element={<Terms />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/signup" element={<Signup />} />
                   <Route 
@@ -116,14 +113,6 @@ const App: React.FC = () => {
                     element={
                       <ProtectedRoute>
                         <OrgAdmin />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/admin/sponsors" 
-                    element={
-                      <ProtectedRoute>
-                        <Sponsors />
                       </ProtectedRoute>
                     } 
                   />
