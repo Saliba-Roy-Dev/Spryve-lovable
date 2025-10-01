@@ -100,7 +100,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       </section>
 
       {/* Video Section */}
-      <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
+      <section className="relative z-10 py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Watch Our Story</h2>
