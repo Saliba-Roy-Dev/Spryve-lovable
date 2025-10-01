@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import SponsorsTicker from "@/components/SponsorsTicker";
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
@@ -51,45 +52,46 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
 
       {/* Short Description | Values Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">Your Startup Journey Ignites Here</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed text-justify">
-                Ignitia bridges the gap between ambitious entrepreneurs and transformative opportunities. 
-                We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
-              </p>
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">Your Startup Journey Ignites Here</h2>
+            <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+              Ignitia bridges the gap between ambitious entrepreneurs and transformative opportunities. 
+              We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
+            </p>
+          </div>
+
+          <div className="space-y-6 max-w-2xl mx-auto">
+            <div className="flex items-start space-x-4">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <Plug className="h-6 w-6 text-primary" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold mb-2">Connectivity</h3>
+                <p className="text-muted-foreground">Linking ideas with tailored services that matter</p>
+              </div>
             </div>
-            <div className="space-y-6">
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Plug className="h-6 w-6 text-primary" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold mb-2">Connectivity</h3>
-                  <p className="text-muted-foreground">Linking ideas with tailored services that matter</p>
-                </div>
+            <div className="flex items-start space-x-4">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <TrendingUp className="h-6 w-6 text-primary" aria-hidden="true" />
               </div>
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="h-6 w-6 text-primary" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold mb-2">Up-Skilling</h3>
-                  <p className="text-muted-foreground">Sharpening entrepreneurial talent for lasting growth</p>
-                </div>
+              <div>
+                <h3 className="text-xl font-semibold mb-2">Up-Skilling</h3>
+                <p className="text-muted-foreground">Sharpening entrepreneurial talent for lasting growth</p>
               </div>
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
-                  <Zap className="h-6 w-6 text-accent" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold mb-2">Empowering</h3>
-                  <p className="text-muted-foreground">Converting access and skills into thriving ventures</p>
-                </div>
+            </div>
+            <div className="flex items-start space-x-4">
+              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
+                <Zap className="h-6 w-6 text-accent" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold mb-2">Empowering</h3>
+                <p className="text-muted-foreground">Converting access and skills into thriving ventures</p>
               </div>
             </div>
           </div>
+
+          <SponsorsTicker />
         </div>
       </section>
 

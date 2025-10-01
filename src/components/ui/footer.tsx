@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mail, Phone, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 const Footer = () => {
   return (
     <footer className="bg-card border-t border-border">
@@ -41,46 +42,44 @@ const Footer = () => {
             <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
             <ul className="space-y-2 text-muted-foreground text-sm">
               <li>
-                <a 
-                  href="/programs" 
+                <Link 
+                  to="/programs" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Programs
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/resources" 
+                <Link 
+                  to="/resources" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Resources
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="#" 
+                <Link 
+                  to="/about" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   About Us
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="#" 
+                <Link 
+                  to="/contact" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
-                  FAQ
-                </a>
+                  Contact
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/terms-and-conditions" 
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link 
+                  to="/terms" 
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Terms & Conditions
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
