@@ -28,8 +28,11 @@ const AuthNav = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  console.log('AuthNav render:', { user: !!user, loading, profile, userRole, isAdmin });
+
   // Don't render anything while loading
   if (loading) {
+    console.log('AuthNav: Still loading...');
     return null;
   }
 
