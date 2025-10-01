@@ -66,7 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchProfile = async (userId: string) => {
     try {
-      // Fetch profile - use maybeSingle to avoid errors if profile doesn't exist
+      // Fetch profile with maybeSingle to handle missing profiles
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
@@ -79,10 +79,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      // If no profile exists, create one
+      // Create profile if it doesn't exist
       if (!profileData) {
         const { data: userData } = await supabase.auth.getUser();
-        const { data: newProfile, error: insertError } = await supabase
+        const { data: newProfile, error: createError } = await supabase
           .from('profiles')
           .insert({
             id: userId,
@@ -92,17 +92,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           .select()
           .single();
 
-        if (insertError) {
-          console.error('Error creating profile:', insertError);
+        if (createError) {
+          console.error('Error creating profile:', createError);
           setLoading(false);
           return;
         }
+
         setProfile(newProfile);
       } else {
         setProfile(profileData);
       }
 
-      // Fetch role - use maybeSingle to avoid errors
+      // Fetch user role
       const { data: roleData, error: roleError } = await supabase
         .from('user_roles')
         .select('role')
@@ -111,12 +112,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (roleError) {
         console.error('Error fetching role:', roleError);
+        setLoading(false);
+        return;
       }
-      
-      setUserRole(roleData?.role || 'user');
+
+      // Create default user role if it doesn't exist
+      if (!roleData) {
+        const { data: newRole, error: createRoleError } = await supabase
+          .from('user_roles')
+          .insert({ user_id: userId, role: 'user' })
+          .select()
+          .single();
+
+        if (createRoleError) {
+          console.error('Error creating role:', createRoleError);
+          setUserRole('user'); // Default to user role
+        } else {
+          setUserRole(newRole.role);
+        }
+      } else {
+        setUserRole(roleData.role);
+      }
+
       setLoading(false);
     } catch (error) {
-      console.error('Error fetching profile:', error);
+      console.error('Error in fetchProfile:', error);
       setLoading(false);
     }
   };
@@ -136,15 +156,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Listen for auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('Auth state changed:', event, session);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      console.log('Auth state changed:', event);
       setSession(session);
       setUser(session?.user ?? null);
       
       if (session?.user) {
         // Check if this is a new sign-up
         if (event === 'SIGNED_IN') {
-          checkIfFirstTimeUser(session.user.id);
+          setTimeout(() => {
+            checkIfFirstTimeUser(session.user.id);
+          }, 0);
         }
         fetchProfile(session.user.id);
       } else {
