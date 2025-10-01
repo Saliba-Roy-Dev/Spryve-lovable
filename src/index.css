@@ -146,14 +146,12 @@ All colors MUST be HSL.
     }
   }
 
-  /* Honeycomb pulsating animation - left to right */
+  /* Honeycomb pulsating animation - opacity only, right to left */
   @keyframes honeycomb-pulse {
     0%, 100% {
-      transform: translateX(-5px);
-      opacity: 0.8;
+      opacity: 0.5;
     }
     50% {
-      transform: translateX(5px);
       opacity: 1;
     }
   }
@@ -165,6 +163,7 @@ All colors MUST be HSL.
   @media (prefers-reduced-motion: reduce) {
     .honeycomb-cluster {
       animation: none;
+      opacity: 0.5;
     }
   }
 }
