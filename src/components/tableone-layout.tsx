@@ -52,7 +52,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       {/* Short Description | Values Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold mb-6">Your Startup Journey Ignites Here</h2>
               <p className="text-lg text-muted-foreground leading-relaxed text-justify">
