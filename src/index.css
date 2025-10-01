@@ -145,25 +145,4 @@ All colors MUST be HSL.
       animation: none;
     }
   }
-
-  /* Honeycomb pulsating animation - opacity only, right to left */
-  @keyframes honeycomb-pulse {
-    0%, 100% {
-      opacity: 0.5;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-
-  .honeycomb-hex {
-    animation: honeycomb-pulse 10s ease-in-out infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .honeycomb-hex {
-      animation: none;
-      opacity: 0.5;
-    }
-  }
 }

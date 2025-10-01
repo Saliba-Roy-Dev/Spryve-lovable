@@ -20,7 +20,6 @@ import Contact from "./pages/Contact";
 import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
-import HoneycombBackground from "./components/HoneycombBackground";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -83,7 +82,6 @@ const App: React.FC = () => {
               <Toaster />
               <Sonner />
               <BrowserRouter>
-                <HoneycombBackground />
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/programs" element={<Programs />} />
