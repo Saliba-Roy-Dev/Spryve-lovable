@@ -4,6 +4,7 @@ import { Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AdminGuard from '@/routes/AdminGuard';
 import AdminResourcesTable from '@/components/admin/AdminResourcesTable';
+import AdminProgramsTable from '@/components/admin/AdminProgramsTable';
 
 export default function OrgAdminPage() {
   return (
@@ -20,6 +21,7 @@ export default function OrgAdminPage() {
         </div>
         <div className="grid gap-6">
           <AdminResourcesTable />
+          <AdminProgramsTable />
         </div>
       </div>
     </AdminGuard>
