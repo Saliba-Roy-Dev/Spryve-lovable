@@ -56,7 +56,7 @@ export const toggleAuthenticatedFavorite = async (
       .select('id')
       .eq('user_id', session.user.id)
       .eq('resource_id', id)
-      .single();
+      .maybeSingle();
 
     if (existing) {
       // Remove favorite
@@ -87,7 +87,7 @@ export const toggleAuthenticatedFavorite = async (
       .select('id')
       .eq('user_id', session.user.id)
       .eq('program_id', id)
-      .single();
+      .maybeSingle();
 
     if (existing) {
       // Remove favorite
