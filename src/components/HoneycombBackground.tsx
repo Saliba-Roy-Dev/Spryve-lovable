@@ -1,33 +1,58 @@
 import React from 'react';
 
 const HoneycombBackground = () => {
-  // Fewer hexagon clusters positioned around edges only
-  const clusters = [
-    // Left edge
-    { x: 5, y: 15, count: 6, rotation: 0, side: 'left' },
-    { x: 8, y: 45, count: 7, rotation: 15, side: 'left' },
-    { x: 6, y: 75, count: 6, rotation: -20, side: 'left' },
-    { x: 10, y: 30, count: 5, rotation: 25, side: 'left' },
-    { x: 7, y: 60, count: 6, rotation: -10, side: 'left' },
+  // Honeycomb tessellation parameters
+  const hexSize = 30; // Size of each hexagon
+  const hexWidth = hexSize * 2;
+  const hexHeight = Math.sqrt(3) * hexSize;
+  
+  // Create honeycomb pattern for left edge
+  const createEdgePattern = (startX: number, startY: number, rows: number, cols: number, side: 'left' | 'right') => {
+    const hexagons = [];
     
-    // Right edge
-    { x: 92, y: 20, count: 7, rotation: 30, side: 'right' },
-    { x: 88, y: 50, count: 8, rotation: -15, side: 'right' },
-    { x: 94, y: 80, count: 6, rotation: 20, side: 'right' },
-    { x: 90, y: 35, count: 7, rotation: -25, side: 'right' },
-    { x: 91, y: 65, count: 6, rotation: 10, side: 'right' },
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const x = startX + col * hexWidth * 0.75;
+        const y = startY + row * hexHeight + (col % 2 ? hexHeight / 2 : 0);
+        hexagons.push({ x, y, side, row, col });
+      }
+    }
     
-    // Top edge
-    { x: 30, y: 5, count: 5, rotation: 15, side: 'right' },
-    { x: 60, y: 7, count: 6, rotation: -10, side: 'right' },
-    
-    // Bottom edge
-    { x: 40, y: 93, count: 5, rotation: 20, side: 'left' },
-    { x: 70, y: 95, count: 6, rotation: -15, side: 'right' },
+    return hexagons;
+  };
+
+  // Create honeycomb clusters around edges
+  const leftEdgeHexagons = [
+    ...createEdgePattern(-20, 50, 8, 3, 'left'),
+    ...createEdgePattern(-20, 600, 6, 3, 'left'),
+  ];
+  
+  const rightEdgeHexagons = [
+    ...createEdgePattern(92, 50, 8, 3, 'right'),
+    ...createEdgePattern(92, 600, 6, 3, 'right'),
+  ];
+  
+  const topEdgeHexagons = createEdgePattern(30, -30, 2, 6, 'right');
+  const bottomEdgeHexagons = createEdgePattern(30, 95, 2, 6, 'left');
+  
+  const allHexagons = [
+    ...leftEdgeHexagons,
+    ...rightEdgeHexagons,
+    ...topEdgeHexagons,
+    ...bottomEdgeHexagons,
   ];
 
-  // Hexagon path for SVG
-  const hexagonPath = "M30 0 L60 15 L60 45 L30 60 L0 45 L0 15 Z";
+  // Create hexagon path
+  const createHexagonPath = (cx: number, cy: number, size: number) => {
+    const points = [];
+    for (let i = 0; i < 6; i++) {
+      const angle = (Math.PI / 3) * i;
+      const x = cx + size * Math.cos(angle);
+      const y = cy + size * Math.sin(angle);
+      points.push(`${x},${y}`);
+    }
+    return `M ${points.join(' L ')} Z`;
+  };
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
@@ -51,7 +76,7 @@ const HoneycombBackground = () => {
 
           {/* Glow filter for accent hexagons */}
           <filter id="hexGlow">
-            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feGaussianBlur stdDeviation="0.1" result="coloredBlur"/>
             <feMerge>
               <feMergeNode in="coloredBlur"/>
               <feMergeNode in="SourceGraphic"/>
@@ -59,45 +84,26 @@ const HoneycombBackground = () => {
           </filter>
         </defs>
 
-        {/* Render hexagon clusters */}
-        {clusters.map((cluster, clusterIndex) => {
-          // Calculate delay: right side animates first (0s), left side animates later
-          const baseDelay = cluster.side === 'right' ? 0 : 5;
-          const staggerDelay = clusterIndex * 0.3;
+        {/* Render connected honeycomb hexagons */}
+        {allHexagons.map((hex, index) => {
+          const baseDelay = hex.side === 'right' ? 0 : 5;
+          const staggerDelay = index * 0.05;
+          const isAccent = (hex.row + hex.col) % 3 === 0;
           
           return (
-            <g
-              key={clusterIndex}
-              className="honeycomb-cluster"
+            <path
+              key={index}
+              d={createHexagonPath(hex.x, hex.y, 1.2)}
+              fill={isAccent ? "url(#hexGradient1)" : "url(#hexGradient2)"}
+              stroke="hsl(231 98% 65%)"
+              strokeWidth="0.03"
+              strokeOpacity="0.08"
+              filter={isAccent ? "url(#hexGlow)" : undefined}
+              className="honeycomb-hex"
               style={{
                 animationDelay: `${baseDelay + staggerDelay}s`,
               }}
-            >
-              {Array.from({ length: cluster.count }).map((_, hexIndex) => {
-                const angle = (hexIndex / cluster.count) * 360;
-                const radius = 0.4 + (hexIndex % 3) * 0.25;
-                const offsetX = Math.cos((angle * Math.PI) / 180) * radius;
-                const offsetY = Math.sin((angle * Math.PI) / 180) * radius;
-                const isAccent = hexIndex % 4 === 0;
-                const scale = 0.05 + (hexIndex % 4) * 0.01;
-                
-                return (
-                  <path
-                    key={hexIndex}
-                    d={hexagonPath}
-                    transform={`translate(${cluster.x + offsetX}, ${cluster.y + offsetY}) 
-                               rotate(${cluster.rotation}) 
-                               scale(${scale})`}
-                    fill={isAccent ? "url(#hexGradient1)" : "url(#hexGradient2)"}
-                    stroke="hsl(231 98% 65%)"
-                    strokeWidth="0.05"
-                    strokeOpacity="0.08"
-                    filter={isAccent ? "url(#hexGlow)" : undefined}
-                    className="honeycomb-hex"
-                  />
-                );
-              })}
-            </g>
+            />
           );
         })}
       </svg>

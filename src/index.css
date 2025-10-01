@@ -156,12 +156,12 @@ All colors MUST be HSL.
     }
   }
 
-  .honeycomb-cluster {
+  .honeycomb-hex {
     animation: honeycomb-pulse 10s ease-in-out infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .honeycomb-cluster {
+    .honeycomb-hex {
       animation: none;
       opacity: 0.5;
     }
