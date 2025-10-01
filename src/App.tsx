@@ -18,6 +18,7 @@ import Signup from "./pages/Signup";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Terms from "./pages/Terms";
+import Sponsors from "./pages/admin/Sponsors";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthNav from "./components/AuthNav";
@@ -115,6 +116,14 @@ const App: React.FC = () => {
                     element={
                       <ProtectedRoute>
                         <OrgAdmin />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/admin/sponsors" 
+                    element={
+                      <ProtectedRoute>
+                        <Sponsors />
                       </ProtectedRoute>
                     } 
                   />
