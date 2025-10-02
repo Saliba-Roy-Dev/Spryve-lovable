@@ -235,7 +235,7 @@ const QuestionnaireModal: React.FC<QuestionnaireModalProps> = ({ open, onClose, 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone Number (Optional)</Label>
+            <Label htmlFor="phone">Phone Number *</Label>
             <Input
               id="phone"
               type="tel"
@@ -250,7 +250,7 @@ const QuestionnaireModal: React.FC<QuestionnaireModalProps> = ({ open, onClose, 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="industry">Industry Preference (Optional)</Label>
+            <Label htmlFor="industry">Industry Preference *</Label>
             <Select value={formData.industry} onValueChange={(value) => handleInputChange('industry', value)}>
               <SelectTrigger>
                 <SelectValue placeholder="Select an industry" />
@@ -266,7 +266,7 @@ const QuestionnaireModal: React.FC<QuestionnaireModalProps> = ({ open, onClose, 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="startupName">Startup Name (Optional)</Label>
+            <Label htmlFor="startupName">Startup Name *</Label>
             <Input
               id="startupName"
               value={formData.startupName}
