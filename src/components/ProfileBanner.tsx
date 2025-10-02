@@ -14,7 +14,7 @@ const ProfileBanner: React.FC<ProfileBannerProps> = ({ onComplete, onDismiss }) 
         <p className="text-sm font-medium text-primary">
           Complete your profile to personalize recommendations
         </p>
-        <p className="text-xs text-muted-foreground mt-1">
+        <p className="text-xs text-muted-foreground mt-2">
           Tell us about yourself to get better startup program suggestions
         </p>
       </div>
