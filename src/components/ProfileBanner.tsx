@@ -9,7 +9,7 @@ interface ProfileBannerProps {
 
 const ProfileBanner: React.FC<ProfileBannerProps> = ({ onComplete, onDismiss }) => {
   return (
-    <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mb-6 flex items-center justify-between">
+    <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mt-6 mb-6 flex items-center justify-between">
       <div className="flex-1">
         <p className="text-sm font-medium text-primary">
           Complete your profile to personalize recommendations
