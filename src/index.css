@@ -17,6 +17,9 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 222 65% 8%;
 
+    --surface: 220 20% 98%;
+    --surface-foreground: 222 65% 8%;
+
     --primary: 231 98% 65%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 234 89% 74%;
@@ -72,6 +75,9 @@ All colors MUST be HSL.
 
     --popover: 220 13% 12%;
     --popover-foreground: 0 0% 98%;
+
+    --surface: 220 13% 12%;
+    --surface-foreground: 0 0% 98%;
 
     --primary: 231 98% 65%;
     --primary-foreground: 0 0% 100%;

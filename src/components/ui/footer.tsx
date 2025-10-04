@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Mail, Phone, MapPin } from "lucide-react";
 const Footer = () => {
   return (
-    <footer className="bg-card border-t border-border">
+    <footer className="bg-surface border-t border-border">
       <div className="w-full max-w-screen-sm mx-auto px-4 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))] space-y-8 md:max-w-6xl md:px-6 lg:px-8 md:py-12 md:space-y-0">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="text-center">
