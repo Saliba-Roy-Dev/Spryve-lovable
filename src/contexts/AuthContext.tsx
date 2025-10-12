@@ -74,7 +74,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .maybeSingle();
 
       if (profileError) {
-        console.error('Error fetching profile:', profileError);
+        if (import.meta.env.DEV) {
+          console.error('Error fetching profile:', profileError);
+        }
         setLoading(false);
         return;
       }
@@ -157,7 +159,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      console.log('Auth state changed:', event);
+      // Only log in development environment
+      if (import.meta.env.DEV) {
+        console.log('Auth state changed:', event);
+      }
       setSession(session);
       setUser(session?.user ?? null);
       

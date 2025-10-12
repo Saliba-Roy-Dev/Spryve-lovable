@@ -44,27 +44,6 @@ export type Database = {
         }
         Relationships: []
       }
-      admin: {
-        Row: {
-          created_at: string
-          id: string
-          Name: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          Name: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          Name?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       favorites: {
         Row: {
           created_at: string
@@ -467,6 +446,10 @@ export type Database = {
       }
       is_admin: {
         Args: { user_id: string }
+        Returns: boolean
+      }
+      is_org_admin: {
+        Args: { _org_id: string; _user_id: string }
         Returns: boolean
       }
       is_org_member: {
