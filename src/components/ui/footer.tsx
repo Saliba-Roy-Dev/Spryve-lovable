@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mail, Phone, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 const Footer = () => {
   return (
     <footer className="bg-surface border-t border-border">
@@ -12,11 +13,11 @@ const Footer = () => {
               Connecting ambitious entrepreneurs with transformative opportunities.
             </p>
             <div className="grid grid-cols-1 gap-3 md:flex md:space-x-4 md:gap-0 md:justify-center">
-              <Button size="sm" className="w-full md:w-auto bg-gradient-primary hover:shadow-glow">
-                Get Started
+              <Button size="sm" className="w-full md:w-auto bg-gradient-primary hover:shadow-glow" asChild>
+                <Link to="/signup">Get Started</Link>
               </Button>
-              <Button size="sm" variant="outline" className="w-full md:w-auto">
-                Learn More
+              <Button size="sm" variant="outline" className="w-full md:w-auto" asChild>
+                <Link to="/about">Learn More</Link>
               </Button>
             </div>
           </div>
