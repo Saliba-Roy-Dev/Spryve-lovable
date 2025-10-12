@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import SponsorsMarquee from "@/components/SponsorsMarquee";
+import { goLearnMore } from "@/lib/learn-more";
+
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
@@ -14,6 +16,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
   const {
     user
   } = useAuth();
+  const navigate = useNavigate();
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
@@ -35,11 +38,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => {
-            document.getElementById('what-we-offer')?.scrollIntoView({
-              behavior: 'smooth'
-            });
-          }}>
+            <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => goLearnMore(navigate)}>
               Learn More
             </Button>
           </div>
@@ -164,7 +163,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       </section>
 
       {/* Resources Hub Section */}
-      <section id="what-we-offer" className="py-20 px-4 sm:px-6 lg:px-8">
+      <section id="what-we-offer" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">What We Offer</h2>

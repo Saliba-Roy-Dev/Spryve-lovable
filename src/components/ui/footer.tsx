@@ -1,7 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mail, Phone, MapPin } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { goLearnMore } from "@/lib/learn-more";
+
 const Footer = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLearnMore = () => {
+    goLearnMore(navigate);
+  };
   return (
     <footer className="bg-surface border-t border-border">
       <div className="w-full max-w-screen-sm mx-auto px-4 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))] space-y-8 md:max-w-6xl md:px-6 lg:px-8 md:py-12 md:space-y-0">
@@ -12,10 +22,17 @@ const Footer = () => {
               Connecting ambitious entrepreneurs with transformative opportunities.
             </p>
             <div className="grid grid-cols-1 gap-3 md:flex md:space-x-4 md:gap-0 md:justify-center">
-              <Button size="sm" className="w-full md:w-auto bg-gradient-primary hover:shadow-glow">
-                Get Started
-              </Button>
-              <Button size="sm" variant="outline" className="w-full md:w-auto">
+              {!user && (
+                <Button size="sm" className="w-full md:w-auto bg-gradient-primary hover:shadow-glow" asChild>
+                  <Link to="/auth">Get Started</Link>
+                </Button>
+              )}
+              <Button 
+                size="sm" 
+                variant={user ? "default" : "outline"}
+                className={user ? "w-full md:w-auto bg-gradient-primary hover:shadow-glow" : "w-full md:w-auto"}
+                onClick={handleLearnMore}
+              >
                 Learn More
               </Button>
             </div>
