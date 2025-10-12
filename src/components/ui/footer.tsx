@@ -21,16 +21,15 @@ const Footer = () => {
             <p className="text-muted-foreground mb-6 text-sm leading-relaxed mx-auto max-w-prose">
               Connecting ambitious entrepreneurs with transformative opportunities.
             </p>
-            <div className="grid grid-cols-1 gap-3 md:flex md:space-x-4 md:gap-0 md:justify-center">
+            <div className="grid grid-cols-1 gap-3 md:flex md:flex-col md:space-y-2 md:gap-0">
               {!user && (
-                <Button size="sm" className="w-full md:w-auto bg-gradient-primary hover:shadow-glow" asChild>
+                <Button className="w-full h-10 rounded-xl bg-gradient-primary hover:shadow-glow" asChild>
                   <Link to="/auth">Get Started</Link>
                 </Button>
               )}
               <Button 
-                size="sm" 
                 variant={user ? "default" : "outline"}
-                className={user ? "w-full md:w-auto bg-gradient-primary hover:shadow-glow" : "w-full md:w-auto"}
+                className={user ? "w-full h-10 rounded-xl bg-gradient-primary hover:shadow-glow" : "w-full h-10 rounded-xl"}
                 onClick={handleLearnMore}
               >
                 Learn More
