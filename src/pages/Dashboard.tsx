@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText } from "lucide-react";
+import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText, KeyRound } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,6 +12,7 @@ import { getUserFavoritesWithDetails } from "@/lib/unified-favorites";
 import { toggleFavorite } from "@/lib/unified-favorites";
 import type { UnifiedFavorite } from "@/lib/unified-favorites";
 import ProfileEditModal from "@/components/ProfileEditModal";
+import ChangePasswordModal from "@/components/ChangePasswordModal";
 import { toast } from "@/hooks/use-toast";
 
 const Dashboard = () => {
@@ -22,6 +23,7 @@ const Dashboard = () => {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [favoritesLoading, setFavoritesLoading] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 
   useEffect(() => {
     document.title = "Dashboard - Ignitia";
@@ -133,15 +135,26 @@ const Dashboard = () => {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-xl">Your Profile</CardTitle>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsEditModalOpen(true)}
-                      className="hover:bg-primary/10"
-                    >
-                      <Edit2 className="h-4 w-4 mr-2" />
-                      Edit Profile
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsPasswordModalOpen(true)}
+                        className="hover:bg-primary/10"
+                      >
+                        <KeyRound className="h-4 w-4 mr-2" />
+                        Change Password
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsEditModalOpen(true)}
+                        className="hover:bg-primary/10"
+                      >
+                        <Edit2 className="h-4 w-4 mr-2" />
+                        Edit Profile
+                      </Button>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -357,6 +370,12 @@ const Dashboard = () => {
         onClose={() => setIsEditModalOpen(false)}
         onSuccess={handleProfileUpdate}
         currentData={signupInfo}
+      />
+
+      {/* Change Password Modal */}
+      <ChangePasswordModal 
+        isOpen={isPasswordModalOpen}
+        onClose={() => setIsPasswordModalOpen(false)}
       />
     </div>
   );
