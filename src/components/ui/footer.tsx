@@ -9,9 +9,6 @@ const Footer = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const handleLearnMore = () => {
-    goLearnMore(navigate);
-  };
   return (
     <footer className="bg-surface border-t border-border">
       <div className="w-full max-w-screen-sm mx-auto px-4 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))] space-y-8 md:max-w-6xl md:px-6 lg:px-8 md:py-12 md:space-y-0">
@@ -30,9 +27,9 @@ const Footer = () => {
               <Button 
                 variant={user ? "default" : "outline"}
                 className={user ? "w-full h-10 rounded-xl bg-gradient-primary hover:shadow-glow" : "w-full h-10 rounded-xl"}
-                onClick={handleLearnMore}
+                asChild
               >
-                Learn More
+                <Link to="/about">About Us</Link>
               </Button>
             </div>
           </div>
