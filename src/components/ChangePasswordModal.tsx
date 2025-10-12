@@ -44,18 +44,12 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
   const onSubmit = async (data: PasswordFormData) => {
     setIsLoading(true);
     try {
-      // Verify current password by attempting to sign in
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user?.email) {
-        throw new Error("No user found");
-      }
-
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password: data.currentPassword,
+      // Verify current password using secure edge function
+      const { data: verifyData, error: verifyError } = await supabase.functions.invoke('verify-password', {
+        body: { currentPassword: data.currentPassword },
       });
 
-      if (signInError) {
+      if (verifyError || !verifyData?.success) {
         toast({
           variant: "destructive",
           title: "Error",
