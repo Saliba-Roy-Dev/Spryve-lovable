@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Zap, Trophy, Rocket, Mic, GraduationCap, Users, Mail } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const CategoryButtons = () => {
+  const navigate = useNavigate();
+  
   const categories = [
     {
       title: "Startup Programs",
@@ -49,7 +52,7 @@ const CategoryButtons = () => {
                       variant="outline"
                       size="lg"
                       className="h-16 text-lg justify-start space-x-4 bg-card/50 border-border/50 hover:bg-accent/20 hover:border-primary/30 hover:shadow-glow transition-all duration-300"
-                      onClick={() => window.location.href = item.href}
+                      onClick={() => navigate(item.href)}
                     >
                       <IconComponent className="h-6 w-6" />
                       <span>{item.name}</span>

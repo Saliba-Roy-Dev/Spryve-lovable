@@ -6,7 +6,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2 } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { z } from 'zod';
+
+const passwordSchema = z.string()
+  .min(8, "Password must be at least 8 characters")
+  .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+  .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+  .regex(/[0-9]/, "Password must contain at least one number")
+  .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character");
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -26,10 +34,31 @@ const Auth = () => {
   });
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
+  const [passwordStrength, setPasswordStrength] = useState<'weak' | 'medium' | 'strong'>('weak');
   
   // Set initial tab based on URL parameter or default to signin
   const initialTab = searchParams.get('tab') === 'signup' ? 'signup' : 'signin';
   const [activeTab, setActiveTab] = useState(initialTab);
+
+  const validatePassword = (password: string) => {
+    const errors: string[] = [];
+    let strength: 'weak' | 'medium' | 'strong' = 'weak';
+    
+    if (password.length < 8) errors.push("At least 8 characters");
+    if (!/[A-Z]/.test(password)) errors.push("One uppercase letter");
+    if (!/[a-z]/.test(password)) errors.push("One lowercase letter");
+    if (!/[0-9]/.test(password)) errors.push("One number");
+    if (!/[^A-Za-z0-9]/.test(password)) errors.push("One special character");
+    
+    if (errors.length === 0) strength = 'strong';
+    else if (errors.length <= 2) strength = 'medium';
+    
+    setPasswordErrors(errors);
+    setPasswordStrength(strength);
+    
+    return errors.length === 0;
+  };
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -55,6 +84,12 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate password before submitting
+    if (!validatePassword(signUpData.password)) {
+      return;
+    }
+    
     setIsSubmitting(true);
     
     const { error } = await signUp(
@@ -66,6 +101,7 @@ const Auth = () => {
     if (!error) {
       setActiveTab('signin');
       setSignUpData({ email: '', password: '', fullName: '' });
+      setPasswordErrors([]);
     }
     
     setIsSubmitting(false);
@@ -170,9 +206,49 @@ const Auth = () => {
                     type="password"
                     placeholder="Create a password"
                     value={signUpData.password}
-                    onChange={(e) => setSignUpData({ ...signUpData, password: e.target.value })}
+                    onChange={(e) => {
+                      const newPassword = e.target.value;
+                      setSignUpData({ ...signUpData, password: newPassword });
+                      if (newPassword) validatePassword(newPassword);
+                    }}
                     required
+                    className={passwordErrors.length > 0 && signUpData.password ? 'border-destructive' : ''}
                   />
+                  {signUpData.password && (
+                    <>
+                      {/* Password strength indicator */}
+                      <div className="space-y-2">
+                        <div className="flex gap-1">
+                          <div className={`h-1 flex-1 rounded ${passwordStrength === 'weak' ? 'bg-destructive' : passwordStrength === 'medium' ? 'bg-yellow-500' : 'bg-green-500'}`} />
+                          <div className={`h-1 flex-1 rounded ${passwordStrength === 'medium' || passwordStrength === 'strong' ? passwordStrength === 'medium' ? 'bg-yellow-500' : 'bg-green-500' : 'bg-muted'}`} />
+                          <div className={`h-1 flex-1 rounded ${passwordStrength === 'strong' ? 'bg-green-500' : 'bg-muted'}`} />
+                        </div>
+                        <p className={`text-xs ${passwordStrength === 'weak' ? 'text-destructive' : passwordStrength === 'medium' ? 'text-yellow-600' : 'text-green-600'}`}>
+                          Password strength: {passwordStrength}
+                        </p>
+                      </div>
+                      
+                      {/* Password requirements */}
+                      {passwordErrors.length > 0 ? (
+                        <div className="space-y-1 text-xs text-muted-foreground">
+                          <p className="font-medium">Password must include:</p>
+                          <ul className="space-y-0.5">
+                            {passwordErrors.map((error, idx) => (
+                              <li key={idx} className="flex items-center gap-1 text-destructive">
+                                <AlertCircle className="h-3 w-3" />
+                                {error}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1 text-xs text-green-600">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Strong password!
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
                 <Button
                   type="submit"

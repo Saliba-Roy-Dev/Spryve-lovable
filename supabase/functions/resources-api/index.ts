@@ -18,12 +18,38 @@ serve(async (req) => {
       { auth: { persistSession: false } }
     )
 
+    // Get the authorization header for authentication
+    const authHeader = req.headers.get('authorization')
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Authentication required' }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 401,
+        },
+      )
+    }
+
+    // Verify the user is authenticated
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser(authHeader.replace('Bearer ', ''))
+    
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid authentication token' }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 401,
+        },
+      )
+    }
+
     const url = new URL(req.url)
     const type = url.searchParams.get('type')
 
+    // Use specific columns instead of SELECT *
     let query = supabaseClient
       .from('resources')
-      .select('*')
+      .select('id, slug, title, external_url, kind, short_desc, logo_url, tags, is_public, created_at')
       .order('created_at', { ascending: false })
 
     if (type && type !== 'all') {

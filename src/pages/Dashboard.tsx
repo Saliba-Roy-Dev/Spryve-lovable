@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import ProfileEditModal from "@/components/ProfileEditModal";
 import { toast } from "@/hooks/use-toast";
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { signupInfo, loading: profileLoading, refetch: refetchProfile } = useSignupInfo();
   const [favorites, setFavorites] = useState<UnifiedFavorite[]>([]);
@@ -305,7 +306,7 @@ const Dashboard = () => {
                               variant="outline"
                               onClick={() => {
                                 if (favorite.type === 'program' && favorite.slug) {
-                                  window.location.href = `/programs/${favorite.slug}`;
+                                  navigate(`/programs/${favorite.slug}`);
                                 } else {
                                   window.open(favorite.externalUrl, '_blank', 'noopener,noreferrer');
                                 }

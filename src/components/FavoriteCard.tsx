@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Bookmark, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UnifiedFavorite } from "@/lib/unified-favorites";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 interface FavoriteCardProps {
   favorite: UnifiedFavorite;
@@ -12,14 +12,15 @@ interface FavoriteCardProps {
 }
 
 const FavoriteCard = ({ favorite, onToggleFavorite }: FavoriteCardProps) => {
+  const navigate = useNavigate();
+
   const handleExternalClick = () => {
     window.open(favorite.externalUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleProgramClick = () => {
     if (favorite.type === 'program' && favorite.slug) {
-      // Navigate to program detail page
-      window.location.href = `/programs/${favorite.slug}`;
+      navigate(`/programs/${favorite.slug}`);
     }
   };
 
