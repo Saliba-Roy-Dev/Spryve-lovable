@@ -135,26 +135,15 @@ const Dashboard = () => {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-xl">Your Profile</CardTitle>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setIsPasswordModalOpen(true)}
-                        className="hover:bg-primary/10"
-                      >
-                        <KeyRound className="h-4 w-4 mr-2" />
-                        Change Password
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setIsEditModalOpen(true)}
-                        className="hover:bg-primary/10"
-                      >
-                        <Edit2 className="h-4 w-4 mr-2" />
-                        Edit Profile
-                      </Button>
-                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsEditModalOpen(true)}
+                      className="hover:bg-primary/10"
+                    >
+                      <Edit2 className="h-4 w-4 mr-2" />
+                      Edit Profile
+                    </Button>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -234,6 +223,17 @@ const Dashboard = () => {
                           <p className="text-sm text-muted-foreground">Brief Description</p>
                           <p className="font-medium text-sm leading-relaxed">{signupInfo.brief}</p>
                         </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-border">
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => setIsPasswordModalOpen(true)}
+                        >
+                          <KeyRound className="h-4 w-4 mr-2" />
+                          Change Password
+                        </Button>
                       </div>
                     </>
                   ) : (
