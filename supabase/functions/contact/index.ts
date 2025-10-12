@@ -9,6 +9,18 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// HTML escape function to prevent XSS
+function escapeHtml(text: string): string {
+  const map: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return text.replace(/[&<>"']/g, m => map[m]);
+}
+
 interface ContactRequest {
   name: string;
   email: string;
@@ -82,17 +94,17 @@ const handler = async (req: Request): Promise<Response> => {
     const userAgent = req.headers.get("user-agent") || "Unknown";
     const timestamp = new Date().toISOString();
 
-    const emailSubject = `New Contact from ${name}${subject ? ` - ${subject}` : " - No subject"}`;
+    const emailSubject = `New Contact from ${escapeHtml(name)}${subject ? ` - ${escapeHtml(subject)}` : " - No subject"}`;
     const emailBody = `
       <h2>New Contact Form Submission</h2>
-      <p><strong>Name:</strong> ${name}</p>
-      <p><strong>Email:</strong> ${email}</p>
-      ${subject ? `<p><strong>Subject:</strong> ${subject}</p>` : ""}
+      <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      ${subject ? `<p><strong>Subject:</strong> ${escapeHtml(subject)}</p>` : ""}
       <p><strong>Message:</strong></p>
-      <p>${message.replace(/\n/g, '<br>')}</p>
+      <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
       <hr>
       <p><small>Submitted at: ${timestamp}</small></p>
-      <p><small>User Agent: ${userAgent}</small></p>
+      <p><small>User Agent: ${escapeHtml(userAgent)}</small></p>
     `;
 
     const emailResponse = await resend.emails.send({

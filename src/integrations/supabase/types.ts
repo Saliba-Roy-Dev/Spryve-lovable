@@ -48,16 +48,19 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          Name: string
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
+          Name: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          Name?: string
           user_id?: string
         }
         Relationships: []
@@ -65,6 +68,7 @@ export type Database = {
       favorites: {
         Row: {
           created_at: string
+          created_at_program: string
           id: string
           program_id: string | null
           resource_id: string | null
@@ -72,6 +76,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          created_at_program?: string
           id?: string
           program_id?: string | null
           resource_id?: string | null
@@ -79,6 +84,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          created_at_program?: string
           id?: string
           program_id?: string | null
           resource_id?: string | null
@@ -210,66 +216,66 @@ export type Database = {
       }
       programs: {
         Row: {
-          category: string | null
+          category: string
           cover_url: string | null
           created_at: string
           deadline: string | null
-          description: string | null
+          description: string
           id: string
-          industry: string | null
+          industry: string
           is_public: boolean
           "Link to apply": string | null
-          location: string | null
+          location: string
           logo_url: string | null
           name: string | null
-          short_desc: string | null
+          short_desc: string
           slug: string
           start_date: string | null
           sub_industry: string | null
           tags: string[] | null
-          title: string | null
+          title: string
           updated_at: string
         }
         Insert: {
-          category?: string | null
+          category: string
           cover_url?: string | null
           created_at?: string
           deadline?: string | null
-          description?: string | null
+          description: string
           id?: string
-          industry?: string | null
+          industry: string
           is_public?: boolean
           "Link to apply"?: string | null
-          location?: string | null
+          location: string
           logo_url?: string | null
           name?: string | null
-          short_desc?: string | null
+          short_desc: string
           slug: string
           start_date?: string | null
           sub_industry?: string | null
           tags?: string[] | null
-          title?: string | null
+          title: string
           updated_at?: string
         }
         Update: {
-          category?: string | null
+          category?: string
           cover_url?: string | null
           created_at?: string
           deadline?: string | null
-          description?: string | null
+          description?: string
           id?: string
-          industry?: string | null
+          industry?: string
           is_public?: boolean
           "Link to apply"?: string | null
-          location?: string | null
+          location?: string
           logo_url?: string | null
           name?: string | null
-          short_desc?: string | null
+          short_desc?: string
           slug?: string
           start_date?: string | null
           sub_industry?: string | null
           tags?: string[] | null
-          title?: string | null
+          title?: string
           updated_at?: string
         }
         Relationships: []
@@ -461,6 +467,10 @@ export type Database = {
       }
       is_admin: {
         Args: { user_id: string }
+        Returns: boolean
+      }
+      is_org_member: {
+        Args: { _org_id: string; _user_id: string }
         Returns: boolean
       }
     }
