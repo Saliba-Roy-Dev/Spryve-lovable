@@ -102,9 +102,14 @@ const Signup = () => {
 
     setLoading(true);
     try {
+      // Get authenticated user ID or generate a temporary one for anonymous submissions
+      const { data: { user } } = await supabase.auth.getUser();
+      const userId = user?.id || crypto.randomUUID();
+
       const { error } = await supabase
         .from('signup_info')
         .insert({
+          user_id: userId,
           full_name: formData.fullName,
           age: formData.age,
           country: formData.country,

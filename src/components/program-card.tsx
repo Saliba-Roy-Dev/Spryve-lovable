@@ -120,9 +120,26 @@ export default function ProgramCard({
         </div>
 
         <div className="flex gap-2 pt-4">
-          <Button className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
-            <Link to="/auth?tab=signup">Apply Now</Link>
-          </Button>
+          {program["Link to apply"] ? (
+            <Button className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
+              <a
+                href={program["Link to apply"]}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Apply Now
+                <ExternalLink className="h-4 w-4 ml-2" />
+              </a>
+            </Button>
+          ) : (
+            <Button 
+              className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" 
+              disabled
+              title="Application link not available"
+            >
+              Apply Now
+            </Button>
+          )}
           <Button 
             variant="outline" 
             className="flex-1"
