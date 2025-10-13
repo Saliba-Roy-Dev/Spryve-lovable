@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
+import ScrollToTop from "@/components/scroll-to-top";
 import OrgAdmin from "./pages/OrgAdmin";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
@@ -82,6 +83,7 @@ const App: React.FC = () => {
               <Toaster />
               <Sonner />
               <BrowserRouter>
+                <ScrollToTop />
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/programs" element={<Programs />} />
