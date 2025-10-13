@@ -68,9 +68,10 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background relative">
+    <div className="min-h-screen bg-background">
       <BackgroundDecoration />
-      <Navigation />
+      <div className="relative z-10">
+        <Navigation />
       <div className="container mx-auto px-4 pt-4">
         {showBanner && (
           <ProfileBanner
@@ -88,6 +89,7 @@ const Index = () => {
         onComplete={handleQuestionnaireComplete}
         allowSkip={true}
       />
+      </div>
     </div>
   );
 };

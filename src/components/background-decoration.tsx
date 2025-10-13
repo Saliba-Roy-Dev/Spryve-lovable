@@ -1,6 +1,6 @@
 const BackgroundDecoration = () => {
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none">
       {/* Honeycomb Pattern Overlay */}
       <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05]">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
