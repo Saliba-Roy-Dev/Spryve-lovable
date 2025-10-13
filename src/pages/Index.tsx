@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Navigation from "@/components/ui/navigation";
 import TableOneLayout from "@/components/tableone-layout";
 import Footer from "@/components/ui/footer";
-import QuestionnaireModal from "@/components/QuestionnaireModal";
+import ProfileFormModal from "@/components/ProfileFormModal";
 import ProfileBanner from "@/components/ProfileBanner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSignupInfo } from "@/hooks/useSignupInfo";
@@ -80,10 +80,11 @@ const Index = () => {
       <TableOneLayout signupInfo={signupInfo} />
       <Footer />
       
-      <QuestionnaireModal
-        open={showQuestionnaire}
+      <ProfileFormModal
+        isOpen={showQuestionnaire}
         onClose={handleQuestionnaireClose}
         onComplete={handleQuestionnaireComplete}
+        allowSkip={true}
       />
     </div>
   );

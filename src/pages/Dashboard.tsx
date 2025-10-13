@@ -11,7 +11,7 @@ import { useSignupInfo } from "@/hooks/useSignupInfo";
 import { getUserFavoritesWithDetails } from "@/lib/unified-favorites";
 import { toggleFavorite } from "@/lib/unified-favorites";
 import type { UnifiedFavorite } from "@/lib/unified-favorites";
-import ProfileEditModal from "@/components/ProfileEditModal";
+import ProfileFormModal from "@/components/ProfileFormModal";
 import ChangePasswordModal from "@/components/ChangePasswordModal";
 import { toast } from "@/hooks/use-toast";
 
@@ -85,12 +85,8 @@ const Dashboard = () => {
     }
   };
 
-  const handleProfileUpdate = () => {
+  const handleProfileUpdate = (data: any) => {
     refetchProfile();
-    toast({
-      title: "Profile updated",
-      description: "Your profile has been updated successfully.",
-    });
   };
 
   if (!user) {
@@ -364,12 +360,13 @@ const Dashboard = () => {
 
       <Footer />
 
-      {/* Profile Edit Modal */}
-      <ProfileEditModal 
+      {/* Profile Form Modal */}
+      <ProfileFormModal 
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
-        onSuccess={handleProfileUpdate}
+        onComplete={handleProfileUpdate}
         currentData={signupInfo}
+        allowSkip={false}
       />
 
       {/* Change Password Modal */}
