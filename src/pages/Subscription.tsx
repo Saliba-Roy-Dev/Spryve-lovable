@@ -95,10 +95,6 @@ const Subscription = () => {
               
               <CardHeader className="text-center pb-6">
                 <CardTitle className="text-xl font-bold">{plan.title}</CardTitle>
-                <div className="mt-4">
-                  <span className="text-3xl font-bold text-primary">{plan.price}</span>
-                  <span className="text-muted-foreground">{plan.period}</span>
-                </div>
                 <CardDescription className="mt-4 min-h-[3rem] flex items-center">
                   {plan.description}
                 </CardDescription>
