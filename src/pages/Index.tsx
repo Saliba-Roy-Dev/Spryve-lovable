@@ -4,6 +4,7 @@ import TableOneLayout from "@/components/tableone-layout";
 import Footer from "@/components/ui/footer";
 import ProfileFormModal from "@/components/ProfileFormModal";
 import ProfileBanner from "@/components/ProfileBanner";
+import BackgroundDecoration from "@/components/background-decoration";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSignupInfo } from "@/hooks/useSignupInfo";
 
@@ -67,7 +68,8 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      <BackgroundDecoration />
       <Navigation />
       <div className="container mx-auto px-4 pt-4">
         {showBanner && (
