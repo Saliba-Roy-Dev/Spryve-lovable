@@ -68,9 +68,9 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen relative">
       <BackgroundDecoration />
-      <div className="relative z-10">
+      <div className="relative z-20">
         <Navigation />
       <div className="container mx-auto px-4 pt-4">
         {showBanner && (
