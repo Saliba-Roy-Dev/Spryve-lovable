@@ -83,18 +83,18 @@ const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: R
         
         <div className="flex flex-col sm:flex-row gap-2">
           <Button 
-            onClick={onLearnMore}
-            variant="outline"
-            className="flex-1 sm:flex-none sm:w-auto"
-            aria-label={`Learn more about ${resource.title}`}
-          >
-            Learn More
-          </Button>
-          <Button 
             onClick={handleExternalClick}
             className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300"
           >
             Take me to it
+          </Button>
+          <Button 
+            onClick={onLearnMore}
+            variant="outline"
+            className="flex-1"
+            aria-label={`Learn more about ${resource.title}`}
+          >
+            Learn More
           </Button>
         </div>
       </CardContent>

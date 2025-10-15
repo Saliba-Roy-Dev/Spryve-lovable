@@ -262,6 +262,7 @@ export type Database = {
       resources: {
         Row: {
           created_at: string
+          description: string | null
           external_url: string
           id: string
           is_public: boolean | null
@@ -275,6 +276,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          description?: string | null
           external_url: string
           id?: string
           is_public?: boolean | null
@@ -288,6 +290,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          description?: string | null
           external_url?: string
           id?: string
           is_public?: boolean | null
