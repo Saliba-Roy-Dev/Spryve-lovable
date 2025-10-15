@@ -5,6 +5,7 @@ import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
 import ResourceCard, { Resource } from "@/components/resource-card";
+import ResourceDetailsDialog from "@/components/resource-details-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/favorites";
 import { toast } from "@/hooks/use-toast";
@@ -16,6 +17,8 @@ const Resources = () => {
   const [resources, setResources] = useState<Resource[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const { user } = useAuth();
 
   const currentType = searchParams.get('type') || 'all';
@@ -101,6 +104,11 @@ const Resources = () => {
     await toggleFavorite(resource.id, resource.title, favoriteIds, setFavoriteIds);
   };
 
+  const handleLearnMore = (resource: Resource) => {
+    setSelectedResource(resource);
+    setDialogOpen(true);
+  };
+
   const clearAllFilters = () => {
     const newParams = new URLSearchParams();
     setSearchParams(newParams);
@@ -161,6 +169,7 @@ const Resources = () => {
                     resource={resource}
                     isFavorite={favoriteIds.includes(resource.id)}
                     onToggleFavorite={() => handleToggleFavorite(resource)}
+                    onLearnMore={() => handleLearnMore(resource)}
                   />
                 ))}
               </div>
@@ -183,6 +192,15 @@ const Resources = () => {
           </main>
         </div>
         <Footer />
+        
+        {/* Resource Details Modal */}
+        {selectedResource && (
+          <ResourceDetailsDialog
+            resource={selectedResource}
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+          />
+        )}
       </div>
     </ComingSoonGate>
   );

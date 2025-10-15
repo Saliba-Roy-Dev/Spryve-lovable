@@ -11,15 +11,17 @@ export interface Resource {
   logo_url?: string;
   kind: string;
   external_url: string;
+  description?: string;
 }
 
 interface ResourceCardProps {
   resource: Resource;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  onLearnMore: () => void;
 }
 
-const ResourceCard = ({ resource, isFavorite, onToggleFavorite }: ResourceCardProps) => {
+const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: ResourceCardProps) => {
   const handleExternalClick = () => {
     window.open(resource.external_url, '_blank', 'noopener,noreferrer');
   };
@@ -79,12 +81,22 @@ const ResourceCard = ({ resource, isFavorite, onToggleFavorite }: ResourceCardPr
           {resource.short_desc}
         </p>
         
-        <Button 
-          onClick={handleExternalClick}
-          className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300"
-        >
-          Take me to it
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Button 
+            onClick={onLearnMore}
+            variant="outline"
+            className="flex-1 sm:flex-none sm:w-auto"
+            aria-label={`Learn more about ${resource.title}`}
+          >
+            Learn More
+          </Button>
+          <Button 
+            onClick={handleExternalClick}
+            className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300"
+          >
+            Take me to it
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
