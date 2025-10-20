@@ -48,7 +48,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               size="lg"
               variant="outline"
               asChild
-              className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105 hover:bg-[#3DDAD7] hover:text-[#9B5DE5] hover:border-[#3DDAD7] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3DDAD7]"
+              className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105"
               aria-label="Meet with the Team (opens Calendly in a new tab)"
             >
               <a href="https://calendly.com/YOUR-CALENDLY-LINK" target="_blank" rel="noopener noreferrer">
