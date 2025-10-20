@@ -186,35 +186,35 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-6">
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
+            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
               <div className="flex items-center gap-4 mb-3">
                 <Trophy className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold text-justify">Entrepreneurship Competitions</h3>
               </div>
               <p className="text-muted-foreground text-center">Bootcamp programs transforming raw ideas into startup readiness</p>
             </div>
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
+            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
               <div className="flex items-center gap-4 mb-3">
                 <Sprout className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold text-center">Startup Incubators</h3>
               </div>
               <p className="text-muted-foreground text-center">Nurturing early stage startups with mentorship and small pre-seed grants</p>
             </div>
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
+            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
               <div className="flex items-center gap-4 mb-3">
                 <Rocket className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Accelerators</h3>
               </div>
               <p className="text-muted-foreground text-center">Fueling founders with equity investment and strategic mentorship</p>
             </div>
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
+            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
               <div className="flex items-center gap-4 mb-3">
                 <Brain className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Business Resources</h3>
               </div>
               <p className="text-muted-foreground text-center">Smart and AI-Driven tools designed to accelerate startup building</p>
             </div>
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-300">
+            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
               <div className="flex items-center gap-4 mb-3">
                 <Mic className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Podcasts</h3>
