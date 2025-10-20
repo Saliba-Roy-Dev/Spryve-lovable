@@ -33,13 +33,13 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           
           <div className="flex flex-col gap-6 items-center mb-16">
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
+              <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow transition-all duration-200 ease-out hover:scale-105 focus:scale-105" asChild>
                   <Link to="/programs">
                     Explore Programs
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
               </Button>
-              <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => goLearnMore(navigate)}>
+              <Button size="lg" variant="outline" className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105" onClick={() => goLearnMore(navigate)}>
                 Learn More
               </Button>
             </div>
