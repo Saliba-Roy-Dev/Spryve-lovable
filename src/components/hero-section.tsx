@@ -32,20 +32,33 @@ const HeroSection = () => {
         </p>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-          <Button 
-            size="lg" 
-            className="bg-gradient-primary hover:shadow-glow transition-all duration-300 text-lg px-8 py-6"
+        <div className="flex flex-col gap-6 items-center mb-12">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button 
+              size="lg" 
+              className="bg-gradient-primary hover:shadow-glow transition-all duration-300 text-lg px-8 py-6"
+            >
+              Explore Programs
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="text-lg px-8 py-6 border-primary/20 hover:bg-primary/5"
+            >
+              How It Works
+            </Button>
+          </div>
+          
+          <Button
+            size="lg"
+            asChild
+            className="bg-gradient-primary text-lg px-8 py-6 transition-all duration-200 ease-out hover:scale-105 focus:scale-105 hover:bg-[#3DDAD7] hover:text-[#9B5DE5] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3DDAD7]"
+            aria-label="Meet with the Team (opens Calendly in a new tab)"
           >
-            Explore Programs
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
-          <Button 
-            size="lg" 
-            variant="outline" 
-            className="text-lg px-8 py-6 border-primary/20 hover:bg-primary/5"
-          >
-            How It Works
+            <a href="https://calendly.com/YOUR-CALENDLY-LINK" target="_blank" rel="noopener noreferrer">
+              Meet with the Team
+            </a>
           </Button>
         </div>
 
