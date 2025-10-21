@@ -20,6 +20,7 @@ interface Program {
   start_date?: string;
   created_at: string;
   updated_at: string;
+  tier?: 'free' | 'paid' | 'both';
 }
 
 export default function AdminProgramsTable() {
@@ -30,17 +31,31 @@ export default function AdminProgramsTable() {
     const loadPrograms = async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabase
+        const { data: programsData, error: programsError } = await supabase
           .from('programs')
           .select('*')
           .order('updated_at', { ascending: false });
         
-        if (error) {
-          console.error('Error loading programs:', error);
-          setPrograms([]);
-        } else {
-          setPrograms(data || []);
-        }
+        if (programsError) throw programsError;
+
+        // Fetch visibility tiers for all programs
+        const { data: visibilityData, error: visibilityError } = await supabase
+          .from('program_visibility')
+          .select('program_id, tier');
+
+        if (visibilityError) console.error('Error loading visibility:', visibilityError);
+
+        // Merge tier data with programs
+        const visibilityMap = new Map(
+          (visibilityData || []).map(v => [v.program_id, v.tier])
+        );
+
+        const enrichedPrograms = (programsData || []).map(p => ({
+          ...p,
+          tier: visibilityMap.get(p.id) || 'free'
+        }));
+
+        setPrograms(enrichedPrograms);
       } catch (error) {
         console.error('Error loading programs:', error);
         setPrograms([]);
@@ -85,6 +100,23 @@ export default function AdminProgramsTable() {
     }
   };
 
+  const updateTier = async (id: string, tier: 'free' | 'paid' | 'both') => {
+    try {
+      const { error } = await supabase.rpc('set_program_tier', {
+        p_program_id: id,
+        p_tier: tier
+      });
+
+      if (error) throw error;
+
+      setPrograms((prev) =>
+        prev.map((program) => (program.id === id ? { ...program, tier } : program))
+      );
+    } catch (error) {
+      console.error('Error updating tier:', error);
+    }
+  };
+
   if (loading) {
     return (
       <div className="border rounded-2xl p-4">
@@ -105,6 +137,7 @@ export default function AdminProgramsTable() {
               <th className="py-2">Industry</th>
               <th className="py-2">Location</th>
               <th className="py-2">Public</th>
+              <th className="py-2">Tier</th>
               <th className="py-2">Tags</th>
             </tr>
           </thead>
@@ -135,6 +168,12 @@ export default function AdminProgramsTable() {
                   />
                 </td>
                 <td className="py-2">
+                  <TierSelector
+                    value={program.tier || 'free'}
+                    onChange={(tier) => updateTier(program.id, tier)}
+                  />
+                </td>
+                <td className="py-2">
                   <TagEditor
                     value={program.tags || []}
                     onChange={(tags) => updateTags(program.id, tags)}
@@ -144,7 +183,7 @@ export default function AdminProgramsTable() {
             ))}
             {programs.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-4 text-center text-muted-foreground">
+                <td colSpan={7} className="py-4 text-center text-muted-foreground">
                   No programs found
                 </td>
               </tr>
@@ -211,6 +250,33 @@ function TagEditor({ value, onChange }: TagEditorProps) {
         placeholder="add tag"
         className="h-6 text-xs border-dashed min-w-[80px] max-w-[120px]"
       />
+    </div>
+  );
+}
+
+interface TierSelectorProps {
+  value: 'free' | 'paid' | 'both';
+  onChange: (tier: 'free' | 'paid' | 'both') => void;
+}
+
+function TierSelector({ value, onChange }: TierSelectorProps) {
+  const tiers: Array<'free' | 'paid' | 'both'> = ['free', 'paid', 'both'];
+
+  return (
+    <div className="flex gap-1">
+      {tiers.map((tier) => (
+        <button
+          key={tier}
+          onClick={() => onChange(tier)}
+          className={`px-2 py-1 text-xs rounded transition-all ${
+            value === tier
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+          }`}
+        >
+          {tier.charAt(0).toUpperCase() + tier.slice(1)}
+        </button>
+      ))}
     </div>
   );
 }

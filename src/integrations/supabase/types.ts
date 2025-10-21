@@ -111,15 +111,7 @@ export type Database = {
           name?: string
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "items_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "user_paid_status"
-            referencedColumns: ["user_id"]
-          },
-        ]
+        Relationships: []
       }
       org_members: {
         Row: {
@@ -252,15 +244,7 @@ export type Database = {
           id?: string
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "profiles_id_fkey"
-            columns: ["id"]
-            isOneToOne: true
-            referencedRelation: "user_paid_status"
-            referencedColumns: ["user_id"]
-          },
-        ]
+        Relationships: []
       }
       program_visibility: {
         Row: {
@@ -288,13 +272,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "program_visibility_updated_by_fkey"
-            columns: ["updated_by"]
-            isOneToOne: false
-            referencedRelation: "user_paid_status"
-            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -390,13 +367,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "resources"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "resource_visibility_updated_by_fkey"
-            columns: ["updated_by"]
-            isOneToOne: false
-            referencedRelation: "user_paid_status"
-            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -524,15 +494,7 @@ export type Database = {
           updated_at?: string
           url?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "sponsors_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "user_paid_status"
-            referencedColumns: ["user_id"]
-          },
-        ]
+        Relationships: []
       }
       subscriptions: {
         Row: {
@@ -631,15 +593,7 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "user_roles_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_paid_status"
-            referencedColumns: ["user_id"]
-          },
-        ]
+        Relationships: []
       }
       waitlist: {
         Row: {
@@ -664,21 +618,7 @@ export type Database = {
       }
     }
     Views: {
-      user_paid_status: {
-        Row: {
-          is_paid: boolean | null
-          user_id: string | null
-        }
-        Insert: {
-          is_paid?: never
-          user_id?: string | null
-        }
-        Update: {
-          is_paid?: never
-          user_id?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       get_favorite_type: {
@@ -747,6 +687,10 @@ export type Database = {
       }
       is_org_member: {
         Args: { _org_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_user_paid: {
+        Args: Record<PropertyKey, never>
         Returns: boolean
       }
       set_program_tier: {

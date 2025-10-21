@@ -18,6 +18,7 @@ interface Resource {
   tags?: string[];
   created_at: string;
   updated_at: string;
+  tier?: 'free' | 'paid' | 'both';
 }
 
 export default function AdminResourcesTable() {
@@ -28,22 +29,35 @@ export default function AdminResourcesTable() {
     const loadResources = async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabase
+        const { data: resourcesData, error: resourcesError } = await supabase
           .from('resources')
           .select('*')
           .order('updated_at', { ascending: false });
         
-        if (error) {
-          console.error('Error loading resources:', error);
-          setResources([]); // Set empty array on error to prevent undefined issues
-        } else {
-          setResources(data || []);
-        }
+        if (resourcesError) throw resourcesError;
+
+        // Fetch visibility tiers for all resources
+        const { data: visibilityData, error: visibilityError } = await supabase
+          .from('resource_visibility')
+          .select('resource_id, tier');
+
+        if (visibilityError) console.error('Error loading visibility:', visibilityError);
+
+        // Merge tier data with resources
+        const visibilityMap = new Map(
+          (visibilityData || []).map(v => [v.resource_id, v.tier])
+        );
+
+        const enrichedResources = (resourcesData || []).map(r => ({
+          ...r,
+          tier: visibilityMap.get(r.id) || 'free'
+        }));
+
+        setResources(enrichedResources);
       } catch (error) {
         console.error('Error loading resources:', error);
-        setResources([]); // Set empty array on error to prevent undefined issues
+        setResources([]);
       }
-      // Always set loading false in finally block to prevent infinite loading
       setLoading(false);
     };
 
@@ -84,6 +98,23 @@ export default function AdminResourcesTable() {
     }
   };
 
+  const updateTier = async (id: string, tier: 'free' | 'paid' | 'both') => {
+    try {
+      const { error } = await supabase.rpc('set_resource_tier', {
+        p_resource_id: id,
+        p_tier: tier
+      });
+
+      if (error) throw error;
+
+      setResources((prev) =>
+        prev.map((resource) => (resource.id === id ? { ...resource, tier } : resource))
+      );
+    } catch (error) {
+      console.error('Error updating tier:', error);
+    }
+  };
+
   if (loading) {
     return (
       <div className="border rounded-2xl p-4">
@@ -102,6 +133,7 @@ export default function AdminResourcesTable() {
               <th className="py-2">Title</th>
               <th className="py-2">Type</th>
               <th className="py-2">Public</th>
+              <th className="py-2">Tier</th>
               <th className="py-2">Tags</th>
               <th className="py-2">Actions</th>
             </tr>
@@ -127,6 +159,12 @@ export default function AdminResourcesTable() {
                   />
                 </td>
                 <td className="py-2">
+                  <TierSelector
+                    value={resource.tier || 'free'}
+                    onChange={(tier) => updateTier(resource.id, tier)}
+                  />
+                </td>
+                <td className="py-2">
                   <TagEditor
                     value={resource.tags || []}
                     onChange={(tags) => updateTags(resource.id, tags)}
@@ -146,7 +184,7 @@ export default function AdminResourcesTable() {
             ))}
             {resources.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-4 text-center text-muted-foreground">
+                <td colSpan={6} className="py-4 text-center text-muted-foreground">
                   No resources found
                 </td>
               </tr>
@@ -213,6 +251,33 @@ function TagEditor({ value, onChange }: TagEditorProps) {
         placeholder="add tag"
         className="h-6 text-xs border-dashed min-w-[80px] max-w-[120px]"
       />
+    </div>
+  );
+}
+
+interface TierSelectorProps {
+  value: 'free' | 'paid' | 'both';
+  onChange: (tier: 'free' | 'paid' | 'both') => void;
+}
+
+function TierSelector({ value, onChange }: TierSelectorProps) {
+  const tiers: Array<'free' | 'paid' | 'both'> = ['free', 'paid', 'both'];
+
+  return (
+    <div className="flex gap-1">
+      {tiers.map((tier) => (
+        <button
+          key={tier}
+          onClick={() => onChange(tier)}
+          className={`px-2 py-1 text-xs rounded transition-all ${
+            value === tier
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+          }`}
+        >
+          {tier.charAt(0).toUpperCase() + tier.slice(1)}
+        </button>
+      ))}
     </div>
   );
 }

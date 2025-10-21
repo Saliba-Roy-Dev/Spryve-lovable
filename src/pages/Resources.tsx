@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
@@ -10,7 +10,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/favorites";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsPaid } from "@/hooks/useIsPaid";
 import { cn } from "@/lib/utils";
+import { Lock } from "lucide-react";
 
 const Resources = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -20,6 +22,7 @@ const Resources = () => {
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const { user } = useAuth();
+  const { isPaid } = useIsPaid();
 
   const currentType = searchParams.get('type') || 'all';
 
@@ -48,24 +51,22 @@ const Resources = () => {
     loadFavorites();
   }, [user]);
 
-  // Load resources when type changes
+  // Load resources when type changes - using RPC for tier filtering
   useEffect(() => {
     const loadResources = async () => {
       setLoading(true);
       try {
-        let query = supabase
-          .from('resources')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (currentType && currentType !== 'all') {
-          query = query.eq('kind', currentType);
-        }
-
-        const { data, error } = await query;
+        const { data, error } = await supabase.rpc('get_resources_for_current_user');
         if (error) throw error;
 
-        setResources(data || []);
+        let filtered = data || [];
+        
+        // Apply type filter if specified
+        if (currentType && currentType !== 'all') {
+          filtered = filtered.filter((r: Resource) => r.kind === currentType);
+        }
+
+        setResources(filtered);
       } catch (error) {
         console.error('Failed to load resources:', error);
         toast({
@@ -162,17 +163,35 @@ const Resources = () => {
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
               </div>
             ) : resources.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {resources.map((resource) => (
-                  <ResourceCard
-                    key={resource.id}
-                    resource={resource}
-                    isFavorite={favoriteIds.includes(resource.id)}
-                    onToggleFavorite={() => handleToggleFavorite(resource)}
-                    onLearnMore={() => handleLearnMore(resource)}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {resources.map((resource) => (
+                    <ResourceCard
+                      key={resource.id}
+                      resource={resource}
+                      isFavorite={favoriteIds.includes(resource.id)}
+                      onToggleFavorite={() => handleToggleFavorite(resource)}
+                      onLearnMore={() => handleLearnMore(resource)}
+                    />
+                  ))}
+                </div>
+                
+                {/* Unlock CTA for free users */}
+                {!isPaid && (
+                  <div className="mt-16 text-center">
+                    <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
+                      <Lock className="h-5 w-5 text-primary" />
+                      <div className="text-left">
+                        <p className="text-sm font-medium text-foreground">Unlock Premium Content</p>
+                        <p className="text-xs text-muted-foreground">Get access to exclusive resources and tools</p>
+                      </div>
+                      <Button asChild size="sm" className="ml-4">
+                        <Link to="/subscription">Upgrade Now</Link>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="text-center py-20">
                 <div className="mb-6">
