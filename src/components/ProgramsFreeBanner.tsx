@@ -16,8 +16,8 @@ const ProgramsFreeBanner = () => {
   return (
     <section className="py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="rounded-2xl bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/20 shadow-elegant p-8 sm:p-12 overflow-hidden">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-8 bg-gradient-primary bg-clip-text text-transparent">
+        <div className="rounded-2xl bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/20 shadow-elegant p-8 sm:p-12 overflow-visible">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-8 bg-gradient-primary bg-clip-text text-transparent leading-[1.2] pb-4">
             Programs Available for Free
           </h2>
           
