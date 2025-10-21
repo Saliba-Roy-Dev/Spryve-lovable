@@ -111,7 +111,15 @@ export type Database = {
           name?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "user_paid_status"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       org_members: {
         Row: {
@@ -169,6 +177,59 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_events: {
+        Row: {
+          created_at: string
+          evidence_url: string | null
+          id: string
+          method: string
+          notes: string | null
+          payer_name: string | null
+          payer_phone: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          subscription_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          evidence_url?: string | null
+          id?: string
+          method: string
+          notes?: string | null
+          payer_name?: string | null
+          payer_phone?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          subscription_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          evidence_url?: string | null
+          id?: string
+          method?: string
+          notes?: string | null
+          payer_name?: string | null
+          payer_phone?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          subscription_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_events_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -191,7 +252,51 @@ export type Database = {
           id?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "user_paid_status"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      program_visibility: {
+        Row: {
+          program_id: string
+          tier: Database["public"]["Enums"]["tier"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          program_id: string
+          tier?: Database["public"]["Enums"]["tier"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          program_id?: string
+          tier?: Database["public"]["Enums"]["tier"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "program_visibility_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: true
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "program_visibility_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "user_paid_status"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       programs: {
         Row: {
@@ -258,6 +363,42 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      resource_visibility: {
+        Row: {
+          resource_id: string
+          tier: Database["public"]["Enums"]["tier"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          resource_id: string
+          tier?: Database["public"]["Enums"]["tier"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          resource_id?: string
+          tier?: Database["public"]["Enums"]["tier"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_visibility_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: true
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_visibility_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "user_paid_status"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       resources: {
         Row: {
@@ -383,7 +524,15 @@ export type Database = {
           updated_at?: string
           url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sponsors_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "user_paid_status"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       subscriptions: {
         Row: {
@@ -398,12 +547,15 @@ export type Database = {
           billing_phone: string | null
           billing_vat_id: string | null
           created_at: string
+          evidence_url: string | null
           id: string
           interval: string
           next_billing_at: string | null
+          payment_method: string | null
           payment_reference: string | null
           plan_id: string
           plan_name: string
+          processor_txn_id: string | null
           status: string
           updated_at: string
           user_id: string
@@ -420,12 +572,15 @@ export type Database = {
           billing_phone?: string | null
           billing_vat_id?: string | null
           created_at?: string
+          evidence_url?: string | null
           id?: string
           interval: string
           next_billing_at?: string | null
+          payment_method?: string | null
           payment_reference?: string | null
           plan_id: string
           plan_name: string
+          processor_txn_id?: string | null
           status?: string
           updated_at?: string
           user_id: string
@@ -442,12 +597,15 @@ export type Database = {
           billing_phone?: string | null
           billing_vat_id?: string | null
           created_at?: string
+          evidence_url?: string | null
           id?: string
           interval?: string
           next_billing_at?: string | null
+          payment_method?: string | null
           payment_reference?: string | null
           plan_id?: string
           plan_name?: string
+          processor_txn_id?: string | null
           status?: string
           updated_at?: string
           user_id?: string
@@ -473,7 +631,15 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_paid_status"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       waitlist: {
         Row: {
@@ -498,12 +664,67 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      user_paid_status: {
+        Row: {
+          is_paid: boolean | null
+          user_id: string | null
+        }
+        Insert: {
+          is_paid?: never
+          user_id?: string | null
+        }
+        Update: {
+          is_paid?: never
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       get_favorite_type: {
         Args: { fav: Database["public"]["Tables"]["favorites"]["Row"] }
         Returns: string
+      }
+      get_programs_for_current_user: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          cover_url: string | null
+          created_at: string
+          deadline: string | null
+          description: string
+          id: string
+          industry: string
+          is_public: boolean
+          "Link to apply": string | null
+          location: string
+          logo_url: string | null
+          name: string | null
+          short_desc: string
+          slug: string
+          start_date: string | null
+          sub_industry: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }[]
+      }
+      get_resources_for_current_user: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          description: string | null
+          external_url: string
+          id: string
+          is_public: boolean | null
+          kind: string
+          logo_url: string | null
+          short_desc: string
+          slug: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }[]
       }
       get_user_role: {
         Args: { user_id: string }
@@ -528,10 +749,25 @@ export type Database = {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
       }
+      set_program_tier: {
+        Args: {
+          p_program_id: string
+          p_tier: Database["public"]["Enums"]["tier"]
+        }
+        Returns: undefined
+      }
+      set_resource_tier: {
+        Args: {
+          p_resource_id: string
+          p_tier: Database["public"]["Enums"]["tier"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_org_role: "owner" | "admin" | "editor" | "viewer"
       app_role: "admin" | "user"
+      tier: "free" | "paid" | "both"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -661,6 +897,7 @@ export const Constants = {
     Enums: {
       app_org_role: ["owner", "admin", "editor", "viewer"],
       app_role: ["admin", "user"],
+      tier: ["free", "paid", "both"],
     },
   },
 } as const
