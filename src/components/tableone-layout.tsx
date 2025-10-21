@@ -176,6 +176,9 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
         </div>
       </section>
 
+      {/* Trusted Partners Banner */}
+      <TrustedPartnersBanner />
+
       {/* Resources Hub Section */}
       <section id="what-we-offer" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
@@ -241,9 +244,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </div>
           </div>
         </section>}
-
-      {/* Trusted Partners Banner */}
-      <TrustedPartnersBanner />
 
     </div>;
 };
