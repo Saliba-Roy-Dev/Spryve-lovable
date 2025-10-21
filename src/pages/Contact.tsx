@@ -18,7 +18,7 @@ const Contact = () => {
             <span className="text-sm font-medium">Contact Ignitia</span>
           </div>
           
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent leading-[1.1] md:leading-[1.08] tracking-tight pb-2">
             Contact Us
           </h1>
           

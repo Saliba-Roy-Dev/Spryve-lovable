@@ -108,8 +108,8 @@ const ComingSoon = ({ title, subtitle, launchIso, section }: ComingSoonProps) =>
               </div>
             </div>
             
-            <div className="space-y-4">
-              <CardTitle className="text-4xl sm:text-5xl font-bold text-foreground leading-tight">
+            <div className="space-y-4 pb-2">
+              <CardTitle className="text-4xl sm:text-5xl font-bold text-foreground leading-[1.1] sm:leading-[1.08] tracking-tight pb-2">
                 {title}
               </CardTitle>
               

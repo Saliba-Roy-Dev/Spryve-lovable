@@ -10,7 +10,7 @@ const HeroSection = () => {
       <div className="absolute top-20 right-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
       <div className="absolute bottom-20 left-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
       
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pb-4">
         {/* Badge */}
         <Badge variant="secondary" className="mb-6 px-4 py-2 bg-primary/10 text-primary border-primary/20">
           <Sparkles className="w-4 h-4 mr-2" />
@@ -18,7 +18,7 @@ const HeroSection = () => {
         </Badge>
 
         {/* Main Heading */}
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+        <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-[1.08] md:leading-[1.06] tracking-tight pb-2">
           Find Your Perfect
           <span className="block bg-gradient-hero bg-clip-text text-transparent">
             Startup Journey

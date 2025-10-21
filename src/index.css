@@ -139,10 +139,33 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga", "clig", "calt";
   }
 
   html:focus-within {
     scroll-behavior: smooth;
+  }
+
+  /* Headings: safe line-heights to prevent clipping */
+  h1, .h1 {
+    line-height: 1.1;
+  }
+
+  h2, .h2 {
+    line-height: 1.15;
+  }
+
+  h3, .h3 {
+    line-height: 1.2;
+  }
+
+  /* Prevent text clipping in transformed elements */
+  [style*="transform"], .has-transform {
+    overflow: visible;
   }
 }
 
