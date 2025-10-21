@@ -1,143 +1,158 @@
-import { useEffect } from "react";
-import { Check, Star } from "lucide-react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { useState, useEffect } from "react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
-import { ComingSoonGate } from "@/components/coming-soon-gate";
+import { PlanSelection } from "@/components/subscription/PlanSelection";
+import { PaymentBillingForm } from "@/components/subscription/PaymentBillingForm";
+import { PurplPayment } from "@/components/subscription/PurplPayment";
+import { Confirmation } from "@/components/subscription/Confirmation";
+
+export interface SubscriptionPlan {
+  id: string;
+  title: string;
+  price: number;
+  period: string;
+  interval: string;
+  description: string;
+  features: string[];
+}
+
+export interface BillingInfo {
+  fullName: string;
+  company?: string;
+  country: string;
+  city: string;
+  addressLine1: string;
+  addressLine2?: string;
+  email: string;
+  phone: string;
+  vatId?: string;
+}
+
+type TabType = 'choose' | 'billing' | 'purpl' | 'confirm';
 
 const Subscription = () => {
+  const [activeTab, setActiveTab] = useState<TabType>('choose');
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
+  const [billingInfo, setBillingInfo] = useState<BillingInfo | null>(null);
+  const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
+
   useEffect(() => {
     document.title = "Choose Your Subscription Plan - Ignitia";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute("content", "Choose the perfect subscription plan for your startup journey. From free to premium plans with exclusive benefits.");
+      metaDescription.setAttribute("content", "Choose the perfect subscription plan for your startup journey. Access premium mentorship and exclusive networking opportunities.");
     }
   }, []);
 
-  const subscriptionPlans = [
-    {
-      title: "Freemium",
-      price: "Free",
-      period: "",
-      description: "Perfect for getting started with basic startup resources and community access.",
-      features: ["Access to basic resources", "Community forum access", "Monthly newsletter"],
-      popular: true,
-      ctaText: "Get Started Free"
-    },
-    {
-      title: "1 Month",
-      price: "$29",
-      period: "/month",
-      description: "Full access to all premium resources and personalized mentorship sessions.",
-      features: ["All freemium features", "Premium resource library", "1-on-1 mentorship session", "Priority support"],
-      popular: false,
-      ctaText: "Choose Monthly"
-    },
-    {
-      title: "3 Months",
-      price: "$69",
-      period: "/3 months",
-      description: "Best value for committed entrepreneurs with quarterly business reviews.",
-      features: ["All monthly features", "Quarterly business review", "Startup toolkit access", "Networking events access"],
-      popular: false,
-      ctaText: "Choose Quarterly"
-    },
-    {
-      title: "1 Year",
-      price: "$199",
-      period: "/year",
-      description: "Complete startup journey support with annual strategy planning and exclusive perks.",
-      features: ["All quarterly features", "Annual strategy session", "Exclusive industry reports", "VIP event access", "Direct founder connections"],
-      popular: false,
-      ctaText: "Choose Yearly"
-    }
-  ];
+  const handlePlanSelect = (plan: SubscriptionPlan) => {
+    setSelectedPlan(plan);
+    setActiveTab('billing');
+  };
+
+  const handleBillingSubmit = (billing: BillingInfo, subId: string) => {
+    setBillingInfo(billing);
+    setSubscriptionId(subId);
+    setActiveTab('purpl');
+  };
+
+  const handlePaymentSuccess = () => {
+    setActiveTab('confirm');
+  };
+
+  const handlePaymentCancel = () => {
+    setActiveTab('billing');
+  };
+
+  const tabLabels: Record<TabType, string> = {
+    choose: 'Choose Plan',
+    billing: 'Payment & Billing',
+    purpl: 'Secure Payment',
+    confirm: 'Confirmation'
+  };
+
+  const tabOrder: TabType[] = ['choose', 'billing', 'purpl', 'confirm'];
+  const currentIndex = tabOrder.indexOf(activeTab);
 
   return (
-    <ComingSoonGate section="subscription">
-      <div className="min-h-screen bg-background">
-        <Navigation />
-      {/* Header */}
-      <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <div className="text-center max-w-3xl mx-auto">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
-              Choose Your Subscription Plan
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Accelerate your startup journey with the right plan for your needs. 
-              From free resources to premium mentorship and exclusive networking opportunities.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Subscription Plans */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {subscriptionPlans.map((plan, index) => (
-            <Card 
-              key={index} 
-              className={`relative transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 ${
-                plan.popular ? 'border-primary shadow-md' : ''
-              }`}
-            >
-              {plan.popular && (
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-primary text-primary-foreground flex items-center gap-1">
-                    <Star className="h-3 w-3" />
-                    Most Popular
-                  </Badge>
-                </div>
-              )}
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      
+      {/* Tab Navigation */}
+      <div className="border-b bg-card/50 sticky top-16 z-10 backdrop-blur-sm">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <nav className="flex gap-1 overflow-x-auto" aria-label="Subscription steps">
+            {tabOrder.map((tab, index) => {
+              const isActive = tab === activeTab;
+              const isCompleted = index < currentIndex;
+              const isDisabled = index > currentIndex;
               
-              <CardHeader className="text-center pb-6">
-                <CardTitle className="text-xl font-bold">{plan.title}</CardTitle>
-                <CardDescription className="mt-4 min-h-[3rem] flex items-center">
-                  {plan.description}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="space-y-3">
-                {plan.features.map((feature, featureIndex) => (
-                  <div key={featureIndex} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary flex-shrink-0" />
-                    <span className="text-sm text-muted-foreground">{feature}</span>
-                  </div>
-                ))}
-              </CardContent>
-
-              <CardFooter className="pt-6">
-                <Button 
-                  className={`w-full ${
-                    plan.popular 
-                      ? 'bg-gradient-primary hover:shadow-glow' 
-                      : 'bg-secondary hover:bg-secondary/80'
-                  } transition-all duration-300`}
-                  aria-label={`Choose ${plan.title} subscription plan`}
+              return (
+                <button
+                  key={tab}
+                  onClick={() => !isDisabled && setActiveTab(tab)}
+                  disabled={isDisabled}
+                  className={`
+                    relative px-6 py-4 text-sm font-medium whitespace-nowrap
+                    transition-all duration-200 ease-out
+                    ${isActive 
+                      ? 'text-primary border-b-2 border-primary' 
+                      : isCompleted
+                      ? 'text-muted-foreground hover:text-foreground cursor-pointer'
+                      : 'text-muted-foreground/50 cursor-not-allowed'
+                    }
+                  `}
+                  aria-current={isActive ? 'step' : undefined}
+                  aria-disabled={isDisabled}
                 >
-                  {plan.ctaText}
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+                  <span className="flex items-center gap-2">
+                    {isCompleted && (
+                      <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    )}
+                    {tabLabels[tab]}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
+      </div>
 
-        {/* Additional Info */}
-        <div className="text-center mt-12 max-w-2xl mx-auto">
-          <p className="text-muted-foreground mb-4">
-            All plans include 14-day money-back guarantee. No setup fees or hidden charges.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Need help choosing? <a href="#contact" className="text-primary hover:underline">Contact our team</a> for personalized recommendations.
-          </p>
-        </div>
+      {/* Tab Content */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {activeTab === 'choose' && (
+          <PlanSelection onPlanSelect={handlePlanSelect} />
+        )}
+        
+        {activeTab === 'billing' && selectedPlan && (
+          <PaymentBillingForm
+            selectedPlan={selectedPlan}
+            onSubmit={handleBillingSubmit}
+            onBack={() => setActiveTab('choose')}
+          />
+        )}
+        
+        {activeTab === 'purpl' && selectedPlan && billingInfo && subscriptionId && (
+          <PurplPayment
+            selectedPlan={selectedPlan}
+            billingInfo={billingInfo}
+            subscriptionId={subscriptionId}
+            onSuccess={handlePaymentSuccess}
+            onCancel={handlePaymentCancel}
+          />
+        )}
+        
+        {activeTab === 'confirm' && selectedPlan && (
+          <Confirmation
+            selectedPlan={selectedPlan}
+            subscriptionId={subscriptionId}
+          />
+        )}
       </div>
+
       <Footer />
-      </div>
-    </ComingSoonGate>
+    </div>
   );
 };
 

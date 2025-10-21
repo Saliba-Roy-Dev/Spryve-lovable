@@ -385,6 +385,75 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          amount: number
+          billing_address_line1: string | null
+          billing_address_line2: string | null
+          billing_city: string | null
+          billing_company: string | null
+          billing_country: string | null
+          billing_email: string | null
+          billing_full_name: string | null
+          billing_phone: string | null
+          billing_vat_id: string | null
+          created_at: string
+          id: string
+          interval: string
+          next_billing_at: string | null
+          payment_reference: string | null
+          plan_id: string
+          plan_name: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          billing_address_line1?: string | null
+          billing_address_line2?: string | null
+          billing_city?: string | null
+          billing_company?: string | null
+          billing_country?: string | null
+          billing_email?: string | null
+          billing_full_name?: string | null
+          billing_phone?: string | null
+          billing_vat_id?: string | null
+          created_at?: string
+          id?: string
+          interval: string
+          next_billing_at?: string | null
+          payment_reference?: string | null
+          plan_id: string
+          plan_name: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          billing_address_line1?: string | null
+          billing_address_line2?: string | null
+          billing_city?: string | null
+          billing_company?: string | null
+          billing_country?: string | null
+          billing_email?: string | null
+          billing_full_name?: string | null
+          billing_phone?: string | null
+          billing_vat_id?: string | null
+          created_at?: string
+          id?: string
+          interval?: string
+          next_billing_at?: string | null
+          payment_reference?: string | null
+          plan_id?: string
+          plan_name?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
