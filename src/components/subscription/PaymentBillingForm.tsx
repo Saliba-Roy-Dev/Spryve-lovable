@@ -170,11 +170,11 @@ export const PaymentBillingForm = ({ selectedPlan, onSubmit, onBack }: PaymentBi
     <div className="max-w-6xl mx-auto">
       <Button
         onClick={onBack}
-        variant="ghost"
-        className="mb-6"
+        variant="outline"
+        className="mb-6 hover:bg-accent transition-all duration-200"
       >
         <ArrowLeft className="h-4 w-4 mr-2" />
-        Back to plans
+        Back to Plans
       </Button>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
