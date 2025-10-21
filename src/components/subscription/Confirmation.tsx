@@ -1,7 +1,9 @@
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import type { SubscriptionPlan } from "@/pages/Subscription";
 
 interface ConfirmationProps {
@@ -11,22 +13,49 @@ interface ConfirmationProps {
 
 export const Confirmation = ({ selectedPlan, subscriptionId }: ConfirmationProps) => {
   const navigate = useNavigate();
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string>('pending');
+
+  useEffect(() => {
+    const fetchStatus = async () => {
+      if (!subscriptionId) return;
+      
+      const { data } = await supabase
+        .from('subscriptions')
+        .select('status')
+        .eq('id', subscriptionId)
+        .single();
+      
+      if (data) setSubscriptionStatus(data.status);
+    };
+
+    fetchStatus();
+  }, [subscriptionId]);
+
+  const isPending = subscriptionStatus === 'pending';
 
   return (
     <div className="max-w-2xl mx-auto">
-      <Card className="rounded-2xl border-2 border-green-500/20">
+      <Card className={`rounded-2xl border-2 ${isPending ? 'border-yellow-500/20' : 'border-green-500/20'}`}>
         <CardHeader className="text-center pb-6">
           <div className="flex justify-center mb-4">
-            <div className="rounded-full bg-green-500/10 p-3">
-              <CheckCircle2 className="h-16 w-16 text-green-500" />
+            <div className={`rounded-full ${isPending ? 'bg-yellow-500/10' : 'bg-green-500/10'} p-3`}>
+              {isPending ? (
+                <Clock className="h-16 w-16 text-yellow-500" />
+              ) : (
+                <CheckCircle2 className="h-16 w-16 text-green-500" />
+              )}
             </div>
           </div>
-          <CardTitle className="text-3xl">Subscription Activated!</CardTitle>
+          <CardTitle className="text-3xl">
+            {isPending ? "We're Reviewing Your Payment" : "Subscription Activated!"}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="text-center">
             <p className="text-lg text-muted-foreground mb-6">
-              Welcome to your {selectedPlan.title} plan. Your subscription is now active and ready to use.
+              {isPending 
+                ? "Thank you for submitting your payment. We'll review it within 24-48 hours and send you an email once approved."
+                : `Welcome to your ${selectedPlan.title} plan. Your subscription is now active and ready to use.`}
             </p>
           </div>
 
@@ -49,31 +78,33 @@ export const Confirmation = ({ selectedPlan, subscriptionId }: ConfirmationProps
               )}
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Status</span>
-                <span className="inline-flex items-center gap-1 text-green-600 font-medium">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Active
+                <span className={`inline-flex items-center gap-1 font-medium ${isPending ? 'text-yellow-600' : 'text-green-600'}`}>
+                  {isPending ? <Clock className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                  {isPending ? 'Pending Review' : 'Active'}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="bg-primary/5 border border-primary/20 rounded-lg p-6">
-            <h4 className="font-semibold mb-2">What's Next?</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
-                <span>Access your dashboard to explore all premium features</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
-                <span>Check your email for subscription confirmation and receipt</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
-                <span>Manage your subscription anytime from your account settings</span>
-              </li>
-            </ul>
-          </div>
+          {!isPending && (
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-6">
+              <h4 className="font-semibold mb-2">What's Next?</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <span className="text-primary mt-0.5">•</span>
+                  <span>Access your dashboard to explore all premium features</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary mt-0.5">•</span>
+                  <span>Check your email for subscription confirmation and receipt</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary mt-0.5">•</span>
+                  <span>Manage your subscription anytime from your account settings</span>
+                </li>
+              </ul>
+            </div>
+          )}
 
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
             <Button

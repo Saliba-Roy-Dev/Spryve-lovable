@@ -3,7 +3,6 @@ import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { PlanSelection } from "@/components/subscription/PlanSelection";
 import { PaymentBillingForm } from "@/components/subscription/PaymentBillingForm";
-import { PurplPayment } from "@/components/subscription/PurplPayment";
 import { Confirmation } from "@/components/subscription/Confirmation";
 
 export interface SubscriptionPlan {
@@ -28,7 +27,7 @@ export interface BillingInfo {
   vatId?: string;
 }
 
-type TabType = 'choose' | 'billing' | 'purpl' | 'confirm';
+type TabType = 'choose' | 'billing' | 'confirm';
 
 const Subscription = () => {
   const [activeTab, setActiveTab] = useState<TabType>('choose');
@@ -52,25 +51,16 @@ const Subscription = () => {
   const handleBillingSubmit = (billing: BillingInfo, subId: string) => {
     setBillingInfo(billing);
     setSubscriptionId(subId);
-    setActiveTab('purpl');
-  };
-
-  const handlePaymentSuccess = () => {
     setActiveTab('confirm');
-  };
-
-  const handlePaymentCancel = () => {
-    setActiveTab('billing');
   };
 
   const tabLabels: Record<TabType, string> = {
     choose: 'Choose Plan',
     billing: 'Payment & Billing',
-    purpl: 'Secure Payment',
     confirm: 'Confirmation'
   };
 
-  const tabOrder: TabType[] = ['choose', 'billing', 'purpl', 'confirm'];
+  const tabOrder: TabType[] = ['choose', 'billing', 'confirm'];
   const currentIndex = tabOrder.indexOf(activeTab);
 
   return (
@@ -130,16 +120,6 @@ const Subscription = () => {
             selectedPlan={selectedPlan}
             onSubmit={handleBillingSubmit}
             onBack={() => setActiveTab('choose')}
-          />
-        )}
-        
-        {activeTab === 'purpl' && selectedPlan && billingInfo && subscriptionId && (
-          <PurplPayment
-            selectedPlan={selectedPlan}
-            billingInfo={billingInfo}
-            subscriptionId={subscriptionId}
-            onSuccess={handlePaymentSuccess}
-            onCancel={handlePaymentCancel}
           />
         )}
         
