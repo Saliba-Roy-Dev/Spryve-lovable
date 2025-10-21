@@ -5,6 +5,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Sparkles, Target, Users2, Heart, Lightbulb, Shield, Award, Rocket, Globe, Mail, Phone, MapPin, Plug, TrendingUp, Zap, Trophy, Sprout, Brain, Mic, Database, BarChart3, ShieldCheck, Filter } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import SponsorsMarquee from "@/components/SponsorsMarquee";
+import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
+import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
 
 interface TableOneLayoutProps {
@@ -56,11 +58,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               </a>
             </Button>
           </div>
-
-          {/* Sponsors/Programs Banner */}
-          <div className="mt-12">
-            <SponsorsMarquee />
-          </div>
         </div>
       </section>
 
@@ -111,6 +108,9 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Programs Available for Free Banner */}
+      <ProgramsFreeBanner />
 
       {/* Video Section */}
       <section className="relative z-10 py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
@@ -241,6 +241,9 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </div>
           </div>
         </section>}
+
+      {/* Trusted Partners Banner */}
+      <TrustedPartnersBanner />
 
     </div>;
 };
