@@ -23,9 +23,9 @@ const Navigation = () => {
   const handleSignOut = async () => {
     await signOut();
   };
-  return <nav className="fixed top-0 w-full bg-surface/80 backdrop-blur-lg border-b border-border z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+  return <nav className="fixed top-0 w-full h-16 md:h-20 bg-surface/80 backdrop-blur-lg border-b border-border z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+        <div className="flex justify-between items-center h-full">
           {/* Logo and Separator */}
           <div className="flex items-center">
             <Link to="/" className="cursor-pointer">

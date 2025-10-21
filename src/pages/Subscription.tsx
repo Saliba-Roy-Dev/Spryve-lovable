@@ -68,7 +68,7 @@ const Subscription = () => {
       <Navigation />
       
       {/* Tab Navigation */}
-      <div className="border-b bg-card/50 sticky top-16 z-10 backdrop-blur-sm">
+      <div className="border-b bg-card/50 sticky top-[var(--header-h)] z-40 backdrop-blur-sm">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex gap-1 overflow-x-auto" aria-label="Subscription steps">
             {tabOrder.map((tab, index) => {
@@ -110,7 +110,7 @@ const Subscription = () => {
       </div>
 
       {/* Tab Content */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-[calc(var(--header-h)+3rem)]">
         {activeTab === 'choose' && (
           <PlanSelection onPlanSelect={handlePlanSelect} />
         )}

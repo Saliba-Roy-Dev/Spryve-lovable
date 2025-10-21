@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Header height variable for consistent spacing */
+:root {
+  --header-h: 64px; /* mobile header height */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-h: 80px; /* desktop header height */
+  }
+}
+
+/* Ensure anchor/hash scroll positions account for the fixed header */
+html {
+  scroll-padding-top: var(--header-h);
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
