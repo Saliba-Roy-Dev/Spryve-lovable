@@ -129,9 +129,9 @@ const Resources = () => {
                 </svg>
                 <span className="text-sm font-medium text-foreground">Startup Resources</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent">
                 Essential Tools & Resources
-                <span className="block text-primary">For Your Startup</span>
+                <span className="block">For Your Startup</span>
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Discover curated tools, guides, and resources to help you build, grow, and scale your startup effectively.

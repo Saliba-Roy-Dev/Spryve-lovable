@@ -202,9 +202,9 @@ const StartupPrograms = () => {
                 </svg>
                 <span className="text-sm font-medium text-foreground">Startup Programs</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent">
                 Startup Programs & Accelerators
-                <span className="block text-primary">For Your Growth</span>
+                <span className="block">For Your Growth</span>
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12">
                 Discover competitions, incubators, and accelerators that match your startup's vision and help you scale.
