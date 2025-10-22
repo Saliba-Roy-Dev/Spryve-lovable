@@ -48,35 +48,99 @@ export default function BackgroundField({
     };
 
     const noise = createNoise2D();
+    const noise2D = createNoise2D(); // For ribbon sampling
     const primary = colorPrimary ?? 'rgba(0, 209, 199, 0.8)';
     const secondary = colorSecondary ?? 'rgba(127, 246, 229, 0.6)';
     
-    // Padding to keep dots near edges
-    const PADDING = { top: 10, right: 8, bottom: 12, left: 8 }; // percentages
+    // Helper functions
+    const rand = (a = 0, b = 1) => a + Math.random() * (b - a);
     
-    // Bezier curve helper
-    const bezier = (p0: {x: number, y: number}, p1: {x: number, y: number}, p2: {x: number, y: number}, p3: {x: number, y: number}, t: number) => {
+    // Bezier with tangent and normal calculation
+    const bezierWithNormal = (
+      p0: {x: number, y: number}, 
+      p1: {x: number, y: number}, 
+      p2: {x: number, y: number}, 
+      p3: {x: number, y: number}, 
+      t: number
+    ) => {
       const u = 1 - t;
-      return {
-        x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
-        y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y,
-      };
+      const x = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
+      const y = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y;
+      
+      // Derivative for tangent
+      const dx = 3*u*u*(p1.x-p0.x) + 6*u*t*(p2.x-p1.x) + 3*t*t*(p3.x-p2.x);
+      const dy = 3*u*u*(p1.y-p0.y) + 6*u*t*(p2.y-p1.y) + 3*t*t*(p3.y-p2.y);
+      
+      // Normal (perpendicular)
+      const len = Math.max(Math.hypot(dx, dy), 1e-6);
+      const nx = -dy / len;
+      const ny = dx / len;
+      
+      return { x, y, nx, ny };
+    };
+    
+    // Sample ribbon with organic scatter
+    const sampleRibbon = (
+      path: [{x:number,y:number},{x:number,y:number},{x:number,y:number},{x:number,y:number}],
+      count: number,
+      widthPx: number,
+      masks: {x:number, y:number, w:number, h:number}[]
+    ) => {
+      const [p0, p1, p2, p3] = path;
+      const pts: {x:number; y:number; r:number; seed:number}[] = [];
+      
+      for (let i = 0; i < count; i++) {
+        // Stratified + jittered parameter (prevents grid artifacts)
+        const base = (i + Math.random()) / count;
+        const t = Math.min(1, Math.max(0, base + rand(-0.02, 0.02)));
+        
+        const { x, y, nx, ny } = bezierWithNormal(p0, p1, p2, p3, t);
+        
+        // Perpendicular jitter (random) + noise wiggle
+        const jitter = rand(-widthPx, widthPx);
+        const n = noise2D(x * 0.01, y * 0.01);
+        const nJitter = n * widthPx * 0.6;
+        
+        // Optional tiny tangent jitter
+        const tx = -ny, ty = nx;
+        const tJitter = rand(-1.5, 1.5);
+        
+        const px = x + (jitter + nJitter) * nx + tJitter * tx;
+        const py = y + (jitter + nJitter) * ny + tJitter * ty;
+        
+        // Small chance to skip a dot to avoid uniform density
+        if (Math.random() < 0.06) continue;
+        
+        // Check if dot is in any safe zone
+        const inSafeZone = masks.some(
+          m => px >= m.x && px <= m.x + m.w && py >= m.y && py <= m.y + m.h
+        );
+        
+        if (inSafeZone) continue;
+        
+        pts.push({ 
+          x: px, 
+          y: py, 
+          r: rand(0.9, 2.2), 
+          seed: Math.random() * 1000 
+        });
+      }
+      
+      return pts;
     };
 
     let dots: { x: number; y: number; r: number; seed: number }[] = [];
 
     const initDots = () => {
-      dots = [];
-      const density = getDensity(w);
       const W = w;
       const H = h;
       
-      // Convert padding % to pixels
-      const pad = {
-        t: (PADDING.top / 100) * H,
-        r: (PADDING.right / 100) * W,
-        b: (PADDING.bottom / 100) * H,
-        l: (PADDING.left / 100) * W,
+      // Padding to keep ribbons near edges
+      const pad = { 
+        t: H * 0.10, 
+        r: W * 0.08, 
+        b: H * 0.12, 
+        l: W * 0.08 
       };
       
       // Build mask rectangles from safe zones
@@ -87,72 +151,47 @@ export default function BackgroundField({
         h: (z.hPct / 100) * H,
       }));
 
-      const rnd = (n = 1) => Math.random() * n;
-      
       // Define edge ribbon paths using Bezier curves
       const paths = [
         // Top ribbon
         [
-          { x: pad.l, y: pad.t + 20 },
-          { x: W * 0.33, y: pad.t + 10 },
-          { x: W * 0.66, y: pad.t + 30 },
-          { x: W - pad.r, y: pad.t + 18 }
+          { x: pad.l, y: pad.t + 16 },
+          { x: W * 0.33, y: pad.t + 8 },
+          { x: W * 0.66, y: pad.t + 22 },
+          { x: W - pad.r, y: pad.t + 14 }
         ],
         // Bottom ribbon
         [
-          { x: pad.l, y: H - pad.b - 22 },
-          { x: W * 0.33, y: H - pad.b - 34 },
-          { x: W * 0.66, y: H - pad.b - 18 },
-          { x: W - pad.r, y: H - pad.b - 26 }
+          { x: pad.l, y: H - pad.b - 20 },
+          { x: W * 0.33, y: H - pad.b - 30 },
+          { x: W * 0.66, y: H - pad.b - 14 },
+          { x: W - pad.r, y: H - pad.b - 24 }
         ],
         // Left side ribbon (desktop only)
-        ...(W >= 768 ? [[
-          { x: pad.l + 15, y: pad.t + 60 },
-          { x: pad.l + 25, y: H * 0.33 },
-          { x: pad.l + 18, y: H * 0.66 },
-          { x: pad.l + 22, y: H - pad.b - 60 }
+        ...(W >= 1280 ? [[
+          { x: pad.l + 18, y: pad.t + 70 },
+          { x: pad.l + 26, y: H * 0.33 },
+          { x: pad.l + 20, y: H * 0.66 },
+          { x: pad.l + 24, y: H - pad.b - 70 }
         ]] : []),
         // Right side ribbon (desktop only)
-        ...(W >= 768 ? [[
-          { x: W - pad.r - 15, y: pad.t + 70 },
-          { x: W - pad.r - 22, y: H * 0.33 },
+        ...(W >= 1280 ? [[
+          { x: W - pad.r - 18, y: pad.t + 80 },
+          { x: W - pad.r - 24, y: H * 0.33 },
           { x: W - pad.r - 28, y: H * 0.66 },
-          { x: W - pad.r - 18, y: H - pad.b - 70 }
+          { x: W - pad.r - 20, y: H - pad.b - 80 }
         ]] : []),
       ];
       
-      const dotsPerPath = Math.floor(density / paths.length);
+      // Calculate density based on screen width
+      const density = W >= 1280 ? 3500 : W >= 768 ? 2200 : 1000;
+      const perRibbon = Math.floor(density / paths.length);
+      const ribbonWidth = W >= 1280 ? 12 : W >= 768 ? 10 : 8;
       
-      // Generate dots along each path
-      paths.forEach(pathPoints => {
-        if (pathPoints.length < 4) return;
-        
-        const [p0, p1, p2, p3] = pathPoints;
-        
-        for (let i = 0; i < dotsPerPath; i++) {
-          const t = i / dotsPerPath + rnd(0.02);
-          const point = bezier(p0, p1, p2, p3, t);
-          
-          // Add noise-based jitter
-          const jitterAmount = W >= 1280 ? 10 : W >= 768 ? 8 : 6;
-          const x = point.x + (rnd(1) - 0.5) * jitterAmount;
-          const y = point.y + (rnd(1) - 0.5) * jitterAmount;
-          
-          // Check if dot is in any safe zone
-          const inSafeZone = masks.some(
-            m => x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h
-          );
-          
-          if (inSafeZone) continue;
-          
-          dots.push({
-            x,
-            y,
-            r: 1 + rnd(1),
-            seed: Math.random() * 1000
-          });
-        }
-      });
+      // Generate all dots from ribbons
+      dots = paths.flatMap(p => 
+        sampleRibbon(p as any, perRibbon, ribbonWidth, masks)
+      );
     };
 
     initDots();
