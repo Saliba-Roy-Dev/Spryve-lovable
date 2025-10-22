@@ -4,7 +4,6 @@ import TableOneLayout from "@/components/tableone-layout";
 import Footer from "@/components/ui/footer";
 import ProfileFormModal from "@/components/ProfileFormModal";
 import ProfileBanner from "@/components/ProfileBanner";
-import BackgroundDecoration from "@/components/background-decoration";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSignupInfo } from "@/hooks/useSignupInfo";
 
@@ -69,9 +68,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen relative">
-      <BackgroundDecoration />
-      <div className="relative z-20">
-        <Navigation />
+      <Navigation />
       <div className="container mx-auto px-4 pt-4">
         {showBanner && (
           <ProfileBanner
@@ -89,7 +86,6 @@ const Index = () => {
         onComplete={handleQuestionnaireComplete}
         allowSkip={true}
       />
-      </div>
     </div>
   );
 };
