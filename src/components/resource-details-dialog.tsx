@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { Resource } from "./resource-card";
 
 interface ResourceDetailsDialogProps {
@@ -31,6 +31,13 @@ export default function ResourceDetailsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl w-[92vw] max-h-[80vh] flex flex-col">
+        <button
+          onClick={() => onOpenChange(false)}
+          aria-label="Close"
+          className="absolute top-3 right-3 z-10 rounded-full bg-black/20 backdrop-blur-sm p-2 text-muted-foreground hover:text-foreground hover:bg-accent hover:rotate-90 hover:scale-110 active:scale-90 transition-all duration-300 shadow-md hover:shadow-glow group"
+        >
+          <X size={18} strokeWidth={2.2} className="group-hover:drop-shadow-[0_0_6px_hsl(var(--primary)/0.5)]" />
+        </button>
         <DialogHeader>
           <div className="flex items-start gap-4 mb-2">
             {resource.logo_url && (
