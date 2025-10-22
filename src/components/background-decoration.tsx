@@ -13,7 +13,7 @@ const BackgroundDecoration = () => {
         ]}
       />
       
-      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+      <div className="fixed inset-0 z-[1] overflow-hidden pointer-events-none">
         {/* Gradient Orbs - Top Right */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute top-20 right-40 w-[300px] h-[300px] bg-accent/15 rounded-full blur-[100px]" />
