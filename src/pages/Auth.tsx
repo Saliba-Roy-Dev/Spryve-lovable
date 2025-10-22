@@ -119,7 +119,18 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-subtle p-4">
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-md relative">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute top-3 right-3 z-10 rounded-full bg-black/20 backdrop-blur-sm hover:bg-accent transition-colors shadow-md"
+          asChild
+        >
+          <Link to="/" aria-label="Back to home">
+            <Home className="h-4 w-4" />
+          </Link>
+        </Button>
+        
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">
             <Link to="/" className="bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
@@ -300,19 +311,6 @@ const Auth = () => {
               </form>
             </TabsContent>
           </Tabs>
-          
-          <div className="mt-6 pt-4 border-t border-border">
-            <Button
-              variant="outline"
-              className="w-full"
-              asChild
-            >
-              <Link to="/">
-                <Home className="mr-2 h-4 w-4" />
-                Back to Home
-              </Link>
-            </Button>
-          </div>
         </CardContent>
       </Card>
     </div>
