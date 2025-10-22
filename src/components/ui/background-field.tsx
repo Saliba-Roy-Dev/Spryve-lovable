@@ -143,108 +143,97 @@ export default function BackgroundField({
         h: (z.hPct / 100) * H,
       }));
 
-      // Much lower density - scattered look
-      const density = W >= 1280 ? 2500 : W >= 768 ? 1500 : 800;
-      
       dots = [];
       
-      // Create scattered clusters around the edges and flowing around content
-      const clusterAreas = [
-        // Top left area
-        { cx: W * 0.15, cy: H * 0.12, radius: W * 0.18, density: 0.3 },
-        // Top right area
-        { cx: W * 0.85, cy: H * 0.15, radius: W * 0.2, density: 0.35 },
-        // Middle left
-        { cx: W * 0.08, cy: H * 0.45, radius: W * 0.15, density: 0.25 },
-        // Middle right
-        { cx: W * 0.92, cy: H * 0.5, radius: W * 0.18, density: 0.3 },
-        // Bottom left
-        { cx: W * 0.12, cy: H * 0.8, radius: W * 0.16, density: 0.28 },
-        // Bottom right
-        { cx: W * 0.88, cy: H * 0.82, radius: W * 0.19, density: 0.32 },
+      // Create contour-based 3D wave surface like the reference image
+      // Sample at regular grid but only place dots along contour lines
+      const spacing = W >= 1280 ? 18 : W >= 768 ? 22 : 28;
+      const cols = Math.ceil(W / spacing);
+      const rows = Math.ceil(H / spacing);
+      
+      // Generate height field using layered noise
+      const getHeight = (x: number, y: number) => {
+        // Create flowing waves across the canvas
+        const scale1 = 0.002;
+        const scale2 = 0.004;
+        const scale3 = 0.008;
+        
+        const n1 = noise2D(x * scale1, y * scale1) * 1.0;
+        const n2 = noise2D(x * scale2 + 100, y * scale2 + 100) * 0.5;
+        const n3 = noise2D(x * scale3 + 200, y * scale3 + 200) * 0.25;
+        
+        // Add directional flow from left to right
+        const flowX = (x / W) * 0.3;
+        const flowY = Math.sin((x / W) * Math.PI * 2) * 0.2;
+        
+        return n1 + n2 + n3 + flowX + flowY;
+      };
+      
+      // Define contour levels to sample
+      const contourLevels = [
+        -0.9, -0.7, -0.5, -0.3, -0.1, 
+        0.1, 0.3, 0.5, 0.7, 0.9, 
+        1.1, 1.3
       ];
       
-      for (const cluster of clusterAreas) {
-        const clusterDots = Math.floor(density * cluster.density);
-        
-        for (let i = 0; i < clusterDots; i++) {
-          // Random position within cluster radius
-          const angle = rand(0, Math.PI * 2);
-          const distance = rand(0, cluster.radius) * Math.sqrt(Math.random()); // Square root for even distribution
+      const threshold = 0.15; // How close to contour level to place dot
+      
+      // Sample grid and place dots along contours
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = col * spacing + rand(-spacing * 0.3, spacing * 0.3);
+          const y = row * spacing + rand(-spacing * 0.3, spacing * 0.3);
           
-          const x = cluster.cx + Math.cos(angle) * distance;
-          const y = cluster.cy + Math.sin(angle) * distance;
-          
-          // Skip if out of bounds
           if (x < 0 || x > W || y < 0 || y > H) continue;
           
-          // Check safe zones - strongly avoid them
+          const height = getHeight(x, y);
+          
+          // Check if this point is near any contour level
+          let isOnContour = false;
+          let contourStrength = 0;
+          
+          for (const level of contourLevels) {
+            const dist = Math.abs(height - level);
+            if (dist < threshold) {
+              isOnContour = true;
+              contourStrength = 1 - (dist / threshold);
+              break;
+            }
+          }
+          
+          if (!isOnContour) continue;
+          
+          // Add probability based on position - sparse on left, dense on right
+          const densityGradient = (x / W) * 0.7 + 0.3; // 0.3 to 1.0
+          if (Math.random() > densityGradient * contourStrength) continue;
+          
+          // Check safe zones
           const inSafeZone = masks.some(
             m => x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h
           );
           
-          if (inSafeZone) continue;
+          if (inSafeZone && Math.random() < 0.8) continue;
           
-          // Use noise to create wave patterns within clusters
-          const n = noise2D(x * 0.004, y * 0.004);
+          // Add subtle perpendicular offset for organic feel
+          const dx = noise2D(x * 0.01 + 500, y * 0.01 + 500);
+          const dy = noise2D(x * 0.01 + 600, y * 0.01 + 600);
           
-          // Skip dots based on noise to create gaps and flow
-          if (Math.abs(n) < 0.3) continue;
+          const finalX = x + dx * 3;
+          const finalY = y + dy * 3;
           
-          // Add subtle wave displacement
-          const waveX = n * 15;
-          const waveY = noise2D(x * 0.003 + 50, y * 0.003 + 50) * 12;
-          
-          const finalX = x + waveX;
-          const finalY = y + waveY;
-          
-          // Final bounds check
           if (finalX < 0 || finalX > W || finalY < 0 || finalY > H) continue;
+          
+          // Size varies with contour strength and position
+          const sizeBase = contourStrength * 0.5 + 0.5;
+          const r = rand(0.9, 1.8) * sizeBase;
           
           dots.push({
             x: finalX,
             y: finalY,
-            r: rand(0.8, 2.2),
+            r,
             seed: Math.random() * 1000
           });
         }
-      }
-      
-      // Add sparse scattered dots for connecting flow
-      const sparseCount = Math.floor(density * 0.2);
-      for (let i = 0; i < sparseCount; i++) {
-        // Prefer edges over center
-        let x, y;
-        if (Math.random() < 0.5) {
-          // Near edges
-          const edge = Math.floor(Math.random() * 4);
-          switch (edge) {
-            case 0: x = rand(0, W); y = rand(0, H * 0.2); break; // top
-            case 1: x = rand(0, W); y = rand(H * 0.8, H); break; // bottom
-            case 2: x = rand(0, W * 0.2); y = rand(0, H); break; // left
-            default: x = rand(W * 0.8, W); y = rand(0, H); break; // right
-          }
-        } else {
-          x = rand(0, W);
-          y = rand(0, H);
-        }
-        
-        const inSafeZone = masks.some(
-          m => x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h
-        );
-        
-        if (inSafeZone) continue;
-        
-        // Use noise to skip many dots
-        const n = noise2D(x * 0.005, y * 0.005);
-        if (Math.abs(n) < 0.5) continue;
-        
-        dots.push({
-          x,
-          y,
-          r: rand(0.6, 1.5),
-          seed: Math.random() * 1000
-        });
       }
     };
 
