@@ -1,19 +1,34 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, X } from "lucide-react";
 import { Resource } from "./resource-card";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect } from "react";
 
 interface ResourceDetailsDialogProps {
   resource: Resource & { description?: string };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+const MODAL_VARIANTS = {
+  hidden: { opacity: 0, scale: 0.98, y: 6 },
+  visible: { opacity: 1, scale: 1, y: 0 },
+  exit: { opacity: 0, scale: 0.96, y: 6 }
+};
+
+const MODAL_TRANSITION = {
+  visible: { duration: 0.28, ease: "easeOut" },
+  exit: { duration: 0.22, ease: "easeIn" }
+};
+
+const BACKDROP_VARIANTS = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+  exit: { opacity: 0 }
+};
+
+const BACKDROP_TRANSITION = { duration: 0.2 };
 
 export default function ResourceDetailsDialog({
   resource,
@@ -26,84 +41,135 @@ export default function ResourceDetailsDialog({
     }
   };
 
+  const closeModal = () => onOpenChange(false);
+
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+    }
+    
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && open) closeModal();
+    };
+    document.addEventListener("keydown", onKey);
+    
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.removeProperty("overflow");
+    };
+  }, [open]);
+
   const fullDescription = resource.description || resource.short_desc;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl w-[92vw] max-h-[80vh] flex flex-col">
-        <button
-          onClick={() => onOpenChange(false)}
-          aria-label="Close"
-          className="absolute top-3 right-3 z-10 rounded-full bg-black/20 backdrop-blur-sm p-2 text-muted-foreground hover:text-foreground hover:bg-accent hover:rotate-90 hover:scale-110 active:scale-90 transition-all duration-300 shadow-md hover:shadow-glow group"
-        >
-          <X size={18} strokeWidth={2.2} className="group-hover:drop-shadow-[0_0_6px_hsl(var(--primary)/0.5)]" />
-        </button>
-        <DialogHeader>
-          <div className="flex items-start gap-4 mb-2">
-            {resource.logo_url && (
-              <div className="w-16 h-16 rounded-lg overflow-hidden bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <img
-                  src={resource.logo_url}
-                  alt={`${resource.title} logo`}
-                  className="w-full h-full object-contain p-2"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
-            )}
-            <div className="flex-1">
-              <DialogTitle className="text-2xl font-semibold">{resource.title}</DialogTitle>
-              {resource.kind && (
-                <div className="mt-2">
-                  <Badge variant="outline" className="text-xs">
-                    {resource.kind.split('-').map(word => 
-                      word.charAt(0).toUpperCase() + word.slice(1)
-                    ).join(' ')}
-                  </Badge>
-                </div>
-              )}
-            </div>
-          </div>
-        </DialogHeader>
-
-        <div className="flex-1 overflow-y-auto pr-2 space-y-4">
-          {/* Description */}
-          <div>
-            <h3 className="text-lg font-semibold mb-3">About This Resource</h3>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
-              {fullDescription}
-            </p>
-          </div>
-        </div>
-
-        {/* Sticky Footer */}
-        <div className="pt-4 border-t border-border/60 mt-4">
-          {resource.external_url ? (
-            <Button
-              className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300"
-              onClick={handleTakeMeToIt}
-              aria-label={`Visit ${resource.title} website`}
+    <AnimatePresence>
+      {open && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            key="backdrop"
+            className="fixed inset-0 z-50 bg-black/50"
+            variants={BACKDROP_VARIANTS}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            transition={BACKDROP_TRANSITION}
+            onClick={closeModal}
+            aria-hidden
+          />
+          
+          {/* Modal */}
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              key="modal"
+              className="relative mx-auto w-full max-w-2xl rounded-lg bg-background border border-border shadow-xl flex flex-col max-h-[80vh]"
+              variants={MODAL_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              transition={MODAL_TRANSITION}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modal-title"
             >
-              Take me to it
-              <ExternalLink className="h-4 w-4 ml-2" />
-            </Button>
-          ) : (
-            <div className="text-center">
-              <Button
-                className="w-full"
-                disabled
-                aria-label="Link coming soon"
+              <motion.button
+                onClick={closeModal}
+                aria-label="Close"
+                whileHover={{ rotate: 90, scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                className="absolute top-3 right-3 z-10 rounded-full bg-black/20 backdrop-blur-sm p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors shadow-md hover:shadow-glow group"
               >
-                Link Coming Soon
-              </Button>
-              <p className="text-xs text-muted-foreground mt-2">
-                External link will be available soon
-              </p>
-            </div>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+                <X size={18} strokeWidth={2.2} className="group-hover:drop-shadow-[0_0_6px_hsl(var(--primary)/0.5)]" />
+              </motion.button>
+
+              <div className="p-6">
+                <div className="flex items-start gap-4 mb-4">
+                  {resource.logo_url && (
+                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <img
+                        src={resource.logo_url}
+                        alt={`${resource.title} logo`}
+                        className="w-full h-full object-contain p-2"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <h2 id="modal-title" className="text-2xl font-semibold">{resource.title}</h2>
+                    {resource.kind && (
+                      <div className="mt-2">
+                        <Badge variant="outline" className="text-xs">
+                          {resource.kind.split('-').map(word => 
+                            word.charAt(0).toUpperCase() + word.slice(1)
+                          ).join(' ')}
+                        </Badge>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto pr-2 space-y-4 max-h-[50vh]">
+                  <div>
+                    <h3 className="text-lg font-semibold mb-3">About This Resource</h3>
+                    <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                      {fullDescription}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-border/60 mt-4">
+                  {resource.external_url ? (
+                    <Button
+                      className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300"
+                      onClick={handleTakeMeToIt}
+                      aria-label={`Visit ${resource.title} website`}
+                    >
+                      Take me to it
+                      <ExternalLink className="h-4 w-4 ml-2" />
+                    </Button>
+                  ) : (
+                    <div className="text-center">
+                      <Button
+                        className="w-full"
+                        disabled
+                        aria-label="Link coming soon"
+                      >
+                        Link Coming Soon
+                      </Button>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        External link will be available soon
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </>
+      )}
+    </AnimatePresence>
   );
 }
