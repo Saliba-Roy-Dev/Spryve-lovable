@@ -135,15 +135,7 @@ export default function BackgroundField({
       const W = w;
       const H = h;
       
-      // Padding to keep ribbons near edges
-      const pad = { 
-        t: H * 0.10, 
-        r: W * 0.08, 
-        b: H * 0.12, 
-        l: W * 0.08 
-      };
-      
-      // Build mask rectangles from safe zones
+      // Build mask rectangles from safe zones (lighter masking)
       const masks = safeZones.map(z => ({
         x: (z.xPct / 100) * W,
         y: (z.yPct / 100) * H,
@@ -151,47 +143,100 @@ export default function BackgroundField({
         h: (z.hPct / 100) * H,
       }));
 
-      // Define edge ribbon paths using Bezier curves
-      const paths = [
-        // Top ribbon
-        [
-          { x: pad.l, y: pad.t + 16 },
-          { x: W * 0.33, y: pad.t + 8 },
-          { x: W * 0.66, y: pad.t + 22 },
-          { x: W - pad.r, y: pad.t + 14 }
-        ],
-        // Bottom ribbon
-        [
-          { x: pad.l, y: H - pad.b - 20 },
-          { x: W * 0.33, y: H - pad.b - 30 },
-          { x: W * 0.66, y: H - pad.b - 14 },
-          { x: W - pad.r, y: H - pad.b - 24 }
-        ],
-        // Left side ribbon (desktop only)
-        ...(W >= 1280 ? [[
-          { x: pad.l + 18, y: pad.t + 70 },
-          { x: pad.l + 26, y: H * 0.33 },
-          { x: pad.l + 20, y: H * 0.66 },
-          { x: pad.l + 24, y: H - pad.b - 70 }
-        ]] : []),
-        // Right side ribbon (desktop only)
-        ...(W >= 1280 ? [[
-          { x: W - pad.r - 18, y: pad.t + 80 },
-          { x: W - pad.r - 24, y: H * 0.33 },
-          { x: W - pad.r - 28, y: H * 0.66 },
-          { x: W - pad.r - 20, y: H - pad.b - 80 }
-        ]] : []),
-      ];
+      // Density based on screen size
+      const density = W >= 1280 ? 8000 : W >= 768 ? 5000 : 2500;
       
-      // Calculate density based on screen width
-      const density = W >= 1280 ? 3500 : W >= 768 ? 2200 : 1000;
-      const perRibbon = Math.floor(density / paths.length);
-      const ribbonWidth = W >= 1280 ? 12 : W >= 768 ? 10 : 8;
+      // Grid spacing for sampling
+      const gridSize = W >= 1280 ? 25 : W >= 768 ? 30 : 35;
+      const cols = Math.ceil(W / gridSize);
+      const rows = Math.ceil(H / gridSize);
       
-      // Generate all dots from ribbons
-      dots = paths.flatMap(p => 
-        sampleRibbon(p as any, perRibbon, ribbonWidth, masks)
-      );
+      dots = [];
+      
+      // Create flowing 3D wave surfaces using layered noise
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          // Base position with jitter
+          const baseX = col * gridSize + rand(-gridSize * 0.4, gridSize * 0.4);
+          const baseY = row * gridSize + rand(-gridSize * 0.4, gridSize * 0.4);
+          
+          // Multi-octave noise for 3D wave effect
+          const n1 = noise2D(baseX * 0.003, baseY * 0.003);
+          const n2 = noise2D(baseX * 0.006 + 100, baseY * 0.006 + 100) * 0.5;
+          const n3 = noise2D(baseX * 0.012 + 200, baseY * 0.012 + 200) * 0.25;
+          const noiseValue = n1 + n2 + n3;
+          
+          // Create wave contours - sample based on noise threshold
+          // Multiple "layers" at different heights create the 3D effect
+          const waveThresholds = [
+            { min: -0.8, max: -0.4, density: 0.85 },
+            { min: -0.4, max: 0.0, density: 0.95 },
+            { min: 0.0, max: 0.4, density: 0.90 },
+            { min: 0.4, max: 0.8, density: 0.75 },
+          ];
+          
+          for (const wave of waveThresholds) {
+            if (noiseValue >= wave.min && noiseValue <= wave.max) {
+              // Skip some dots based on wave density
+              if (Math.random() > wave.density) continue;
+              
+              // Add flowing offset based on position (creates curves)
+              const flowAngle = Math.atan2(baseY - H * 0.5, baseX - W * 0.5);
+              const flowStrength = (noiseValue + 1) * 15;
+              const flowX = Math.cos(flowAngle + noiseValue) * flowStrength;
+              const flowY = Math.sin(flowAngle + noiseValue) * flowStrength;
+              
+              const x = baseX + flowX;
+              const y = baseY + flowY;
+              
+              // Skip if out of bounds
+              if (x < 0 || x > W || y < 0 || y > H) continue;
+              
+              // Check safe zones (but with probability, not absolute)
+              const inSafeZone = masks.some(
+                m => x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h
+              );
+              
+              // Only 50% rejection in safe zones (not complete block)
+              if (inSafeZone && Math.random() < 0.5) continue;
+              
+              // Vary dot size based on wave layer and noise
+              const sizeVariation = (noiseValue + 1) * 0.5; // 0 to 1
+              const r = rand(0.8, 2.0) * (0.7 + sizeVariation * 0.6);
+              
+              dots.push({
+                x,
+                y,
+                r,
+                seed: Math.random() * 1000
+              });
+              
+              // Only one wave layer per position
+              break;
+            }
+          }
+        }
+      }
+      
+      // Add extra scattered dots for depth
+      const extraDots = Math.floor(density * 0.15);
+      for (let i = 0; i < extraDots; i++) {
+        const x = rand(0, W);
+        const y = rand(0, H);
+        
+        const inSafeZone = masks.some(
+          m => x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h
+        );
+        
+        if (inSafeZone && Math.random() < 0.7) continue;
+        
+        dots.push({
+          x,
+          y,
+          r: rand(0.6, 1.4),
+          seed: Math.random() * 1000
+        });
+      }
     };
 
     initDots();
