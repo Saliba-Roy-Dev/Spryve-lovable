@@ -208,7 +208,7 @@ export default function BackgroundField({
   }, [colorPrimary, colorSecondary, pulseIntervalMs, parallaxStrength, safeZones, variant]);
 
   return (
-    <div aria-hidden className="fixed inset-0 z-[5] pointer-events-none overflow-hidden">
+    <div aria-hidden className="fixed inset-0 z-[15] pointer-events-none overflow-hidden">
       <canvas ref={canvasRef} className="w-full h-full block" />
     </div>
   );
