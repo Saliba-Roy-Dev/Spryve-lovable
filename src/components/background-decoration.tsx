@@ -9,7 +9,7 @@ const BackgroundDecoration = () => {
         pulseIntervalMs={10000}
         parallaxStrength={0.03}
         safeZones={[
-          { xPct: 15, yPct: 15, wPct: 50, hPct: 35 }, // Main hero text area with lighter masking
+          { xPct: 20, yPct: 18, wPct: 60, hPct: 40 }, // Hero text area - keep clear
         ]}
       />
       
