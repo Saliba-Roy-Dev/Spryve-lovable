@@ -11,7 +11,7 @@ const subscriptionPlans: SubscriptionPlan[] = [
   {
     id: "monthly",
     title: "Monthly",
-    price: 29,
+    price: 15,
     period: "/month",
     interval: "month",
     description: "Full access to all premium resources and personalized mentorship sessions.",
@@ -25,7 +25,7 @@ const subscriptionPlans: SubscriptionPlan[] = [
   {
     id: "quarterly",
     title: "Quarterly",
-    price: 69,
+    price: 40,
     period: "/3 months",
     interval: "quarter",
     description: "Best value for committed entrepreneurs with quarterly business reviews.",
@@ -34,13 +34,13 @@ const subscriptionPlans: SubscriptionPlan[] = [
       "Quarterly business review",
       "Startup toolkit access",
       "Networking events access",
-      "Save 20% vs monthly"
+      "Save 11% vs monthly"
     ]
   },
   {
     id: "yearly",
     title: "Annual",
-    price: 199,
+    price: 120,
     period: "/year",
     interval: "year",
     description: "Complete startup journey support with annual strategy planning and exclusive perks.",
@@ -50,7 +50,7 @@ const subscriptionPlans: SubscriptionPlan[] = [
       "Exclusive industry reports",
       "VIP event access",
       "Direct founder connections",
-      "Save 43% vs monthly"
+      "Save 33% vs monthly"
     ]
   }
 ];
