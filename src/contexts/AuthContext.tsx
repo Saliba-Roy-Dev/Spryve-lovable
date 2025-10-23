@@ -66,7 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchProfile = async (userId: string) => {
     try {
-      // Fetch profile - trigger automatically creates it on signup
+      // Fetch profile with maybeSingle to handle missing profiles
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
@@ -81,18 +81,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      // If profile still doesn't exist (edge case), wait a bit and retry once
+      // Create profile if it doesn't exist
       if (!profileData) {
-        await new Promise(resolve => setTimeout(resolve, 500));
-        const { data: retryData } = await supabase
+        const { data: userData } = await supabase.auth.getUser();
+        const { data: newProfile, error: createError } = await supabase
           .from('profiles')
-          .select('*')
-          .eq('id', userId)
-          .maybeSingle();
-        
-        if (retryData) {
-          setProfile(retryData);
+          .insert({
+            id: userId,
+            email: userData.user?.email || null,
+            full_name: userData.user?.user_metadata?.full_name || null,
+          })
+          .select()
+          .single();
+
+        if (createError) {
+          console.error('Error creating profile:', createError);
+          setLoading(false);
+          return;
         }
+
+        setProfile(newProfile);
       } else {
         setProfile(profileData);
       }
@@ -110,12 +118,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      // Trigger automatically creates default user role on signup
-      if (roleData) {
-        setUserRole(roleData.role);
+      // Create default user role if it doesn't exist
+      if (!roleData) {
+        const { data: newRole, error: createRoleError } = await supabase
+          .from('user_roles')
+          .insert({ user_id: userId, role: 'user' })
+          .select()
+          .single();
+
+        if (createRoleError) {
+          console.error('Error creating role:', createRoleError);
+          setUserRole('user'); // Default to user role
+        } else {
+          setUserRole(newRole.role);
+        }
       } else {
-        // Default to user if not found yet (trigger may still be processing)
-        setUserRole('user');
+        setUserRole(roleData.role);
       }
 
       setLoading(false);
