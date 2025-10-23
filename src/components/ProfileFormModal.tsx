@@ -21,7 +21,7 @@ const profileSchema = z.object({
   phone: z.string().min(1, "Phone number is required"),
   industry: z.string().min(1, "Industry is required"),
   startup_name: z.string().min(1, "Startup name is required"),
-  brief: z.string().min(1, "Brief description is required").max(50, "Brief must be 50 characters or less"),
+  brief: z.string().min(200, "Brief must be at least 200 characters").max(250, "Brief must be 250 characters or less"),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -312,12 +312,12 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                         {...field} 
                         placeholder="Describe your startup idea or goals..."
                         className="resize-none"
-                        rows={3}
-                        maxLength={50}
+                        rows={5}
+                        maxLength={250}
                       />
                     </FormControl>
-                    <FormDescription className={briefLength > 50 ? "text-destructive" : ""}>
-                      {briefLength}/50 characters
+                    <FormDescription className={briefLength > 250 ? "text-destructive" : ""}>
+                      {briefLength}/250 characters (minimum 200)
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
