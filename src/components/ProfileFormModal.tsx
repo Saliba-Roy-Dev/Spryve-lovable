@@ -21,7 +21,7 @@ const profileSchema = z.object({
   phone: z.string().min(1, "Phone number is required"),
   industry: z.string().min(1, "Industry is required"),
   startup_name: z.string().min(1, "Startup name is required"),
-  brief: z.string().min(200, "Brief must be at least 200 characters").max(250, "Brief must be 250 characters or less"),
+  brief: z.string().min(100, "Brief must be at least 100 characters").max(250, "Brief must be 250 characters or less"),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -317,7 +317,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                       />
                     </FormControl>
                     <FormDescription className={briefLength > 250 ? "text-destructive" : ""}>
-                      {briefLength}/250 characters (minimum 200)
+                      {briefLength}/250 characters (minimum 100)
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
