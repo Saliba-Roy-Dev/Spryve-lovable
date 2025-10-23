@@ -143,8 +143,8 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
 
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && onClose()}>
-      <DialogContent 
+    <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && currentData && onClose()}>
+      <DialogContent
         className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto"
         aria-describedby="profile-form-description"
       >
