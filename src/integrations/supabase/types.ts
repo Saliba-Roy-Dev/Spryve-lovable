@@ -426,6 +426,7 @@ export type Database = {
           id: string
           industry: string
           phone: string
+          profile_completed: boolean
           startup_name: string
           user_id: string
         }
@@ -437,9 +438,10 @@ export type Database = {
           email: string
           full_name: string
           id?: string
-          industry: string
-          phone: string
-          startup_name: string
+          industry?: string
+          phone?: string
+          profile_completed?: boolean
+          startup_name?: string
           user_id: string
         }
         Update: {
@@ -452,6 +454,7 @@ export type Database = {
           id?: string
           industry?: string
           phone?: string
+          profile_completed?: boolean
           startup_name?: string
           user_id?: string
         }
@@ -626,7 +629,7 @@ export type Database = {
         Returns: string
       }
       get_programs_for_current_user: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           category: string
           cover_url: string | null
@@ -648,9 +651,15 @@ export type Database = {
           title: string
           updated_at: string
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "programs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_resources_for_current_user: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           created_at: string
           description: string | null
@@ -665,6 +674,12 @@ export type Database = {
           title: string
           updated_at: string
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "resources"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_user_role: {
         Args: { user_id: string }
@@ -677,10 +692,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: {
-        Args: { user_id: string }
-        Returns: boolean
-      }
+      is_admin: { Args: { user_id: string }; Returns: boolean }
       is_org_admin: {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
@@ -689,10 +701,7 @@ export type Database = {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
       }
-      is_user_paid: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
+      is_user_paid: { Args: never; Returns: boolean }
       set_program_tier: {
         Args: {
           p_program_id: string

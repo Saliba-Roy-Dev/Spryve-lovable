@@ -9,10 +9,11 @@ interface SignupInfo {
   age: number;
   country: string;
   email: string;
-  phone?: string;
-  industry?: string;
-  startup_name?: string;
+  phone: string;
+  industry: string;
+  startup_name: string;
   brief: string;
+  profile_completed: boolean;
   created_at: string;
 }
 

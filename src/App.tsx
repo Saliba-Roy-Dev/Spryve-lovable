@@ -21,6 +21,8 @@ import Contact from "./pages/Contact";
 import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ProfileGuard from "./components/ProfileGuard";
+import ProfileOnboarding from "./pages/ProfileOnboarding";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -85,20 +87,73 @@ const App: React.FC = () => {
               <BrowserRouter>
                 <ScrollToTop />
                 <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/programs" element={<Programs />} />
-                  <Route path="/resources" element={<Resources />} />
-                  <Route path="/subscription" element={<Subscription />} />
+                  {/* Auth routes - no guards */}
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/signup" element={<Signup />} />
+                  
+                  {/* Profile onboarding - only requires auth */}
+                  <Route 
+                    path="/onboarding/profile" 
+                    element={
+                      <ProtectedRoute>
+                        <ProfileOnboarding />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  
+                  {/* Public routes */}
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/terms" element={<Terms />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/signup" element={<Signup />} />
+                  
+                  {/* Protected routes requiring profile completion */}
+                  <Route 
+                    path="/" 
+                    element={
+                      <ProtectedRoute>
+                        <ProfileGuard>
+                          <Index />
+                        </ProfileGuard>
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/programs" 
+                    element={
+                      <ProtectedRoute>
+                        <ProfileGuard>
+                          <Programs />
+                        </ProfileGuard>
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/resources" 
+                    element={
+                      <ProtectedRoute>
+                        <ProfileGuard>
+                          <Resources />
+                        </ProfileGuard>
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/subscription" 
+                    element={
+                      <ProtectedRoute>
+                        <ProfileGuard>
+                          <Subscription />
+                        </ProfileGuard>
+                      </ProtectedRoute>
+                    } 
+                  />
                   <Route 
                     path="/dashboard" 
                     element={
                       <ProtectedRoute>
-                        <Dashboard />
+                        <ProfileGuard>
+                          <Dashboard />
+                        </ProfileGuard>
                       </ProtectedRoute>
                     } 
                   />
@@ -106,7 +161,9 @@ const App: React.FC = () => {
                     path="/items" 
                     element={
                       <ProtectedRoute>
-                        <Items />
+                        <ProfileGuard>
+                          <Items />
+                        </ProfileGuard>
                       </ProtectedRoute>
                     } 
                   />
@@ -114,10 +171,13 @@ const App: React.FC = () => {
                     path="/admin" 
                     element={
                       <ProtectedRoute>
-                        <OrgAdmin />
+                        <ProfileGuard>
+                          <OrgAdmin />
+                        </ProfileGuard>
                       </ProtectedRoute>
                     } 
                   />
+                  
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>

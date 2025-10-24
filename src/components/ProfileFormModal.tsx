@@ -15,13 +15,13 @@ import { Loader2, X } from "lucide-react";
 
 const profileSchema = z.object({
   full_name: z.string().min(1, "Full name is required").max(100, "Full name must be less than 100 characters"),
-  age: z.number().min(14, "Age must be at least 14").max(120, "Age must be less than 120"),
+  age: z.number().min(13, "Age must be at least 13").max(120, "Age must be less than 120"),
   country: z.string().min(1, "Country is required"),
   email: z.string().email("Invalid email address"),
-  phone: z.string().optional(),
-  industry: z.string().optional(),
-  startup_name: z.string().optional(),
-  brief: z.string().max(50, "Brief must be 50 characters or less"),
+  phone: z.string().min(1, "Phone number is required"),
+  industry: z.string().min(1, "Industry is required"),
+  startup_name: z.string().min(1, "Startup name is required"),
+  brief: z.string().min(100, "Brief must be at least 100 characters").max(250, "Brief must be 250 characters or less"),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -32,6 +32,7 @@ interface ProfileFormModalProps {
   onComplete: (data: any) => void;
   currentData?: any;
   allowSkip?: boolean;
+  isBlocking?: boolean;
 }
 
 const COUNTRIES = [
@@ -44,7 +45,7 @@ const INDUSTRIES = [
   'Mobile Apps', 'AI/ML', 'Blockchain', 'IoT', 'Gaming', 'Other'
 ];
 
-const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip = false }: ProfileFormModalProps) => {
+const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip = false, isBlocking = false }: ProfileFormModalProps) => {
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -93,6 +94,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
 
   const briefValue = form.watch("brief");
   const briefLength = briefValue?.length || 0;
+  const isFormValid = form.formState.isValid;
 
   const onSubmit = async (data: ProfileFormData) => {
     if (!user?.id) return;
@@ -105,10 +107,11 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
         age: data.age,
         country: data.country,
         email: data.email,
-        phone: data.phone || null,
-        industry: data.industry || null,
-        startup_name: data.startup_name || null,
+        phone: data.phone,
+        industry: data.industry,
+        startup_name: data.startup_name,
         brief: data.brief,
+        profile_completed: true,
       };
 
       // Use upsert to handle both insert and update cases
@@ -149,31 +152,40 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
   };
 
   const handleClose = () => {
+    // Prevent closing if this is a blocking modal
+    if (isBlocking) {
+      return;
+    }
     if (!isSubmitting) {
       onClose();
     }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
+    <Dialog open={isOpen} onOpenChange={isBlocking ? undefined : handleClose}>
       <DialogContent 
         className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto"
         aria-describedby="profile-form-description"
+        onEscapeKeyDown={(e) => isBlocking && e.preventDefault()}
+        onPointerDownOutside={(e) => isBlocking && e.preventDefault()}
+        onInteractOutside={(e) => isBlocking && e.preventDefault()}
       >
         <DialogHeader>
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <DialogTitle className="text-xl font-semibold">
-                {currentData ? 'Edit Profile' : 'Tell us about you'}
+                {currentData ? 'Edit Profile' : isBlocking ? 'Complete Your Profile' : 'Tell us about you'}
               </DialogTitle>
               <DialogDescription id="profile-form-description" className="mt-2">
-                {currentData 
-                  ? 'Update your profile information to get personalized recommendations.'
-                  : 'Help us personalize your experience by sharing some information about yourself.'
+                {isBlocking 
+                  ? 'Please complete all required fields to continue. This helps us personalize your experience.'
+                  : currentData 
+                    ? 'Update your profile information to get personalized recommendations.'
+                    : 'Help us personalize your experience by sharing some information about yourself.'
                 }
               </DialogDescription>
             </div>
-            {allowSkip && (
+            {allowSkip && !isBlocking && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -217,7 +229,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                         {...field} 
                         onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                         placeholder="Your age" 
-                        min="14"
+                        min="13"
                         max="120"
                       />
                     </FormControl>
@@ -277,7 +289,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel>Phone Number *</FormLabel>
                   <FormControl>
                     <Input {...field} type="tel" placeholder="+1 (555) 123-4567" />
                   </FormControl>
@@ -292,7 +304,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
               name="industry"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Industry Preference</FormLabel>
+                  <FormLabel>Industry Preference *</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -318,9 +330,9 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
               name="startup_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Startup Name</FormLabel>
+                  <FormLabel>Startup Name *</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="Your startup name (if applicable)" />
+                    <Input {...field} placeholder="Your startup name or project" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -333,18 +345,18 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
               name="brief"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Brief Description</FormLabel>
+                  <FormLabel>Brief Description *</FormLabel>
                   <FormControl>
                     <Textarea 
                       {...field} 
-                      placeholder="Describe your startup idea or goals..."
+                      placeholder="Describe your startup idea or goals (minimum 100 characters)..."
                       className="resize-none"
-                      rows={3}
-                      maxLength={50}
+                      rows={4}
+                      maxLength={250}
                     />
                   </FormControl>
-                  <FormDescription className={briefLength > 50 ? "text-destructive" : ""}>
-                    {briefLength}/50 characters
+                  <FormDescription className={briefLength < 100 || briefLength > 250 ? "text-destructive" : "text-muted-foreground"}>
+                    {briefLength}/250 characters {briefLength < 100 && `(minimum 100)`}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -353,7 +365,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
 
             {/* Action Buttons */}
             <div className="flex gap-3 pt-4">
-              {allowSkip ? (
+              {allowSkip && !isBlocking ? (
                 <>
                   <Button
                     type="button"
@@ -365,7 +377,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                   </Button>
                   <Button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !isFormValid}
                     className="flex-1"
                   >
                     {isSubmitting ? (
@@ -378,6 +390,21 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                     )}
                   </Button>
                 </>
+              ) : isBlocking ? (
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting || !isFormValid}
+                  className="w-full bg-gradient-primary hover:shadow-glow"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    'Save & Continue'
+                  )}
+                </Button>
               ) : (
                 <>
                   <Button
@@ -390,7 +417,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                   </Button>
                   <Button 
                     type="submit" 
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !isFormValid}
                     className="bg-gradient-primary hover:shadow-glow"
                   >
                     {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
