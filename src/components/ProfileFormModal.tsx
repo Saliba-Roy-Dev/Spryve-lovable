@@ -15,7 +15,7 @@ import { Loader2, X } from "lucide-react";
 
 const profileSchema = z.object({
   full_name: z.string().min(1, "Full name is required").max(100, "Full name must be less than 100 characters"),
-  age: z.number().min(13, "Age must be at least 13").max(120, "Age must be less than 120"),
+  age: z.number().min(14, "Age must be at least 14").max(120, "Age must be less than 120"),
   country: z.string().min(1, "Country is required"),
   email: z.string().email("Invalid email address"),
   phone: z.string().min(1, "Phone number is required"),
@@ -32,7 +32,6 @@ interface ProfileFormModalProps {
   onComplete: (data: any) => void;
   currentData?: any;
   allowSkip?: boolean;
-  isBlocking?: boolean;
 }
 
 const COUNTRIES = [
@@ -45,7 +44,7 @@ const INDUSTRIES = [
   'Mobile Apps', 'AI/ML', 'Blockchain', 'IoT', 'Gaming', 'Other'
 ];
 
-const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip = false, isBlocking = false }: ProfileFormModalProps) => {
+const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip = false }: ProfileFormModalProps) => {
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -94,7 +93,6 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
 
   const briefValue = form.watch("brief");
   const briefLength = briefValue?.length || 0;
-  const isFormValid = form.formState.isValid;
 
   const onSubmit = async (data: ProfileFormData) => {
     if (!user?.id) return;
@@ -111,7 +109,6 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
         industry: data.industry,
         startup_name: data.startup_name,
         brief: data.brief,
-        profile_completed: true,
       };
 
       // Use upsert to handle both insert and update cases
@@ -144,59 +141,23 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
     }
   };
 
-  const handleSkip = () => {
-    if (allowSkip) {
-      localStorage.setItem('ignitia.questionnaire.dismissed', 'true');
-      onClose();
-    }
-  };
-
-  const handleClose = () => {
-    // Prevent closing if this is a blocking modal
-    if (isBlocking) {
-      return;
-    }
-    if (!isSubmitting) {
-      onClose();
-    }
-  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={isBlocking ? undefined : handleClose}>
-      <DialogContent 
+    <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && currentData && onClose()}>
+      <DialogContent
         className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto"
         aria-describedby="profile-form-description"
-        onEscapeKeyDown={(e) => isBlocking && e.preventDefault()}
-        onPointerDownOutside={(e) => isBlocking && e.preventDefault()}
-        onInteractOutside={(e) => isBlocking && e.preventDefault()}
       >
         <DialogHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <DialogTitle className="text-xl font-semibold">
-                {currentData ? 'Edit Profile' : isBlocking ? 'Complete Your Profile' : 'Tell us about you'}
-              </DialogTitle>
-              <DialogDescription id="profile-form-description" className="mt-2">
-                {isBlocking 
-                  ? 'Please complete all required fields to continue. This helps us personalize your experience.'
-                  : currentData 
-                    ? 'Update your profile information to get personalized recommendations.'
-                    : 'Help us personalize your experience by sharing some information about yourself.'
-                }
-              </DialogDescription>
-            </div>
-            {allowSkip && !isBlocking && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="absolute right-4 top-4"
-                onClick={handleSkip}
-                aria-label="Skip profile form"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
+          <DialogTitle className="text-xl font-semibold">
+            {currentData ? 'Edit Profile' : 'Tell us about you'}
+          </DialogTitle>
+          <DialogDescription id="profile-form-description" className="mt-2">
+            {currentData 
+              ? 'Update your profile information to get personalized recommendations.'
+              : 'Help us personalize your experience by sharing some information about yourself.'
+            }
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -229,7 +190,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                         {...field} 
                         onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                         placeholder="Your age" 
-                        min="13"
+                        min="14"
                         max="120"
                       />
                     </FormControl>
@@ -284,147 +245,111 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
             />
 
             {/* Phone */}
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone Number *</FormLabel>
-                  <FormControl>
-                    <Input {...field} type="tel" placeholder="+1 (555) 123-4567" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone Number *</FormLabel>
+                    <FormControl>
+                      <Input {...field} type="tel" placeholder="+1 (555) 123-4567" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
             {/* Industry */}
-            <FormField
-              control={form.control}
-              name="industry"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Industry Preference *</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select an industry" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {INDUSTRIES.map((industry) => (
-                        <SelectItem key={industry} value={industry}>
-                          {industry}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="industry"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Industry Preference *</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select an industry" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {INDUSTRIES.map((industry) => (
+                          <SelectItem key={industry} value={industry}>
+                            {industry}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
             {/* Startup Name */}
-            <FormField
-              control={form.control}
-              name="startup_name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Startup Name *</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Your startup name or project" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="startup_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Startup Name *</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Your startup name" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
             {/* Brief */}
-            <FormField
-              control={form.control}
-              name="brief"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Brief Description *</FormLabel>
-                  <FormControl>
-                    <Textarea 
-                      {...field} 
-                      placeholder="Describe your startup idea or goals (minimum 100 characters)..."
-                      className="resize-none"
-                      rows={4}
-                      maxLength={250}
-                    />
-                  </FormControl>
-                  <FormDescription className={briefLength < 100 || briefLength > 250 ? "text-destructive" : "text-muted-foreground"}>
-                    {briefLength}/250 characters {briefLength < 100 && `(minimum 100)`}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="brief"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Brief Description *</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        {...field} 
+                        placeholder="Describe your startup idea or goals..."
+                        className="resize-none"
+                        rows={5}
+                        maxLength={250}
+                      />
+                    </FormControl>
+                    <FormDescription className={briefLength > 250 ? "text-destructive" : ""}>
+                      {briefLength}/250 characters (minimum 100)
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
             {/* Action Buttons */}
             <div className="flex gap-3 pt-4">
-              {allowSkip && !isBlocking ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleSkip}
-                    className="flex-1"
-                  >
-                    Skip for now
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={isSubmitting || !isFormValid}
-                    className="flex-1"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Saving...
-                      </>
-                    ) : (
-                      'Complete Profile'
-                    )}
-                  </Button>
-                </>
-              ) : isBlocking ? (
-                <Button 
-                  type="submit" 
-                  disabled={isSubmitting || !isFormValid}
-                  className="w-full bg-gradient-primary hover:shadow-glow"
+              {currentData && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onClose}
+                  disabled={isSubmitting}
                 >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
-                    </>
-                  ) : (
-                    'Save & Continue'
-                  )}
+                  Cancel
                 </Button>
-              ) : (
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleClose}
-                    disabled={isSubmitting}
-                  >
-                    Cancel
-                  </Button>
-                  <Button 
-                    type="submit" 
-                    disabled={isSubmitting || !isFormValid}
-                    className="bg-gradient-primary hover:shadow-glow"
-                  >
-                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save Profile
-                  </Button>
-                </>
               )}
+              <Button 
+                type="submit" 
+                disabled={isSubmitting}
+                className="flex-1 bg-gradient-primary hover:shadow-glow"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  currentData ? 'Save Profile' : 'Complete Profile'
+                )}
+              </Button>
             </div>
           </form>
         </Form>
