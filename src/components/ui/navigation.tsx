@@ -288,6 +288,8 @@ const Navigation = () => {
                       </div>
                     </div>
 
+                    <Separator className="my-2" />
+
                     {/* Resources Section */}
                     <div className="space-y-2">
                       <Link 
@@ -322,6 +324,8 @@ const Navigation = () => {
                       </div>
                     </div>
 
+                    <Separator className="my-2" />
+
                     {/* Other Links */}
                     <Link 
                       to="/subscription" 
@@ -330,6 +334,8 @@ const Navigation = () => {
                     >
                       Subscription
                     </Link>
+                    
+                    <Separator className="my-2" />
                     <Link 
                       to="/about" 
                       onClick={closeMenu}
