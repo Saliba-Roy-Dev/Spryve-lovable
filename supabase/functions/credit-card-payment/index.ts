@@ -17,11 +17,16 @@ interface PaymentRequest {
 }
 
 Deno.serve(async (req) => {
+  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
+    return new Response(null, { 
+      headers: corsHeaders,
+      status: 200
+    })
   }
 
   try {
+    console.log('Credit card payment request received')
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -30,33 +35,144 @@ Deno.serve(async (req) => {
     // Get user from auth header
     const authHeader = req.headers.get('Authorization')
     if (!authHeader) {
-      throw new Error('No authorization header')
+      console.error('No authorization header provided')
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Authentication required' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 401 
+        }
+      )
     }
 
     const token = authHeader.replace('Bearer ', '')
     const { data: { user }, error: authError } = await supabase.auth.getUser(token)
     
     if (authError || !user) {
-      throw new Error('Unauthorized')
+      console.error('Authentication failed:', authError)
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Invalid authentication token' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 401 
+        }
+      )
     }
 
-    const payload: PaymentRequest = await req.json()
+    // Parse and validate request body
+    let payload: PaymentRequest
+    try {
+      payload = await req.json()
+    } catch (e) {
+      console.error('Invalid JSON in request body:', e)
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Invalid request format' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 400 
+        }
+      )
+    }
+
     console.log('Processing credit card payment for user:', user.id)
 
     // Validate required fields
-    if (!payload.cardholderName || !payload.cardNumber || !payload.expMonth || 
-        !payload.expYear || !payload.cvv || !payload.subscriptionId) {
-      throw new Error('Missing required payment fields')
+    if (!payload.cardholderName?.trim()) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Cardholder name is required' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 422 
+        }
+      )
+    }
+
+    if (!payload.cardNumber || !payload.expMonth || !payload.expYear || !payload.cvv) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Card details are incomplete' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 422 
+        }
+      )
+    }
+
+    if (!payload.subscriptionId) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Subscription ID is required' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 422 
+        }
+      )
     }
 
     // Basic card validation (mock)
     const cardNumber = payload.cardNumber.replace(/\s/g, '')
-    if (cardNumber.length < 13 || cardNumber.length > 19) {
-      throw new Error('Invalid card number')
+    if (cardNumber.length < 13 || cardNumber.length > 19 || !/^\d+$/.test(cardNumber)) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Invalid card number format' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 422 
+        }
+      )
+    }
+
+    // Validate expiration date
+    const expMonthNum = parseInt(payload.expMonth)
+    const expYearNum = parseInt(payload.expYear)
+    if (isNaN(expMonthNum) || expMonthNum < 1 || expMonthNum > 12) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Invalid expiration month' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 422 
+        }
+      )
+    }
+
+    if (isNaN(expYearNum) || expYearNum < 0 || expYearNum > 99) {
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Invalid expiration year' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 422 
+        }
+      )
     }
 
     // Simulate payment processing (always succeeds for now)
     console.log('Simulating payment processing...')
+    console.log(`Amount: ${payload.amount} ${payload.currency}`)
+    console.log(`Card: ending in ${cardNumber.slice(-4)}`)
     
     // Create payment event record
     const { data: paymentEvent, error: paymentError } = await supabase
@@ -68,17 +184,26 @@ Deno.serve(async (req) => {
         status: 'verified',
         verified_at: new Date().toISOString(),
         payer_name: payload.cardholderName,
-        notes: `Card ending in ${cardNumber.slice(-4)}`
+        notes: `Card ending in ${cardNumber.slice(-4)} - Amount: ${payload.amount} ${payload.currency}`
       })
       .select()
       .single()
 
     if (paymentError) {
       console.error('Error creating payment event:', paymentError)
-      throw new Error('Failed to record payment')
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Failed to record payment. Please contact support.' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 500 
+        }
+      )
     }
 
-    console.log('Payment event created:', paymentEvent)
+    console.log('Payment event created:', paymentEvent.id)
 
     // Update subscription status to active
     const { error: subscriptionError } = await supabase
@@ -92,10 +217,19 @@ Deno.serve(async (req) => {
 
     if (subscriptionError) {
       console.error('Error updating subscription:', subscriptionError)
-      throw new Error('Failed to activate subscription')
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Payment recorded but failed to activate subscription. Please contact support.' 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 500 
+        }
+      )
     }
 
-    console.log('Subscription activated successfully')
+    console.log('Subscription activated successfully for user:', user.id)
 
     return new Response(
       JSON.stringify({ 
@@ -109,16 +243,16 @@ Deno.serve(async (req) => {
       }
     )
 
-  } catch (error) {
-    console.error('Credit card payment error:', error)
+  } catch (error: any) {
+    console.error('Unexpected error in credit card payment:', error)
     return new Response(
       JSON.stringify({ 
         success: false, 
-        message: error.message || 'Payment processing failed' 
+        message: error?.message || 'An unexpected error occurred. Please try again.' 
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400 
+        status: 500 
       }
     )
   }

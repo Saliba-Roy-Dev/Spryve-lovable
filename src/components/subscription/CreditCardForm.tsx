@@ -104,6 +104,8 @@ export function CreditCardForm({ subscriptionId, amount, currency, onSuccess }: 
     setProcessing(true);
 
     try {
+      console.log('Submitting credit card payment...');
+      
       const { data, error } = await supabase.functions.invoke('credit-card-payment', {
         body: {
           cardholderName: formData.cardholderName,
@@ -117,17 +119,37 @@ export function CreditCardForm({ subscriptionId, amount, currency, onSuccess }: 
         },
       });
 
-      if (error) throw error;
+      console.log('Edge function response:', { data, error });
 
+      // Handle edge function errors
+      if (error) {
+        console.error('Edge function error:', error);
+        
+        // Try to get error message from response
+        let errorMessage = 'Payment processing failed. Please try again.';
+        
+        if (error.message) {
+          errorMessage = error.message;
+        }
+        
+        toast.error(errorMessage);
+        return;
+      }
+
+      // Check response data
       if (data?.success) {
+        console.log('Payment successful');
         toast.success("Payment successful! Your plan is now active.");
         onSuccess();
       } else {
-        throw new Error(data?.message || "Payment failed");
+        console.error('Payment failed:', data);
+        const errorMessage = data?.message || "Payment was declined. Please check your card details and try again.";
+        toast.error(errorMessage);
       }
     } catch (error: any) {
-      console.error("Payment error:", error);
-      toast.error(error.message || "Payment processing failed. Please try again.");
+      console.error("Unexpected payment error:", error);
+      const errorMessage = error?.message || "An unexpected error occurred. Please try again.";
+      toast.error(errorMessage);
     } finally {
       setProcessing(false);
     }
