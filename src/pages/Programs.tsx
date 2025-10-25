@@ -83,6 +83,14 @@ const StartupPrograms = () => {
     };
 
     loadPrograms();
+    
+    // Listen for preview mode changes (for admins)
+    const handlePreviewChange = () => {
+      // Force re-render by reloading data
+      loadPrograms();
+    };
+    window.addEventListener('ignitia:preview-changed', handlePreviewChange);
+    return () => window.removeEventListener('ignitia:preview-changed', handlePreviewChange);
   }, [isAdmin]);
 
   // Set page meta (same pattern as Resources)
@@ -147,7 +155,9 @@ const StartupPrograms = () => {
   })();
 
   // Filter programs based on selections and visibility (simple approach to avoid infinite re-renders)
-  const visiblePrograms = isAdmin ? filterContent(programs.map(p => ({ ...p, tier: (p as any).tier }))) : programs;
+  const visiblePrograms = isAdmin 
+    ? programs.filter(p => filterContent([{ tier: (p as any).tier }]).length > 0)
+    : programs;
   const filteredPrograms = visiblePrograms.filter((program) => {
     const matchesCategory = !categoryFilter || 
       String(program.category || "").toLowerCase() === categoryFilter.toLowerCase();

@@ -33,6 +33,8 @@ export function AdminPreviewProvider({ children }: { children: ReactNode }) {
   const setPreviewMode = (mode: PreviewMode) => {
     setPreviewModeState(mode);
     localStorage.setItem(STORAGE_KEY, mode);
+    // Trigger a custom event for components that need to react to changes
+    window.dispatchEvent(new CustomEvent('ignitia:preview-changed', { detail: { mode } }));
   };
 
   useEffect(() => {

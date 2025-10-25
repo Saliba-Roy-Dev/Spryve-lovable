@@ -4,6 +4,9 @@ import Footer from "@/components/ui/footer";
 import { PlanSelection } from "@/components/subscription/PlanSelection";
 import { PaymentBillingForm } from "@/components/subscription/PaymentBillingForm";
 import { Confirmation } from "@/components/subscription/Confirmation";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { Button } from "@/components/ui/button";
+import { Eye } from "lucide-react";
 
 export interface SubscriptionPlan {
   id: string;
@@ -34,6 +37,7 @@ const Subscription = () => {
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [billingInfo, setBillingInfo] = useState<BillingInfo | null>(null);
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
+  const { isAdmin } = useIsAdmin();
 
   useEffect(() => {
     document.title = "Choose Your Subscription Plan - Ignitia";
@@ -67,6 +71,20 @@ const Subscription = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       
+      {/* Admin Test Mode Banner */}
+      {isAdmin && (
+        <div className="border-b bg-primary/10 backdrop-blur-sm">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-2">
+            <div className="flex items-center justify-center gap-2 text-sm">
+              <Eye className="h-4 w-4 text-primary" />
+              <span className="font-medium text-primary">Admin Test Mode</span>
+              <span className="text-muted-foreground">•</span>
+              <span className="text-muted-foreground">All tabs unlocked for testing</span>
+            </div>
+          </div>
+        </div>
+      )}
+      
       {/* Tab Navigation */}
       <div className="border-b bg-card/50 sticky top-[var(--header-h)] z-40 backdrop-blur-sm">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -74,7 +92,7 @@ const Subscription = () => {
             {tabOrder.map((tab, index) => {
               const isActive = tab === activeTab;
               const isCompleted = index < currentIndex;
-              const isDisabled = index > currentIndex;
+              const isDisabled = !isAdmin && index > currentIndex; // Admins can access all tabs
               
               return (
                 <button
@@ -86,7 +104,7 @@ const Subscription = () => {
                     transition-all duration-200 ease-out
                     ${isActive 
                       ? 'text-primary border-b-2 border-primary' 
-                      : isCompleted
+                      : isCompleted || isAdmin
                       ? 'text-muted-foreground hover:text-foreground cursor-pointer'
                       : 'text-muted-foreground/50 cursor-not-allowed'
                     }
@@ -101,6 +119,9 @@ const Subscription = () => {
                       </svg>
                     )}
                     {tabLabels[tab]}
+                    {isAdmin && index > currentIndex && (
+                      <span className="ml-1 text-xs opacity-50">(Test)</span>
+                    )}
                   </span>
                 </button>
               );

@@ -667,54 +667,44 @@ export type Database = {
         Args: never
         Returns: {
           category: string
-          cover_url: string | null
+          cover_url: string
           created_at: string
-          deadline: string | null
+          deadline: string
           description: string
           id: string
           industry: string
           is_public: boolean
-          "Link to apply": string | null
+          "Link to apply": string
           location: string
-          logo_url: string | null
-          name: string | null
+          logo_url: string
+          name: string
           short_desc: string
           slug: string
-          start_date: string | null
-          sub_industry: string | null
-          tags: string[] | null
+          start_date: string
+          sub_industry: string
+          tags: string[]
+          tier: Database["public"]["Enums"]["tier"]
           title: string
           updated_at: string
         }[]
-        SetofOptions: {
-          from: "*"
-          to: "programs"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
       get_all_resources_admin: {
         Args: never
         Returns: {
           created_at: string
-          description: string | null
+          description: string
           external_url: string
           id: string
-          is_public: boolean | null
+          is_public: boolean
           kind: string
-          logo_url: string | null
+          logo_url: string
           short_desc: string
           slug: string
-          tags: string[] | null
+          tags: string[]
+          tier: Database["public"]["Enums"]["tier"]
           title: string
           updated_at: string
         }[]
-        SetofOptions: {
-          from: "*"
-          to: "resources"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
       get_favorite_type: {
         Args: { fav: Database["public"]["Tables"]["favorites"]["Row"] }

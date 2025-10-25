@@ -76,7 +76,7 @@ const Resources = () => {
 
         // Apply visibility filter for admins based on preview mode
         if (isAdmin) {
-          filtered = filterContent(filtered.map((r: Resource) => ({ ...r, tier: (r as any).tier })));
+          filtered = filtered.filter((r: any) => filterContent([{ tier: r.tier }]).length > 0);
         }
 
         setResources(filtered);
@@ -93,6 +93,14 @@ const Resources = () => {
     };
 
     loadResources();
+    
+    // Listen for preview mode changes (for admins)
+    const handlePreviewChange = () => {
+      // Force re-render by reloading data
+      loadResources();
+    };
+    window.addEventListener('ignitia:preview-changed', handlePreviewChange);
+    return () => window.removeEventListener('ignitia:preview-changed', handlePreviewChange);
   }, [currentType, isAdmin, filterContent]);
 
   // Set page meta
@@ -170,8 +178,8 @@ const Resources = () => {
               ))}
             </div>
 
-            {/* Upsell Banner for non-premium users */}
-            {!isPaid && (
+            {/* Upsell Banner for non-premium users (hide for admins) */}
+            {shouldShowPaymentGate && (
               <StickyOnScroll offset={8} className="mb-12">
                 <UpsellPremium />
               </StickyOnScroll>
@@ -196,8 +204,8 @@ const Resources = () => {
                   ))}
                 </div>
                 
-                {/* Unlock CTA for free users */}
-                {!isPaid && (
+                {/* Unlock CTA for free users (hide for admins) */}
+                {shouldShowPaymentGate && (
                   <div className="mt-16 text-center">
                     <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
                       <Lock className="h-5 w-5 text-primary" />
