@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronDown, User, Shield, LogOut, Database } from "lucide-react";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { motion, AnimatePresence } from "framer-motion";
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -20,9 +21,37 @@ const Navigation = () => {
   } = useAuth();
   const { isAdmin } = useIsAdmin();
   const location = useLocation();
+  
+  // Body scroll lock when menu is open
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    if (isMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = originalOverflow;
+    }
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isMenuOpen]);
+
+  // Close on ESC key
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isMenuOpen) {
+        setIsMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isMenuOpen]);
+
   const handleSignOut = async () => {
     await signOut();
+    setIsMenuOpen(false);
   };
+
+  const closeMenu = () => setIsMenuOpen(false);
   return <nav className="fixed top-0 w-full h-16 md:h-20 bg-surface/80 backdrop-blur-lg border-b border-border z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
         <div className="flex justify-between items-center h-full">
@@ -171,73 +200,224 @@ const Navigation = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation */}
-        {isMenuOpen && <div className="md:hidden py-4 border-t border-border">
-            <div className="flex flex-col space-y-4">
-              <div className="text-muted-foreground">
-                <Link to="/programs" className="font-medium hover:text-primary transition-colors">Startup Programs</Link>
-                <div className="ml-4 mt-2 space-y-2">
-                  <Link to="/programs?category=competition" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Competition
+        {/* Mobile Off-Canvas Menu */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <>
+              {/* Backdrop */}
+              <motion.div
+                key="backdrop"
+                className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm md:hidden"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                onClick={closeMenu}
+                aria-hidden="true"
+              />
+              
+              {/* Sliding Panel */}
+              <motion.aside
+                key="panel"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Main menu"
+                className="fixed inset-y-0 right-0 z-[110] w-[88%] max-w-sm bg-background shadow-2xl md:hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+                initial={{ x: "100%", opacity: 0.9 }}
+                animate={{ 
+                  x: 0, 
+                  opacity: 1,
+                  transition: { 
+                    type: "tween", 
+                    duration: 0.28, 
+                    ease: [0.22, 0.61, 0.36, 1] 
+                  }
+                }}
+                exit={{ 
+                  x: "100%", 
+                  opacity: 0.9,
+                  transition: { duration: 0.22 } 
+                }}
+              >
+                {/* Header with close button */}
+                <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                  <Link to="/" onClick={closeMenu}>
+                    <h1 className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+                      Ignitia
+                    </h1>
                   </Link>
-                  <Link to="/programs?category=incubator" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Incubator
-                  </Link>
-                  <Link to="/programs?category=accelerator" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Accelerator
-                  </Link>
+                  <button
+                    onClick={closeMenu}
+                    className="h-11 w-11 grid place-items-center rounded-xl hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring transition-colors"
+                    aria-label="Close menu"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
                 </div>
-              </div>
-              <div className="text-muted-foreground">
-                <Link to="/resources" className="font-medium hover:text-primary transition-colors">Resources</Link>
-                <div className="ml-4 mt-2 space-y-2">
-                  <Link to="/resources?type=business-tools" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Business Tools
-                  </Link>
-                  <Link to="/resources?type=ai-tools" className="block text-muted-foreground hover:text-primary transition-colors">
-                    AI Tools
-                  </Link>
-                  <Link to="/resources?type=podcasts" className="block text-muted-foreground hover:text-primary transition-colors">
-                    Podcasts
-                  </Link>
-                </div>
-              </div>
-              <Link to="/subscription" className="text-muted-foreground hover:text-primary transition-colors">
-                Subscription
-              </Link>
-              <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors">
-                About Us
-              </Link>
-              <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">
-                Contact Us
-              </Link>
-              <div className="flex flex-col space-y-2 pt-4">
-                <div className="flex justify-center pb-2">
-                  <ThemeToggle />
-                </div>
-                {user ? <>
-                    <Button variant="ghost" asChild>
-                      <Link to="/dashboard">Dashboard</Link>
-                    </Button>
-                    {isAdmin && (
-                      <Button variant="outline" asChild>
-                        <Link to="/admin">Admin Panel</Link>
-                      </Button>
-                    )}
-                    <Button variant="outline" onClick={handleSignOut} className="hover:bg-destructive hover:text-destructive-foreground transition-colors">
-                      Sign Out
-                    </Button>
-                  </> : location.pathname !== '/auth' ? <>
-                    <Button variant="ghost" asChild>
-                      <Link to="/auth">Sign In</Link>
-                    </Button>
-                    <Button className="bg-gradient-primary" asChild>
-                      <Link to="/auth?tab=signup">Get Started</Link>
-                    </Button>
-                  </> : null}
-              </div>
-            </div>
-          </div>}
+
+                {/* Menu content */}
+                <nav className="overflow-y-auto h-[calc(100%-4rem)] px-4 py-4">
+                  <div className="space-y-2 text-lg">
+                    {/* Startup Programs Section */}
+                    <div className="space-y-2">
+                      <Link 
+                        to="/programs" 
+                        onClick={closeMenu}
+                        className="block py-3 font-medium text-foreground hover:text-primary transition-colors"
+                      >
+                        Startup Programs
+                      </Link>
+                      <div className="ml-4 space-y-1">
+                        <Link 
+                          to="/programs?category=competition" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Competition
+                        </Link>
+                        <Link 
+                          to="/programs?category=incubator" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Incubator
+                        </Link>
+                        <Link 
+                          to="/programs?category=accelerator" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Accelerator
+                        </Link>
+                      </div>
+                    </div>
+
+                    {/* Resources Section */}
+                    <div className="space-y-2">
+                      <Link 
+                        to="/resources" 
+                        onClick={closeMenu}
+                        className="block py-3 font-medium text-foreground hover:text-primary transition-colors"
+                      >
+                        Resources
+                      </Link>
+                      <div className="ml-4 space-y-1">
+                        <Link 
+                          to="/resources?type=business-tools" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Business Tools
+                        </Link>
+                        <Link 
+                          to="/resources?type=ai-tools" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          AI Tools
+                        </Link>
+                        <Link 
+                          to="/resources?type=podcasts" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Podcasts
+                        </Link>
+                      </div>
+                    </div>
+
+                    {/* Other Links */}
+                    <Link 
+                      to="/subscription" 
+                      onClick={closeMenu}
+                      className="block py-3 text-foreground hover:text-primary transition-colors"
+                    >
+                      Subscription
+                    </Link>
+                    <Link 
+                      to="/about" 
+                      onClick={closeMenu}
+                      className="block py-3 text-foreground hover:text-primary transition-colors"
+                    >
+                      About Us
+                    </Link>
+                    <Link 
+                      to="/contact" 
+                      onClick={closeMenu}
+                      className="block py-3 text-foreground hover:text-primary transition-colors"
+                    >
+                      Contact Us
+                    </Link>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="mt-6 space-y-2 border-t border-border pt-4">
+                    <div className="flex justify-center pb-2">
+                      <ThemeToggle />
+                    </div>
+                    
+                    {user ? (
+                      <>
+                        <Button 
+                          variant="outline" 
+                          className="w-full justify-start text-base h-12"
+                          asChild
+                        >
+                          <Link to="/dashboard" onClick={closeMenu}>
+                            <Database className="h-4 w-4 mr-2" />
+                            Dashboard
+                          </Link>
+                        </Button>
+                        
+                        {isAdmin && (
+                          <Button 
+                            variant="outline" 
+                            className="w-full justify-start text-base h-12"
+                            asChild
+                          >
+                            <Link to="/admin" onClick={closeMenu}>
+                              <Shield className="h-4 w-4 mr-2" />
+                              Admin Panel
+                            </Link>
+                          </Button>
+                        )}
+                        
+                        <Button 
+                          variant="outline" 
+                          className="w-full justify-start text-base h-12 hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                          onClick={handleSignOut}
+                        >
+                          <LogOut className="h-4 w-4 mr-2" />
+                          Sign Out
+                        </Button>
+                      </>
+                    ) : location.pathname !== '/auth' ? (
+                      <>
+                        <Button 
+                          variant="outline" 
+                          className="w-full text-base h-12"
+                          asChild
+                        >
+                          <Link to="/auth" onClick={closeMenu}>
+                            Sign In
+                          </Link>
+                        </Button>
+                        <Button 
+                          className="w-full bg-gradient-primary hover:shadow-glow text-base h-12 transition-all duration-300"
+                          asChild
+                        >
+                          <Link to="/auth?tab=signup" onClick={closeMenu}>
+                            Get Started For Free
+                          </Link>
+                        </Button>
+                      </>
+                    ) : null}
+                  </div>
+                </nav>
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
       </div>
     </nav>;
 };
