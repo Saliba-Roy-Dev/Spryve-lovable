@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { AdminPreviewProvider } from "@/contexts/AdminPreviewContext";
+import { AdminPreviewToggle } from "@/components/AdminPreviewToggle";
 import ScrollToTop from "@/components/scroll-to-top";
 import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
@@ -87,12 +89,14 @@ const App: React.FC = () => {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <ScrollToTop />
-                <Routes>
+            <AdminPreviewProvider>
+              <TooltipProvider>
+                <Toaster />
+                <Sonner />
+                <AdminPreviewToggle />
+                <BrowserRouter>
+                  <ScrollToTop />
+                  <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/programs" element={<Programs />} />
                   <Route path="/resources" element={<Resources />} />
@@ -140,11 +144,12 @@ const App: React.FC = () => {
                 </Routes>
               </BrowserRouter>
             </TooltipProvider>
-          </AuthProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
-  );
+          </AdminPreviewProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
+);
 };
 
 export default App;

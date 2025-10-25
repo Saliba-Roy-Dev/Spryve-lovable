@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, AlertCircle } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const PaymentCallback = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const [processing, setProcessing] = useState(true);
   const [success, setSuccess] = useState(false);
 
@@ -23,6 +26,13 @@ const PaymentCallback = () => {
 
   useEffect(() => {
     const processPayment = async () => {
+      // Allow admin to bypass payment requirement
+      if (isAdmin && !reference) {
+        setProcessing(false);
+        setSuccess(true);
+        return;
+      }
+
       if (!user || !reference) {
         setProcessing(false);
         return;
@@ -68,7 +78,7 @@ const PaymentCallback = () => {
     };
 
     processPayment();
-  }, [status, reference, user, navigate]);
+  }, [status, reference, user, navigate, isAdmin]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -76,6 +86,12 @@ const PaymentCallback = () => {
       
       <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-16 flex items-center justify-center">
         <div className="max-w-md w-full text-center space-y-6">
+          {isAdmin && !reference && (
+            <Badge variant="outline" className="mb-4">
+              <AlertCircle className="h-3 w-3 mr-1" />
+              Admin Test Mode
+            </Badge>
+          )}
           {processing ? (
             <>
               <div className="w-20 h-20 mx-auto rounded-full bg-primary/10 flex items-center justify-center">

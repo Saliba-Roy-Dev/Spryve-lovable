@@ -18,7 +18,7 @@ interface Resource {
   tags?: string[];
   created_at: string;
   updated_at: string;
-  tier?: 'free' | 'paid' | 'both';
+  tier?: 'paid' | 'free_paid';
 }
 
 export default function AdminResourcesTable() {
@@ -50,7 +50,9 @@ export default function AdminResourcesTable() {
 
         const enrichedResources = (resourcesData || []).map(r => ({
           ...r,
-          tier: visibilityMap.get(r.id) || 'free'
+          tier: (visibilityMap.get(r.id) === 'both' || visibilityMap.get(r.id) === 'free') 
+            ? 'free_paid' 
+            : (visibilityMap.get(r.id) as 'paid' | 'free_paid' || 'free_paid')
         }));
 
         setResources(enrichedResources);
@@ -98,7 +100,7 @@ export default function AdminResourcesTable() {
     }
   };
 
-  const updateTier = async (id: string, tier: 'free' | 'paid' | 'both') => {
+  const updateTier = async (id: string, tier: 'paid' | 'free_paid') => {
     try {
       const { error } = await supabase.rpc('set_resource_tier', {
         p_resource_id: id,
@@ -160,7 +162,7 @@ export default function AdminResourcesTable() {
                 </td>
                 <td className="py-2">
                   <TierSelector
-                    value={resource.tier || 'free'}
+                    value={resource.tier || 'free_paid'}
                     onChange={(tier) => updateTier(resource.id, tier)}
                   />
                 </td>
@@ -256,26 +258,29 @@ function TagEditor({ value, onChange }: TagEditorProps) {
 }
 
 interface TierSelectorProps {
-  value: 'free' | 'paid' | 'both';
-  onChange: (tier: 'free' | 'paid' | 'both') => void;
+  value: 'paid' | 'free_paid';
+  onChange: (tier: 'paid' | 'free_paid') => void;
 }
 
 function TierSelector({ value, onChange }: TierSelectorProps) {
-  const tiers: Array<'free' | 'paid' | 'both'> = ['free', 'paid', 'both'];
+  const tiers: Array<{ value: 'paid' | 'free_paid'; label: string }> = [
+    { value: 'free_paid', label: 'Free/Paid' },
+    { value: 'paid', label: 'Paid' },
+  ];
 
   return (
     <div className="flex gap-1">
       {tiers.map((tier) => (
         <button
-          key={tier}
-          onClick={() => onChange(tier)}
+          key={tier.value}
+          onClick={() => onChange(tier.value)}
           className={`px-2 py-1 text-xs rounded transition-all ${
-            value === tier
+            value === tier.value
               ? 'bg-primary text-primary-foreground'
               : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
           }`}
         >
-          {tier.charAt(0).toUpperCase() + tier.slice(1)}
+          {tier.label}
         </button>
       ))}
     </div>
