@@ -131,17 +131,30 @@ const Navigation = () => {
             <ThemeToggle />
             {user ? <>
                 {isAdmin && (
-                  <Button 
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="flex items-center gap-2"
-                  >
-                    <Link to="/admin">
-                      <Shield className="h-4 w-4" />
-                      Admin
-                    </Link>
-                  </Button>
+                  <>
+                    <Button 
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <Link to="/admin">
+                        <Shield className="h-4 w-4" />
+                        Admin
+                      </Link>
+                    </Button>
+                    <Button 
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <Link to="/admin/payment-settings">
+                        <Database className="h-4 w-4" />
+                        Settings
+                      </Link>
+                    </Button>
+                  </>
                 )}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -375,16 +388,28 @@ const Navigation = () => {
                         </Button>
                         
                         {isAdmin && (
-                          <Button 
-                            variant="outline" 
-                            className="w-full justify-start text-base h-12"
-                            asChild
-                          >
-                            <Link to="/admin" onClick={closeMenu}>
-                              <Shield className="h-4 w-4 mr-2" />
-                              Admin Panel
-                            </Link>
-                          </Button>
+                          <>
+                            <Button 
+                              variant="outline" 
+                              className="w-full justify-start text-base h-12"
+                              asChild
+                            >
+                              <Link to="/admin" onClick={closeMenu}>
+                                <Shield className="h-4 w-4 mr-2" />
+                                Admin Panel
+                              </Link>
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              className="w-full justify-start text-base h-12"
+                              asChild
+                            >
+                              <Link to="/admin/payment-settings" onClick={closeMenu}>
+                                <Database className="h-4 w-4 mr-2" />
+                                Payment Settings
+                              </Link>
+                            </Button>
+                          </>
                         )}
                         
                         <Button 

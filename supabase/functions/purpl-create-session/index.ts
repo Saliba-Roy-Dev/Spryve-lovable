@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.56.0';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,22 +16,50 @@ serve(async (req) => {
 
     console.log('Creating Purpl checkout session:', { amount, currency, reference, customerEmail });
 
-    const purplApiUrl = Deno.env.get('PURPL_API_URL');
+    // Initialize Supabase client to read settings
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Fetch Purpl settings from database
+    const { data: settingsData, error: settingsError } = await supabase
+      .from('payment_integration_settings')
+      .select('config')
+      .eq('provider', 'purpl')
+      .maybeSingle();
+
+    let purplApiUrl = Deno.env.get('PURPL_API_URL') || 'https://api.purpl.example';
+    let checkoutEndpoint = '/checkout/session';
+    let successPath = '/payment-callback';
+    let cancelPath = '/payment-callback';
+
+    // Use DB settings if available, otherwise fall back to env vars
+    if (settingsData?.config) {
+      const config = settingsData.config;
+      purplApiUrl = config.api_base_url || purplApiUrl;
+      checkoutEndpoint = config.checkout_session_endpoint || checkoutEndpoint;
+      successPath = config.public_success_path || successPath;
+      cancelPath = config.public_cancel_path || cancelPath;
+      console.log('Using Purpl settings from database (test mode:', config.test_mode, ')');
+    } else {
+      console.log('Using fallback Purpl settings from environment variables');
+    }
+
     const purplApiKey = Deno.env.get('PURPL_API_KEY');
-    const appUrl = 'https://jkiwobwsygxsgsywwcuf.supabase.co';
+    const appUrl = Deno.env.get('SUPABASE_URL') || 'https://jkiwobwsygxsgsywwcuf.supabase.co';
 
     if (!purplApiUrl || !purplApiKey) {
       throw new Error('Missing Purpl API configuration');
     }
 
-    const successUrl = `${appUrl}/payment-callback?status=success&ref=${reference}`;
-    const cancelUrl = `${appUrl}/payment-callback?status=cancel&ref=${reference}`;
+    const successUrl = `${appUrl}${successPath}?status=success&ref=${reference}`;
+    const cancelUrl = `${appUrl}${cancelPath}?status=cancel&ref=${reference}`;
 
     // Generate placeholder values for verification system (to be implemented)
     const nonce = crypto.randomUUID();
     const secretMessage = `PLACEHOLDER_SECRET_${Date.now()}`;
 
-    const response = await fetch(`${purplApiUrl}/checkout/session`, {
+    const response = await fetch(`${purplApiUrl}${checkoutEndpoint}`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${purplApiKey}`,

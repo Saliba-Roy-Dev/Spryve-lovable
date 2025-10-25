@@ -7,7 +7,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ScrollToTop from "@/components/scroll-to-top";
+import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
+import AdminPaymentSettings from "./pages/AdminPaymentSettings";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -117,6 +119,14 @@ const App: React.FC = () => {
                     element={
                       <ProtectedRoute>
                         <OrgAdmin />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/admin/payment-settings" 
+                    element={
+                      <ProtectedRoute>
+                        <AdminPaymentSettings />
                       </ProtectedRoute>
                     } 
                   />
