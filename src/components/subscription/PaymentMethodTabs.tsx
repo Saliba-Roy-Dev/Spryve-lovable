@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Building2, Wallet } from "lucide-react";
+import { CreditCard, Building2, Wallet } from "lucide-react";
+import { CreditCardForm } from "./CreditCardForm";
 import { OMTTransferPanel } from "./OMTTransferPanel";
 import { WishTransferPanel } from "./WishTransferPanel";
 import type { SubscriptionPlan } from "@/pages/Subscription";
+import { useNavigate } from "react-router-dom";
 
 interface PaymentMethodTabsProps {
   selectedPlan: SubscriptionPlan;
@@ -10,22 +12,28 @@ interface PaymentMethodTabsProps {
   customerEmail: string;
 }
 
-type PaymentMethod = 'omt' | 'wish';
+type PaymentMethod = 'card' | 'omt' | 'wish';
 
 export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail }: PaymentMethodTabsProps) {
-  const [activeMethod, setActiveMethod] = useState<PaymentMethod>('omt');
+  const navigate = useNavigate();
+  const [activeMethod, setActiveMethod] = useState<PaymentMethod>('card');
 
   const methods = [
+    { id: 'card' as const, label: 'Credit Card', icon: CreditCard, desc: 'Instant activation' },
     { id: 'omt' as const, label: 'OMT Transfer', icon: Building2, desc: 'Bank transfer' },
     { id: 'wish' as const, label: 'Wish Transfer', icon: Wallet, desc: 'Mobile payment' },
   ];
+
+  const handlePaymentSuccess = () => {
+    navigate('/payment-callback?status=success');
+  };
 
   return (
     <div className="space-y-6">
       {/* Tab Selector */}
       <div className="space-y-4">
         <div 
-          className="grid grid-cols-2 gap-3 p-2 bg-card/50 rounded-xl ring-1 ring-white/10"
+          className="grid grid-cols-3 gap-3 p-2 bg-card/50 rounded-xl ring-1 ring-white/10"
           role="tablist"
           aria-label="Payment methods"
         >
@@ -66,6 +74,22 @@ export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail 
 
       {/* Tab Panels */}
       <div className="min-h-[400px]">
+        {activeMethod === 'card' && (
+          <div
+            id="panel-card"
+            role="tabpanel"
+            aria-labelledby="tab-card"
+            className="animate-in fade-in duration-200"
+          >
+            <CreditCardForm
+              subscriptionId={subscriptionId}
+              amount={selectedPlan.price}
+              currency="USD"
+              onSuccess={handlePaymentSuccess}
+            />
+          </div>
+        )}
+
         {activeMethod === 'omt' && (
           <div
             id="panel-omt"
