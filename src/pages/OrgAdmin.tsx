@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Home } from 'lucide-react';
+import { Home, Database } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminGuard from '@/routes/AdminGuard';
 import AdminResourcesTable from '@/components/admin/AdminResourcesTable';
 import AdminProgramsTable from '@/components/admin/AdminProgramsTable';
@@ -19,6 +20,31 @@ export default function OrgAdminPage() {
             </Link>
           </Button>
         </div>
+
+        {/* Quick Links */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Card className="rounded-2xl hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Database className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-base">Payment Settings</CardTitle>
+                  <CardDescription className="text-xs">Configure payment integration</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/admin/payment-settings">
+                  Open Settings
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
         <div className="grid gap-6">
           <AdminResourcesTable />
           <AdminProgramsTable />

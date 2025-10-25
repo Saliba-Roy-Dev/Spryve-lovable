@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { CreditCard, Building2, Wallet } from "lucide-react";
-import { PurplCardCheckout } from "./PurplCardCheckout";
+import { Building2, Wallet } from "lucide-react";
 import { OMTTransferPanel } from "./OMTTransferPanel";
 import { WishTransferPanel } from "./WishTransferPanel";
 import type { SubscriptionPlan } from "@/pages/Subscription";
@@ -11,13 +10,12 @@ interface PaymentMethodTabsProps {
   customerEmail: string;
 }
 
-type PaymentMethod = 'card' | 'omt' | 'wish';
+type PaymentMethod = 'omt' | 'wish';
 
 export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail }: PaymentMethodTabsProps) {
-  const [activeMethod, setActiveMethod] = useState<PaymentMethod>('card');
+  const [activeMethod, setActiveMethod] = useState<PaymentMethod>('omt');
 
   const methods = [
-    { id: 'card' as const, label: 'Card', icon: CreditCard, desc: 'Visa/Mastercard' },
     { id: 'omt' as const, label: 'OMT Transfer', icon: Building2, desc: 'Bank transfer' },
     { id: 'wish' as const, label: 'Wish Transfer', icon: Wallet, desc: 'Mobile payment' },
   ];
@@ -27,7 +25,7 @@ export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail 
       {/* Tab Selector */}
       <div className="space-y-4">
         <div 
-          className="grid grid-cols-3 gap-3 p-2 bg-card/50 rounded-xl ring-1 ring-white/10"
+          className="grid grid-cols-2 gap-3 p-2 bg-card/50 rounded-xl ring-1 ring-white/10"
           role="tablist"
           aria-label="Payment methods"
         >
@@ -62,29 +60,12 @@ export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail 
         </div>
         
         <p className="text-sm text-muted-foreground text-center">
-          Select your payment method. Card opens our secure checkout.
+          Select your payment method and follow the instructions to complete your payment.
         </p>
       </div>
 
       {/* Tab Panels */}
       <div className="min-h-[400px]">
-        {activeMethod === 'card' && (
-          <div
-            id="panel-card"
-            role="tabpanel"
-            aria-labelledby="tab-card"
-            className="animate-in fade-in duration-200"
-          >
-            <PurplCardCheckout
-              amount={selectedPlan.price}
-              currency="USD"
-              reference={subscriptionId}
-              customerEmail={customerEmail}
-              planTitle={selectedPlan.title}
-            />
-          </div>
-        )}
-
         {activeMethod === 'omt' && (
           <div
             id="panel-omt"
