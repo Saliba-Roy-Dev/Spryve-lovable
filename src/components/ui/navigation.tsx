@@ -343,6 +343,9 @@ const Navigation = () => {
                     >
                       About Us
                     </Link>
+                    
+                    <Separator className="my-2" />
+                    
                     <Link 
                       to="/contact" 
                       onClick={closeMenu}
