@@ -180,8 +180,8 @@ Deno.serve(async (req) => {
       .insert({
         subscription_id: payload.subscriptionId,
         user_id: user.id,
-        method: 'CREDIT_CARD',
-        status: 'verified',
+        method: 'card',
+        status: 'succeeded',
         verified_at: new Date().toISOString(),
         payer_name: payload.cardholderName,
         notes: `Card ending in ${cardNumber.slice(-4)} - Amount: ${payload.amount} ${payload.currency}`
@@ -210,7 +210,7 @@ Deno.serve(async (req) => {
       .from('subscriptions')
       .update({ 
         status: 'active',
-        payment_method: 'CREDIT_CARD',
+        payment_method: 'card',
         updated_at: new Date().toISOString()
       })
       .eq('id', payload.subscriptionId)
