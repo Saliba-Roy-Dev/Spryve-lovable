@@ -46,12 +46,15 @@ export function PurplCardCheckout({ amount, currency, reference, customerEmail, 
 
     setLoading(true);
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      
       const { data, error } = await supabase.functions.invoke('purpl-create-session', {
         body: {
           amount,
           currency,
           reference,
           customerEmail,
+          userId: user?.id,
         },
       });
 

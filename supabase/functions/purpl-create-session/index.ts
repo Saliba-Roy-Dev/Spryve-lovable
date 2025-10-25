@@ -11,7 +11,7 @@ serve(async (req) => {
   }
 
   try {
-    const { amount, currency, reference, customerEmail } = await req.json();
+    const { amount, currency, reference, customerEmail, userId } = await req.json();
 
     console.log('Creating Purpl checkout session:', { amount, currency, reference, customerEmail });
 
@@ -25,6 +25,10 @@ serve(async (req) => {
 
     const successUrl = `${appUrl}/payment-callback?status=success&ref=${reference}`;
     const cancelUrl = `${appUrl}/payment-callback?status=cancel&ref=${reference}`;
+
+    // Generate placeholder values for verification system (to be implemented)
+    const nonce = crypto.randomUUID();
+    const secretMessage = `PLACEHOLDER_SECRET_${Date.now()}`;
 
     const response = await fetch(`${purplApiUrl}/checkout/session`, {
       method: 'POST',
@@ -41,6 +45,12 @@ serve(async (req) => {
         },
         success_url: successUrl,
         cancel_url: cancelUrl,
+        metadata: {
+          profile_id: userId,
+          reference,
+          secret_message: secretMessage,
+          nonce,
+        },
       }),
     });
 

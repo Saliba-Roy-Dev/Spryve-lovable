@@ -175,42 +175,57 @@ export type Database = {
           evidence_url: string | null
           id: string
           method: string
+          nonce: string | null
           notes: string | null
           payer_name: string | null
           payer_phone: string | null
+          provider_payment_id: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          secret_hash: string | null
+          secret_message: string | null
           status: string
           subscription_id: string
           user_id: string
+          verified_at: string | null
         }
         Insert: {
           created_at?: string
           evidence_url?: string | null
           id?: string
           method: string
+          nonce?: string | null
           notes?: string | null
           payer_name?: string | null
           payer_phone?: string | null
+          provider_payment_id?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          secret_hash?: string | null
+          secret_message?: string | null
           status?: string
           subscription_id: string
           user_id: string
+          verified_at?: string | null
         }
         Update: {
           created_at?: string
           evidence_url?: string | null
           id?: string
           method?: string
+          nonce?: string | null
           notes?: string | null
           payer_name?: string | null
           payer_phone?: string | null
+          provider_payment_id?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          secret_hash?: string | null
+          secret_message?: string | null
           status?: string
           subscription_id?: string
           user_id?: string
+          verified_at?: string | null
         }
         Relationships: [
           {
@@ -426,6 +441,7 @@ export type Database = {
           id: string
           industry: string
           phone: string
+          profile_completed: boolean
           startup_name: string
           user_id: string
         }
@@ -437,9 +453,10 @@ export type Database = {
           email: string
           full_name: string
           id?: string
-          industry: string
-          phone: string
-          startup_name: string
+          industry?: string
+          phone?: string
+          profile_completed?: boolean
+          startup_name?: string
           user_id: string
         }
         Update: {
@@ -452,6 +469,7 @@ export type Database = {
           id?: string
           industry?: string
           phone?: string
+          profile_completed?: boolean
           startup_name?: string
           user_id?: string
         }

@@ -1,4 +1,7 @@
 project_id = "jkiwobwsygxsgsywwcuf"
 
 [functions.purpl-create-session]
-verify_jwt = true
+verify_jwt = false
+
+[functions.purpl-webhook]
+verify_jwt = false
