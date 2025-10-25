@@ -8,7 +8,6 @@ import SponsorsMarquee from "@/components/SponsorsMarquee";
 import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
 import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
-
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
@@ -46,13 +45,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               </Button>
             </div>
             
-            <Button
-              size="lg"
-              variant="outline"
-              asChild
-              className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105"
-              aria-label="Meet with the Team (opens Calendly in a new tab)"
-            >
+            <Button size="lg" variant="outline" asChild className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105" aria-label="Meet with the Team (opens Calendly in a new tab)">
               <a href="https://calendly.com/YOUR-CALENDLY-LINK" target="_blank" rel="noopener noreferrer">
                 Meet with the Team
               </a>
@@ -71,7 +64,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold mb-6">Your Startup Journey Ignites Here</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed text-justify">
+              <p className="text-muted-foreground leading-relaxed text-xl text-justify">
                 Ignitia bridges the gap between ambitious entrepreneurs and transformative opportunities. 
                 We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
               </p>
@@ -82,8 +75,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   <Plug className="h-6 w-6 text-primary" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold mb-2">Connectivity</h3>
-                  <p className="text-muted-foreground">Linking ideas with tailored services that matter</p>
+                  <h3 className="font-semibold mb-2 text-2xl">Connectivity</h3>
+                  <p className="text-muted-foreground text-lg">Linking ideas with tailored services that matter</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
@@ -91,8 +84,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   <TrendingUp className="h-6 w-6 text-primary" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold mb-2">Up-Skilling</h3>
-                  <p className="text-muted-foreground">Sharpening entrepreneurial talent for lasting growth</p>
+                  <h3 className="font-semibold mb-2 text-2xl">Up-Skilling</h3>
+                  <p className="text-muted-foreground text-lg">Sharpening entrepreneurial talent for lasting growth</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
@@ -100,8 +93,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   <Zap className="h-6 w-6 text-accent" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold mb-2">Empowering</h3>
-                  <p className="text-muted-foreground">Converting access and skills into thriving ventures</p>
+                  <h3 className="font-semibold mb-2 text-2xl">Empowering</h3>
+                  <p className="text-muted-foreground text-lg">Converting access and skills into thriving ventures</p>
                 </div>
               </div>
             </div>
