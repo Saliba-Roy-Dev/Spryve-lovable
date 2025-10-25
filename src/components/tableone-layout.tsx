@@ -71,8 +71,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </div>
             <div className="space-y-6">
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Plug className="h-6 w-6 text-primary" aria-hidden="true" />
+                <div className="w-12 h-12 rounded-full bg-[#1A2030]/80 hover:bg-[#1A2030] flex items-center justify-center flex-shrink-0 transition-colors duration-200">
+                  <Plug className="h-6 w-6 text-[#4B6BFF] icon-glow icon-breathe hover:brightness-110 active:brightness-125 hover:scale-[1.02] active:scale-[0.98]" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Connectivity</h3>
@@ -80,8 +80,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 </div>
               </div>
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="h-6 w-6 text-primary" aria-hidden="true" />
+                <div className="w-12 h-12 rounded-full bg-[#1A2030]/80 hover:bg-[#1A2030] flex items-center justify-center flex-shrink-0 transition-colors duration-200">
+                  <TrendingUp className="h-6 w-6 text-[#4B6BFF] icon-glow icon-breathe hover:brightness-110 active:brightness-125 hover:scale-[1.02] active:scale-[0.98]" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Up-Skilling</h3>
@@ -89,8 +89,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 </div>
               </div>
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
-                  <Zap className="h-6 w-6 text-accent" aria-hidden="true" />
+                <div className="w-12 h-12 rounded-full bg-[#1A2030]/80 hover:bg-[#1A2030] flex items-center justify-center flex-shrink-0 transition-colors duration-200">
+                  <Zap className="h-6 w-6 text-[#4B6BFF] icon-glow icon-breathe hover:brightness-110 active:brightness-125 hover:scale-[1.02] active:scale-[0.98]" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Empowering</h3>

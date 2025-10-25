@@ -194,4 +194,36 @@ All colors MUST be HSL.
       animation: none;
     }
   }
+
+  /* Icon glow effect */
+  .icon-glow {
+    filter: drop-shadow(0 0 6px rgba(75, 107, 255, 0.45))
+            drop-shadow(0 0 14px rgba(75, 107, 255, 0.25));
+    transition: filter 200ms ease, transform 200ms ease, opacity 200ms ease;
+  }
+
+  /* Ambient breathing animation */
+  @keyframes glow-breathe {
+    0%, 100% { 
+      filter: drop-shadow(0 0 6px rgba(75,107,255,.45)) 
+              drop-shadow(0 0 14px rgba(75,107,255,.25)); 
+      transform: translateY(0); 
+    }
+    50% { 
+      filter: drop-shadow(0 0 9px rgba(75,107,255,.60)) 
+              drop-shadow(0 0 18px rgba(75,107,255,.35)); 
+      transform: translateY(-0.5px); 
+    }
+  }
+
+  .icon-breathe {
+    animation: glow-breathe 3.6s ease-in-out infinite;
+  }
+
+  /* Respect user preference */
+  @media (prefers-reduced-motion: reduce) {
+    .icon-breathe { 
+      animation: none; 
+    }
+  }
 }
