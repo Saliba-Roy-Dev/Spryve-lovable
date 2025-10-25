@@ -11,6 +11,8 @@ import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/unifi
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsPaid } from "@/hooks/useIsPaid";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useVisibilityGate } from "@/hooks/useVisibilityGate";
 import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
@@ -19,6 +21,8 @@ import { Lock } from "lucide-react";
 const StartupPrograms = () => {
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
+  const { isAdmin } = useIsAdmin();
+  const { filterContent, shouldShowPaymentGate } = useVisibilityGate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [programs, setPrograms] = useState<Program[]>([]);
@@ -53,7 +57,9 @@ const StartupPrograms = () => {
     const loadPrograms = async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabase.rpc('get_programs_for_current_user');
+        // Admins fetch ALL programs, regular users get filtered by tier
+        const rpcName = isAdmin ? 'get_all_programs_admin' : 'get_programs_for_current_user';
+        const { data, error } = await supabase.rpc(rpcName);
         if (error) throw error;
 
         const rows = (data || []).map((r: any) => ({
@@ -77,7 +83,7 @@ const StartupPrograms = () => {
     };
 
     loadPrograms();
-  }, []);
+  }, [isAdmin]);
 
   // Set page meta (same pattern as Resources)
   useEffect(() => {
@@ -140,8 +146,9 @@ const StartupPrograms = () => {
     }));
   })();
 
-  // Filter programs based on selections (simple approach to avoid infinite re-renders)
-  const filteredPrograms = programs.filter((program) => {
+  // Filter programs based on selections and visibility (simple approach to avoid infinite re-renders)
+  const visiblePrograms = isAdmin ? filterContent(programs.map(p => ({ ...p, tier: (p as any).tier }))) : programs;
+  const filteredPrograms = visiblePrograms.filter((program) => {
     const matchesCategory = !categoryFilter || 
       String(program.category || "").toLowerCase() === categoryFilter.toLowerCase();
     const matchesIndustry = industryFilter.length === 0 || 
@@ -263,8 +270,8 @@ const StartupPrograms = () => {
               )}
             </div>
 
-            {/* Upsell Banner for non-premium users */}
-            {!isPaid && (
+            {/* Upsell Banner for non-premium users (hide for admins) */}
+            {shouldShowPaymentGate && (
               <StickyOnScroll offset={8} className="mb-12">
                 <UpsellPremium />
               </StickyOnScroll>
@@ -288,8 +295,8 @@ const StartupPrograms = () => {
                   ))}
                 </div>
                 
-                {/* Unlock CTA for free users */}
-                {!isPaid && (
+                {/* Unlock CTA for free users (hide for admins) */}
+                {shouldShowPaymentGate && (
                   <div className="mt-16 text-center">
                     <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
                       <Lock className="h-5 w-5 text-primary" />

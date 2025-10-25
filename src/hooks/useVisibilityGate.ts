@@ -4,24 +4,28 @@ import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 
 type Tier = 'free_paid' | 'paid';
 
+export interface ContentItem {
+  tier?: Tier | null;
+}
+
 export function useVisibilityGate() {
   const { isAdmin } = useIsAdmin();
   const { isPaid } = useIsPaid();
   const { previewMode } = useAdminPreview();
 
   const canViewContent = (tier: Tier | null | undefined): boolean => {
+    const normalizedTier = tier || 'free_paid';
+    
     // If admin, use preview mode to determine visibility
     if (isAdmin) {
       if (previewMode === 'paid') {
-        return tier === 'paid';
+        return normalizedTier === 'paid';
       }
-      // free_paid mode shows everything
-      return true;
+      // free_paid mode shows only free_paid content (simulates free user)
+      return normalizedTier === 'free_paid';
     }
 
     // For regular users, check their subscription
-    const normalizedTier = tier || 'free_paid';
-    
     if (normalizedTier === 'free_paid') {
       return true; // Available to everyone
     }
@@ -33,5 +37,12 @@ export function useVisibilityGate() {
     return true; // Default to showing
   };
 
-  return { canViewContent };
+  const filterContent = <T extends ContentItem>(items: T[]): T[] => {
+    return items.filter(item => canViewContent(item.tier));
+  };
+
+  // For admins: should they see payment gates?
+  const shouldShowPaymentGate = !isAdmin && !isPaid;
+
+  return { canViewContent, filterContent, shouldShowPaymentGate, isAdmin };
 }

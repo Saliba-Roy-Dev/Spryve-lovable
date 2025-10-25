@@ -663,6 +663,59 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_all_programs_admin: {
+        Args: never
+        Returns: {
+          category: string
+          cover_url: string | null
+          created_at: string
+          deadline: string | null
+          description: string
+          id: string
+          industry: string
+          is_public: boolean
+          "Link to apply": string | null
+          location: string
+          logo_url: string | null
+          name: string | null
+          short_desc: string
+          slug: string
+          start_date: string | null
+          sub_industry: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "programs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_all_resources_admin: {
+        Args: never
+        Returns: {
+          created_at: string
+          description: string | null
+          external_url: string
+          id: string
+          is_public: boolean | null
+          kind: string
+          logo_url: string | null
+          short_desc: string
+          slug: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "resources"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_favorite_type: {
         Args: { fav: Database["public"]["Tables"]["favorites"]["Row"] }
         Returns: string

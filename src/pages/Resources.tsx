@@ -11,6 +11,8 @@ import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/favor
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsPaid } from "@/hooks/useIsPaid";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useVisibilityGate } from "@/hooks/useVisibilityGate";
 import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
@@ -25,6 +27,8 @@ const Resources = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
+  const { isAdmin } = useIsAdmin();
+  const { filterContent, shouldShowPaymentGate } = useVisibilityGate();
 
   const currentType = searchParams.get('type') || 'all';
 
@@ -58,7 +62,9 @@ const Resources = () => {
     const loadResources = async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabase.rpc('get_resources_for_current_user');
+        // Admins fetch ALL resources, regular users get filtered by tier
+        const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
+        const { data, error } = await supabase.rpc(rpcName);
         if (error) throw error;
 
         let filtered = data || [];
@@ -66,6 +72,11 @@ const Resources = () => {
         // Apply type filter if specified
         if (currentType && currentType !== 'all') {
           filtered = filtered.filter((r: Resource) => r.kind === currentType);
+        }
+
+        // Apply visibility filter for admins based on preview mode
+        if (isAdmin) {
+          filtered = filterContent(filtered.map((r: Resource) => ({ ...r, tier: (r as any).tier })));
         }
 
         setResources(filtered);
@@ -82,7 +93,7 @@ const Resources = () => {
     };
 
     loadResources();
-  }, [currentType]);
+  }, [currentType, isAdmin, filterContent]);
 
   // Set page meta
   useEffect(() => {
