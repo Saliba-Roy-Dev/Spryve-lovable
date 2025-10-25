@@ -759,7 +759,7 @@ export type Database = {
     Enums: {
       app_org_role: "owner" | "admin" | "editor" | "viewer"
       app_role: "admin" | "user"
-      tier: "free" | "paid" | "both"
+      tier: "free" | "paid" | "both" | "free_paid"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -889,7 +889,7 @@ export const Constants = {
     Enums: {
       app_org_role: ["owner", "admin", "editor", "viewer"],
       app_role: ["admin", "user"],
-      tier: ["free", "paid", "both"],
+      tier: ["free", "paid", "both", "free_paid"],
     },
   },
 } as const
