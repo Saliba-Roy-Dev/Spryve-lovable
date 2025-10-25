@@ -200,33 +200,30 @@ const Navigation = () => {
           </div>
         </div>
 
-        {/* Mobile Off-Canvas Menu */}
+        {/* Mobile Full-Screen Menu */}
         <AnimatePresence>
           {isMenuOpen && (
-            <>
+            <div className="fixed inset-0 z-[110] w-screen h-screen md:hidden">
               {/* Backdrop */}
-              <motion.div
-                key="backdrop"
-                className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm md:hidden"
+              <motion.button
+                aria-hidden="true"
+                className="absolute inset-0 bg-black/50"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
                 onClick={closeMenu}
-                aria-hidden="true"
               />
               
-              {/* Sliding Panel */}
+              {/* Full-Screen Sliding Panel */}
               <motion.aside
-                key="panel"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Main menu"
-                className="fixed inset-y-0 right-0 z-[110] w-[88%] max-w-sm bg-background shadow-2xl md:hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
-                initial={{ x: "100%", opacity: 0.9 }}
+                className="relative h-full w-full bg-background text-foreground shadow-2xl overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+                initial={{ x: "100%" }}
                 animate={{ 
-                  x: 0, 
-                  opacity: 1,
+                  x: 0,
                   transition: { 
                     type: "tween", 
                     duration: 0.28, 
@@ -234,8 +231,7 @@ const Navigation = () => {
                   }
                 }}
                 exit={{ 
-                  x: "100%", 
-                  opacity: 0.9,
+                  x: "100%",
                   transition: { duration: 0.22 } 
                 }}
               >
@@ -256,8 +252,8 @@ const Navigation = () => {
                 </div>
 
                 {/* Menu content */}
-                <nav className="overflow-y-auto h-[calc(100%-4rem)] px-4 py-4">
-                  <div className="space-y-2 text-lg">
+                <nav className="px-4 py-4">
+                  <div className="space-y-3 text-lg">
                     {/* Startup Programs Section */}
                     <div className="space-y-2">
                       <Link 
@@ -351,7 +347,7 @@ const Navigation = () => {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="mt-6 space-y-2 border-t border-border pt-4">
+                  <div className="mt-6 space-y-3 border-t border-border pt-4">
                     <div className="flex justify-center pb-2">
                       <ThemeToggle />
                     </div>
@@ -415,7 +411,7 @@ const Navigation = () => {
                   </div>
                 </nav>
               </motion.aside>
-            </>
+            </div>
           )}
         </AnimatePresence>
       </div>
