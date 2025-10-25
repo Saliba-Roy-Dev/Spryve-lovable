@@ -205,6 +205,57 @@ Deno.serve(async (req) => {
 
     console.log('Payment event created:', paymentEvent.id)
 
+    // Create receipt
+    const receiptNumber = `IGN-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`
+    
+    const { data: subscription } = await supabase
+      .from('subscriptions')
+      .select('*')
+      .eq('id', payload.subscriptionId)
+      .single()
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name, email')
+      .eq('id', user.id)
+      .single()
+
+    const snapshot = {
+      amount: payload.amount,
+      currency: payload.currency,
+      method: 'card',
+      reference: paymentEvent.id,
+      provider_payment_id: paymentEvent.id,
+      payer_name: payload.cardholderName,
+      billing_email: subscription?.billing_email || profile?.email || user.email,
+      billing_name: subscription?.billing_full_name || payload.cardholderName,
+      billing_company: subscription?.billing_company,
+      billing_country: subscription?.billing_country,
+      billing_city: subscription?.billing_city,
+      billing_address: [
+        subscription?.billing_address_line1,
+        subscription?.billing_address_line2
+      ].filter(Boolean).join(', '),
+      line_items: [{
+        name: subscription?.plan_name || 'Ignitia Subscription',
+        description: `${subscription?.interval || 'Monthly'} subscription`,
+        amount: payload.amount
+      }],
+      payment_date: paymentEvent.verified_at,
+      notes: `Card ending in ${cardNumber.slice(-4)}`
+    }
+
+    await supabase
+      .from('payment_receipts')
+      .insert({
+        receipt_number: receiptNumber,
+        payment_id: paymentEvent.id,
+        user_id: user.id,
+        snapshot
+      })
+
+    console.log('Receipt created:', receiptNumber)
+
     // Update subscription status to active
     const { error: subscriptionError } = await supabase
       .from('subscriptions')
@@ -235,7 +286,8 @@ Deno.serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         message: 'Payment processed successfully',
-        paymentId: paymentEvent.id
+        paymentId: paymentEvent.id,
+        receiptNumber
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

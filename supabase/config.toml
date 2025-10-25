@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.purpl-webhook]
 verify_jwt = false
+
+[functions.create-receipt]
+verify_jwt = true
+
+[functions.generate-receipt-pdf]
+verify_jwt = true

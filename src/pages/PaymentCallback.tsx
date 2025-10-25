@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Loader2, AlertCircle } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, AlertCircle, FileText, Home } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { toast } from "sonner";
 
 const PaymentCallback = () => {
   const [searchParams] = useSearchParams();
@@ -16,9 +17,11 @@ const PaymentCallback = () => {
   const { isAdmin } = useIsAdmin();
   const [processing, setProcessing] = useState(true);
   const [success, setSuccess] = useState(false);
+  const [receiptNumber, setReceiptNumber] = useState<string | null>(null);
 
   const status = searchParams.get('status');
   const reference = searchParams.get('ref');
+  const code = searchParams.get('code');
 
   useEffect(() => {
     document.title = "Processing Payment - Ignitia";
@@ -40,93 +43,139 @@ const PaymentCallback = () => {
 
       if (status === 'success') {
         try {
-          // Create successful payment event
-          await supabase.from('payment_events').insert({
-            subscription_id: reference,
-            user_id: user.id,
-            method: 'CARD',
-            status: 'succeeded',
-            notes: 'Card payment completed via Purpl checkout',
-          });
+          // Try to create or fetch receipt
+          const SUPABASE_URL = 'https://jkiwobwsygxsgsywwcuf.supabase.co';
+          const { data: { session } } = await supabase.auth.getSession();
+          const token = session?.access_token;
 
-          // Update subscription status
-          await supabase
-            .from('subscriptions')
-            .update({ status: 'active' })
-            .eq('id', reference)
-            .eq('user_id', user.id);
+          const response = await fetch(
+            `${SUPABASE_URL}/functions/v1/create-receipt`,
+            {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ reference })
+            }
+          );
+
+          if (response.ok) {
+            const data = await response.json();
+            setReceiptNumber(data.receiptNumber);
+          }
 
           setSuccess(true);
-          
-          // Redirect to success page after brief delay
-          setTimeout(() => {
-            navigate(`/dashboard?payment=success`);
-          }, 2000);
         } catch (error) {
           console.error('Failed to process payment:', error);
-          setSuccess(false);
+          toast.error('Payment processed but failed to generate receipt');
+          setSuccess(true); // Still mark as success
         }
       } else if (status === 'cancel') {
         setSuccess(false);
-        // Redirect back to subscription page after brief delay
-        setTimeout(() => {
-          navigate('/subscription?notice=payment-cancelled');
-        }, 2000);
       }
 
       setProcessing(false);
     };
 
     processPayment();
-  }, [status, reference, user, navigate, isAdmin]);
+  }, [status, reference, user, isAdmin]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navigation />
       
       <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-16 flex items-center justify-center">
-        <div className="max-w-md w-full text-center space-y-6">
+        <div className="max-w-lg w-full">
           {isAdmin && !reference && (
-            <Badge variant="outline" className="mb-4">
+            <Badge variant="outline" className="mb-4 mx-auto flex w-fit">
               <AlertCircle className="h-3 w-3 mr-1" />
               Admin Test Mode
             </Badge>
           )}
+          
           {processing ? (
-            <>
-              <div className="w-20 h-20 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
-                <Loader2 className="w-10 h-10 text-primary animate-spin" />
+            <div className="bg-white/5 rounded-2xl ring-1 ring-white/10 p-8 text-center space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
+                <Loader2 className="w-8 h-8 text-primary animate-spin" />
               </div>
-              <h1 className="text-2xl font-bold">Processing Payment...</h1>
+              <h1 className="text-2xl font-bold text-white">Processing Payment...</h1>
               <p className="text-muted-foreground">
                 Please wait while we confirm your payment.
               </p>
-            </>
+            </div>
           ) : success ? (
-            <>
-              <div className="w-20 h-20 mx-auto rounded-full bg-green-500/10 flex items-center justify-center">
+            <div className="bg-white/5 rounded-2xl ring-1 ring-white/10 p-8 text-center space-y-6">
+              <div className="w-20 h-20 mx-auto rounded-full bg-green-500/10 flex items-center justify-center animate-in fade-in zoom-in duration-500">
                 <CheckCircle2 className="w-10 h-10 text-green-500" />
               </div>
-              <h1 className="text-2xl font-bold">Payment Successful!</h1>
-              <p className="text-muted-foreground">
-                Your subscription is now active. Redirecting to dashboard...
-              </p>
-            </>
+              <div className="space-y-2">
+                <h1 className="text-3xl font-bold text-white">Payment Successful!</h1>
+                <p className="text-muted-foreground text-lg">
+                  Your subscription is now active.
+                </p>
+              </div>
+              
+              {reference && code && (
+                <div className="bg-white/5 rounded-lg p-4 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Ref:</span>
+                    <span className="font-mono text-white">{reference.slice(0, 8)}...</span>
+                  </div>
+                  {code && (
+                    <div className="flex items-center justify-between mt-1">
+                      <span className="text-muted-foreground">Code:</span>
+                      <span className="font-mono text-white">{code}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-col gap-3 pt-4">
+                {receiptNumber && (
+                  <Button
+                    size="lg"
+                    className="w-full gap-2"
+                    onClick={() => navigate(`/receipt/${receiptNumber}`)}
+                  >
+                    <FileText className="h-5 w-5" />
+                    View Receipt
+                  </Button>
+                )}
+                <Button
+                  size="lg"
+                  variant={receiptNumber ? "outline" : "default"}
+                  className="w-full gap-2"
+                  onClick={() => navigate('/dashboard')}
+                >
+                  <Home className="h-5 w-5" />
+                  Go to Dashboard
+                </Button>
+              </div>
+            </div>
           ) : (
-            <>
+            <div className="bg-white/5 rounded-2xl ring-1 ring-white/10 p-8 text-center space-y-6">
               <div className="w-20 h-20 mx-auto rounded-full bg-red-500/10 flex items-center justify-center">
                 <XCircle className="w-10 h-10 text-red-500" />
               </div>
-              <h1 className="text-2xl font-bold">Payment {status === 'cancel' ? 'Cancelled' : 'Failed'}</h1>
-              <p className="text-muted-foreground">
-                {status === 'cancel' 
-                  ? 'Your payment was cancelled. No charges were made.' 
-                  : 'There was an issue processing your payment. Please try again.'}
-              </p>
-              <Button onClick={() => navigate('/subscription')}>
+              <div className="space-y-2">
+                <h1 className="text-3xl font-bold text-white">
+                  Payment {status === 'cancel' ? 'Cancelled' : 'Failed'}
+                </h1>
+                <p className="text-muted-foreground text-lg">
+                  {status === 'cancel' 
+                    ? 'Your payment was cancelled. No charges were made.' 
+                    : 'There was an issue processing your payment. Please try again.'}
+                </p>
+              </div>
+              <Button 
+                size="lg" 
+                className="w-full"
+                onClick={() => navigate('/subscription')}
+              >
                 Return to Subscription
               </Button>
-            </>
+            </div>
           )}
         </div>
       </main>

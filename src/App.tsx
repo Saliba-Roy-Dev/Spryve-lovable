@@ -25,6 +25,7 @@ import Contact from "./pages/Contact";
 import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import PaymentCallback from "./pages/PaymentCallback";
+import Receipt from "./pages/Receipt";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { initHeaderHeightObserver } from "@/lib/header-height";
 
@@ -108,6 +109,14 @@ const App: React.FC = () => {
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/signup" element={<Signup />} />
                   <Route 
+                    path="/receipt/:receiptNumber" 
+                    element={
+                      <ProtectedRoute>
+                        <Receipt />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route
                     path="/dashboard" 
                     element={
                       <ProtectedRoute>
