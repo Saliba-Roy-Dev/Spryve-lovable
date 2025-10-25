@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsPaid } from "@/hooks/useIsPaid";
 import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
+import StickyOnScroll from "@/components/sticky-on-scroll";
 import { Lock } from "lucide-react";
 
 const StartupPrograms = () => {
@@ -264,9 +265,9 @@ const StartupPrograms = () => {
 
             {/* Upsell Banner for non-premium users */}
             {!isPaid && (
-              <div className="mb-12">
+              <StickyOnScroll offset={8} className="mb-12">
                 <UpsellPremium />
-              </div>
+              </StickyOnScroll>
             )}
 
             {/* Programs Grid */}

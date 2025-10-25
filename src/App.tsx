@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -24,6 +24,7 @@ import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import PaymentCallback from "./pages/PaymentCallback";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { initHeaderHeightObserver } from "@/lib/header-height";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -77,6 +78,10 @@ class ErrorBoundary extends React.Component<
 }
 
 const App: React.FC = () => {
+  useEffect(() => {
+    return initHeaderHeightObserver();
+  }, []);
+
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
