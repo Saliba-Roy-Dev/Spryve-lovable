@@ -12,6 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsPaid } from "@/hooks/useIsPaid";
 import { cn } from "@/lib/utils";
+import UpsellPremium from "@/components/upsell-premium";
 import { Lock } from "lucide-react";
 
 const StartupPrograms = () => {
@@ -260,6 +261,13 @@ const StartupPrograms = () => {
                 </div>
               )}
             </div>
+
+            {/* Upsell Banner for non-premium users */}
+            {!isPaid && (
+              <div className="mb-12">
+                <UpsellPremium />
+              </div>
+            )}
 
             {/* Programs Grid */}
             {loading ? (
