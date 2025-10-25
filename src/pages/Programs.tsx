@@ -1,18 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, MapPin, Award, TrendingUp, Target, Heart } from "lucide-react";
 import ProgramCard, { Program } from "@/components/program-card";
+import ProgramDetailDialog from "@/components/program-detail-dialog";
+import ProgramFilters from "@/components/program-filters";
 import { MultiSelect } from "@/components/multi-select";
 import { supabase } from "@/integrations/supabase/client";
 import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/unified-favorites";
-import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "@/hooks/use-toast";
 import { useIsPaid } from "@/hooks/useIsPaid";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useVisibilityGate } from "@/hooks/useVisibilityGate";
+import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
@@ -22,10 +27,11 @@ const StartupPrograms = () => {
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
   const { isAdmin } = useIsAdmin();
-  const { filterContent, shouldShowPaymentGate } = useVisibilityGate();
+  const { canViewContent, shouldShowPaymentGate } = useVisibilityGate();
+  const { previewMode } = useAdminPreview();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [programs, setPrograms] = useState<Program[]>([]);
+  const [allPrograms, setAllPrograms] = useState<Program[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -52,7 +58,7 @@ const StartupPrograms = () => {
     loadFavorites();
   }, [user]);
 
-  // Load programs using RPC for tier filtering
+  // Load ALL programs once (fetch only, no filtering here)
   useEffect(() => {
     const loadPrograms = async () => {
       setLoading(true);
@@ -69,7 +75,7 @@ const StartupPrograms = () => {
           country: mapLocationToCountry(r.location || ""),
         })) as Program[];
 
-        setPrograms(rows);
+        setAllPrograms(rows);
       } catch (error) {
         console.error('Failed to load programs:', error);
         toast({
@@ -83,14 +89,6 @@ const StartupPrograms = () => {
     };
 
     loadPrograms();
-    
-    // Listen for preview mode changes (for admins)
-    const handlePreviewChange = () => {
-      // Force re-render by reloading data
-      loadPrograms();
-    };
-    window.addEventListener('ignitia:preview-changed', handlePreviewChange);
-    return () => window.removeEventListener('ignitia:preview-changed', handlePreviewChange);
   }, [isAdmin]);
 
   // Set page meta (same pattern as Resources)
@@ -144,29 +142,34 @@ const StartupPrograms = () => {
     { label: "Accelerator", value: "accelerator" },
   ];
 
-  // Build industry options from loaded programs (simple approach to avoid infinite re-renders)
-  const industryOptions = (() => {
+  // Build industry options from loaded programs
+  const industryOptions = useMemo(() => {
     const set = new Set<string>();
-    programs.forEach((p) => p.industry && set.add(String(p.industry)));
+    allPrograms.forEach((p) => p.industry && set.add(String(p.industry)));
     return Array.from(set).sort().map((industry) => ({
       label: industry.charAt(0).toUpperCase() + industry.slice(1),
       value: industry.toLowerCase().replace(/\s+/g, '-')
     }));
-  })();
+  }, [allPrograms]);
 
-  // Filter programs based on selections and visibility (simple approach to avoid infinite re-renders)
-  const visiblePrograms = isAdmin 
-    ? programs.filter(p => filterContent([{ tier: (p as any).tier }]).length > 0)
-    : programs;
-  const filteredPrograms = visiblePrograms.filter((program) => {
-    const matchesCategory = !categoryFilter || 
-      String(program.category || "").toLowerCase() === categoryFilter.toLowerCase();
-    const matchesIndustry = industryFilter.length === 0 || 
-      industryFilter.includes(String(program.industry || "").toLowerCase().replace(/\s+/g, '-'));
-    const matchesCountry = countryFilter.length === 0 || 
-      countryFilter.includes(program.country || "");
-    return matchesCategory && matchesIndustry && matchesCountry;
-  });
+  // Filter programs in memory based on preview mode, category, industry, and country
+  const filteredPrograms = useMemo(() => {
+    // First apply visibility filter based on preview mode (for admins) or payment status
+    let filtered = allPrograms.filter((p: any) => canViewContent(p.tier));
+
+    // Then apply user filters
+    filtered = filtered.filter((program) => {
+      const matchesCategory = !categoryFilter || 
+        String(program.category || "").toLowerCase() === categoryFilter.toLowerCase();
+      const matchesIndustry = industryFilter.length === 0 || 
+        industryFilter.includes(String(program.industry || "").toLowerCase().replace(/\s+/g, '-'));
+      const matchesCountry = countryFilter.length === 0 || 
+        countryFilter.includes(program.country || "");
+      return matchesCategory && matchesIndustry && matchesCountry;
+    });
+
+    return filtered;
+  }, [allPrograms, canViewContent, categoryFilter, industryFilter, countryFilter, previewMode]);
 
   const handleCategoryChange = (category: string) => {
     const next = new URLSearchParams(searchParams);

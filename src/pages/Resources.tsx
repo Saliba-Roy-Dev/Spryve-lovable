@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsPaid } from "@/hooks/useIsPaid";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useVisibilityGate } from "@/hooks/useVisibilityGate";
+import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
@@ -20,7 +21,7 @@ import { Lock } from "lucide-react";
 
 const Resources = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [resources, setResources] = useState<Resource[]>([]);
+  const [allResources, setAllResources] = useState<Resource[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
@@ -28,7 +29,8 @@ const Resources = () => {
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
   const { isAdmin } = useIsAdmin();
-  const { filterContent, shouldShowPaymentGate } = useVisibilityGate();
+  const { canViewContent, shouldShowPaymentGate } = useVisibilityGate();
+  const { previewMode } = useAdminPreview();
 
   const currentType = searchParams.get('type') || 'all';
 
@@ -57,7 +59,7 @@ const Resources = () => {
     loadFavorites();
   }, [user]);
 
-  // Load resources when type changes - using RPC for tier filtering
+  // Load ALL resources once (fetch only, no filtering here)
   useEffect(() => {
     const loadResources = async () => {
       setLoading(true);
@@ -67,19 +69,7 @@ const Resources = () => {
         const { data, error } = await supabase.rpc(rpcName);
         if (error) throw error;
 
-        let filtered = data || [];
-        
-        // Apply type filter if specified
-        if (currentType && currentType !== 'all') {
-          filtered = filtered.filter((r: Resource) => r.kind === currentType);
-        }
-
-        // Apply visibility filter for admins based on preview mode
-        if (isAdmin) {
-          filtered = filtered.filter((r: any) => filterContent([{ tier: r.tier }]).length > 0);
-        }
-
-        setResources(filtered);
+        setAllResources(data || []);
       } catch (error) {
         console.error('Failed to load resources:', error);
         toast({
@@ -93,15 +83,22 @@ const Resources = () => {
     };
 
     loadResources();
-    
-    // Listen for preview mode changes (for admins)
-    const handlePreviewChange = () => {
-      // Force re-render by reloading data
-      loadResources();
-    };
-    window.addEventListener('ignitia:preview-changed', handlePreviewChange);
-    return () => window.removeEventListener('ignitia:preview-changed', handlePreviewChange);
-  }, [currentType, isAdmin, filterContent]);
+  }, [isAdmin]);
+
+  // Filter resources in memory based on preview mode and type
+  const resources = useMemo(() => {
+    let filtered = allResources;
+
+    // Apply visibility filter based on preview mode (for admins) or payment status
+    filtered = filtered.filter((r: any) => canViewContent(r.tier));
+
+    // Apply type filter if specified
+    if (currentType && currentType !== 'all') {
+      filtered = filtered.filter((r: Resource) => r.kind === currentType);
+    }
+
+    return filtered;
+  }, [allResources, canViewContent, currentType, previewMode]);
 
   // Set page meta
   useEffect(() => {
