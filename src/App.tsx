@@ -20,6 +20,7 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
+import PaymentCallback from "./pages/PaymentCallback";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient({
@@ -89,6 +90,7 @@ const App: React.FC = () => {
                   <Route path="/programs" element={<Programs />} />
                   <Route path="/resources" element={<Resources />} />
                   <Route path="/subscription" element={<Subscription />} />
+                  <Route path="/payment-callback" element={<PaymentCallback />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/terms" element={<Terms />} />
