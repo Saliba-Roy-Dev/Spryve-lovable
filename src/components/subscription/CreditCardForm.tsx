@@ -139,7 +139,7 @@ export function CreditCardForm({ subscriptionId, amount, currency, onSuccess }: 
       // Check response data
       if (data?.success) {
         console.log('Payment successful');
-        toast.success("Payment successful! Your plan is now active.");
+        // Don't show optimistic toast - Confirmation page will show it when receipt is verified
         onSuccess();
       } else {
         console.error('Payment failed:', data);

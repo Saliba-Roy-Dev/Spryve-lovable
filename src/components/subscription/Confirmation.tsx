@@ -5,7 +5,8 @@ import ReceiptCard from "./ReceiptCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
+import { toast } from "sonner";
 
 export const Confirmation = () => {
   const [searchParams] = useSearchParams();
@@ -14,6 +15,26 @@ export const Confirmation = () => {
 
   useEffect(() => {
     document.title = "Payment Confirmation - Ignitia";
+  }, []);
+
+  // Show toast based on receipt status - only once per mount
+  useEffect(() => {
+    if (!loading) {
+      if (receipt) {
+        toast.dismiss("pay");
+        toast.success("Payment successful! Your plan is now active.", { id: "pay" });
+      } else {
+        toast.dismiss("pay");
+        toast.error("Payment failed. Please try again.", { id: "pay" });
+      }
+    }
+  }, [receipt, loading]);
+
+  // Dismiss all toasts on unmount
+  useEffect(() => {
+    return () => {
+      toast.dismiss();
+    };
   }, []);
 
   if (loading) {
@@ -32,13 +53,12 @@ export const Confirmation = () => {
           <CardHeader>
             <div className="flex items-start gap-4">
               <div className="rounded-full bg-destructive/20 p-3">
-                <AlertCircle className="h-6 w-6 text-destructive" />
+                <XCircle className="h-6 w-6 text-destructive" />
               </div>
               <div>
-                <CardTitle className="text-xl">Receipt Not Found</CardTitle>
+                <CardTitle className="text-xl">Payment Failed</CardTitle>
                 <CardDescription className="mt-2">
-                  We're finalizing your receipt. Please refresh in a few seconds. If the issue persists,
-                  check your email for the payment confirmation or contact support.
+                  We couldn't complete your payment. {loading ? 'Still checking...' : 'Please try again or contact support if the issue persists.'}
                 </CardDescription>
               </div>
             </div>
@@ -49,7 +69,7 @@ export const Confirmation = () => {
                 Refresh
               </Button>
               <Button asChild>
-                <Link to="/dashboard">Go to Dashboard</Link>
+                <Link to="/subscription">Try Again</Link>
               </Button>
             </div>
           </CardContent>
@@ -59,7 +79,25 @@ export const Confirmation = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-3xl mx-auto space-y-6">
+      {/* Success card */}
+      <Card className="rounded-2xl border bg-card/60">
+        <CardHeader>
+          <div className="flex items-start gap-4">
+            <div className="rounded-full bg-green-500/20 p-3">
+              <CheckCircle2 className="h-6 w-6 text-green-500" />
+            </div>
+            <div>
+              <CardTitle className="text-xl">Payment Successful!</CardTitle>
+              <CardDescription className="mt-2">
+                Your subscription is now active and you have full access to all features.
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+      </Card>
+
+      {/* Receipt card */}
       <ReceiptCard receipt={receipt} />
       
       <div className="mt-6 flex justify-center">
