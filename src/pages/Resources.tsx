@@ -1,19 +1,39 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState, useMemo } from "react";
+import { useSearchParams, Link } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
 import ResourceCard, { Resource } from "@/components/resource-card";
-import ResourcesIndustryBar from "@/components/resources-industry-bar";
+import ResourceDetailsDialog from "@/components/resource-details-dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/favorites";
+import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { useIsPaid } from "@/hooks/useIsPaid";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useVisibilityGate } from "@/hooks/useVisibilityGate";
+import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 import { cn } from "@/lib/utils";
+import UpsellPremium from "@/components/upsell-premium";
+import StickyOnScroll from "@/components/sticky-on-scroll";
+import ContactCallTab from "@/components/contact-call-tab";
+import IndustryFilterBar from "@/components/industry-filter-bar";
+import { Lock } from "lucide-react";
 
 const Resources = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [resources, setResources] = useState<Resource[]>([]);
+  const [allResources, setAllResources] = useState<Resource[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedIndustry, setSelectedIndustry] = useState("");
+  const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
+  const { user } = useAuth();
+  const { isPaid } = useIsPaid();
+  const { isAdmin } = useIsAdmin();
+  const { canViewContent, shouldShowPaymentGate } = useVisibilityGate();
+  const { previewMode } = useAdminPreview();
 
   const currentType = searchParams.get('type') || 'all';
 
@@ -24,6 +44,77 @@ const Resources = () => {
     { label: 'Podcasts', value: 'podcasts' },
   ];
 
+  // Load favorites on mount
+  useEffect(() => {
+    const loadFavorites = async () => {
+      if (user) {
+        try {
+          const userFavorites = await getUserFavorites();
+          setFavoriteIds(userFavorites);
+        } catch (error) {
+          console.error('Failed to load favorites:', error);
+        }
+      } else {
+        setFavoriteIds(getLocalFavorites());
+      }
+    };
+
+    loadFavorites();
+  }, [user]);
+
+  // Load resources with filters applied
+  useEffect(() => {
+    const loadResources = async () => {
+      setLoading(true);
+      try {
+        if (isAdmin) {
+          // Admins fetch ALL resources via RPC
+          const { data, error } = await supabase.rpc('get_all_resources_admin');
+          if (error) throw error;
+          setAllResources(data || []);
+        } else {
+          // Regular users fetch via edge function with filters
+          let url = 'resources-api';
+          const params: string[] = [];
+          if (currentType !== 'all') params.push(`type=${currentType}`);
+          if (selectedIndustries.length > 0) params.push(`industries=${selectedIndustries.join(',')}`);
+          if (params.length > 0) url += `?${params.join('&')}`;
+
+          const { data, error } = await supabase.functions.invoke(url);
+
+          if (error) throw error;
+          setAllResources(data?.resources || []);
+        }
+      } catch (error) {
+        console.error('Failed to load resources:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load resources. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadResources();
+  }, [isAdmin, currentType, selectedIndustries]);
+
+  // Filter resources in memory based on preview mode and type
+  const resources = useMemo(() => {
+    let filtered = allResources;
+
+    // Apply visibility filter based on preview mode (for admins) or payment status
+    filtered = filtered.filter((r: any) => canViewContent(r.tier));
+
+    // Apply type filter if specified
+    if (currentType && currentType !== 'all') {
+      filtered = filtered.filter((r: Resource) => r.kind === currentType);
+    }
+
+    return filtered;
+  }, [allResources, canViewContent, currentType, previewMode]);
+
   // Set page meta
   useEffect(() => {
     document.title = "Resources - Ignitia";
@@ -32,37 +123,6 @@ const Resources = () => {
       metaDescription.setAttribute('content', 'Explore business tools, AI tools, podcasts and more resources to help your startup succeed.');
     }
   }, []);
-
-  // Load resources when filters change
-  useEffect(() => {
-    const loadResources = async () => {
-      setLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (currentType && currentType !== 'all') {
-          params.set('type', currentType);
-        }
-        if (selectedIndustry) {
-          params.set('industry', selectedIndustry);
-        }
-
-        const { data, error } = await supabase.functions.invoke('resources-api', {
-          body: { params: params.toString() }
-        });
-
-        if (error) throw error;
-
-        setResources(data?.resources || []);
-      } catch (error) {
-        console.error('Failed to load resources:', error);
-        setResources([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadResources();
-  }, [currentType, selectedIndustry]);
 
   const handleTabChange = (type: string) => {
     const newParams = new URLSearchParams(searchParams);
@@ -74,9 +134,19 @@ const Resources = () => {
     setSearchParams(newParams);
   };
 
+  const handleToggleFavorite = async (resource: Resource) => {
+    await toggleFavorite(resource.id, resource.title, favoriteIds, setFavoriteIds);
+  };
+
+  const handleLearnMore = (resource: Resource) => {
+    setSelectedResource(resource);
+    setDialogOpen(true);
+  };
+
   const clearAllFilters = () => {
-    setSearchParams(new URLSearchParams());
-    setSelectedIndustry("");
+    const newParams = new URLSearchParams();
+    setSearchParams(newParams);
+    setSelectedIndustries([]);
   };
 
   return (
@@ -85,6 +155,13 @@ const Resources = () => {
         <Navigation />
         <div className="bg-gradient-subtle pt-16">
           <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            {/* Contact/Call Tab */}
+            <StickyOnScroll offset={8} className="mb-8">
+              <div className="px-1">
+                <ContactCallTab />
+              </div>
+            </StickyOnScroll>
+
             {/* Hero Section */}
             <div className="text-center mb-16">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
@@ -121,10 +198,20 @@ const Resources = () => {
               ))}
             </div>
 
-            {/* Industry Filter Bar */}
+            {/* Industry Filter Pills */}
             <div className="mb-12">
-              <ResourcesIndustryBar onChange={setSelectedIndustry} />
+              <IndustryFilterBar 
+                onChange={setSelectedIndustries}
+                multi={true}
+              />
             </div>
+
+            {/* Upsell Banner for non-premium users (hide for admins) */}
+            {shouldShowPaymentGate && (
+              <StickyOnScroll offset={8} className="mb-12">
+                <UpsellPremium />
+              </StickyOnScroll>
+            )}
 
             {/* Resources Grid */}
             {loading ? (
@@ -132,14 +219,35 @@ const Resources = () => {
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
               </div>
             ) : resources.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {resources.map((resource) => (
-                  <ResourceCard
-                    key={resource.id}
-                    resource={resource}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {resources.map((resource) => (
+                    <ResourceCard
+                      key={resource.id}
+                      resource={resource}
+                      isFavorite={favoriteIds.includes(resource.id)}
+                      onToggleFavorite={() => handleToggleFavorite(resource)}
+                      onLearnMore={() => handleLearnMore(resource)}
+                    />
+                  ))}
+                </div>
+                
+                {/* Unlock CTA for free users (hide for admins) */}
+                {shouldShowPaymentGate && (
+                  <div className="mt-16 text-center">
+                    <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
+                      <Lock className="h-5 w-5 text-primary" />
+                      <div className="text-left">
+                        <p className="text-sm font-medium text-foreground">Unlock Premium Content</p>
+                        <p className="text-xs text-muted-foreground">Get access to exclusive resources and tools</p>
+                      </div>
+                      <Button asChild size="sm" className="ml-4">
+                        <Link to="/subscription">Upgrade Now</Link>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="text-center py-20">
                 <div className="mb-6">
@@ -148,10 +256,10 @@ const Resources = () => {
                   </svg>
                   <h3 className="text-xl font-semibold text-foreground mb-2">No resources found</h3>
                   <p className="text-muted-foreground mb-6">
-                    We couldn't find any resources matching your current filters.
+                    We couldn't find any resources matching your current filter.
                   </p>
                   <Button onClick={clearAllFilters} variant="outline">
-                    Clear all filters
+                    Show all resources
                   </Button>
                 </div>
               </div>
@@ -159,6 +267,15 @@ const Resources = () => {
           </main>
         </div>
         <Footer />
+        
+        {/* Resource Details Modal */}
+        {selectedResource && (
+          <ResourceDetailsDialog
+            resource={selectedResource}
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+          />
+        )}
       </div>
     </ComingSoonGate>
   );

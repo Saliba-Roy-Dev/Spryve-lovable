@@ -19,6 +19,8 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useVisibilityGate } from "@/hooks/useVisibilityGate";
 import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 import { cn } from "@/lib/utils";
+import UpsellPremium from "@/components/upsell-premium";
+import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { Lock } from "lucide-react";
 
@@ -216,9 +218,11 @@ const StartupPrograms = () => {
         <div className="bg-gradient-subtle pt-16">
           <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             {/* Contact/Call Tab */}
-            <div className="mb-8">
-              <ContactCallTab />
-            </div>
+            <StickyOnScroll offset={8} className="mb-8">
+              <div className="px-1">
+                <ContactCallTab />
+              </div>
+            </StickyOnScroll>
 
             {/* Hero Section */}
             <div className="text-center mb-16">
@@ -287,6 +291,12 @@ const StartupPrograms = () => {
               )}
             </div>
 
+            {/* Upsell Banner for non-premium users (hide for admins) */}
+            {shouldShowPaymentGate && (
+              <StickyOnScroll offset={8} className="mb-12">
+                <UpsellPremium />
+              </StickyOnScroll>
+            )}
 
             {/* Programs Grid */}
             {loading ? (
