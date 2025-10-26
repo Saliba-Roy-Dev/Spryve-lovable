@@ -26,10 +26,13 @@ export function useReceipt(receiptId: string | null | undefined) {
 
   useEffect(() => {
     let cancelled = false;
+    let tries = 0;
+    const MAX_TRIES = 12; // 12 * 5s = 60s
 
     const fetchReceipt = async () => {
+      tries += 1;
+      
       try {
-        setLoading(true);
         setError(null);
 
         const { data: { session } } = await supabase.auth.getSession();
@@ -50,22 +53,28 @@ export function useReceipt(receiptId: string | null | undefined) {
           throw new Error(response.error.message);
         }
 
-        if (!cancelled && response.data?.ok) {
+        if (!cancelled && response.data?.ok && response.data?.data) {
           setData(response.data.data);
-        } else if (!cancelled && !response.data?.ok) {
-          throw new Error(response.data?.error || 'Failed to fetch receipt');
+          setLoading(false);
+        } else if (!cancelled) {
+          // If no receipt found and we haven't maxed out tries, poll again
+          if (tries < MAX_TRIES) {
+            setTimeout(() => {
+              if (!cancelled) fetchReceipt();
+            }, 5000);
+          } else {
+            throw new Error(response.data?.error || 'Receipt not found');
+          }
         }
       } catch (err: any) {
         if (!cancelled) {
           setError(err.message || 'Failed to fetch receipt');
-        }
-      } finally {
-        if (!cancelled) {
           setLoading(false);
         }
       }
     };
 
+    setLoading(true);
     fetchReceipt();
 
     return () => {
