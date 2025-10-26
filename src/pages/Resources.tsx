@@ -4,6 +4,7 @@ import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ResourceCard, { Resource } from "@/components/resource-card";
 import ResourceDetailsDialog from "@/components/resource-details-dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,6 +35,7 @@ const Resources = () => {
   const { previewMode } = useAdminPreview();
 
   const currentType = searchParams.get('type') || 'all';
+  const currentIndustry = searchParams.get('industry') || 'all';
 
   const tabs = [
     { label: 'All Resources', value: 'all' },
@@ -67,7 +69,8 @@ const Resources = () => {
       try {
         // Admins fetch ALL resources, regular users get filtered by tier
         const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
-        const { data, error } = await supabase.rpc(rpcName);
+        const industryParam = currentIndustry === 'all' ? null : currentIndustry;
+        const { data, error } = await supabase.rpc(rpcName, { p_industry: industryParam });
         if (error) throw error;
 
         setAllResources(data || []);
@@ -84,7 +87,7 @@ const Resources = () => {
     };
 
     loadResources();
-  }, [isAdmin]);
+  }, [isAdmin, currentIndustry]);
 
   // Filter resources in memory based on preview mode and type
   const resources = useMemo(() => {
@@ -119,6 +122,27 @@ const Resources = () => {
     }
     setSearchParams(newParams);
   };
+
+  const handleIndustryChange = (industry: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (industry === 'all') {
+      newParams.delete('industry');
+    } else {
+      newParams.set('industry', industry);
+    }
+    setSearchParams(newParams);
+  };
+
+  // Get unique industries from all resources
+  const industries = useMemo(() => {
+    const uniqueIndustries = new Set<string>();
+    allResources.forEach(resource => {
+      if (resource.industry) {
+        uniqueIndustries.add(resource.industry);
+      }
+    });
+    return Array.from(uniqueIndustries).sort();
+  }, [allResources]);
 
   const handleToggleFavorite = async (resource: Resource) => {
     await toggleFavorite(resource.id, resource.title, favoriteIds, setFavoriteIds);
@@ -165,7 +189,7 @@ const Resources = () => {
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap justify-center gap-2 mb-12">
+            <div className="flex flex-wrap justify-center gap-2 mb-8">
               {tabs.map((tab) => (
                 <Button
                   key={tab.value}
@@ -181,6 +205,25 @@ const Resources = () => {
                   {tab.label}
                 </Button>
               ))}
+            </div>
+
+            {/* Industry Filter Dropdown */}
+            <div className="flex justify-center mb-12">
+              <div className="w-full max-w-xs">
+                <Select value={currentIndustry} onValueChange={handleIndustryChange}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Filter by industry" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Industries</SelectItem>
+                    {industries.map((industry) => (
+                      <SelectItem key={industry} value={industry}>
+                        {industry}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             {/* Upsell Banner for non-premium users (hide for admins) */}

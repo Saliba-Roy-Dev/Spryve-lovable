@@ -549,11 +549,13 @@ export type Database = {
           description: string | null
           external_url: string
           id: string
+          industries: string[] | null
+          industry: string | null
           is_public: boolean | null
           kind: string
           logo_url: string | null
           short_desc: string
-          slug: string
+          slug: string | null
           tags: string[] | null
           title: string
           updated_at: string
@@ -563,11 +565,13 @@ export type Database = {
           description?: string | null
           external_url: string
           id?: string
+          industries?: string[] | null
+          industry?: string | null
           is_public?: boolean | null
           kind: string
           logo_url?: string | null
           short_desc: string
-          slug: string
+          slug?: string | null
           tags?: string[] | null
           title: string
           updated_at?: string
@@ -577,11 +581,13 @@ export type Database = {
           description?: string | null
           external_url?: string
           id?: string
+          industries?: string[] | null
+          industry?: string | null
           is_public?: boolean | null
           kind?: string
           logo_url?: string | null
           short_desc?: string
-          slug?: string
+          slug?: string | null
           tags?: string[] | null
           title?: string
           updated_at?: string
@@ -794,7 +800,12 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      resource_industries: {
+        Row: {
+          industry: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       get_all_programs_admin: {
@@ -822,24 +833,44 @@ export type Database = {
           updated_at: string
         }[]
       }
-      get_all_resources_admin: {
-        Args: never
-        Returns: {
-          created_at: string
-          description: string
-          external_url: string
-          id: string
-          is_public: boolean
-          kind: string
-          logo_url: string
-          short_desc: string
-          slug: string
-          tags: string[]
-          tier: Database["public"]["Enums"]["tier"]
-          title: string
-          updated_at: string
-        }[]
-      }
+      get_all_resources_admin:
+        | {
+            Args: { p_industry?: string }
+            Returns: {
+              created_at: string
+              description: string
+              external_url: string
+              id: string
+              industry: string
+              is_public: boolean
+              kind: string
+              logo_url: string
+              short_desc: string
+              slug: string
+              tags: string[]
+              tier: Database["public"]["Enums"]["tier"]
+              title: string
+              updated_at: string
+            }[]
+          }
+        | {
+            Args: never
+            Returns: {
+              created_at: string
+              description: string
+              external_url: string
+              id: string
+              is_public: boolean
+              kind: string
+              logo_url: string
+              short_desc: string
+              slug: string
+              tags: string[]
+              tier: Database["public"]["Enums"]["tier"]
+              title: string
+              updated_at: string
+            }[]
+          }
       get_favorite_type: {
         Args: { fav: Database["public"]["Tables"]["favorites"]["Row"] }
         Returns: string
@@ -874,29 +905,57 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      get_resources_for_current_user: {
-        Args: never
-        Returns: {
-          created_at: string
-          description: string | null
-          external_url: string
-          id: string
-          is_public: boolean | null
-          kind: string
-          logo_url: string | null
-          short_desc: string
-          slug: string
-          tags: string[] | null
-          title: string
-          updated_at: string
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "resources"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
+      get_resources_for_current_user:
+        | {
+            Args: never
+            Returns: {
+              created_at: string
+              description: string | null
+              external_url: string
+              id: string
+              industries: string[] | null
+              industry: string | null
+              is_public: boolean | null
+              kind: string
+              logo_url: string | null
+              short_desc: string
+              slug: string | null
+              tags: string[] | null
+              title: string
+              updated_at: string
+            }[]
+            SetofOptions: {
+              from: "*"
+              to: "resources"
+              isOneToOne: false
+              isSetofReturn: true
+            }
+          }
+        | {
+            Args: { p_industry?: string }
+            Returns: {
+              created_at: string
+              description: string | null
+              external_url: string
+              id: string
+              industries: string[] | null
+              industry: string | null
+              is_public: boolean | null
+              kind: string
+              logo_url: string | null
+              short_desc: string
+              slug: string | null
+              tags: string[] | null
+              title: string
+              updated_at: string
+            }[]
+            SetofOptions: {
+              from: "*"
+              to: "resources"
+              isOneToOne: false
+              isSetofReturn: true
+            }
+          }
       get_user_role: {
         Args: { user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
