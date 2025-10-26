@@ -9,7 +9,7 @@ import { AlertCircle } from "lucide-react";
 
 export const Confirmation = () => {
   const [searchParams] = useSearchParams();
-  const receiptId = searchParams.get('receipt_id');
+  const receiptId = searchParams.get('receipt_id') || undefined;
   const { data: receipt, loading, error } = useReceipt(receiptId);
 
   useEffect(() => {

@@ -19,17 +19,12 @@ export interface Receipt {
   created_at: string;
 }
 
-export function useReceipt(receiptId: string | null) {
+export function useReceipt(receiptId: string | null | undefined) {
   const [data, setData] = useState<Receipt | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!receiptId) {
-      setLoading(false);
-      return;
-    }
-
     let cancelled = false;
 
     const fetchReceipt = async () => {
@@ -42,7 +37,12 @@ export function useReceipt(receiptId: string | null) {
           throw new Error('Not authenticated');
         }
 
-        const response = await supabase.functions.invoke(`receipts-api/receipts/${receiptId}`, {
+        // Use latest endpoint if no receipt ID provided
+        const endpoint = receiptId 
+          ? `receipts-api/receipts/${receiptId}`
+          : 'receipts-api/receipts/latest';
+
+        const response = await supabase.functions.invoke(endpoint, {
           method: 'GET',
         });
 
@@ -52,6 +52,8 @@ export function useReceipt(receiptId: string | null) {
 
         if (!cancelled && response.data?.ok) {
           setData(response.data.data);
+        } else if (!cancelled && !response.data?.ok) {
+          throw new Error(response.data?.error || 'Failed to fetch receipt');
         }
       } catch (err: any) {
         if (!cancelled) {
