@@ -42,7 +42,7 @@ export const canBypassGate = (user: User | null, searchParams: URLSearchParams, 
   }
 
   // Check if user email ends with company domain (optional - customize as needed)
-  if (user?.email?.endsWith('@ignitia.com')) {
+  if (user?.email?.endsWith('@ignitiaglobal.com')) {
     return true;
   }
 

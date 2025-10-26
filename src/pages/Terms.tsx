@@ -74,7 +74,7 @@ const Terms = () => {
           <section className="mb-8">
             <h2 className="text-2xl font-semibold mb-4">9. Contact</h2>
             <p className="text-muted-foreground leading-relaxed">
-              If you have questions about these Terms & Conditions, please contact us at hello@ignitia.com.
+              If you have questions about these Terms & Conditions, please contact us at <a href="mailto:info@ignitiaglobal.com" className="text-primary hover:underline">info@ignitiaglobal.com</a>.
             </p>
           </section>
 

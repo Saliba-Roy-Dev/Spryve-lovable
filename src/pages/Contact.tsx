@@ -37,10 +37,10 @@ const Contact = () => {
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
               <Mail className="h-5 w-5 text-primary" />
               <a 
-                href="mailto:support@ignitia.com"
+                href="mailto:info@ignitiaglobal.com"
                 className="text-lg font-medium hover:text-primary transition-colors"
               >
-                support@ignitia.com
+                info@ignitiaglobal.com
               </a>
             </div>
 

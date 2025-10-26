@@ -100,7 +100,9 @@ const Footer = () => {
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-center gap-2 text-muted-foreground">
                 <Mail className="h-4 w-4 shrink-0 text-primary" />
-                <span>hello@ignitia.com</span>
+                <a href="mailto:info@ignitiaglobal.com" className="hover:text-primary transition-colors">
+                  info@ignitiaglobal.com
+                </a>
               </div>
               <div className="flex items-center justify-center gap-2 text-muted-foreground">
                 <Phone className="h-4 w-4 shrink-0 text-primary" />
@@ -108,7 +110,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center justify-center gap-2 text-muted-foreground">
                 <MapPin className="h-4 w-4 shrink-0 text-primary" />
-                <span>San Francisco, CA</span>
+                <span>Beirut, Lebanon</span>
               </div>
             </div>
           </div>
