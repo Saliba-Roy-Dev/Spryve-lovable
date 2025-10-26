@@ -549,6 +549,7 @@ export type Database = {
           description: string | null
           external_url: string
           id: string
+          industries: string[] | null
           is_public: boolean | null
           kind: string
           logo_url: string | null
@@ -563,6 +564,7 @@ export type Database = {
           description?: string | null
           external_url: string
           id?: string
+          industries?: string[] | null
           is_public?: boolean | null
           kind: string
           logo_url?: string | null
@@ -577,6 +579,7 @@ export type Database = {
           description?: string | null
           external_url?: string
           id?: string
+          industries?: string[] | null
           is_public?: boolean | null
           kind?: string
           logo_url?: string | null
@@ -794,7 +797,12 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      resource_industries: {
+        Row: {
+          industry: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       get_all_programs_admin: {
@@ -881,6 +889,7 @@ export type Database = {
           description: string | null
           external_url: string
           id: string
+          industries: string[] | null
           is_public: boolean | null
           kind: string
           logo_url: string | null

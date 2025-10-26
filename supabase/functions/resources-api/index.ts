@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
@@ -6,7 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -15,7 +14,11 @@ serve(async (req) => {
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { auth: { persistSession: false } }
+      {
+        global: {
+          headers: { Authorization: req.headers.get('Authorization')! },
+        },
+      }
     )
 
     // Get the authorization header for authentication
@@ -31,7 +34,7 @@ serve(async (req) => {
     }
 
     // Verify the user is authenticated
-    const { data: { user }, error: authError } = await supabaseClient.auth.getUser(authHeader.replace('Bearer ', ''))
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser()
     
     if (authError || !user) {
       return new Response(
@@ -45,15 +48,24 @@ serve(async (req) => {
 
     const url = new URL(req.url)
     const type = url.searchParams.get('type')
+    const industriesParam = url.searchParams.get('industries')
 
     // Use specific columns instead of SELECT *
     let query = supabaseClient
       .from('resources')
-      .select('id, slug, title, external_url, kind, short_desc, logo_url, tags, is_public, created_at')
+      .select('id, slug, title, external_url, kind, short_desc, logo_url, tags, is_public, created_at, industries')
       .order('created_at', { ascending: false })
 
     if (type && type !== 'all') {
       query = query.eq('kind', type)
+    }
+
+    // Filter by industries if provided (supports multi-select)
+    if (industriesParam) {
+      const industries = industriesParam.split(',').map(s => s.trim()).filter(Boolean)
+      if (industries.length > 0) {
+        query = query.overlaps('industries', industries)
+      }
     }
 
     const { data: resources, error } = await query

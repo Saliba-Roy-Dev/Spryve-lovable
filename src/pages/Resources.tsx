@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
+import IndustryFilterBar from "@/components/industry-filter-bar";
 import { Lock } from "lucide-react";
 
 const Resources = () => {
@@ -27,6 +28,7 @@ const Resources = () => {
   const [loading, setLoading] = useState(true);
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
   const { isAdmin } = useIsAdmin();
@@ -60,17 +62,29 @@ const Resources = () => {
     loadFavorites();
   }, [user]);
 
-  // Load ALL resources once (fetch only, no filtering here)
+  // Load resources with filters applied
   useEffect(() => {
     const loadResources = async () => {
       setLoading(true);
       try {
-        // Admins fetch ALL resources, regular users get filtered by tier
-        const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
-        const { data, error } = await supabase.rpc(rpcName);
-        if (error) throw error;
+        if (isAdmin) {
+          // Admins fetch ALL resources via RPC
+          const { data, error } = await supabase.rpc('get_all_resources_admin');
+          if (error) throw error;
+          setAllResources(data || []);
+        } else {
+          // Regular users fetch via edge function with filters
+          let url = 'resources-api';
+          const params: string[] = [];
+          if (currentType !== 'all') params.push(`type=${currentType}`);
+          if (selectedIndustries.length > 0) params.push(`industries=${selectedIndustries.join(',')}`);
+          if (params.length > 0) url += `?${params.join('&')}`;
 
-        setAllResources(data || []);
+          const { data, error } = await supabase.functions.invoke(url);
+
+          if (error) throw error;
+          setAllResources(data?.resources || []);
+        }
       } catch (error) {
         console.error('Failed to load resources:', error);
         toast({
@@ -84,7 +98,7 @@ const Resources = () => {
     };
 
     loadResources();
-  }, [isAdmin]);
+  }, [isAdmin, currentType, selectedIndustries]);
 
   // Filter resources in memory based on preview mode and type
   const resources = useMemo(() => {
@@ -132,6 +146,7 @@ const Resources = () => {
   const clearAllFilters = () => {
     const newParams = new URLSearchParams();
     setSearchParams(newParams);
+    setSelectedIndustries([]);
   };
 
   return (
@@ -165,7 +180,7 @@ const Resources = () => {
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap justify-center gap-2 mb-12">
+            <div className="flex flex-wrap justify-center gap-2 mb-8">
               {tabs.map((tab) => (
                 <Button
                   key={tab.value}
@@ -181,6 +196,14 @@ const Resources = () => {
                   {tab.label}
                 </Button>
               ))}
+            </div>
+
+            {/* Industry Filter Pills */}
+            <div className="mb-12">
+              <IndustryFilterBar 
+                onChange={setSelectedIndustries}
+                multi={true}
+              />
             </div>
 
             {/* Upsell Banner for non-premium users (hide for admins) */}

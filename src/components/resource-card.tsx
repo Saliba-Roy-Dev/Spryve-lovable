@@ -12,6 +12,7 @@ export interface Resource {
   kind: string;
   external_url: string;
   description?: string;
+  industries?: string[];
 }
 
 interface ResourceCardProps {
