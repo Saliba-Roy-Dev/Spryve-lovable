@@ -1,7 +1,13 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@3.5.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+
+// Supabase client for database operations
+const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -93,6 +99,9 @@ const handler = async (req: Request): Promise<Response> => {
 
     const userAgent = req.headers.get("user-agent") || "Unknown";
     const timestamp = new Date().toISOString();
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0] || 
+                     req.headers.get("x-real-ip") || 
+                     null;
 
     const emailSubject = `New Contact from ${escapeHtml(name)}${subject ? ` - ${escapeHtml(subject)}` : " - No subject"}`;
     const emailBody = `
@@ -107,7 +116,28 @@ const handler = async (req: Request): Promise<Response> => {
       <p><small>User Agent: ${escapeHtml(userAgent)}</small></p>
     `;
 
-    const emailResponse = await resend.emails.send({
+    // Store in database for admin backup (fire-and-forget)
+    const dbInsert = supabase
+      .from("contact_messages")
+      .insert({
+        name,
+        email,
+        subject: subject || null,
+        message,
+        source: "web:contact",
+        user_agent: userAgent,
+        ip: clientIp,
+      })
+      .then(({ error }) => {
+        if (error) {
+          console.error("Failed to store contact message in DB:", error);
+        } else {
+          console.log("Contact message stored in database");
+        }
+      });
+
+    // Send email
+    const emailSend = resend.emails.send({
       from: "Ignitia Support <info@ignitiaglobal.com>",
       to: ["info@ignitiaglobal.com"],
       reply_to: email,
@@ -115,7 +145,14 @@ const handler = async (req: Request): Promise<Response> => {
       html: emailBody,
     });
 
-    console.log("Contact email sent successfully:", emailResponse);
+    // Run both in parallel, don't fail if DB insert fails
+    const [emailResult] = await Promise.allSettled([emailSend, dbInsert]);
+    
+    if (emailResult.status === "rejected") {
+      throw new Error("Failed to send email");
+    }
+
+    console.log("Contact email sent successfully:", emailResult.value);
 
     return new Response(JSON.stringify({ ok: true }), {
       status: 200,
