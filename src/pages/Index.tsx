@@ -4,6 +4,8 @@ import TableOneLayout from "@/components/tableone-layout";
 import Footer from "@/components/ui/footer";
 import ProfileFormModal from "@/components/ProfileFormModal";
 import ProfileBanner from "@/components/ProfileBanner";
+import StickyOnScroll from "@/components/sticky-on-scroll";
+import ContactCallTab from "@/components/contact-call-tab";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSignupInfo } from "@/hooks/useSignupInfo";
 
@@ -76,6 +78,11 @@ const Index = () => {
             onDismiss={handleBannerDismiss}
           />
         )}
+        <StickyOnScroll offset={8}>
+          <div className="px-1">
+            <ContactCallTab />
+          </div>
+        </StickyOnScroll>
       </div>
       <TableOneLayout signupInfo={signupInfo} />
       <Footer />

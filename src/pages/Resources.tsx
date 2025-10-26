@@ -17,6 +17,7 @@ import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
+import ContactCallTab from "@/components/contact-call-tab";
 import { Lock } from "lucide-react";
 
 const Resources = () => {
@@ -139,6 +140,13 @@ const Resources = () => {
         <Navigation />
         <div className="bg-gradient-subtle pt-16">
           <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            {/* Contact/Call Tab */}
+            <StickyOnScroll offset={8} className="mb-8">
+              <div className="px-1">
+                <ContactCallTab />
+              </div>
+            </StickyOnScroll>
+
             {/* Hero Section */}
             <div className="text-center mb-16">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
