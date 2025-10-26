@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Bookmark, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -81,6 +82,14 @@ const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: R
         <p className="text-sm text-muted-foreground leading-relaxed">
           {resource.short_desc}
         </p>
+        
+        {resource.industry && (
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="outline" className="text-xs">
+              {resource.industry}
+            </Badge>
+          </div>
+        )}
         
         <div className="flex flex-col sm:flex-row gap-2">
           <Button 
