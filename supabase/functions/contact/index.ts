@@ -110,6 +110,7 @@ const handler = async (req: Request): Promise<Response> => {
     const emailResponse = await resend.emails.send({
       from: "Ignitia Support <info@ignitiaglobal.com>",
       to: ["info@ignitiaglobal.com"],
+      reply_to: email,
       subject: emailSubject,
       html: emailBody,
     });
