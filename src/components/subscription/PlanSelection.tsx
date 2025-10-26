@@ -136,9 +136,6 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
 
       {/* Additional Info */}
       <div className="text-center mt-12 max-w-2xl mx-auto">
-        <p className="text-muted-foreground mb-2">
-          All plans include 14-day money-back guarantee
-        </p>
         <p className="text-sm text-muted-foreground">
           Need help choosing? <a href="/contact" className="text-primary hover:underline">Contact our team</a> for personalized recommendations.
         </p>
