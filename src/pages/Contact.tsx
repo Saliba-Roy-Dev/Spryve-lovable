@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Mail, Phone } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
-import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { ContactForm } from "@/components/ContactForm";
 
@@ -14,11 +13,9 @@ const Contact = () => {
       <div className="bg-gradient-subtle pt-16">
         <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Contact/Call Tab */}
-        <StickyOnScroll offset={8} className="mb-8">
-          <div className="px-1">
-            <ContactCallTab />
-          </div>
-        </StickyOnScroll>
+        <div className="mb-8">
+          <ContactCallTab />
+        </div>
 
         {/* Hero Section */}
         <div className="text-center mb-16">

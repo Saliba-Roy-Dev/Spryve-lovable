@@ -6,7 +6,6 @@ import { PaymentBillingForm } from "@/components/subscription/PaymentBillingForm
 import { Confirmation } from "@/components/subscription/Confirmation";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Button } from "@/components/ui/button";
-import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { Eye } from "lucide-react";
 
@@ -135,11 +134,9 @@ const Subscription = () => {
       {/* Tab Content */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-[calc(var(--header-h)+3rem)]">
         {/* Contact/Call Tab */}
-        <StickyOnScroll offset={8} className="mb-8">
-          <div className="px-1">
-            <ContactCallTab />
-          </div>
-        </StickyOnScroll>
+        <div className="mb-8">
+          <ContactCallTab />
+        </div>
 
         {activeTab === 'choose' && (
           <PlanSelection onPlanSelect={handlePlanSelect} />

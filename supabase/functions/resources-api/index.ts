@@ -45,15 +45,21 @@ serve(async (req) => {
 
     const url = new URL(req.url)
     const type = url.searchParams.get('type')
+    const industry = url.searchParams.get('industry')
 
     // Use specific columns instead of SELECT *
     let query = supabaseClient
       .from('resources')
-      .select('id, slug, title, external_url, kind, short_desc, logo_url, tags, is_public, created_at')
+      .select('id, slug, title, external_url, kind, short_desc, logo_url, tags, is_public, created_at, industries')
       .order('created_at', { ascending: false })
 
     if (type && type !== 'all') {
       query = query.eq('kind', type)
+    }
+
+    // Filter by industry if provided
+    if (industry) {
+      query = query.contains('industries', [industry])
     }
 
     const { data: resources, error } = await query

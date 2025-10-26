@@ -1,105 +1,82 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Bookmark, ExternalLink } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ExternalLink } from "lucide-react";
 
 export interface Resource {
   id: string;
-  slug: string;
   title: string;
   short_desc: string;
   logo_url?: string;
   kind: string;
-  external_url: string;
-  description?: string;
+  external_url?: string;
+  tags?: string[];
+  industries?: string[];
 }
 
 interface ResourceCardProps {
   resource: Resource;
-  isFavorite: boolean;
-  onToggleFavorite: () => void;
-  onLearnMore: () => void;
 }
 
-const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: ResourceCardProps) => {
-  const handleExternalClick = () => {
-    window.open(resource.external_url, '_blank', 'noopener,noreferrer');
+export default function ResourceCard({ resource }: ResourceCardProps) {
+  const handleVisit = () => {
+    if (resource.external_url) {
+      window.open(resource.external_url, '_blank', 'noopener,noreferrer');
+    }
   };
 
   return (
-    <Card className="group relative overflow-hidden border border-border/50 bg-card/50 hover:shadow-elegant transition-all duration-300 hover:scale-[1.02]">
-      <CardHeader className="pb-4">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded bg-background/50 p-1 flex items-center justify-center">
-              {resource.logo_url ? (
-                <img 
-                  src={resource.logo_url} 
-                  alt={`${resource.title} logo`}
-                  className="h-8 w-8 object-contain"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                  }}
-                />
-              ) : null}
-              <div className={cn(
-                "h-8 w-8 rounded bg-primary/10 flex items-center justify-center",
-                resource.logo_url ? "hidden" : "flex"
-              )}>
-                <ExternalLink className="h-4 w-4 text-primary" />
-              </div>
+    <Card className="group hover:shadow-lg transition-all duration-300 border-border/60 hover:border-primary/20 flex flex-col h-full">
+      <CardContent className="p-6 flex flex-col flex-1">
+        <div className="flex items-start gap-4 mb-4">
+          {resource.logo_url && (
+            <div className="w-12 h-12 rounded-lg overflow-hidden bg-primary/5 flex items-center justify-center flex-shrink-0">
+              <img
+                src={resource.logo_url}
+                alt={`${resource.title} logo`}
+                className="w-full h-full object-contain p-1"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
             </div>
-            <div>
-              <h3 className="font-semibold text-card-foreground group-hover:text-primary transition-colors">
-                {resource.title}
-              </h3>
-            </div>
+          )}
+          <div className="flex-1 min-w-0">
+            <h3 className="text-lg font-semibold text-foreground mb-1 group-hover:text-primary transition-colors line-clamp-1">
+              {resource.title}
+            </h3>
+            {resource.kind && (
+              <Badge variant="outline" className="text-xs">
+                {resource.kind.split('-').map(word => 
+                  word.charAt(0).toUpperCase() + word.slice(1)
+                ).join(' ')}
+              </Badge>
+            )}
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onToggleFavorite}
-            className="h-8 w-8 p-0 hover:bg-primary/10"
-            aria-pressed={isFavorite}
-            aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
-          >
-            <Bookmark 
-              className={cn(
-                "h-4 w-4 transition-colors",
-                isFavorite 
-                  ? "fill-primary text-primary" 
-                  : "text-muted-foreground hover:text-primary"
-              )} 
-            />
-          </Button>
         </div>
-      </CardHeader>
-      
-      <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground leading-relaxed">
+        
+        <p className="text-sm text-muted-foreground mb-6 line-clamp-3 flex-1">
           {resource.short_desc}
         </p>
-        
-        <div className="flex flex-col sm:flex-row gap-2">
-          <Button 
-            onClick={handleExternalClick}
-            className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300"
-          >
-            Take me to it
-          </Button>
-          <Button 
-            onClick={onLearnMore}
-            variant="outline"
-            className="flex-1"
-            aria-label={`Learn more about ${resource.title}`}
-          >
-            Learn More
-          </Button>
+
+        <div className="mt-auto">
+          {resource.external_url ? (
+            <button
+              onClick={handleVisit}
+              className="w-full inline-flex items-center justify-center px-4 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              Visit Resource
+              <ExternalLink className="h-4 w-4 ml-2" />
+            </button>
+          ) : (
+            <button 
+              disabled 
+              className="w-full inline-flex items-center justify-center px-4 py-2 rounded-md bg-muted text-muted-foreground cursor-not-allowed"
+            >
+              Coming Soon
+            </button>
+          )}
         </div>
       </CardContent>
     </Card>
   );
-};
-
-export default ResourceCard;
+}
