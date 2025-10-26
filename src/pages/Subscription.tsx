@@ -153,11 +153,8 @@ const Subscription = () => {
           />
         )}
         
-        {activeTab === 'confirm' && selectedPlan && (
-          <Confirmation
-            selectedPlan={selectedPlan}
-            subscriptionId={subscriptionId}
-          />
+        {activeTab === 'confirm' && (
+          <Confirmation />
         )}
       </div>
 

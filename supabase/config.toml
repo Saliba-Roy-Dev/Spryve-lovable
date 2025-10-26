@@ -9,8 +9,29 @@ verify_jwt = false
 [functions.create-receipt]
 verify_jwt = true
 
-[functions.generate-receipt-pdf]
-verify_jwt = true
-
 [functions.contact-messages]
 verify_jwt = true
+
+[functions.contact]
+verify_jwt = false
+
+[functions.credit-card-payment]
+verify_jwt = true
+
+[functions.favorites-api]
+verify_jwt = true
+
+[functions.items-api]
+verify_jwt = true
+
+[functions.receipts-api]
+verify_jwt = false
+
+[functions.resources-api]
+verify_jwt = false
+
+[functions.verify-password]
+verify_jwt = true
+
+[functions.waitlist]
+verify_jwt = false

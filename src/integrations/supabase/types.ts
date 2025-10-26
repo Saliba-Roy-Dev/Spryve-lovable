@@ -309,7 +309,6 @@ export type Database = {
           id: string
           issued_at: string
           payment_id: string
-          pdf_url: string | null
           receipt_number: string
           snapshot: Json
           user_id: string
@@ -319,7 +318,6 @@ export type Database = {
           id?: string
           issued_at?: string
           payment_id: string
-          pdf_url?: string | null
           receipt_number: string
           snapshot?: Json
           user_id: string
@@ -329,7 +327,6 @@ export type Database = {
           id?: string
           issued_at?: string
           payment_id?: string
-          pdf_url?: string | null
           receipt_number?: string
           snapshot?: Json
           user_id?: string
@@ -460,6 +457,60 @@ export type Database = {
           tags?: string[] | null
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      receipts: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          extra: Json | null
+          id: string
+          interval: string | null
+          paid_at: string
+          payment_brand: string | null
+          payment_last4: string | null
+          period_end: string | null
+          period_start: string | null
+          plan_name: string
+          provider: string
+          provider_txn_id: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency: string
+          extra?: Json | null
+          id?: string
+          interval?: string | null
+          paid_at?: string
+          payment_brand?: string | null
+          payment_last4?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          plan_name: string
+          provider: string
+          provider_txn_id: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          extra?: Json | null
+          id?: string
+          interval?: string | null
+          paid_at?: string
+          payment_brand?: string | null
+          payment_last4?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          plan_name?: string
+          provider?: string
+          provider_txn_id?: string
+          user_id?: string
         }
         Relationships: []
       }
