@@ -30,9 +30,6 @@ verify_jwt = false
 [functions.resources-api]
 verify_jwt = false
 
-[functions.resource-industries]
-verify_jwt = true
-
 [functions.verify-password]
 verify_jwt = true
 
