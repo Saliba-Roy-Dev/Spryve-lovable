@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
+import { NavLink } from "@/components/ui/nav-link";
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -52,8 +53,8 @@ const Navigation = () => {
   };
 
   const closeMenu = () => setIsMenuOpen(false);
-  return <nav id="site-header" className="fixed top-0 w-full h-16 md:h-20 bg-surface/80 backdrop-blur-lg border-b border-border z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+  return <nav id="site-header" className="fixed top-0 w-full h-20 bg-surface/80 backdrop-blur-lg border-b border-border z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full py-4">
         <div className="flex justify-between items-center h-full">
           {/* Logo and Separator */}
           <div className="flex items-center">
@@ -67,12 +68,14 @@ const Navigation = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center">
-              <div className="flex items-center space-x-8">
+              <div className="flex items-center space-x-6">
                 <div className="relative group">
                   <div className="flex items-center">
-                    <Link to="/programs" className="text-muted-foreground hover:text-primary transition-colors">
-                      Startup Programs
-                    </Link>
+                    <NavLink 
+                      href="/programs" 
+                      label="Startup Programs"
+                      activeMatch={/^\/programs/}
+                    />
                     <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
                       <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
                         <ChevronDown className="h-4 w-4" />
@@ -93,9 +96,11 @@ const Navigation = () => {
                 </div>
                 <div className="relative group">
                   <div className="flex items-center">
-                    <Link to="/resources" className="text-muted-foreground hover:text-primary transition-colors">
-                      Resources
-                    </Link>
+                    <NavLink 
+                      href="/resources" 
+                      label="Resources"
+                      activeMatch={/^\/resources/}
+                    />
                     <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
                       <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
                         <ChevronDown className="h-4 w-4" />
@@ -114,15 +119,9 @@ const Navigation = () => {
                     </DropdownMenu>
                   </div>
                 </div>
-                <Link to="/subscription" className="text-muted-foreground hover:text-primary transition-colors">
-                  Subscription
-                </Link>
-                <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors">
-                  About Us
-                </Link>
-                <Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">
-                  Contact Us
-                </Link>
+                <NavLink href="/subscription" label="Subscription" />
+                <NavLink href="/about" label="About Us" />
+                <NavLink href="/contact" label="Contact Us" />
               </div>
           </div>
 
@@ -269,13 +268,13 @@ const Navigation = () => {
                   <div className="space-y-3 text-lg">
                     {/* Startup Programs Section */}
                     <div className="space-y-2">
-                      <Link 
-                        to="/programs" 
+                      <NavLink 
+                        href="/programs"
+                        label="Startup Programs"
+                        activeMatch={/^\/programs/}
                         onClick={closeMenu}
-                        className="block py-3 font-medium text-foreground hover:text-primary transition-colors"
-                      >
-                        Startup Programs
-                      </Link>
+                        className="block py-2"
+                      />
                       <div className="ml-4 space-y-1">
                         <Link 
                           to="/programs?category=competition" 
@@ -305,13 +304,13 @@ const Navigation = () => {
 
                     {/* Resources Section */}
                     <div className="space-y-2">
-                      <Link 
-                        to="/resources" 
+                      <NavLink 
+                        href="/resources"
+                        label="Resources"
+                        activeMatch={/^\/resources/}
                         onClick={closeMenu}
-                        className="block py-3 font-medium text-foreground hover:text-primary transition-colors"
-                      >
-                        Resources
-                      </Link>
+                        className="block py-2"
+                      />
                       <div className="ml-4 space-y-1">
                         <Link 
                           to="/resources?type=business-tools" 
@@ -340,32 +339,29 @@ const Navigation = () => {
                     <Separator className="my-2" />
 
                     {/* Other Links */}
-                    <Link 
-                      to="/subscription" 
+                    <NavLink 
+                      href="/subscription"
+                      label="Subscription"
                       onClick={closeMenu}
-                      className="block py-3 text-foreground hover:text-primary transition-colors"
-                    >
-                      Subscription
-                    </Link>
+                      className="block py-2"
+                    />
                     
                     <Separator className="my-2" />
-                    <Link 
-                      to="/about" 
+                    <NavLink 
+                      href="/about"
+                      label="About Us"
                       onClick={closeMenu}
-                      className="block py-3 text-foreground hover:text-primary transition-colors"
-                    >
-                      About Us
-                    </Link>
+                      className="block py-2"
+                    />
                     
                     <Separator className="my-2" />
                     
-                    <Link 
-                      to="/contact" 
+                    <NavLink 
+                      href="/contact"
+                      label="Contact Us"
                       onClick={closeMenu}
-                      className="block py-3 text-foreground hover:text-primary transition-colors"
-                    >
-                      Contact Us
-                    </Link>
+                      className="block py-2"
+                    />
                   </div>
 
                   {/* Action Buttons */}
