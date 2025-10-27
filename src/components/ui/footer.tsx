@@ -87,11 +87,35 @@ const Footer = () => {
               </li>
               <li>
                 <a 
-                  href="/terms"
+                  href="/terms-and-conditions"
                   className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
                 >
                   Terms & Conditions
                 </a>
+              </li>
+              <li>
+                <a 
+                  href="/privacy-policy"
+                  className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
+                >
+                  Privacy Policy
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="/cookie-policy"
+                  className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors"
+                >
+                  Cookie Policy
+                </a>
+              </li>
+              <li>
+                <button
+                  onClick={() => import("@/components/legal/CookieSettingsModal").then(m => m.openCookieSettings())}
+                  className="inline-flex items-center justify-center h-9 w-full md:w-auto hover:text-primary transition-colors text-sm"
+                >
+                  Cookie Settings
+                </button>
               </li>
             </ul>
           </div>

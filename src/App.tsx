@@ -23,10 +23,15 @@ import Signup from "./pages/Signup";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Terms from "./pages/Terms";
+import TermsAndConditions from "./pages/TermsAndConditions";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import CookiePolicy from "./pages/CookiePolicy";
 import NotFound from "./pages/NotFound";
 import PaymentCallback from "./pages/PaymentCallback";
 import Receipt from "./pages/Receipt";
 import ProtectedRoute from "./components/ProtectedRoute";
+import CookieBanner from "./components/legal/CookieBanner";
+import CookieSettingsModal, { openCookieSettings } from "./components/legal/CookieSettingsModal";
 import { initHeaderHeightObserver } from "@/lib/header-height";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -103,6 +108,9 @@ function AnimatedRoutes() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/cookie-policy" element={<CookiePolicy />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/signup" element={<Signup />} />
           <Route 
@@ -171,6 +179,8 @@ const App: React.FC = () => {
                 <BrowserRouter>
                   <ScrollToTop />
                   <AnimatedRoutes />
+                  <CookieSettingsModal />
+                  <CookieBanner onOpenSettings={openCookieSettings} />
                 </BrowserRouter>
               </TooltipProvider>
             </AdminPreviewProvider>
