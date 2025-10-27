@@ -6,6 +6,113 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Token cache with expiry
+let tokenCache: { token: string; expiresAt: number } | null = null;
+
+async function getPurplSettings(supabase: any) {
+  const { data: settingsData, error: settingsError } = await supabase
+    .from('payment_integration_settings')
+    .select('config')
+    .eq('provider', 'purpl')
+    .maybeSingle();
+
+  if (settingsError) {
+    console.error('Failed to fetch settings:', settingsError);
+    throw new Error('Payment system not configured');
+  }
+
+  const config = settingsData?.config || {};
+  return {
+    api_base_url: config.api_base_url || Deno.env.get('PURPL_API_URL') || 'https://api.purpl.example',
+    create_order_endpoint: config.create_order_endpoint || '/v1/orders/create',
+    token_endpoint: config.token_endpoint || '/oauth/token',
+    client_id: config.client_id || '',
+    client_secret: config.client_secret || '',
+    test_mode: config.test_mode !== false,
+    webhook_secret: config.webhook_secret || ''
+  };
+}
+
+async function fetchNewToken(settings: any) {
+  const tokenUrl = new URL(settings.token_endpoint, settings.api_base_url).toString();
+  
+  console.log('Fetching new access token from:', tokenUrl);
+  
+  const response = await fetch(tokenUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      client_id: settings.client_id,
+      client_secret: settings.client_secret,
+      grant_type: 'client_credentials',
+      scope: 'orders:write checkout:read'
+    })
+  });
+
+  const data = await response.json();
+  
+  if (!response.ok || !data.access_token) {
+    console.error('Token fetch failed:', response.status, data);
+    throw new Error(`Failed to obtain access token: ${response.status} - ${JSON.stringify(data)}`);
+  }
+
+  const expiresIn = Number(data.expires_in ?? 3600);
+  // Refresh 60 seconds before expiry to avoid clock skew issues
+  const expiresAt = Date.now() + ((expiresIn - 60) * 1000);
+  
+  tokenCache = {
+    token: data.access_token,
+    expiresAt
+  };
+
+  console.log('New token obtained, expires in:', expiresIn, 'seconds');
+  
+  return tokenCache.token;
+}
+
+async function getAccessToken(settings: any) {
+  // Return cached token if still valid
+  if (tokenCache && Date.now() < tokenCache.expiresAt) {
+    console.log('Using cached token');
+    return tokenCache.token;
+  }
+  
+  console.log('Token expired or not cached, fetching new token');
+  return fetchNewToken(settings);
+}
+
+async function purplFetch(url: string, init: RequestInit, settings: any, retryOn401 = true): Promise<Response> {
+  const token = await getAccessToken(settings);
+  
+  const response = await fetch(url, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init.headers || {}),
+      'Authorization': `Bearer ${token}`,
+    },
+  });
+
+  // Auto-refresh and retry once on 401
+  if (response.status === 401 && retryOn401) {
+    console.log('Got 401, refreshing token and retrying...');
+    const newToken = await fetchNewToken(settings);
+    
+    return fetch(url, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init.headers || {}),
+        'Authorization': `Bearer ${newToken}`,
+      },
+    });
+  }
+
+  return response;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -80,30 +187,17 @@ serve(async (req) => {
 
     console.log('Payment record created:', payment.id);
 
-    // Fetch Purpl settings from database
-    const { data: settingsData, error: settingsError } = await supabase
-      .from('payment_integration_settings')
-      .select('config')
-      .eq('provider', 'purpl')
-      .maybeSingle();
+    // Fetch Purpl settings
+    const settings = await getPurplSettings(supabase);
 
-    if (settingsError) {
-      console.error('Failed to fetch settings:', settingsError);
-      throw new Error('Payment system not configured');
-    }
-
-    const config = settingsData?.config || {};
-    const purplApiUrl = config.api_base_url || Deno.env.get('PURPL_API_URL') || 'https://api.purpl.example';
-    const createOrderEndpoint = config.create_order_endpoint || '/v1/orders/create';
-    const testMode = config.test_mode !== false;
-
-    const purplApiKey = Deno.env.get('PURPL_API_KEY');
-
-    if (!purplApiUrl || !purplApiKey) {
-      throw new Error('Purpl API configuration missing');
-    }
-
-    console.log('Calling Purpl API:', purplApiUrl + createOrderEndpoint, 'test_mode:', testMode);
+    console.log('Using Purpl settings:', {
+      api_base_url: settings.api_base_url,
+      create_order_endpoint: settings.create_order_endpoint,
+      token_endpoint: settings.token_endpoint,
+      has_client_id: !!settings.client_id,
+      has_client_secret: !!settings.client_secret,
+      test_mode: settings.test_mode
+    });
 
     // Fetch user profile for customer details
     const { data: profile } = await supabase
@@ -112,7 +206,9 @@ serve(async (req) => {
       .eq('id', user.id)
       .single();
 
-    // Create order with Purpl
+    // Prepare Purpl API request
+    const createOrderUrl = new URL(settings.create_order_endpoint, settings.api_base_url).toString();
+    
     const purplPayload = {
       order_id: orderId,
       amount: plan.amount_minor,
@@ -133,20 +229,22 @@ serve(async (req) => {
       metadata: {
         plan_id: planId,
         profile_id: user.id,
-        test_mode: testMode,
+        test_mode: settings.test_mode,
       },
     };
 
+    console.log('Calling Purpl API:', createOrderUrl);
     console.log('Purpl payload:', JSON.stringify(purplPayload, null, 2));
 
-    const response = await fetch(`${purplApiUrl}${createOrderEndpoint}`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${purplApiKey}`,
-        'Content-Type': 'application/json',
+    // Use token-managed fetch with auto-refresh
+    const response = await purplFetch(
+      createOrderUrl,
+      {
+        method: 'POST',
+        body: JSON.stringify(purplPayload),
       },
-      body: JSON.stringify(purplPayload),
-    });
+      settings
+    );
 
     if (!response.ok) {
       const errorData = await response.text();

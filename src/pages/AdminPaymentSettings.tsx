@@ -22,9 +22,13 @@ export default function AdminPaymentSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
+  const [showClientSecret, setShowClientSecret] = useState(false);
   const [config, setConfig] = useState<PurplConfig>({
     api_base_url: "",
     create_order_endpoint: "",
+    token_endpoint: "",
+    client_id: "",
+    client_secret: "",
     webhook_secret: "",
     test_mode: true,
   });
@@ -138,6 +142,60 @@ export default function AdminPaymentSettings() {
                 />
                 <p className="text-sm text-muted-foreground">
                   The endpoint to create a new order and get checkout URL
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="token_endpoint">Token Endpoint</Label>
+                <Input
+                  id="token_endpoint"
+                  placeholder="/oauth/token"
+                  value={config.token_endpoint}
+                  onChange={(e) => setConfig({ ...config, token_endpoint: e.target.value })}
+                  required
+                />
+                <p className="text-sm text-muted-foreground">
+                  OAuth token endpoint for authentication
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="client_id">Client ID</Label>
+                <Input
+                  id="client_id"
+                  placeholder="Enter your Purpl Client ID"
+                  value={config.client_id}
+                  onChange={(e) => setConfig({ ...config, client_id: e.target.value })}
+                  required
+                />
+                <p className="text-sm text-muted-foreground">
+                  OAuth client ID for API authentication
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="client_secret">Client Secret</Label>
+                <div className="relative">
+                  <Input
+                    id="client_secret"
+                    type={showClientSecret ? "text" : "password"}
+                    placeholder="Enter your Purpl Client Secret"
+                    value={config.client_secret}
+                    onChange={(e) => setConfig({ ...config, client_secret: e.target.value })}
+                    required
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-2 top-1/2 -translate-y-1/2"
+                    onClick={() => setShowClientSecret(!showClientSecret)}
+                  >
+                    {showClientSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  OAuth client secret (stored securely, never exposed to clients)
                 </p>
               </div>
 

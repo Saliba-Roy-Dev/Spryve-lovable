@@ -3,6 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 export interface PurplConfig {
   api_base_url: string;
   create_order_endpoint: string;
+  token_endpoint: string;
+  client_id: string;
+  client_secret: string;
   webhook_secret: string;
   test_mode: boolean;
 }
@@ -10,6 +13,9 @@ export interface PurplConfig {
 export const DEFAULT_PURPL_CONFIG: PurplConfig = {
   api_base_url: "https://api.purpl.example",
   create_order_endpoint: "/v1/orders/create",
+  token_endpoint: "/oauth/token",
+  client_id: "",
+  client_secret: "",
   webhook_secret: "",
   test_mode: true,
 };
