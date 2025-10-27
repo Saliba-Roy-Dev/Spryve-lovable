@@ -46,8 +46,8 @@ export function NavLink({
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute -bottom-1 left-0 h-[2px] rounded-full bg-primary transition-all duration-200 ease-out",
-          "shadow-[0_0_8px_rgba(99,102,241,0.6)]",
+          "pointer-events-none absolute -bottom-[6px] left-0 h-[3px] rounded-full bg-primary/95 transition-all duration-250 ease-out will-change-[width]",
+          "shadow-[0_0_10px_hsl(var(--primary)/0.75),0_0_20px_hsl(var(--primary)/0.45)]",
           isActive ? "w-full" : "w-0 group-hover:w-3/5"
         )}
       />

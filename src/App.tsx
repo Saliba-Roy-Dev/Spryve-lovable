@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AdminPreviewProvider } from "@/contexts/AdminPreviewContext";
@@ -28,6 +28,7 @@ import PaymentCallback from "./pages/PaymentCallback";
 import Receipt from "./pages/Receipt";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { initHeaderHeightObserver } from "@/lib/header-height";
+import { AnimatePresence, motion } from "framer-motion";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -80,6 +81,78 @@ class ErrorBoundary extends React.Component<
   }
 }
 
+// Animated Routes wrapper
+function AnimatedRoutes() {
+  const location = useLocation();
+  
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -4 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<Index />} />
+          <Route path="/programs" element={<Programs />} />
+          <Route path="/resources" element={<Resources />} />
+          <Route path="/subscription" element={<Subscription />} />
+          <Route path="/payment-callback" element={<PaymentCallback />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route 
+            path="/receipt/:receiptNumber" 
+            element={
+              <ProtectedRoute>
+                <Receipt />
+              </ProtectedRoute>
+            } 
+          />
+          <Route
+            path="/dashboard" 
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/items" 
+            element={
+              <ProtectedRoute>
+                <Items />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin" 
+            element={
+              <ProtectedRoute>
+                <OrgAdmin />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/payment-settings" 
+            element={
+              <ProtectedRoute>
+                <AdminPaymentSettings />
+              </ProtectedRoute>
+            } 
+          />
+          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 const App: React.FC = () => {
   useEffect(() => {
     return initHeaderHeightObserver();
@@ -97,68 +170,15 @@ const App: React.FC = () => {
                 <AdminPreviewToggle />
                 <BrowserRouter>
                   <ScrollToTop />
-                  <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/programs" element={<Programs />} />
-                  <Route path="/resources" element={<Resources />} />
-                  <Route path="/subscription" element={<Subscription />} />
-                  <Route path="/payment-callback" element={<PaymentCallback />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/terms" element={<Terms />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/signup" element={<Signup />} />
-                  <Route 
-                    path="/receipt/:receiptNumber" 
-                    element={
-                      <ProtectedRoute>
-                        <Receipt />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route
-                    path="/dashboard" 
-                    element={
-                      <ProtectedRoute>
-                        <Dashboard />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/items" 
-                    element={
-                      <ProtectedRoute>
-                        <Items />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/admin" 
-                    element={
-                      <ProtectedRoute>
-                        <OrgAdmin />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/admin/payment-settings" 
-                    element={
-                      <ProtectedRoute>
-                        <AdminPaymentSettings />
-                      </ProtectedRoute>
-                    } 
-                  />
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </BrowserRouter>
-            </TooltipProvider>
-          </AdminPreviewProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
-  </ErrorBoundary>
-);
+                  <AnimatedRoutes />
+                </BrowserRouter>
+              </TooltipProvider>
+            </AdminPreviewProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  );
 };
 
 export default App;
