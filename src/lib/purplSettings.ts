@@ -2,19 +2,15 @@ import { supabase } from "@/integrations/supabase/client";
 
 export interface PurplConfig {
   api_base_url: string;
-  checkout_session_endpoint: string;
+  create_order_endpoint: string;
   webhook_secret: string;
-  public_success_path: string;
-  public_cancel_path: string;
   test_mode: boolean;
 }
 
 export const DEFAULT_PURPL_CONFIG: PurplConfig = {
   api_base_url: "https://api.purpl.example",
-  checkout_session_endpoint: "/v1/checkout/sessions",
+  create_order_endpoint: "/v1/orders/create",
   webhook_secret: "",
-  public_success_path: "/payment-callback",
-  public_cancel_path: "/payment-callback",
   test_mode: true,
 };
 

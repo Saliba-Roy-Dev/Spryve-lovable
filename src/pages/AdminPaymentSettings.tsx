@@ -24,10 +24,8 @@ export default function AdminPaymentSettings() {
   const [showSecret, setShowSecret] = useState(false);
   const [config, setConfig] = useState<PurplConfig>({
     api_base_url: "",
-    checkout_session_endpoint: "",
+    create_order_endpoint: "",
     webhook_secret: "",
-    public_success_path: "",
-    public_cancel_path: "",
     test_mode: true,
   });
 
@@ -130,36 +128,17 @@ export default function AdminPaymentSettings() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="checkout_endpoint">Checkout Session Endpoint</Label>
+                <Label htmlFor="create_order_endpoint">Create Order Endpoint</Label>
                 <Input
-                  id="checkout_endpoint"
-                  placeholder="/v1/checkout/sessions"
-                  value={config.checkout_session_endpoint}
-                  onChange={(e) => setConfig({ ...config, checkout_session_endpoint: e.target.value })}
+                  id="create_order_endpoint"
+                  placeholder="/v1/orders/create"
+                  value={config.create_order_endpoint}
+                  onChange={(e) => setConfig({ ...config, create_order_endpoint: e.target.value })}
                   required
                 />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="public_success_path">Public Success Path</Label>
-                <Input
-                  id="public_success_path"
-                  placeholder="/payment-callback"
-                  value={config.public_success_path}
-                  onChange={(e) => setConfig({ ...config, public_success_path: e.target.value })}
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="public_cancel_path">Public Cancel Path</Label>
-                <Input
-                  id="public_cancel_path"
-                  placeholder="/payment-callback"
-                  value={config.public_cancel_path}
-                  onChange={(e) => setConfig({ ...config, public_cancel_path: e.target.value })}
-                  required
-                />
+                <p className="text-sm text-muted-foreground">
+                  The endpoint to create a new order and get checkout URL
+                </p>
               </div>
 
               <div className="space-y-2">

@@ -1,61 +1,74 @@
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { SubscriptionPlan } from "@/pages/Subscription";
+import { usePlans } from "@/hooks/usePlans";
 
 interface PlanSelectionProps {
   onPlanSelect: (plan: SubscriptionPlan) => void;
 }
 
-const subscriptionPlans: SubscriptionPlan[] = [
-  {
-    id: "monthly",
-    title: "Monthly",
-    price: 15,
-    period: "/month",
-    interval: "month",
-    description: "Full access to all premium resources and personalized mentorship sessions.",
-    features: [
-      "Premium resource library",
-      "1-on-1 mentorship session",
-      "Priority support",
-      "Community forum access"
-    ]
-  },
-  {
-    id: "quarterly",
-    title: "Quarterly",
-    price: 40,
-    period: "/3 months",
-    interval: "quarter",
-    description: "Best value for committed entrepreneurs with quarterly business reviews.",
-    features: [
-      "All monthly features",
-      "Quarterly business review",
-      "Startup toolkit access",
-      "Networking events access",
-      "Save 11% vs monthly"
-    ]
-  },
-  {
-    id: "yearly",
-    title: "Annual",
-    price: 120,
-    period: "/year",
-    interval: "year",
-    description: "Complete startup journey support with annual strategy planning and exclusive perks.",
-    features: [
-      "All quarterly features",
-      "Annual strategy session",
-      "Exclusive industry reports",
-      "VIP event access",
-      "Direct founder connections",
-      "Save 33% vs monthly"
-    ]
-  }
-];
+// Feature mapping for each plan type
+const planFeatures: Record<string, string[]> = {
+  monthly: [
+    "Premium resource library",
+    "1-on-1 mentorship session",
+    "Priority support",
+    "Community forum access"
+  ],
+  quarterly: [
+    "All monthly features",
+    "Quarterly business review",
+    "Startup toolkit access",
+    "Networking events access",
+    "Save 11% vs monthly"
+  ],
+  yearly: [
+    "All quarterly features",
+    "Annual strategy session",
+    "Exclusive industry reports",
+    "VIP event access",
+    "Direct founder connections",
+    "Save 17% vs monthly"
+  ]
+};
 
 export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
+  const { plans, loading, error } = usePlans();
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center py-16">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+          <p className="mt-4 text-muted-foreground">Loading plans...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center py-16">
+          <p className="text-destructive">Failed to load plans: {error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const subscriptionPlans: SubscriptionPlan[] = plans.map((plan) => ({
+    id: plan.id,
+    slug: plan.slug,
+    title: plan.name,
+    price: plan.amount_minor / 100, // Convert to major units
+    period: plan.slug === 'monthly' ? '/month' : plan.slug === 'quarterly' ? '/3 months' : '/year',
+    interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
+    description: plan.description || '',
+    features: planFeatures[plan.slug] || [],
+    amount_minor: plan.amount_minor,
+    currency: plan.currency,
+  }));
   return (
     <div className="max-w-7xl mx-auto">
       {/* Header */}
@@ -71,7 +84,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
       {/* Plans Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
         {subscriptionPlans.map((plan) => {
-          const isPopular = plan.id === 'quarterly';
+          const isPopular = plan.slug === 'quarterly';
           
           return (
             <Card 

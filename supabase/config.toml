@@ -1,7 +1,7 @@
 project_id = "jkiwobwsygxsgsywwcuf"
 
-[functions.purpl-create-session]
-verify_jwt = false
+[functions.purpl-create-order]
+verify_jwt = true
 
 [functions.purpl-webhook]
 verify_jwt = false
@@ -14,9 +14,6 @@ verify_jwt = true
 
 [functions.contact]
 verify_jwt = false
-
-[functions.credit-card-payment]
-verify_jwt = true
 
 [functions.favorites-api]
 verify_jwt = true

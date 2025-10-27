@@ -1,173 +1,113 @@
-import { useState, useEffect } from "react";
-import { X, Loader2, CreditCard } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2, CreditCard } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 
 interface PurplCardCheckoutProps {
+  planId: string;
   amount: number;
   currency: string;
-  reference: string;
-  customerEmail: string;
   planTitle: string;
 }
 
-export function PurplCardCheckout({ amount, currency, reference, customerEmail, planTitle }: PurplCardCheckoutProps) {
+export function PurplCardCheckout({
+  planId,
+  amount,
+  currency,
+  planTitle,
+}: PurplCardCheckoutProps) {
   const [loading, setLoading] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const { toast } = useToast();
 
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (event.data?.type === 'PURPL_CHECKOUT_SUCCESS') {
-        window.location.href = `/payment-callback?status=success&ref=${reference}`;
-      } else if (event.data?.type === 'PURPL_CHECKOUT_CANCEL') {
-        handleCloseModal();
-      }
-    };
-
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [reference]);
-
-  useEffect(() => {
-    if (showModal) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [showModal]);
-
-  const handleOpenCheckout = async () => {
-    if (loading) return;
-
-    setLoading(true);
+  const handlePayment = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      const { data, error } = await supabase.functions.invoke('purpl-create-session', {
-        body: {
-          amount,
-          currency,
-          reference,
-          customerEmail,
-          userId: user?.id,
-        },
+      setLoading(true);
+
+      console.log('Initiating payment for plan:', planId);
+
+      // Call create-order edge function
+      const { data, error } = await supabase.functions.invoke('purpl-create-order', {
+        body: { planId },
       });
 
-      if (error) throw error;
-
-      if (data?.checkoutUrl) {
-        setCheckoutUrl(data.checkoutUrl);
-        setShowModal(true);
-      } else {
-        throw new Error('No checkout URL returned');
+      if (error) {
+        console.error('Create order error:', error);
+        throw new Error(error.message || 'Failed to create order');
       }
-    } catch (error) {
-      console.error('Failed to create checkout session:', error);
-      toast({
-        title: "Payment Error",
-        description: "Failed to open secure checkout. Please try again.",
-        variant: "destructive",
-      });
-      setLoading(false);
-    }
-  };
 
-  const handleCloseModal = () => {
-    setShowModal(false);
-    setCheckoutUrl(null);
-    setLoading(false);
+      if (!data?.success || !data?.checkoutUrl) {
+        console.error('Invalid response:', data);
+        throw new Error(data?.error || 'Failed to get checkout URL');
+      }
+
+      console.log('Redirecting to checkout:', data.checkoutUrl);
+
+      // Redirect to Purpl checkout
+      window.location.href = data.checkoutUrl;
+
+    } catch (error) {
+      console.error('Payment error:', error);
+      setLoading(false);
+      
+      toast({
+        variant: "destructive",
+        title: "Payment Error",
+        description: error instanceof Error ? error.message : "Failed to initiate payment",
+      });
+    }
   };
 
   return (
-    <>
-      <div className="rounded-2xl bg-card ring-1 ring-white/10 p-8 space-y-6">
+    <Card className="rounded-2xl bg-card border-border">
+      <CardContent className="pt-6 space-y-6">
         <div className="space-y-2">
-          <h3 className="text-xl font-semibold flex items-center gap-2">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
             <CreditCard className="w-5 h-5" />
             Pay with Card
           </h3>
           <p className="text-sm text-muted-foreground">
-            Secure payment powered by our payment provider. Your card details are never stored on our servers.
+            Secure payment powered by Purpl. You'll be redirected to complete your purchase.
           </p>
         </div>
 
-        <div className="space-y-4 p-6 rounded-xl bg-muted/30 ring-1 ring-white/5">
+        <div className="space-y-4 p-6 rounded-xl bg-muted/30">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">Plan</span>
             <span className="font-medium">{planTitle}</span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">Amount</span>
-            <span className="text-2xl font-bold">{currency} {amount.toFixed(2)}</span>
+            <span className="text-2xl font-bold">
+              {currency === 'USD' ? '$' : currency} {(amount / 100).toFixed(2)}
+            </span>
           </div>
         </div>
 
         <Button
-          onClick={handleOpenCheckout}
+          onClick={handlePayment}
           disabled={loading}
-          size="lg"
           className="w-full"
+          size="lg"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Opening Secure Checkout...
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              Creating order...
             </>
           ) : (
             <>
-              <CreditCard className="w-4 h-4" />
+              <CreditCard className="mr-2 h-5 w-5" />
               Proceed to Secure Checkout
             </>
           )}
         </Button>
 
         <p className="text-xs text-center text-muted-foreground">
-          Your payment is processed securely. We accept Visa and Mastercard.
+          You will be redirected to our secure payment provider to complete your purchase
         </p>
-      </div>
-
-      {/* Full-Screen Modal */}
-      {showModal && checkoutUrl && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-300"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) handleCloseModal();
-          }}
-        >
-          <div className="relative w-full max-w-4xl mx-4 bg-card rounded-2xl ring-1 ring-white/10 shadow-2xl animate-in zoom-in-95 duration-300">
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-              <h2 className="text-lg font-semibold flex items-center gap-2">
-                <CreditCard className="w-5 h-5" />
-                Secure Card Payment
-              </h2>
-              <button
-                onClick={handleCloseModal}
-                className="p-2 rounded-lg hover:bg-accent transition-colors"
-                aria-label="Close checkout"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Iframe Content */}
-            <div className="p-6">
-              <iframe
-                src={checkoutUrl}
-                className="w-full h-[70vh] rounded-xl ring-1 ring-white/10"
-                sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
-                allow="payment *; clipboard-write; accelerometer; autoplay; camera; gyroscope"
-                title="Secure Payment Checkout"
-              />
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+      </CardContent>
+    </Card>
   );
 }

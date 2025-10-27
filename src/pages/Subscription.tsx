@@ -11,13 +11,16 @@ import ContactCallTab from "@/components/contact-call-tab";
 import { Eye } from "lucide-react";
 
 export interface SubscriptionPlan {
-  id: string;
+  id: string; // UUID from plans table
+  slug: string;
   title: string;
   price: number;
   period: string;
   interval: string;
   description: string;
   features: string[];
+  amount_minor: number; // Minor units (cents)
+  currency: string;
 }
 
 export interface BillingInfo {

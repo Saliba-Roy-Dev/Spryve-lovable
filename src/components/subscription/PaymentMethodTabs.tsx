@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CreditCard, Building2, Wallet } from "lucide-react";
-import { CreditCardForm } from "./CreditCardForm";
+import { PurplCardCheckout } from "./PurplCardCheckout";
 import { OMTTransferPanel } from "./OMTTransferPanel";
 import { WishTransferPanel } from "./WishTransferPanel";
 import type { SubscriptionPlan } from "@/pages/Subscription";
@@ -81,11 +81,11 @@ export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail 
             aria-labelledby="tab-card"
             className="animate-in fade-in duration-200"
           >
-            <CreditCardForm
-              subscriptionId={subscriptionId}
-              amount={selectedPlan.price}
-              currency="USD"
-              onSuccess={handlePaymentSuccess}
+            <PurplCardCheckout
+              planId={selectedPlan.id}
+              amount={selectedPlan.amount_minor}
+              currency={selectedPlan.currency}
+              planTitle={selectedPlan.title}
             />
           </div>
         )}

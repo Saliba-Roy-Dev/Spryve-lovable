@@ -341,6 +341,90 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string | null
+          currency: string
+          id: string
+          metadata: Json | null
+          method: string
+          provider_payment_id: string | null
+          provider_session_id: string | null
+          reference: string
+          status: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          currency: string
+          id?: string
+          metadata?: Json | null
+          method: string
+          provider_payment_id?: string | null
+          provider_session_id?: string | null
+          reference: string
+          status?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          currency?: string
+          id?: string
+          metadata?: Json | null
+          method?: string
+          provider_payment_id?: string | null
+          provider_session_id?: string | null
+          reference?: string
+          status?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      plans: {
+        Row: {
+          amount_minor: number
+          created_at: string | null
+          currency: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          purpl_product_id: string | null
+          slug: string
+          updated_at: string | null
+        }
+        Insert: {
+          amount_minor: number
+          created_at?: string | null
+          currency?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          purpl_product_id?: string | null
+          slug: string
+          updated_at?: string | null
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string | null
+          currency?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          purpl_product_id?: string | null
+          slug?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -549,7 +633,6 @@ export type Database = {
           description: string | null
           external_url: string
           id: string
-          industries: string[] | null
           industry: string | null
           is_public: boolean | null
           kind: string
@@ -565,7 +648,6 @@ export type Database = {
           description?: string | null
           external_url: string
           id?: string
-          industries?: string[] | null
           industry?: string | null
           is_public?: boolean | null
           kind: string
@@ -581,7 +663,6 @@ export type Database = {
           description?: string | null
           external_url?: string
           id?: string
-          industries?: string[] | null
           industry?: string | null
           is_public?: boolean | null
           kind?: string
@@ -800,12 +881,7 @@ export type Database = {
       }
     }
     Views: {
-      resource_industries: {
-        Row: {
-          industry: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       get_all_programs_admin: {
@@ -913,7 +989,6 @@ export type Database = {
               description: string | null
               external_url: string
               id: string
-              industries: string[] | null
               industry: string | null
               is_public: boolean | null
               kind: string
@@ -938,7 +1013,6 @@ export type Database = {
               description: string | null
               external_url: string
               id: string
-              industries: string[] | null
               industry: string | null
               is_public: boolean | null
               kind: string
