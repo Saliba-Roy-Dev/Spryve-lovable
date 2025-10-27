@@ -32,14 +32,37 @@ export function PurplCardCheckout({
 
       console.log('Initiating payment for plan:', planId);
 
-      // Call create-order edge function
-      const { data, error } = await supabase.functions.invoke('purpl-create-order', {
-        body: { planId },
-      });
+      // Get auth token
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Not authenticated');
+      }
 
-      if (error) {
-        console.error('Create order error:', error);
-        throw new Error(error.message || 'Failed to create order');
+      // Call create-order via fetch with proper error handling
+      const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/purpl-create-order`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ planId }),
+        }
+      );
+
+      const text = await response.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        console.error('Failed to parse response:', text);
+      }
+
+      if (!response.ok) {
+        console.error('Create order error:', response.status, data);
+        throw new Error(data?.error || `Create-order ${response.status}: ${text}`);
       }
 
       if (!data?.success || !data?.checkoutUrl) {

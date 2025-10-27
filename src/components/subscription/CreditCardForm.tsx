@@ -105,33 +105,49 @@ export function CreditCardForm({ subscriptionId, amount, currency, onSuccess }: 
 
     try {
       console.log('Submitting credit card payment...');
+
+      // Get auth token
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Not authenticated');
+      }
       
-      const { data, error } = await supabase.functions.invoke('credit-card-payment', {
-        body: {
-          cardholderName: formData.cardholderName,
-          cardNumber: formData.cardNumber,
-          expMonth: formData.expMonth,
-          expYear: formData.expYear,
-          cvv: formData.cvv,
-          amount,
-          currency,
-          subscriptionId,
-        },
-      });
-
-      console.log('Edge function response:', { data, error });
-
-      // Handle edge function errors
-      if (error) {
-        console.error('Edge function error:', error);
-        
-        // Try to get error message from response
-        let errorMessage = 'Payment processing failed. Please try again.';
-        
-        if (error.message) {
-          errorMessage = error.message;
+      // Call credit-card-payment via fetch with proper error handling
+      const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/credit-card-payment`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            cardholderName: formData.cardholderName,
+            cardNumber: formData.cardNumber,
+            expMonth: formData.expMonth,
+            expYear: formData.expYear,
+            cvv: formData.cvv,
+            amount,
+            currency,
+            subscriptionId,
+          }),
         }
-        
+      );
+
+      const text = await response.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        console.error('Failed to parse response:', text);
+      }
+
+      console.log('Edge function response:', { status: response.status, data });
+
+      if (!response.ok) {
+        console.error('Payment processing error:', response.status, data);
+        const errorMessage = data?.error || data?.message || `Payment ${response.status}: ${text}`;
         toast.error(errorMessage);
         return;
       }
