@@ -11,24 +11,31 @@ export default function ContactCallTab() {
   const navigate = useNavigate();
 
   return (
-    <div className="w-full">
-      {/* Trigger pill */}
+    <>
+      {/* Fixed floating button at bottom-right */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="contact-call-panel"
-        className="inline-flex items-center gap-2 rounded-full border border-border/40 bg-card/70 px-3 py-1.5 text-sm hover:border-border focus:outline-none focus:ring-2 focus:ring-primary/60 transition-all"
+        className="fixed bottom-5 right-6 md:bottom-[20px] md:right-[24px] z-50 
+                   inline-flex items-center gap-2 rounded-full bg-white/5 ring-1 ring-white/10 
+                   px-4 py-2.5 text-sm text-white hover:bg-white/10 
+                   shadow-[0_0_10px_rgba(255,255,255,0.15)] 
+                   transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/60"
       >
         <MessageCircle className="h-4 w-4" />
-        <span>Contact / Book a call</span>
+        <span className="hidden sm:inline">Contact / Book a call</span>
+        <span className="sm:hidden">Contact</span>
       </button>
 
       {/* Panel */}
       {open && (
         <Card
           id="contact-call-panel"
-          className="mt-2 w-full sm:w-[360px] p-3 border-border/50 bg-card/90 backdrop-blur-sm"
+          className="fixed bottom-[72px] right-6 md:bottom-[76px] md:right-[24px] 
+                     w-[calc(100vw-2.5rem)] sm:w-[360px] p-3 
+                     border-border/50 bg-card/90 backdrop-blur-sm z-50"
           role="dialog"
           aria-label="Contact or Book a call"
         >
@@ -51,6 +58,6 @@ export default function ContactCallTab() {
           </div>
         </Card>
       )}
-    </div>
+    </>
   );
 }
