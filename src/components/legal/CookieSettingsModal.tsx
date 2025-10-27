@@ -46,6 +46,7 @@ export default function CookieSettingsModal() {
         essential: true,
         analytics,
         marketing,
+        v: "2025-11-01"
       }),
       { expires: 365, sameSite: "Lax" }
     );

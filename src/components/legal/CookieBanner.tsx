@@ -1,25 +1,33 @@
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { Button } from "@/components/ui/button";
-import { CookieConsent } from "@/lib/consent";
+import { openCookieSettings } from "@/components/legal/CookieSettingsModal";
 
-interface CookieBannerProps {
-  onOpenSettings: () => void;
-}
+const COOKIE_NAME = "ignitia_cookie_consent";
+const COOKIE_POLICY_VERSION = "2025-11-01";
 
-export default function CookieBanner({ onOpenSettings }: CookieBannerProps) {
+type Consent = { essential: true; analytics: boolean; marketing: boolean; v: string };
+
+export default function CookieBanner() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const c = Cookies.get("ignitia_cookie_consent");
-    if (!c) setShow(true);
+    try {
+      const raw = Cookies.get(COOKIE_NAME);
+      const saved: Consent | undefined = raw ? JSON.parse(raw) : undefined;
+      const needsConsent = !saved || saved.v !== COOKIE_POLICY_VERSION;
+      if (needsConsent) setShow(true);
+    } catch {
+      setShow(true);
+    }
   }, []);
 
-  const setConsent = (consent: CookieConsent) => {
-    Cookies.set("ignitia_cookie_consent", JSON.stringify(consent), {
-      expires: 365,
-      sameSite: "Lax",
-    });
+  const save = (consent: Omit<Consent, "v">) => {
+    Cookies.set(
+      COOKIE_NAME,
+      JSON.stringify({ ...consent, v: COOKIE_POLICY_VERSION }),
+      { expires: 365, sameSite: "Lax" }
+    );
     setShow(false);
     window.dispatchEvent(new Event("ignitia:consent-updated"));
   };
@@ -51,18 +59,18 @@ export default function CookieBanner({ onOpenSettings }: CookieBannerProps) {
             variant="outline"
             size="sm"
             onClick={() =>
-              setConsent({ essential: true, analytics: false, marketing: false })
+              save({ essential: true, analytics: false, marketing: false })
             }
           >
             Reject Non-Essential
           </Button>
-          <Button variant="outline" size="sm" onClick={onOpenSettings}>
+          <Button variant="outline" size="sm" onClick={() => openCookieSettings()}>
             Customize
           </Button>
           <Button
             size="sm"
             onClick={() =>
-              setConsent({ essential: true, analytics: true, marketing: true })
+              save({ essential: true, analytics: true, marketing: true })
             }
           >
             Accept All

@@ -180,7 +180,7 @@ const App: React.FC = () => {
                   <ScrollToTop />
                   <AnimatedRoutes />
                   <CookieSettingsModal />
-                  <CookieBanner onOpenSettings={openCookieSettings} />
+                  <CookieBanner />
                 </BrowserRouter>
               </TooltipProvider>
             </AdminPreviewProvider>
