@@ -1,112 +1,224 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Mail, Phone, MapPin, ArrowRight, BookOpen, Layers, Info, HelpCircle, Shield, FileText, Cookie } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Settings,
+  Layers,
+  BookOpen,
+  Info,
+  HelpCircle,
+  FileText,
+  Shield,
+  Cookie,
+  LucideIcon,
+} from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { goLearnMore } from "@/lib/learn-more";
+
+// Icon map for dynamic lookup
+const iconMap: Record<string, LucideIcon> = {
+  Mail,
+  Phone,
+  MapPin,
+  Settings,
+  Layers,
+  BookOpen,
+  Info,
+  HelpCircle,
+  FileText,
+  Shield,
+  Cookie,
+};
+
+// Helper component for icons
+function Icon({ name, className }: { name: string; className?: string }) {
+  const IconComponent = iconMap[name];
+  if (!IconComponent) return null;
+  return <IconComponent className={className} />;
+}
+
+// Helper component for footer links
+function FooterLink({
+  href,
+  icon,
+  children,
+}: {
+  href: string;
+  icon: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      className="group flex items-center gap-2 text-sm text-white/70 hover:text-indigo-400 transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f] rounded"
+    >
+      <Icon name={icon} className="w-4 h-4 text-white/40 group-hover:text-indigo-400 transition" />
+      {children}
+    </a>
+  );
+}
 
 const Footer = () => {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   return (
-    <footer className="bg-surface border-t border-border">
-      <div className="w-full max-w-screen-sm mx-auto px-4 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))] space-y-8 md:max-w-6xl md:px-6 lg:px-8 md:py-12 md:space-y-0">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="text-center">
-            <h3 className="text-2xl font-bold mb-4">Ignitia</h3>
-            <p className="text-muted-foreground mb-6 text-sm leading-relaxed mx-auto max-w-prose">
+    <footer className="bg-[#0b0b0f] border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+          {/* Brand */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white">Ignitia</h3>
+            <p className="text-sm text-white/70">
               Connecting ambitious entrepreneurs with transformative opportunities.
             </p>
-            <div className="grid grid-cols-1 gap-3 md:flex md:flex-col md:space-y-2 md:gap-0">
-              {!user && (
-                <Button className="w-full h-10 rounded-xl bg-gradient-primary hover:shadow-glow" asChild>
-                  <Link to="/auth">Get Started</Link>
-                </Button>
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              {!user ? (
+                <a
+                  href="/auth"
+                  className="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
+                >
+                  Get Started
+                </a>
+              ) : (
+                <a
+                  href="/subscription"
+                  className="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
+                >
+                  Get Started
+                </a>
               )}
-              <Button 
-                variant={user ? "default" : "outline"}
-                className={user ? "w-full h-10 rounded-xl bg-gradient-primary hover:shadow-glow" : "w-full h-10 rounded-xl"}
-                asChild
+              <a
+                href="/about"
+                className="px-4 py-2 rounded-xl bg-white/5 text-white hover:bg-white/10 ring-1 ring-white/10 transition text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
               >
-                <Link to="/about">About Us</Link>
-              </Button>
+                About Us
+              </a>
             </div>
           </div>
-          <div className="text-center">
-            <h4 className="text-lg font-semibold mb-4">Newsletter</h4>
-            <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
+
+          {/* Newsletter */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white">Newsletter</h3>
+            <p className="text-sm text-white/70">
               Stay updated with the latest startup opportunities and resources.
             </p>
-            <div className="grid grid-cols-1 gap-2 md:flex md:flex-col md:space-y-2 md:gap-0">
-              <Input 
-                type="email" 
-                placeholder="Enter your email" 
-                autoComplete="email"
-                className="h-10 rounded-xl bg-background" 
+
+            <div className="space-y-2">
+              <input
+                type="email"
+                disabled
+                placeholder="Coming soon"
+                className="w-full rounded-xl bg-white/5 text-white/70 placeholder-white/40 ring-1 ring-white/10 px-4 py-3 cursor-not-allowed"
+                aria-label="Newsletter email (coming soon)"
               />
-              <Button size="sm" className="h-10 rounded-xl bg-gradient-primary hover:shadow-glow md:w-auto">
-                Subscribe
-              </Button>
+              <button
+                disabled
+                className="w-full rounded-xl px-4 py-3 bg-white/5 text-white/60 ring-1 ring-white/10 cursor-not-allowed text-sm"
+                aria-label="Subscribe (coming soon)"
+              >
+                Coming soon
+              </button>
             </div>
           </div>
-          <div className="text-center">
-            <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
-            <nav className="grid grid-cols-1 md:grid-cols-2 gap-y-1.5 gap-x-6">
-              <a href="/programs" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                <Layers className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition-colors" /> Programs
-              </a>
-              <a href="/resources" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                <BookOpen className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition-colors" /> Resources
-              </a>
-              <a href="/about" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                <Info className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition-colors" /> About Us
-              </a>
-              <a href="#" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                <HelpCircle className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition-colors" /> FAQ
-              </a>
-              <a href="/terms-and-conditions" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                <FileText className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition-colors" /> Terms & Conditions
-              </a>
-              <a href="/privacy-policy" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                <Shield className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition-colors" /> Privacy Policy
-              </a>
-              <a href="/cookie-policy" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                <Cookie className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition-colors" /> Cookie Policy
-              </a>
+
+          {/* Quick Links */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white">Quick Links</h3>
+            <nav className="grid grid-cols-1 gap-2">
+              <FooterLink href="/programs" icon="Layers">
+                Programs
+              </FooterLink>
+              <FooterLink href="/resources" icon="BookOpen">
+                Resources
+              </FooterLink>
+              <FooterLink href="/about" icon="Info">
+                About Us
+              </FooterLink>
+              <FooterLink href="#" icon="HelpCircle">
+                FAQ
+              </FooterLink>
+              <FooterLink href="/terms-and-conditions" icon="FileText">
+                Terms &amp; Conditions
+              </FooterLink>
+              <FooterLink href="/privacy-policy" icon="Shield">
+                Privacy Policy
+              </FooterLink>
+              <FooterLink href="/cookie-policy" icon="Cookie">
+                Cookie Policy
+              </FooterLink>
               <button
-                onClick={() => import("@/components/legal/CookieSettingsModal").then(m => m.openCookieSettings())}
-                className="group flex items-center gap-2 text-left text-sm text-muted-foreground hover:text-primary transition-colors"
+                onClick={() =>
+                  import("@/components/legal/CookieSettingsModal").then((m) =>
+                    m.openCookieSettings()
+                  )
+                }
+                className="group flex items-center gap-2 text-left text-sm text-white/70 hover:text-indigo-400 transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f] rounded"
               >
-                <ArrowRight className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition-colors" /> Cookie Settings
+                <Icon
+                  name="Settings"
+                  className="w-4 h-4 text-white/40 group-hover:text-indigo-400 transition"
+                />
+                Cookie Settings
               </button>
             </nav>
           </div>
-          <div className="text-center">
-            <h4 className="text-lg font-semibold mb-4">Contact Info</h4>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                <Mail className="h-4 w-4 shrink-0 text-primary" />
-                <a href="mailto:info@ignitiaglobal.com" className="hover:text-primary transition-colors">
+
+          {/* Contact */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white">Contact Info</h3>
+            <ul className="space-y-2 text-sm">
+              <li className="flex items-center gap-2 text-white/80">
+                <Icon name="Mail" className="w-4 h-4 text-indigo-400" />
+                <a
+                  href="mailto:info@ignitiaglobal.com"
+                  className="hover:text-white transition focus:outline-none focus:underline"
+                >
                   info@ignitiaglobal.com
                 </a>
-              </div>
-              <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                <Phone className="h-4 w-4 shrink-0 text-primary" />
-                <span>+1 (555) 123-4567</span>
-              </div>
-              <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                <MapPin className="h-4 w-4 shrink-0 text-primary" />
+              </li>
+              <li className="flex items-center gap-2 text-white/80">
+                <Icon name="Phone" className="w-4 h-4 text-indigo-400" />
+                <a
+                  href="tel:+15551234567"
+                  className="hover:text-white transition focus:outline-none focus:underline"
+                >
+                  +1 (555) 123-4567
+                </a>
+              </li>
+              <li className="flex items-center gap-2 text-white/80">
+                <Icon name="MapPin" className="w-4 h-4 text-indigo-400" />
                 <span>Beirut, Lebanon</span>
-              </div>
-            </div>
+              </li>
+            </ul>
           </div>
         </div>
-        <div className="border-t border-border/40 mt-8 pt-6 text-center text-xs text-muted-foreground md:mt-12 md:pt-8">
-          <p>&copy; 2024 Ignitia. All rights reserved.</p>
+
+        {/* Bottom row */}
+        <div className="mt-10 border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/60">
+          <span>&copy; {new Date().getFullYear()} Ignitia. All rights reserved.</span>
+          <div className="flex items-center gap-4">
+            <a
+              href="/terms-and-conditions"
+              className="hover:text-white transition focus:outline-none focus:underline"
+            >
+              Terms
+            </a>
+            <a
+              href="/privacy-policy"
+              className="hover:text-white transition focus:outline-none focus:underline"
+            >
+              Privacy
+            </a>
+            <a
+              href="/cookie-policy"
+              className="hover:text-white transition focus:outline-none focus:underline"
+            >
+              Cookies
+            </a>
+          </div>
         </div>
       </div>
     </footer>
   );
 };
+
 export default Footer;
