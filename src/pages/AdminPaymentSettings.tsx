@@ -72,10 +72,11 @@ export default function AdminPaymentSettings() {
       });
     } catch (error) {
       console.error("Failed to save settings:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to update payment settings.",
+        description: errorMessage,
       });
     } finally {
       setSaving(false);

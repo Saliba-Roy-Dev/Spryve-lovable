@@ -51,19 +51,26 @@ export async function updatePurplSettings(config: PurplConfig) {
     throw new Error("Not authenticated");
   }
 
+  console.log("Attempting to update Purpl settings for user:", currentUser.user.id);
+  console.log("Config to save:", config);
+
   const { data, error } = await supabase
     .from("payment_integration_settings")
     .upsert([{
       provider: "purpl",
       config: config as any,
       updated_by: currentUser.user.id,
-    }])
+    }], {
+      onConflict: "provider"
+    })
     .select()
     .single();
 
   if (error) {
-    throw error;
+    console.error("Supabase error details:", error);
+    throw new Error(`Failed to update settings: ${error.message} (Code: ${error.code})`);
   }
 
+  console.log("Settings updated successfully:", data);
   return data;
 }
