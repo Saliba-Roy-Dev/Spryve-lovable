@@ -65,10 +65,11 @@ const Auth = () => {
   // Redirect if already authenticated
   useEffect(() => {
     if (user && !loading) {
-      const from = location.state?.from?.pathname || '/';
-      navigate(from, { replace: true });
+      const nextUrl = searchParams.get('next');
+      const destination = nextUrl || location.state?.from?.pathname || '/';
+      navigate(destination, { replace: true });
     }
-  }, [user, loading, navigate, location]);
+  }, [user, loading, navigate, location, searchParams]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,8 +78,9 @@ const Auth = () => {
     const { error } = await signIn(signInData.email, signInData.password);
     
     if (!error) {
-      const from = location.state?.from?.pathname || '/';
-      navigate(from, { replace: true });
+      const nextUrl = searchParams.get('next');
+      const destination = nextUrl || location.state?.from?.pathname || '/';
+      navigate(destination, { replace: true });
     }
     
     setIsSubmitting(false);
@@ -101,9 +103,9 @@ const Auth = () => {
     );
     
     if (!error) {
-      setActiveTab('signin');
-      setSignUpData({ email: '', password: '', fullName: '' });
-      setPasswordErrors([]);
+      const nextUrl = searchParams.get('next');
+      const destination = nextUrl || '/';
+      navigate(destination, { replace: true });
     }
     
     setIsSubmitting(false);

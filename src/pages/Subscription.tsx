@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { PlanSelection } from "@/components/subscription/PlanSelection";
@@ -9,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { Eye } from "lucide-react";
+import { usePlans } from "@/hooks/usePlans";
+import { useToast } from "@/hooks/use-toast";
 
 export interface SubscriptionPlan {
   id: string; // UUID from plans table
@@ -38,11 +41,70 @@ export interface BillingInfo {
 type TabType = 'choose' | 'billing' | 'confirm';
 
 const Subscription = () => {
+  const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabType>('choose');
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [billingInfo, setBillingInfo] = useState<BillingInfo | null>(null);
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
   const { isAdmin } = useIsAdmin();
+  const { plans } = usePlans();
+  const { toast } = useToast();
+
+  // Handle plan pre-selection from query params
+  useEffect(() => {
+    const planParam = searchParams.get('plan');
+    if (planParam && plans.length > 0 && !selectedPlan) {
+      const plan = plans.find(p => p.id === planParam);
+      if (plan) {
+        // Convert plan from DB to SubscriptionPlan format
+        const planFeatures: Record<string, string[]> = {
+          monthly: [
+            "Premium resource library",
+            "1-on-1 mentorship session",
+            "Priority support",
+            "Community forum access"
+          ],
+          quarterly: [
+            "All monthly features",
+            "Quarterly business review",
+            "Startup toolkit access",
+            "Networking events access",
+            "Save 11% vs monthly"
+          ],
+          yearly: [
+            "All quarterly features",
+            "Annual strategy session",
+            "Exclusive industry reports",
+            "VIP event access",
+            "Direct founder connections",
+            "Save 17% vs monthly"
+          ]
+        };
+
+        const subscriptionPlan: SubscriptionPlan = {
+          id: plan.id,
+          slug: plan.slug,
+          title: plan.name,
+          price: plan.amount_minor / 100,
+          period: plan.slug === 'monthly' ? '/month' : plan.slug === 'quarterly' ? '/3 months' : '/year',
+          interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
+          description: plan.description || '',
+          features: planFeatures[plan.slug] || [],
+          amount_minor: plan.amount_minor,
+          currency: plan.currency,
+        };
+
+        setSelectedPlan(subscriptionPlan);
+        setActiveTab('billing');
+      } else if (!plan.is_active) {
+        toast({
+          title: "Plan unavailable",
+          description: "The selected plan is no longer available. Please choose another plan.",
+          variant: "destructive",
+        });
+      }
+    }
+  }, [searchParams, plans, selectedPlan, toast]);
 
   useEffect(() => {
     document.title = "Choose Your Subscription Plan - Ignitia";

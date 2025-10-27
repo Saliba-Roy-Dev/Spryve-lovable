@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import type { SubscriptionPlan } from "@/pages/Subscription";
 import { usePlans } from "@/hooks/usePlans";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 interface PlanSelectionProps {
   onPlanSelect: (plan: SubscriptionPlan) => void;
@@ -35,6 +36,13 @@ const planFeatures: Record<string, string[]> = {
 
 export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
   const { plans, loading, error } = usePlans();
+  const { requireAuth } = useRequireAuth();
+
+  const handlePlanSelect = (plan: SubscriptionPlan) => {
+    const isAuth = requireAuth({ next: `/subscription?plan=${plan.id}` });
+    if (!isAuth) return;
+    onPlanSelect(plan);
+  };
 
   if (loading) {
     return (
@@ -128,7 +136,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
 
               <CardFooter className="pt-6 pb-8">
                 <Button 
-                  onClick={() => onPlanSelect(plan)}
+                  onClick={() => handlePlanSelect(plan)}
                   className={`
                     w-full px-6 py-6 rounded-xl font-semibold text-base
                     transition-all duration-200 ease-out hover:scale-[1.02]

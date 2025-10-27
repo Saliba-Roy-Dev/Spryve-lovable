@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, CreditCard } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 interface PurplCardCheckoutProps {
   planId: string;
@@ -20,8 +21,12 @@ export function PurplCardCheckout({
 }: PurplCardCheckoutProps) {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { requireAuth } = useRequireAuth();
 
   const handlePayment = async () => {
+    const isAuth = requireAuth({ next: `/subscription?plan=${planId}` });
+    if (!isAuth) return;
+
     try {
       setLoading(true);
 

@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 interface WishTransferPanelProps {
   subscriptionId: string;
@@ -15,6 +16,7 @@ interface WishTransferPanelProps {
 
 export function WishTransferPanel({ subscriptionId, amount, currency }: WishTransferPanelProps) {
   const { user } = useAuth();
+  const { requireAuth } = useRequireAuth();
   const [loading, setLoading] = useState(false);
   const [senderName, setSenderName] = useState("");
   const [reference, setReference] = useState("");
@@ -36,14 +38,8 @@ export function WishTransferPanel({ subscriptionId, amount, currency }: WishTran
   };
 
   const handleSubmit = async () => {
-    if (!user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please sign in to submit payment",
-        variant: "destructive",
-      });
-      return;
-    }
+    const isAuth = requireAuth({ next: `/subscription?plan=${subscriptionId}` });
+    if (!isAuth) return;
 
     if (!senderName.trim() || !reference.trim() || !receiptFile) {
       toast({
