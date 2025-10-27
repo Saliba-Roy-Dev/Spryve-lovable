@@ -24,13 +24,9 @@ const About = () => {
             <span className="text-sm font-medium">About Ignitia</span>
           </div>
           
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent leading-[1.1] md:leading-[1.08] tracking-tight pb-2">
-            Connecting Dreams with Opportunity
-          </h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent leading-[1.1] md:leading-[1.08] tracking-tight pb-2">Igniting Dreams Through Opportunities</h1>
           
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-justify">
-            We believe every startup deserves the right guidance, funding, and network to turn bold ideas into world-changing companies.
-          </p>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-justify text-xl">We believe every startup deserves the right guidance, funding, resource, and network to turn bold ideas into world-changing companies.</p>
         </div>
 
         {/* Main Content */}
@@ -42,14 +38,12 @@ const About = () => {
                 <Target className="h-5 w-5 text-primary" />
                 <h2 className="text-2xl font-semibold">Why Ignitia Exists</h2>
               </div>
-              <p className="text-muted-foreground leading-relaxed text-justify">
-                Too many brilliant startups struggle to find the right incubators and accelerators. The gap between innovative founders and growth opportunities shouldn't exist. We're here to bridge that divide, making connections that fuel the next generation of breakthrough companies.
-              </p>
+              <p className="text-muted-foreground leading-relaxed text-justify">Every great founder deserves a fair chance to grow. Yet too many brilliant ideas fade away, lost in the noise of limited access and scattered opportunities. Ignitia exists to change that, to bring every startup closer to the programs, tools, people, and partners that can unlock their next chapter.</p>
             </div>
             <div className="bg-card/50 backdrop-blur-sm rounded-2xl p-8 border border-border">
               <div className="text-center">
-                <div className="text-3xl font-bold text-primary mb-2">1000+</div>
-                <div className="text-muted-foreground">Startups Connected</div>
+                <div className="text-3xl font-bold text-primary mb-2">500+</div>
+                <div className="text-muted-foreground">Listed Oppurtunities and Tools</div>
               </div>
             </div>
           </div>
@@ -60,7 +54,7 @@ const About = () => {
               <div className="bg-card/50 backdrop-blur-sm rounded-2xl p-8 border border-border">
                 <div className="text-center">
                   <div className="text-3xl font-bold text-primary mb-2">200+</div>
-                  <div className="text-muted-foreground">Global Partners</div>
+                  <div className="text-muted-foreground">Incubators and Accelerators</div>
                 </div>
               </div>
             </div>
@@ -81,9 +75,7 @@ const About = () => {
               <Rocket className="h-5 w-5 text-primary" />
               <h2 className="text-2xl font-semibold">Our Vision</h2>
             </div>
-            <p className="text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8 text-justify">
-              We envision a world where every startup, regardless of location or background, has access to the resources and mentorship needed to succeed. Join us in building a more connected, innovative future where the best ideas thrive.
-            </p>
+            <p className="text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8 text-justify">We envision a world where curiosity sparks action and every entrepreneur can turn ideas into impact. Ignitia drives the next wave of innovation by connecting minds, fueling discovery, and empowering a generation of bold creators.</p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild className="bg-gradient-primary hover:shadow-glow transition-all duration-300">
