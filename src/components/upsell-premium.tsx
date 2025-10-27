@@ -6,8 +6,9 @@ import { Link } from "react-router-dom";
 export default function UpsellPremium({ className }: { className?: string }) {
   return (
     <div
+      id="unlock-premium-banner"
       className={cn(
-        "rounded-2xl border border-border/40 bg-card/60 backdrop-blur p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4",
+        "fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-border/40 bg-card/80 backdrop-blur-lg p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg",
         className
       )}
     >
