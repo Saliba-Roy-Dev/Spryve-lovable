@@ -208,12 +208,6 @@ const Footer = () => {
             >
               Privacy
             </a>
-            <a
-              href="/cookie-policy"
-              className="hover:text-white transition focus:outline-none focus:underline"
-            >
-              Cookies
-            </a>
           </div>
         </div>
       </div>

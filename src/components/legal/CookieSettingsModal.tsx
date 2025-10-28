@@ -48,7 +48,7 @@ export default function CookieSettingsModal() {
         marketing,
         v: "2025-11-01"
       }),
-      { expires: 365, sameSite: "Lax" }
+      { expires: 365, sameSite: "Lax", path: "/" }
     );
     setOpen(false);
     window.dispatchEvent(new Event("ignitia:consent-updated"));

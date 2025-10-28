@@ -26,7 +26,7 @@ export default function CookieBanner() {
     Cookies.set(
       COOKIE_NAME,
       JSON.stringify({ ...consent, v: COOKIE_POLICY_VERSION }),
-      { expires: 365, sameSite: "Lax" }
+      { expires: 365, sameSite: "Lax", path: "/" }
     );
     setShow(false);
     window.dispatchEvent(new Event("ignitia:consent-updated"));
