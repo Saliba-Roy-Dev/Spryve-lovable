@@ -40,7 +40,6 @@ const Resources = () => {
   const tabs = [
     { label: 'All Resources', value: 'all' },
     { label: 'Business Tools', value: 'business-tools' },
-    { label: 'AI Tools', value: 'ai-tools' },
     { label: 'Podcasts', value: 'podcasts' },
   ];
 
