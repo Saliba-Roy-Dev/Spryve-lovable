@@ -189,10 +189,10 @@ const CookiePolicy = () => {
                 If you have questions about this Cookie Policy, please contact
                 us at{" "}
                 <a
-                  href="mailto:privacy@ignitiaglobal.com"
+                  href="mailto:info@ignitiaglobal.com"
                   className="text-primary hover:underline"
                 >
-                  privacy@ignitiaglobal.com
+                  info@ignitiaglobal.com
                 </a>
                 .
               </p>
