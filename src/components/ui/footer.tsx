@@ -12,6 +12,7 @@ import {
   Cookie,
   LucideIcon,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 
 // Icon map for dynamic lookup
@@ -47,13 +48,13 @@ function FooterLink({
   children: React.ReactNode;
 }) {
   return (
-    <a
-      href={href}
+    <Link
+      to={href}
       className="group flex items-center gap-2 text-sm text-white/70 hover:text-indigo-400 transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f] rounded"
     >
       <Icon name={icon} className="w-4 h-4 text-white/40 group-hover:text-indigo-400 transition" />
       {children}
-    </a>
+    </Link>
   );
 }
 
@@ -72,26 +73,26 @@ const Footer = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               {!user ? (
-                <a
-                  href="/auth"
+                <Link
+                  to="/auth"
                   className="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
                 >
                   Get Started
-                </a>
+                </Link>
               ) : (
-                <a
-                  href="/subscription"
+                <Link
+                  to="/subscription"
                   className="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
                 >
                   Get Started
-                </a>
+                </Link>
               )}
-              <a
-                href="/about"
+              <Link
+                to="/about"
                 className="px-4 py-2 rounded-xl bg-white/5 text-white hover:bg-white/10 ring-1 ring-white/10 transition text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
               >
                 About Us
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -196,18 +197,18 @@ const Footer = () => {
         <div className="mt-10 border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/60">
           <span>&copy; {new Date().getFullYear()} Ignitia. All rights reserved.</span>
           <div className="flex items-center gap-4">
-            <a
-              href="/terms-and-conditions"
+            <Link
+              to="/terms-and-conditions"
               className="hover:text-white transition focus:outline-none focus:underline"
             >
               Terms
-            </a>
-            <a
-              href="/privacy-policy"
+            </Link>
+            <Link
+              to="/privacy-policy"
               className="hover:text-white transition focus:outline-none focus:underline"
             >
               Privacy
-            </a>
+            </Link>
           </div>
         </div>
       </div>
