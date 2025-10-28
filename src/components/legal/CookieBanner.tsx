@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import { Button } from "@/components/ui/button";
 import { openCookieSettings } from "@/components/legal/CookieSettingsModal";
 
 const COOKIE_NAME = "ignitia_cookie_consent";
@@ -35,46 +34,55 @@ export default function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-[9999] bg-background/95 backdrop-blur border-t border-border px-4 py-4 md:px-6 md:py-5">
+    <div className="fixed bottom-0 inset-x-0 z-[9999] bg-black/85 backdrop-blur px-4 py-4 md:px-6 md:py-5">
       <div className="mx-auto max-w-6xl flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-        <p className="text-sm text-foreground">
+        <p className="text-sm text-white/90">
           We use cookies to improve your experience and analyze traffic. See our{" "}
           <a
             href="/cookie-policy"
-            className="underline text-primary hover:text-primary/80"
+            className="underline text-indigo-400 hover:text-indigo-300 transition"
           >
             Cookie Policy
-          </a>{" "}
-          and{" "}
+          </a>
+          ,{" "}
           <a
             href="/privacy-policy"
-            className="underline text-primary hover:text-primary/80"
+            className="underline text-indigo-400 hover:text-indigo-300 transition"
           >
             Privacy Policy
+          </a>
+          , and{" "}
+          <a
+            href="/terms-and-conditions"
+            className="underline text-indigo-400 hover:text-indigo-300 transition"
+          >
+            Terms &amp; Conditions
           </a>
           .
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
+          <button
             onClick={() =>
               save({ essential: true, analytics: false, marketing: false })
             }
+            className="bg-white/10 hover:bg-white/20 text-white rounded-md px-3 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Reject Non-Essential
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => openCookieSettings()}>
+          </button>
+          <button
+            onClick={() => openCookieSettings()}
+            className="bg-white/10 hover:bg-white/20 text-white rounded-md px-3 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
             Customize
-          </Button>
-          <Button
-            size="sm"
+          </button>
+          <button
             onClick={() =>
               save({ essential: true, analytics: true, marketing: true })
             }
+            className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-md px-3 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Accept All
-          </Button>
+          </button>
         </div>
       </div>
     </div>
