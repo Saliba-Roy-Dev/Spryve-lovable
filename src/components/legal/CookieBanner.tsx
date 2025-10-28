@@ -35,63 +35,67 @@ export default function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-[9999] bg-black/85 backdrop-blur px-4 py-4 md:px-6 md:py-5 border-t border-white/10">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-            <p className="text-sm text-white/90">
-              We use cookies to improve your experience and analyze traffic. See our{" "}
-              <a
-                href="/cookie-policy"
-                className="underline text-indigo-400 hover:text-indigo-300 transition"
-              >
-                Cookie Policy
-              </a>
-              ,{" "}
-              <a
-                href="/privacy-policy"
-                className="underline text-indigo-400 hover:text-indigo-300 transition"
-              >
-                Privacy Policy
-              </a>
-              , and{" "}
-              <a
-                href="/terms-and-conditions"
-                className="underline text-indigo-400 hover:text-indigo-300 transition"
-              >
-                Terms &amp; Conditions
-              </a>
-              .
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() =>
-                  save({ essential: true, analytics: false, marketing: false })
-                }
-                className="bg-white/10 hover:bg-white/20 text-white rounded-md px-3 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                Reject Non-Essential
-              </button>
-              <button
-                onClick={() => openCookieSettings()}
-                className="bg-white/10 hover:bg-white/20 text-white rounded-md px-3 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                Customize
-              </button>
-              <button
-                onClick={() =>
-                  save({ essential: true, analytics: true, marketing: true })
-                }
-                className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-md px-3 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                Accept All
-              </button>
-            </div>
-          </div>
+    <div className="fixed bottom-0 left-0 right-0 z-[9999] w-full bg-[#0b0b0f]/95 backdrop-blur-md border-t border-white/10 px-4 sm:px-6 md:px-10 py-5">
+      <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative">
+        
+        {/* Text */}
+        <p className="text-sm text-white/85 leading-relaxed md:max-w-[65%]">
+          We use cookies to improve your experience and analyze traffic. See our{" "}
+          <a
+            href="/cookie-policy"
+            className="underline text-indigo-400 hover:text-indigo-300 transition"
+          >
+            Cookie Policy
+          </a>
+          ,{" "}
+          <a
+            href="/privacy-policy"
+            className="underline text-indigo-400 hover:text-indigo-300 transition"
+          >
+            Privacy Policy
+          </a>
+          , and{" "}
+          <a
+            href="/terms-and-conditions"
+            className="underline text-indigo-400 hover:text-indigo-300 transition"
+          >
+            Terms &amp; Conditions
+          </a>
+          .
+        </p>
+
+        {/* Buttons + X */}
+        <div className="flex flex-wrap items-center justify-end gap-2 md:gap-3 md:ml-auto">
           <button
-            onClick={() => save({ essential: true, analytics: false, marketing: false })}
-            className="flex-shrink-0 p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-md transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            aria-label="Close and reject non-essential cookies"
+            onClick={() =>
+              save({ essential: true, analytics: false, marketing: false })
+            }
+            className="bg-white/10 hover:bg-white/20 text-white rounded-md px-3.5 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            Reject Non-Essential
+          </button>
+          <button
+            onClick={() => openCookieSettings()}
+            className="bg-white/10 hover:bg-white/20 text-white rounded-md px-3.5 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            Customize
+          </button>
+          <button
+            onClick={() =>
+              save({ essential: true, analytics: true, marketing: true })
+            }
+            className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            Accept All
+          </button>
+
+          {/* X button */}
+          <button
+            onClick={() =>
+              save({ essential: true, analytics: false, marketing: false })
+            }
+            aria-label="Reject all cookies"
+            className="ml-2 p-1.5 rounded-md text-white/70 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <X className="w-5 h-5" />
           </button>
