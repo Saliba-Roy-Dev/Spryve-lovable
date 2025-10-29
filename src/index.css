@@ -226,14 +226,4 @@ All colors MUST be HSL.
       animation: none; 
     }
   }
-
-  /* Idle float animation for IconBadge */
-  @keyframes float-slow {
-    0%, 100% { transform: translateY(0) }
-    50%      { transform: translateY(-3px) }
-  }
-  
-  .animate-float-slow {
-    animation: float-slow 4.5s ease-in-out infinite;
-  }
 }
