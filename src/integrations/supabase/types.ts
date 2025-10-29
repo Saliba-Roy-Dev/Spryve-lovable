@@ -981,6 +981,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_purpl_public_settings: { Args: never; Returns: Json }
       get_resources_for_current_user:
         | {
             Args: never
