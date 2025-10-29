@@ -8,6 +8,8 @@ import SponsorsMarquee from "@/components/SponsorsMarquee";
 import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
 import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
+import { motion } from "framer-motion";
+import { IconBadge } from "@/components/ui/IconBadge";
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
@@ -69,35 +71,41 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
               </p>
             </div>
-            <div className="space-y-6">
+            <motion.div 
+              className="space-y-6"
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ staggerChildren: 0.08 }}
+            >
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-[#1A2030]/80 hover:bg-[#1A2030] flex items-center justify-center flex-shrink-0 transition-colors duration-200">
-                  <Plug className="h-6 w-6 text-[#4B6BFF] icon-glow icon-breathe hover:brightness-110 active:brightness-125 hover:scale-[1.02] active:scale-[0.98]" aria-hidden="true" />
-                </div>
+                <IconBadge>
+                  <Plug className="h-5 w-5" />
+                </IconBadge>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Connectivity</h3>
                   <p className="text-muted-foreground text-lg">Linking ideas with tailored services that matter</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-[#1A2030]/80 hover:bg-[#1A2030] flex items-center justify-center flex-shrink-0 transition-colors duration-200">
-                  <TrendingUp className="h-6 w-6 text-[#4B6BFF] icon-glow icon-breathe hover:brightness-110 active:brightness-125 hover:scale-[1.02] active:scale-[0.98]" aria-hidden="true" />
-                </div>
+                <IconBadge>
+                  <TrendingUp className="h-5 w-5" />
+                </IconBadge>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Up-Skilling</h3>
                   <p className="text-muted-foreground text-lg">Sharpening entrepreneurial talent for lasting growth</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-full bg-[#1A2030]/80 hover:bg-[#1A2030] flex items-center justify-center flex-shrink-0 transition-colors duration-200">
-                  <Zap className="h-6 w-6 text-[#4B6BFF] icon-glow icon-breathe hover:brightness-110 active:brightness-125 hover:scale-[1.02] active:scale-[0.98]" aria-hidden="true" />
-                </div>
+                <IconBadge>
+                  <Zap className="h-5 w-5" />
+                </IconBadge>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Empowering</h3>
                   <p className="text-muted-foreground text-lg">Converting access and skills into thriving ventures</p>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -129,29 +137,41 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           <div className="grid lg:grid-cols-2 gap-12">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold mb-6">How We Ignite</h2>
-              <div className="space-y-6">
+              <motion.div 
+                className="space-y-6"
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ staggerChildren: 0.08 }}
+              >
                 <div className="flex items-start space-x-4">
-                  <Award className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <IconBadge>
+                    <Award className="h-5 w-5" />
+                  </IconBadge>
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Tailored Opportunities</h3>
                     <p className="text-muted-foreground">Hand-picked programs that match your startup's stage and industry.</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
-                  <Rocket className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <IconBadge>
+                    <Rocket className="h-5 w-5" />
+                  </IconBadge>
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Aggregated Growth</h3>
                     <p className="text-muted-foreground">Streamline your journey with proven resources and strategic insights.</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
-                  <Globe className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <IconBadge>
+                    <Globe className="h-5 w-5" />
+                  </IconBadge>
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Impactful Library</h3>
                     <p className="text-muted-foreground">Knowledge hub driving innovation and entrepreneurial growth.</p>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </div>
             <div>
               <h2 className="text-3xl md:text-4xl font-bold mb-6">Our Mission</h2>
