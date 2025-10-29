@@ -23,6 +23,10 @@ export const DEFAULT_PURPL_CONFIG: PurplConfig = {
 /**
  * Client-side: Fetch Purpl settings (admin only)
  */
+/**
+ * Client-side: Fetch only public Purpl settings (admin only)
+ * WARNING: This function should NOT return sensitive credentials
+ */
 export async function getPurplSettings(): Promise<PurplConfig> {
   const { data, error } = await supabase
     .from("payment_integration_settings")
@@ -31,7 +35,7 @@ export async function getPurplSettings(): Promise<PurplConfig> {
     .maybeSingle();
 
   if (error) {
-    console.error("Error fetching Purpl settings:", error);
+    console.error("Settings fetch failed");
     return DEFAULT_PURPL_CONFIG;
   }
 
@@ -46,15 +50,15 @@ export async function getPurplSettings(): Promise<PurplConfig> {
 /**
  * Client-side: Update Purpl settings (admin only)
  */
+/**
+ * Client-side: Update Purpl settings (admin only)
+ */
 export async function updatePurplSettings(config: PurplConfig) {
   const { data: currentUser } = await supabase.auth.getUser();
   
   if (!currentUser.user) {
-    throw new Error("Not authenticated");
+    throw new Error("Authentication required");
   }
-
-  console.log("Attempting to update Purpl settings for user:", currentUser.user.id);
-  console.log("Config to save:", config);
 
   const { data, error } = await supabase
     .from("payment_integration_settings")
@@ -69,10 +73,12 @@ export async function updatePurplSettings(config: PurplConfig) {
     .single();
 
   if (error) {
-    console.error("Supabase error details:", error);
-    throw new Error(`Failed to update settings: ${error.message} (Code: ${error.code})`);
+    console.error("Settings update failed", {
+      userId: currentUser.user.id,
+      timestamp: new Date().toISOString()
+    });
+    throw new Error("Unable to update payment settings. Please try again or contact support.");
   }
 
-  console.log("Settings updated successfully:", data);
   return data;
 }

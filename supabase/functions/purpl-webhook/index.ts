@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.56.0';
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -27,22 +28,52 @@ serve(async (req) => {
 
     const webhookSecret = settingsData?.config?.webhook_secret;
 
-    // Verify signature if webhook secret exists
+    // Get raw body for signature verification
+    const rawBody = await req.text();
+    const signature = req.headers.get('x-purpl-signature');
+
+    // Verify webhook signature (required in production)
     if (webhookSecret) {
-      const signature = req.headers.get('x-purpl-signature');
-      
       if (!signature) {
-        console.warn('No signature provided, but webhook secret is configured');
-        // You could reject here in production
-      } else {
-        // TODO: Implement actual signature verification based on Purpl's spec
-        console.log('Signature verification would happen here');
+        console.error('Webhook signature missing but secret is configured');
+        return new Response(
+          JSON.stringify({ error: 'Signature required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
+
+      // Verify HMAC-SHA256 signature
+      const expectedSignature = createHmac('sha256', webhookSecret)
+        .update(rawBody)
+        .digest('hex');
+
+      // Use timing-safe comparison to prevent timing attacks
+      try {
+        const actualBuffer = Buffer.from(signature, 'hex');
+        const expectedBuffer = Buffer.from(expectedSignature, 'hex');
+
+        if (actualBuffer.length !== expectedBuffer.length || 
+            !timingSafeEqual(actualBuffer, expectedBuffer)) {
+          console.error('Invalid webhook signature');
+          return new Response(
+            JSON.stringify({ error: 'Invalid signature' }),
+            { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      } catch (error) {
+        console.error('Signature verification failed:', error);
+        return new Response(
+          JSON.stringify({ error: 'Invalid signature format' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      console.log('Webhook signature verified successfully');
     } else {
-      console.warn('Webhook secret not configured - accepting without verification (dev mode)');
+      console.warn('Webhook secret not configured - accepting without verification (DEVELOPMENT MODE ONLY)');
     }
 
-    const payload = await req.json();
+    const payload = JSON.parse(rawBody);
     console.log('Webhook payload:', JSON.stringify(payload, null, 2));
 
     const {
@@ -218,11 +249,15 @@ serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
-    console.error('Error in purpl-webhook:', error);
+    console.error('Error in purpl-webhook:', {
+      error: error.message,
+      stack: error.stack,
+      timestamp: new Date().toISOString()
+    });
     return new Response(
       JSON.stringify({ 
         success: false,
-        error: error.message 
+        error: 'Webhook processing failed'
       }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

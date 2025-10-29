@@ -24,17 +24,50 @@ export function WishTransferPanel({ subscriptionId, amount, currency }: WishTran
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        toast({
-          title: "File Too Large",
-          description: "Receipt must be less than 10MB",
-          variant: "destructive",
-        });
-        return;
-      }
-      setReceiptFile(file);
+    if (!file) return;
+
+    // Validate file size (10MB max)
+    const MAX_SIZE = 10 * 1024 * 1024;
+    if (file.size > MAX_SIZE) {
+      toast({
+        title: "File Too Large",
+        description: "Receipt must be less than 10MB",
+        variant: "destructive",
+      });
+      return;
     }
+
+    // Validate MIME type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: "Invalid File Type",
+        description: "Only JPG, PNG, GIF, and PDF files are allowed",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file extension matches MIME type
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    const validExtensions: Record<string, string[]> = {
+      'image/jpeg': ['jpg', 'jpeg'],
+      'image/png': ['png'],
+      'image/gif': ['gif'],
+      'application/pdf': ['pdf'],
+    };
+    
+    const allowedExts = validExtensions[file.type] || [];
+    if (!ext || !allowedExts.includes(ext)) {
+      toast({
+        title: "File Extension Mismatch",
+        description: "File extension doesn't match its type",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setReceiptFile(file);
   };
 
   const handleSubmit = async () => {
@@ -52,19 +85,28 @@ export function WishTransferPanel({ subscriptionId, amount, currency }: WishTran
 
     setLoading(true);
     try {
-      // Upload receipt
-      const fileExt = receiptFile.name.split('.').pop();
-      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      // Sanitize filename
+      const fileExt = receiptFile.name.split('.').pop()?.toLowerCase();
+      const sanitizedExt = fileExt?.replace(/[^a-z0-9]/g, '') || 'bin';
+      const fileName = `${user.id}/${Date.now()}.${sanitizedExt}`;
       
       const { error: uploadError } = await supabase.storage
         .from('payment-receipts')
-        .upload(fileName, receiptFile);
+        .upload(fileName, receiptFile, {
+          contentType: receiptFile.type,
+          upsert: false,
+        });
 
       if (uploadError) throw uploadError;
 
-      const { data: { publicUrl } } = supabase.storage
+      // Generate signed URL with 24-hour expiration
+      const { data: signedData, error: signedError } = await supabase.storage
         .from('payment-receipts')
-        .getPublicUrl(fileName);
+        .createSignedUrl(fileName, 86400);
+
+      if (signedError || !signedData?.signedUrl) {
+        throw new Error('Failed to generate secure receipt URL');
+      }
 
       // Create payment event
       const { error: insertError } = await supabase
@@ -74,9 +116,9 @@ export function WishTransferPanel({ subscriptionId, amount, currency }: WishTran
           user_id: user.id,
           method: 'WISH',
           status: 'pending_review',
-          evidence_url: publicUrl,
-          payer_name: senderName,
-          notes: `Reference: ${reference}`,
+          evidence_url: signedData.signedUrl,
+          payer_name: senderName.trim(),
+          notes: `Reference: ${reference.trim()}`,
         });
 
       if (insertError) throw insertError;
@@ -91,10 +133,14 @@ export function WishTransferPanel({ subscriptionId, amount, currency }: WishTran
       setReference("");
       setReceiptFile(null);
     } catch (error) {
-      console.error('Failed to submit Wish payment:', error);
+      console.error('Payment submission error:', {
+        userId: user?.id,
+        method: 'WISH',
+        timestamp: new Date().toISOString()
+      });
       toast({
         title: "Submission Failed",
-        description: "Please try again or contact support",
+        description: "Unable to submit payment. Please try again or contact support.",
         variant: "destructive",
       });
     } finally {

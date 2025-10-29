@@ -291,14 +291,25 @@ serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
-    console.error('Error in purpl-create-order:', error);
+    console.error('Order creation error:', {
+      error: error.message,
+      stack: error.stack,
+      timestamp: new Date().toISOString()
+    });
+    
+    // Return generic error to client
+    const status = error.message === 'Unauthorized' ? 401 : 500;
+    const message = error.message === 'Unauthorized' 
+      ? 'Authentication required' 
+      : 'Order creation failed';
+    
     return new Response(
       JSON.stringify({ 
         success: false,
-        error: error.message 
+        error: message
       }),
       { 
-        status: error.message === 'Unauthorized' ? 401 : 500,
+        status,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
       }
     );
