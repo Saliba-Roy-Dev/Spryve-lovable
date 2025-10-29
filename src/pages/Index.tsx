@@ -72,27 +72,23 @@ const Index = () => {
     <div className="min-h-screen relative">
       <Navigation />
       <div className="container mx-auto px-4 pt-4">
-        {showBanner && (
-          <ProfileBanner
-            onComplete={handleBannerComplete}
-            onDismiss={handleBannerDismiss}
-          />
-        )}
-        <StickyOnScroll offset={8}>
-          <div className="px-1">
-            <ContactCallTab />
-          </div>
-        </StickyOnScroll>
+      {showBanner && (
+        <ProfileBanner
+          onComplete={handleBannerComplete}
+          onDismiss={handleBannerDismiss}
+        />
+      )}
       </div>
-      <TableOneLayout signupInfo={signupInfo} />
-      <Footer />
-      
-      <ProfileFormModal
-        isOpen={showQuestionnaire}
-        onClose={handleQuestionnaireClose}
-        onComplete={handleQuestionnaireComplete}
-        allowSkip={true}
-      />
+    <TableOneLayout signupInfo={signupInfo} />
+    <Footer />
+    <ContactCallTab />
+    
+    <ProfileFormModal
+      isOpen={showQuestionnaire}
+      onClose={handleQuestionnaireClose}
+      onComplete={handleQuestionnaireComplete}
+      allowSkip={true}
+    />
     </div>
   );
 };
