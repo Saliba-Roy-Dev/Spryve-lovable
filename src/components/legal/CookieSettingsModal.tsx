@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AnimatedDialog } from "@/components/ui/animated-dialog";
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -44,15 +43,14 @@ export default function CookieSettingsModal() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>Cookie Settings</DialogTitle>
-          <DialogDescription>
-            Manage your cookie preferences. Essential cookies are always enabled
-            as they're required for the site to function properly.
-          </DialogDescription>
-        </DialogHeader>
+    <AnimatedDialog open={open} onOpenChange={setOpen} className="sm:max-w-[500px]">
+      <DialogHeader>
+        <DialogTitle>Cookie Settings</DialogTitle>
+        <DialogDescription>
+          Manage your cookie preferences. Essential cookies are always enabled
+          as they're required for the site to function properly.
+        </DialogDescription>
+      </DialogHeader>
 
         <div className="space-y-6 py-4">
           <div className="flex items-center justify-between space-x-4">
@@ -112,11 +110,10 @@ export default function CookieSettingsModal() {
             href="/cookie-policy"
             className="underline text-primary hover:text-primary/80"
           >
-            Cookie Policy
-          </a>
-          .
-        </p>
-      </DialogContent>
-    </Dialog>
+          Cookie Policy
+        </a>
+        .
+      </p>
+    </AnimatedDialog>
   );
 }
