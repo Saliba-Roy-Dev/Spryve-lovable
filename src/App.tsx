@@ -12,6 +12,7 @@ import ScrollToTop from "@/components/scroll-to-top";
 import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
 import AdminPaymentSettings from "./pages/AdminPaymentSettings";
+import AdminPaymentVerification from "./pages/AdminPaymentVerification";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -150,6 +151,14 @@ function AnimatedRoutes() {
             element={
               <ProtectedRoute>
                 <AdminPaymentSettings />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/payment-verification" 
+            element={
+              <ProtectedRoute>
+                <AdminPaymentVerification />
               </ProtectedRoute>
             } 
           />
