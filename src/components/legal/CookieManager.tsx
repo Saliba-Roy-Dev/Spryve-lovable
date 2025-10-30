@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { openCookieSettings } from "@/lib/cookies/events";
 import {
-  getCookiePrefs,
   onCookiePrefsReady,
   initAnalytics,
   initMarketing,
@@ -10,7 +9,6 @@ import {
   disableMarketing,
   _resolveCookiePrefsReady,
 } from "@/lib/cookies/prefs";
-import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Global cookie manager component
@@ -30,31 +28,8 @@ export default function CookieManager() {
 
   // Initialize analytics/marketing on mount
   useEffect(() => {
-    const hydrateFromServer = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data, error } = await supabase
-            .from("cookie_prefs")
-            .select("analytics, marketing, updated_at")
-            .eq("user_id", user.id)
-            .maybeSingle();
-
-          if (!error && data) {
-            const { setCookiePrefs } = await import("@/lib/cookies/prefs");
-            setCookiePrefs({
-              analytics: data.analytics,
-              marketing: data.marketing,
-            });
-          }
-        }
-      } catch (error) {
-        console.error("Failed to hydrate cookie preferences:", error);
-      }
-      _resolveCookiePrefsReady();
-    };
-
-    hydrateFromServer();
+    // Resolve cookie prefs as ready immediately (localStorage only for now)
+    _resolveCookiePrefsReady();
 
     onCookiePrefsReady((prefs) => {
       if (prefs.analytics) initAnalytics();
