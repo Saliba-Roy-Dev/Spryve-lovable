@@ -31,7 +31,8 @@ import PaymentCallback from "./pages/PaymentCallback";
 import Receipt from "./pages/Receipt";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CookieBanner from "./components/legal/CookieBanner";
-import CookieSettingsModal, { openCookieSettings } from "./components/legal/CookieSettingsModal";
+import CookieSettingsModal from "./components/legal/CookieSettingsModal";
+import CookieManager from "./components/legal/CookieManager";
 import { initHeaderHeightObserver } from "@/lib/header-height";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -185,6 +186,7 @@ const App: React.FC = () => {
                 <AdminPreviewToggle />
                 <BrowserRouter>
                   <ScrollToTop />
+                  <CookieManager />
                   <AnimatedRoutes />
                   <CookieSettingsModal />
                   <CookieBanner />

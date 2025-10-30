@@ -11,15 +11,12 @@ import {
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { getCookiePrefs, setCookiePrefs } from "@/lib/cookies/prefs";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 
 export default function CookieSettingsModal() {
   const [open, setOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
-  const { user } = useAuth();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -34,31 +31,9 @@ export default function CookieSettingsModal() {
     return () => window.removeEventListener("open-cookie-settings", handleOpen);
   }, []);
 
-  const handleSave = async () => {
+  const handleSave = () => {
     // Save to localStorage
     setCookiePrefs({ analytics, marketing });
-
-    // Sync to Supabase if authenticated
-    if (user) {
-      try {
-        const { error } = await supabase
-          .from("cookie_prefs")
-          .upsert({
-            user_id: user.id,
-            analytics,
-            marketing,
-            updated_at: new Date().toISOString(),
-          }, {
-            onConflict: "user_id",
-          });
-
-        if (error) {
-          console.error("Failed to sync cookie preferences:", error);
-        }
-      } catch (err) {
-        console.error("Error syncing cookie preferences:", err);
-      }
-    }
 
     toast({
       title: "Preferences saved",

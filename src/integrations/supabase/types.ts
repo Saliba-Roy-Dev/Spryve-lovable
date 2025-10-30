@@ -86,6 +86,27 @@ export type Database = {
         }
         Relationships: []
       }
+      cookie_prefs: {
+        Row: {
+          analytics: boolean
+          marketing: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          analytics?: boolean
+          marketing?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          analytics?: boolean
+          marketing?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string

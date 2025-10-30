@@ -148,7 +148,7 @@ const Footer = () => {
               </FooterLink>
               <button
                 onClick={() =>
-                  import("@/components/legal/CookieSettingsModal").then((m) =>
+                  import("@/lib/cookies/events").then((m) =>
                     m.openCookieSettings()
                   )
                 }
