@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Cookies from "js-cookie";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,47 +10,62 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-
-let externalOpen: (() => void) | null = null;
-export const openCookieSettings = () => externalOpen?.();
+import { getCookiePrefs, setCookiePrefs } from "@/lib/cookies/prefs";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 
 export default function CookieSettingsModal() {
   const [open, setOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const { user } = useAuth();
+  const { toast } = useToast();
 
   useEffect(() => {
-    externalOpen = () => {
-      try {
-        const current = JSON.parse(
-          Cookies.get("ignitia_cookie_consent") || "{}"
-        );
-        setAnalytics(!!current.analytics);
-        setMarketing(!!current.marketing);
-      } catch {
-        setAnalytics(false);
-        setMarketing(false);
-      }
+    const handleOpen = () => {
+      const prefs = getCookiePrefs();
+      setAnalytics(prefs.analytics);
+      setMarketing(prefs.marketing);
       setOpen(true);
     };
-    return () => {
-      externalOpen = null;
-    };
+
+    window.addEventListener("open-cookie-settings", handleOpen);
+    return () => window.removeEventListener("open-cookie-settings", handleOpen);
   }, []);
 
-  const save = () => {
-    Cookies.set(
-      "ignitia_cookie_consent",
-      JSON.stringify({
-        essential: true,
-        analytics,
-        marketing,
-        v: "2025-11-01"
-      }),
-      { expires: 365, sameSite: "Lax", path: "/" }
-    );
+  const handleSave = async () => {
+    // Save to localStorage
+    setCookiePrefs({ analytics, marketing });
+
+    // Sync to Supabase if authenticated
+    if (user) {
+      try {
+        const { error } = await supabase
+          .from("cookie_prefs")
+          .upsert({
+            user_id: user.id,
+            analytics,
+            marketing,
+            updated_at: new Date().toISOString(),
+          }, {
+            onConflict: "user_id",
+          });
+
+        if (error) {
+          console.error("Failed to sync cookie preferences:", error);
+        }
+      } catch (err) {
+        console.error("Error syncing cookie preferences:", err);
+      }
+    }
+
+    toast({
+      title: "Preferences saved",
+      description: "Your cookie preferences have been updated.",
+    });
+
     setOpen(false);
-    window.dispatchEvent(new Event("ignitia:consent-updated"));
   };
 
   return (
@@ -114,7 +128,7 @@ export default function CookieSettingsModal() {
           <Button variant="outline" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={save}>Save Preferences</Button>
+          <Button onClick={handleSave}>Save Preferences</Button>
         </DialogFooter>
 
         <p className="text-xs text-muted-foreground text-center pt-2">
