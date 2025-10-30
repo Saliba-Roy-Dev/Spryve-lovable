@@ -1,21 +1,35 @@
 import { useEffect, useState } from "react";
+import Cookies from "js-cookie";
 import { X } from "lucide-react";
-import { openCookieSettings } from "@/lib/cookies/events";
-import { hasCookiePrefs, setCookiePrefs } from "@/lib/cookies/prefs";
+import { openCookieSettings } from "@/components/legal/CookieSettingsModal";
+
+const COOKIE_NAME = "ignitia_cookie_consent";
+const COOKIE_POLICY_VERSION = "2025-11-01";
+
+type Consent = { essential: true; analytics: boolean; marketing: boolean; v: string };
 
 export default function CookieBanner() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    // Show banner only if user hasn't made a choice
-    if (!hasCookiePrefs()) {
+    try {
+      const raw = Cookies.get(COOKIE_NAME);
+      const saved: Consent | undefined = raw ? JSON.parse(raw) : undefined;
+      const needsConsent = !saved || saved.v !== COOKIE_POLICY_VERSION;
+      if (needsConsent) setShow(true);
+    } catch {
       setShow(true);
     }
   }, []);
 
-  const save = (analytics: boolean, marketing: boolean) => {
-    setCookiePrefs({ analytics, marketing });
+  const save = (consent: Omit<Consent, "v">) => {
+    Cookies.set(
+      COOKIE_NAME,
+      JSON.stringify({ ...consent, v: COOKIE_POLICY_VERSION }),
+      { expires: 365, sameSite: "Lax", path: "/" }
+    );
     setShow(false);
+    window.dispatchEvent(new Event("ignitia:consent-updated"));
   };
 
   if (!show) return null;
@@ -53,22 +67,23 @@ export default function CookieBanner() {
         {/* Buttons + X */}
         <div className="flex flex-wrap items-center justify-end gap-2 md:gap-3 md:ml-auto">
           <button
-            onClick={() => save(false, false)}
+            onClick={() =>
+              save({ essential: true, analytics: false, marketing: false })
+            }
             className="bg-white/10 hover:bg-white/20 text-white rounded-md px-3.5 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Reject Non-Essential
           </button>
           <button
-            onClick={(e) => {
-              e.preventDefault();
-              openCookieSettings();
-            }}
+            onClick={() => openCookieSettings()}
             className="bg-white/10 hover:bg-white/20 text-white rounded-md px-3.5 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Customize
           </button>
           <button
-            onClick={() => save(true, true)}
+            onClick={() =>
+              save({ essential: true, analytics: true, marketing: true })
+            }
             className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Accept All
@@ -76,7 +91,9 @@ export default function CookieBanner() {
 
           {/* X button */}
           <button
-            onClick={() => save(false, false)}
+            onClick={() =>
+              save({ essential: true, analytics: false, marketing: false })
+            }
             aria-label="Reject all cookies"
             className="ml-2 p-1.5 rounded-md text-white/70 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
