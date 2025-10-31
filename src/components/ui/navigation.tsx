@@ -77,7 +77,7 @@ const Navigation = () => {
                       activeMatch={/^\/programs/}
                     />
                     <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
-                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
+                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open startup programs submenu">
                         <ChevronDown className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
@@ -102,7 +102,7 @@ const Navigation = () => {
                       activeMatch={/^\/resources/}
                     />
                     <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
-                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors">
+                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open resources submenu">
                         <ChevronDown className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
