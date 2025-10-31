@@ -19,6 +19,67 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Get raw body for replay protection and signature verification
+    const rawBody = await req.text();
+    const payload = JSON.parse(rawBody);
+    
+    const {
+      order_id,
+      status,
+      id: providerPaymentId,
+      amount,
+      currency,
+      metadata,
+      timestamp,
+    } = payload;
+
+    // Replay protection: Check timestamp (reject webhooks older than 5 minutes)
+    if (timestamp) {
+      const webhookTime = new Date(timestamp).getTime();
+      const currentTime = Date.now();
+      const fiveMinutes = 5 * 60 * 1000;
+      
+      if (currentTime - webhookTime > fiveMinutes) {
+        console.error('Webhook too old:', { timestamp, age: currentTime - webhookTime });
+        return new Response(
+          JSON.stringify({ error: 'Webhook timestamp too old' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    // Replay protection: Check for duplicate event_id
+    if (providerPaymentId) {
+      const { data: existingEvent } = await supabase
+        .from('webhook_events')
+        .select('id')
+        .eq('provider', 'purpl')
+        .eq('event_id', providerPaymentId)
+        .maybeSingle();
+
+      if (existingEvent) {
+        console.warn('Duplicate webhook detected:', providerPaymentId);
+        return new Response(
+          JSON.stringify({ 
+            success: true, 
+            message: 'Webhook already processed',
+            order_id,
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Store webhook event to prevent replays
+      await supabase
+        .from('webhook_events')
+        .insert({
+          provider: 'purpl',
+          event_id: providerPaymentId,
+          order_id: order_id,
+          payload: payload,
+        });
+    }
+
     // Fetch webhook secret from settings
     const { data: settingsData } = await supabase
       .from('payment_integration_settings')
@@ -28,8 +89,6 @@ serve(async (req) => {
 
     const webhookSecret = settingsData?.config?.webhook_secret;
 
-    // Get raw body for signature verification
-    const rawBody = await req.text();
     const signature = req.headers.get('x-purpl-signature');
 
     // Verify webhook signature (required in production)

@@ -124,7 +124,7 @@ export default function PaymentEventsTable() {
     setProcessing(true);
     try {
       // Use server-side edge function for secure payment verification
-      const { data, error } = await supabase.functions.invoke('verify-payment-event', {
+      const { data, error } = await supabase.functions.invoke('verify-payment', {
         body: {
           eventId,
           status: newStatus,

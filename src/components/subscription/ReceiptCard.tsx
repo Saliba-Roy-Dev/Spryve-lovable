@@ -238,7 +238,7 @@ export default function ReceiptCard({ receipt }: ReceiptCardProps) {
           </div>
         </CardContent>
 
-        <CardFooter className="flex flex-col sm:flex-row gap-3">
+        <CardFooter className="flex flex-col sm:flex-row gap-3 no-print">
           <Button variant="outline" onClick={handlePrint} className="w-full sm:w-auto">
             <Printer className="mr-2 h-4 w-4" />
             Print receipt
