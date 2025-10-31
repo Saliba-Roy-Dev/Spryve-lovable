@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { getPurplSettings, updatePurplSettings, PurplConfig } from "@/lib/purplSettings";
-import { Eye, EyeOff, ArrowLeft, Save } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Save, Lock } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 
@@ -173,55 +173,24 @@ export default function AdminPaymentSettings() {
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="client_secret">Client Secret</Label>
-                <div className="relative">
-                  <Input
-                    id="client_secret"
-                    type={showClientSecret ? "text" : "password"}
-                    placeholder="Enter your Purpl Client Secret"
-                    value={config.client_secret}
-                    onChange={(e) => setConfig({ ...config, client_secret: e.target.value })}
-                    required
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="absolute right-2 top-1/2 -translate-y-1/2"
-                    onClick={() => setShowClientSecret(!showClientSecret)}
-                  >
-                    {showClientSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </Button>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  OAuth client secret (stored securely, never exposed to clients)
+              <div className="rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-4 mb-4">
+                <h4 className="font-medium text-yellow-600 dark:text-yellow-400 mb-2 flex items-center gap-2">
+                  <Lock className="h-4 w-4" />
+                  Secret Configuration
+                </h4>
+                <p className="text-sm text-muted-foreground mb-3">
+                  For security, payment secrets must be configured separately via Supabase Dashboard.
                 </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="webhook_secret">Webhook Secret</Label>
-                <div className="relative">
-                  <Input
-                    id="webhook_secret"
-                    type={showSecret ? "text" : "password"}
-                    placeholder="Enter webhook secret (optional)"
-                    value={config.webhook_secret}
-                    onChange={(e) => setConfig({ ...config, webhook_secret: e.target.value })}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="absolute right-2 top-1/2 -translate-y-1/2"
-                    onClick={() => setShowSecret(!showSecret)}
-                  >
-                    {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </Button>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Used to verify webhook signatures from Purpl
-                </p>
+                <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+                  <li>Go to Supabase Dashboard → Project Settings → Edge Functions</li>
+                  <li>Add environment variables:
+                    <ul className="ml-6 mt-1 space-y-1 list-disc list-inside">
+                      <li><code className="text-xs bg-muted px-1 py-0.5 rounded">PURPL_CLIENT_SECRET</code></li>
+                      <li><code className="text-xs bg-muted px-1 py-0.5 rounded">PURPL_WEBHOOK_SECRET</code></li>
+                    </ul>
+                  </li>
+                  <li>Edge functions will automatically use these secure values</li>
+                </ol>
               </div>
 
               <div className="flex items-center space-x-2">

@@ -102,8 +102,20 @@ Deno.serve(async (req) => {
       });
     }
 
-    // POST /receipts - Create receipt (server-only)
+    // POST /receipts - Create receipt (server-only, requires service role)
     if (method === 'POST' && path.endsWith('/receipts')) {
+      // Verify service role authentication
+      const authHeader = req.headers.get('Authorization');
+      const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      
+      if (!authHeader || !authHeader.includes(serviceRoleKey || '')) {
+        console.error('Unauthorized receipt creation attempt');
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
       const body = await req.json();
       
       const { data: receipt, error } = await supabase
@@ -134,6 +146,7 @@ Deno.serve(async (req) => {
         });
       }
 
+      console.log('Receipt created successfully:', receipt.id);
       return new Response(JSON.stringify({ ok: true, id: receipt.id }), {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

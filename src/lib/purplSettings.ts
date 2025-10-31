@@ -54,35 +54,30 @@ export async function getPurplSettings(): Promise<PurplConfig> {
 
 /**
  * Client-side: Update Purpl settings (admin only)
- * NOTE: This still writes all settings including secrets to the database
- * for admin configuration. The security improvement is that reading settings
- * client-side no longer exposes secrets - only the filtered public settings are returned.
+ * SECURITY: Secrets (client_secret, webhook_secret) are NOT sent to the database.
+ * They must be configured via Supabase Dashboard -> Edge Functions -> Secrets
+ * as environment variables: PURPL_CLIENT_SECRET, PURPL_WEBHOOK_SECRET
  */
 export async function updatePurplSettings(config: PurplConfig) {
-  const { data: currentUser } = await supabase.auth.getUser();
+  const { data: { session } } = await supabase.auth.getSession();
   
-  if (!currentUser.user) {
+  if (!session) {
     throw new Error("Authentication required");
   }
 
-  const { data, error } = await supabase
-    .from("payment_integration_settings")
-    .upsert([{
-      provider: "purpl",
-      config: config as any,
-      updated_by: currentUser.user.id,
-    }], {
-      onConflict: "provider"
-    })
-    .select()
-    .single();
+  // Call secure edge function that only stores non-secret fields
+  const { data, error } = await supabase.functions.invoke("payment-settings", {
+    body: config,
+  });
 
   if (error) {
-    console.error("Settings update failed", {
-      userId: currentUser.user.id,
-      timestamp: new Date().toISOString()
-    });
-    throw new Error("Unable to update payment settings. Please try again or contact support.");
+    console.error("Settings update failed");
+    throw new Error(error.message || "Unable to update payment settings. Please try again or contact support.");
+  }
+
+  // Show warning about secrets if they were provided
+  if (config.client_secret || config.webhook_secret) {
+    console.warn("Secrets should be configured via Supabase Dashboard -> Edge Functions -> Secrets");
   }
 
   return data;
