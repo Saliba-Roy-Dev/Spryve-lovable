@@ -113,24 +113,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       {/* Programs Available for Free Banner */}
       <ProgramsFreeBanner />
 
-      {/* Video Section */}
-      <section className="relative z-10 py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Watch Our Story</h2>
-            <p className="text-lg text-muted-foreground">
-              Discover how we're transforming the startup ecosystem
-            </p>
-          </div>
-          <div className="aspect-video w-full rounded-lg shadow-lg overflow-hidden bg-muted/20">
-            <video controls className="w-full h-full object-cover" poster="/placeholder.svg" aria-label="Company introduction video">
-              <source src="/videos/intro.mp4" type="video/mp4" />
-              Your browser does not support the video tag.
-            </video>
-          </div>
-        </div>
-      </section>
-
       {/* How We Help | Our Mission Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
         <div className="max-w-6xl mx-auto">
