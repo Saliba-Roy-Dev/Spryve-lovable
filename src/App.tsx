@@ -100,70 +100,72 @@ function AnimatedRoutes() {
         exit={{ opacity: 0, y: -4 }}
         transition={{ duration: 0.18, ease: "easeOut" }}
       >
-        <Routes location={location}>
-          <Route path="/" element={<Index />} />
-          <Route path="/programs" element={<Programs />} />
-          <Route path="/resources" element={<Resources />} />
-          <Route path="/subscription" element={<Subscription />} />
-          <Route path="/payment-callback" element={<PaymentCallback />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/cookie-policy" element={<CookiePolicy />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route 
-            path="/receipt/:receiptNumber" 
-            element={
-              <ProtectedRoute>
-                <Receipt />
-              </ProtectedRoute>
-            } 
-          />
-          <Route
-            path="/dashboard" 
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/items" 
-            element={
-              <ProtectedRoute>
-                <Items />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/admin" 
-            element={
-              <ProtectedRoute>
-                <OrgAdmin />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/admin/payment-settings" 
-            element={
-              <ProtectedRoute>
-                <AdminPaymentSettings />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/admin/payment-verification" 
-            element={
-              <ProtectedRoute>
-                <AdminPaymentVerification />
-              </ProtectedRoute>
-            } 
-          />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <main>
+          <Routes location={location}>
+            <Route path="/" element={<Index />} />
+            <Route path="/programs" element={<Programs />} />
+            <Route path="/resources" element={<Resources />} />
+            <Route path="/subscription" element={<Subscription />} />
+            <Route path="/payment-callback" element={<PaymentCallback />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/cookie-policy" element={<CookiePolicy />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route 
+              path="/receipt/:receiptNumber" 
+              element={
+                <ProtectedRoute>
+                  <Receipt />
+                </ProtectedRoute>
+              } 
+            />
+            <Route
+              path="/dashboard" 
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/items" 
+              element={
+                <ProtectedRoute>
+                  <Items />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin" 
+              element={
+                <ProtectedRoute>
+                  <OrgAdmin />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/payment-settings" 
+              element={
+                <ProtectedRoute>
+                  <AdminPaymentSettings />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/payment-verification" 
+              element={
+                <ProtectedRoute>
+                  <AdminPaymentVerification />
+                </ProtectedRoute>
+              } 
+            />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
       </motion.div>
     </AnimatePresence>
   );
