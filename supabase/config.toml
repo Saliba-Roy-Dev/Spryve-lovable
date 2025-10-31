@@ -30,6 +30,9 @@ verify_jwt = false
 [functions.verify-password]
 verify_jwt = true
 
+[functions.verify-payment-event]
+verify_jwt = true
+
 [functions.waitlist]
 verify_jwt = false
 

@@ -123,33 +123,14 @@ export default function PaymentEventsTable() {
   const handleReview = async (eventId: string, newStatus: 'verified' | 'rejected') => {
     setProcessing(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
-
-      const updateData: any = {
-        status: newStatus,
-        reviewed_by: user.id,
-        reviewed_at: new Date().toISOString(),
-        notes: reviewNotes || undefined,
-      };
-
-      if (newStatus === 'verified') {
-        updateData.verified_at = new Date().toISOString();
-
-        // Update subscription status to active
-        const event = events.find(e => e.id === eventId);
-        if (event) {
-          await supabase
-            .from('subscriptions')
-            .update({ status: 'active' })
-            .eq('id', event.subscription_id);
-        }
-      }
-
-      const { error } = await supabase
-        .from('payment_events')
-        .update(updateData)
-        .eq('id', eventId);
+      // Use server-side edge function for secure payment verification
+      const { data, error } = await supabase.functions.invoke('verify-payment-event', {
+        body: {
+          eventId,
+          status: newStatus,
+          notes: reviewNotes || undefined,
+        },
+      });
 
       if (error) throw error;
 

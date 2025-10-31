@@ -83,10 +83,66 @@ serve(async (req) => {
       amount,
       currency,
       metadata,
+      timestamp,
     } = payload;
 
     if (!order_id) {
       throw new Error('Missing order_id in webhook payload');
+    }
+
+    // Replay attack protection: Check if webhook event already processed
+    const eventId = providerPaymentId || `${order_id}_${timestamp || Date.now()}`;
+    
+    const { data: existingEvent, error: eventCheckError } = await supabase
+      .from('webhook_events')
+      .select('id')
+      .eq('provider', 'purpl')
+      .eq('event_id', eventId)
+      .maybeSingle();
+
+    if (existingEvent) {
+      console.log('Webhook event already processed (replay detected):', eventId);
+      return new Response(
+        JSON.stringify({ 
+          success: true,
+          message: 'Event already processed',
+          order_id,
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Timestamp validation: Reject webhooks older than 5 minutes
+    if (timestamp) {
+      const webhookTime = new Date(timestamp).getTime();
+      const currentTime = Date.now();
+      const fiveMinutes = 5 * 60 * 1000;
+      
+      if (currentTime - webhookTime > fiveMinutes) {
+        console.error('Webhook timestamp too old:', {
+          timestamp,
+          age: currentTime - webhookTime,
+        });
+        return new Response(
+          JSON.stringify({ error: 'Webhook timestamp too old' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    // Record webhook event to prevent replay
+    const { error: recordError } = await supabase
+      .from('webhook_events')
+      .insert({
+        provider: 'purpl',
+        event_id: eventId,
+        order_id,
+        payload,
+      });
+
+    if (recordError) {
+      console.error('Failed to record webhook event:', recordError);
+      // Continue processing even if recording fails (idempotency check already done)
     }
 
     // Find payment by reference

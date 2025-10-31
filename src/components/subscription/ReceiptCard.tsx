@@ -39,52 +39,93 @@ function formatDateTime(dateString: string) {
   });
 }
 
-function preparePrintIsolation(selector: string) {
-  const printArea = document.querySelector(selector);
-  if (!printArea) return () => {};
-
-  const originalBody = document.body.innerHTML;
-  const printContent = printArea.innerHTML;
-
-  return () => {
-    const tempBody = document.createElement('div');
-    tempBody.innerHTML = printContent;
-    document.body.innerHTML = '';
-    document.body.appendChild(tempBody);
-    window.print();
-    document.body.innerHTML = originalBody;
-    window.location.reload();
-  };
+function escapeHtml(text: string): string {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
 }
 
 export default function ReceiptCard({ receipt }: ReceiptCardProps) {
   const [emailSending, setEmailSending] = useState(false);
 
   const handlePrint = () => {
-    const printArea = document.getElementById('print-area');
-    if (!printArea) return;
-
     const printWindow = window.open('', '', 'width=800,height=600');
     if (!printWindow) return;
+
+    // Use React's text rendering - no innerHTML injection
+    const receiptId = escapeHtml(receipt.id);
+    const txnId = escapeHtml(receipt.provider_txn_id);
+    const planName = escapeHtml(receipt.plan_name);
+    const provider = escapeHtml(receipt.provider);
+    const interval = receipt.interval ? escapeHtml(receipt.interval) : '';
+    const paidAt = escapeHtml(formatDateTime(receipt.paid_at));
+    const periodStart = receipt.period_start ? escapeHtml(formatDate(receipt.period_start)) : '';
+    const periodEnd = receipt.period_end ? escapeHtml(formatDate(receipt.period_end)) : '';
+    const amount = escapeHtml(formatMoney(receipt.amount_cents, receipt.currency));
+    const paymentBrand = receipt.payment_brand ? escapeHtml(receipt.payment_brand) : '';
+    const paymentLast4 = receipt.payment_last4 ? escapeHtml(receipt.payment_last4) : '';
 
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Receipt - ${receipt.id}</title>
+        <title>Receipt - ${receiptId}</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 40px; max-width: 800px; margin: 0 auto; }
           .header { border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
           .header h1 { margin: 0; font-size: 24px; }
-          .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #ddd; }
-          .row:last-child { border-bottom: none; }
-          .label { color: #666; font-size: 14px; }
+          .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+          .item { padding: 12px 0; border-bottom: 1px solid #ddd; }
+          .label { color: #666; font-size: 14px; display: block; margin-bottom: 4px; }
           .value { font-weight: 600; color: #000; font-size: 14px; }
           .footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #333; text-align: center; color: #666; font-size: 12px; }
         </style>
       </head>
       <body>
-        ${printArea.innerHTML}
+        <div class="header">
+          <h1>Payment Receipt</h1>
+        </div>
+        <div class="grid">
+          <div class="item">
+            <span class="label">Receipt No.</span>
+            <div class="value">${receiptId}</div>
+          </div>
+          <div class="item">
+            <span class="label">Transaction</span>
+            <div class="value">${txnId}</div>
+          </div>
+          <div class="item">
+            <span class="label">Plan</span>
+            <div class="value">${planName}${interval ? ` (${interval})` : ''}</div>
+          </div>
+          <div class="item">
+            <span class="label">Amount</span>
+            <div class="value">${amount}</div>
+          </div>
+          <div class="item">
+            <span class="label">Paid at</span>
+            <div class="value">${paidAt}</div>
+          </div>
+          ${periodStart && periodEnd ? `
+          <div class="item">
+            <span class="label">Billing period</span>
+            <div class="value">${periodStart} → ${periodEnd}</div>
+          </div>
+          ` : ''}
+          ${paymentBrand || paymentLast4 ? `
+          <div class="item">
+            <span class="label">Payment method</span>
+            <div class="value">${paymentBrand} ${paymentLast4 ? `•••• ${paymentLast4}` : ''}</div>
+          </div>
+          ` : ''}
+          <div class="item">
+            <span class="label">Provider</span>
+            <div class="value">${provider}</div>
+          </div>
+        </div>
+        <div class="footer">
+          <p>This is an official payment receipt</p>
+        </div>
       </body>
       </html>
     `);

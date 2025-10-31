@@ -99,10 +99,10 @@ export function WishTransferPanel({ subscriptionId, amount, currency }: WishTran
 
       if (uploadError) throw uploadError;
 
-      // Generate signed URL with 24-hour expiration
+      // Generate signed URL with 2-hour expiration
       const { data: signedData, error: signedError } = await supabase.storage
         .from('payment-receipts')
-        .createSignedUrl(fileName, 86400);
+        .createSignedUrl(fileName, 7200);
 
       if (signedError || !signedData?.signedUrl) {
         throw new Error('Failed to generate secure receipt URL');
