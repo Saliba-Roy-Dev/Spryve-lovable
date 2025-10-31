@@ -31,8 +31,8 @@ export default function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[9999] w-full bg-[#0b0b0f]/95 backdrop-blur-md border-t border-white/10 px-4 sm:px-6 md:px-10 py-5">
-      <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative">
+    <div className="fixed bottom-0 left-0 right-0 z-[9999] w-full bg-[#0b0b0f]/95 backdrop-blur-md border-t border-white/10 px-4 sm:px-6 md:px-10 py-5 pb-12">
+      <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative md:mr-36">
         
         {/* Text */}
         <p className="text-sm text-white/85 leading-relaxed md:max-w-[65%]">
@@ -85,7 +85,7 @@ export default function CookieBanner() {
           <button
             onClick={handleRejectNonEssential}
             aria-label="Reject all cookies"
-            className="ml-2 p-1.5 rounded-md text-white/70 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="ml-2 p-2.5 rounded-md text-white/70 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[44px] min-h-[44px] flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
