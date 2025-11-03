@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Sparkles, Target, Users } from "lucide-react";
 
+const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
+
 const HeroSection = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-gradient-subtle overflow-hidden">
@@ -54,10 +56,10 @@ const HeroSection = () => {
             size="lg"
             asChild
             className="bg-gradient-primary text-lg px-8 py-6 transition-all duration-200 ease-out hover:scale-105 focus:scale-105 hover:bg-[#3DDAD7] hover:text-[#9B5DE5] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3DDAD7]"
-            aria-label="Meet with the Team (opens Calendly in a new tab)"
+            aria-label="Book a Call (opens Calendly in a new tab)"
           >
-            <a href="https://calendly.com/YOUR-CALENDLY-LINK" target="_blank" rel="noopener noreferrer">
-              Meet with the Team
+            <a href={SCHEDULER_URL} target="_blank" rel="noopener noreferrer">
+              Book a Call
             </a>
           </Button>
         </div>

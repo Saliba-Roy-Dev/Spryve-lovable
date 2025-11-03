@@ -10,6 +10,9 @@ import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
 import { motion } from "framer-motion";
 import { IconBadge } from "@/components/ui/IconBadge";
+
+const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
+
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
@@ -47,9 +50,9 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               </Button>
             </div>
             
-            <Button size="lg" variant="outline" asChild className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105" aria-label="Meet with the Team (opens Calendly in a new tab)">
-              <a href="https://calendly.com/YOUR-CALENDLY-LINK" target="_blank" rel="noopener noreferrer">
-                Meet with the Team
+            <Button size="lg" variant="outline" asChild className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105" aria-label="Book a Call (opens Calendly in a new tab)">
+              <a href={SCHEDULER_URL} target="_blank" rel="noopener noreferrer">
+                Book a Call
               </a>
             </Button>
           </div>
