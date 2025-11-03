@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone, Calendar } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { ContactForm } from "@/components/ContactForm";
+
+const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
 
 const Contact = () => {
   return (
@@ -62,6 +64,22 @@ const Contact = () => {
                 +1 (555) 123-4567
               </a>
             </div>
+
+            <Button
+              size="lg"
+              asChild
+              className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-200"
+            >
+              <a 
+                href={SCHEDULER_URL} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2"
+              >
+                <Calendar className="h-5 w-5" />
+                Book a Call
+              </a>
+            </Button>
           </div>
         </div>
 
