@@ -10,6 +10,9 @@ import {
   FileText,
   Shield,
   Cookie,
+  Linkedin,
+  Twitter,
+  Instagram,
   LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -28,6 +31,9 @@ const iconMap: Record<string, LucideIcon> = {
   FileText,
   Shield,
   Cookie,
+  Linkedin,
+  Twitter,
+  Instagram,
 };
 
 // Helper component for icons
@@ -93,6 +99,35 @@ const Footer = () => {
               >
                 About Us
               </Link>
+            </div>
+            <div className="flex items-center gap-3 pt-2">
+              <a
+                href="https://www.linkedin.com/company/ignitia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-indigo-600 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="w-5 h-5" />
+              </a>
+              <a
+                href="https://twitter.com/ignitia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-indigo-600 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
+                aria-label="X (Twitter)"
+              >
+                <Twitter className="w-5 h-5" />
+              </a>
+              <a
+                href="https://www.instagram.com/ignitia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-indigo-600 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
+                aria-label="Instagram"
+              >
+                <Instagram className="w-5 h-5" />
+              </a>
             </div>
           </div>
 
