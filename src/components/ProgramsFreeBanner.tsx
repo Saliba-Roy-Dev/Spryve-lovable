@@ -38,6 +38,9 @@ const ProgramsFreeBanner = () => {
 
   if (!programs.length) return null;
 
+  // Duplicate items for seamless loop
+  const duplicatedPrograms = [...programs, ...programs];
+
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-background to-muted/30">
       <div className="max-w-7xl mx-auto">
@@ -46,24 +49,28 @@ const ProgramsFreeBanner = () => {
             Programs Available for Free
           </h2>
           
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8 items-center justify-items-center">
-            {programs.map((program) => (
-              <div
-                key={program.id}
-                className="flex flex-col items-center justify-center gap-3 p-4 rounded-lg bg-card/50 border border-border transition-all duration-200 hover:scale-105 hover:shadow-glow hover:border-primary/30"
-              >
-                <img
-                  src={program.logo_url}
-                  alt={program.name || "Program logo"}
-                  className="h-16 w-auto object-contain"
-                />
-                {program.name && (
-                  <span className="text-sm font-medium text-center text-muted-foreground">
-                    {program.name}
-                  </span>
-                )}
+          <div className="relative overflow-hidden">
+            <div className="flex items-center">
+              <div className="sponsors-scroll flex items-center gap-8 whitespace-nowrap">
+                {duplicatedPrograms.map((program, index) => (
+                  <div
+                    key={`${program.id}-${index}`}
+                    className="inline-flex flex-col items-center justify-center gap-3 p-4 rounded-lg bg-card/50 border border-border transition-all duration-200 hover:scale-105 hover:shadow-glow hover:border-primary/30 flex-shrink-0"
+                  >
+                    <img
+                      src={program.logo_url}
+                      alt={program.name || "Program logo"}
+                      className="h-16 w-auto object-contain"
+                    />
+                    {program.name && (
+                      <span className="text-sm font-medium text-center text-muted-foreground">
+                        {program.name}
+                      </span>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </div>

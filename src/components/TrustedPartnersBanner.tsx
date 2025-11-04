@@ -39,6 +39,9 @@ const TrustedPartnersBanner = () => {
 
   if (!partners.length) return null;
 
+  // Duplicate items for seamless loop
+  const duplicatedPartners = [...partners, ...partners];
+
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-background to-muted/30">
       <div className="max-w-7xl mx-auto">
@@ -47,24 +50,28 @@ const TrustedPartnersBanner = () => {
             Our Trusted Partners
           </h2>
           
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8 items-center justify-items-center">
-            {partners.map((partner) => (
-              <div
-                key={partner.id}
-                className="flex flex-col items-center justify-center gap-3 p-4 rounded-lg bg-card/50 border border-border transition-all duration-200 hover:scale-105 hover:shadow-glow hover:border-primary/30"
-              >
-                <img
-                  src={partner.logo_url || ''}
-                  alt={partner.name || "Partner logo"}
-                  className="h-16 w-auto object-contain"
-                />
-                {partner.name && (
-                  <span className="text-sm font-medium text-center text-muted-foreground">
-                    {partner.name}
-                  </span>
-                )}
+          <div className="relative overflow-hidden">
+            <div className="flex items-center">
+              <div className="sponsors-scroll flex items-center gap-8 whitespace-nowrap">
+                {duplicatedPartners.map((partner, index) => (
+                  <div
+                    key={`${partner.id}-${index}`}
+                    className="inline-flex flex-col items-center justify-center gap-3 p-4 rounded-lg bg-card/50 border border-border transition-all duration-200 hover:scale-105 hover:shadow-glow hover:border-primary/30 flex-shrink-0"
+                  >
+                    <img
+                      src={partner.logo_url || ''}
+                      alt={partner.name || "Partner logo"}
+                      className="h-16 w-auto object-contain"
+                    />
+                    {partner.name && (
+                      <span className="text-sm font-medium text-center text-muted-foreground">
+                        {partner.name}
+                      </span>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </div>
