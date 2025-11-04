@@ -3,9 +3,9 @@ import { supabase } from '@/integrations/supabase/client';
 
 type Partner = {
   id: string;
-  name: string;
-  url?: string | null;
-  logo_url?: string | null;
+  name: string | null;
+  logo_url: string;
+  link?: string | null;
 };
 
 const TrustedPartnersBanner = () => {
@@ -15,12 +15,11 @@ const TrustedPartnersBanner = () => {
     const fetchPartners = async () => {
       try {
         const { data, error } = await supabase
-          .from('sponsors')
-          .select('id, name, url, logo_url')
+          .from('banners')
+          .select('id, name, logo_url, link')
+          .eq('type', 'partner')
           .eq('is_active', true)
-          .eq('kind', 'partner')
-          .order('priority', { ascending: true })
-          .order('name', { ascending: true });
+          .order('priority', { ascending: true });
 
         if (error) {
           console.error('Error fetching partners:', error);
@@ -52,42 +51,17 @@ const TrustedPartnersBanner = () => {
             {partners.map((partner) => (
               <div
                 key={partner.id}
-                className="flex items-center justify-center w-full h-24 transition-transform duration-200 hover:scale-105"
+                className="flex flex-col items-center justify-center gap-3 p-4 rounded-lg bg-card/50 border border-border transition-all duration-200 hover:scale-105 hover:shadow-glow hover:border-primary/30"
               >
-                {partner.url ? (
-                  <a
-                    href={partner.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center w-full h-full group"
-                    aria-label={`Visit ${partner.name}`}
-                  >
-                    {partner.logo_url ? (
-                      <img
-                        src={partner.logo_url}
-                        alt={partner.name}
-                        className="max-w-full max-h-full object-contain grayscale group-hover:grayscale-0 opacity-70 group-hover:opacity-100 transition-all duration-200"
-                      />
-                    ) : (
-                      <span className="text-muted-foreground group-hover:text-primary font-medium text-center transition-colors px-2">
-                        {partner.name}
-                      </span>
-                    )}
-                  </a>
-                ) : (
-                  <div className="flex items-center justify-center w-full h-full">
-                    {partner.logo_url ? (
-                      <img
-                        src={partner.logo_url}
-                        alt={partner.name}
-                        className="max-w-full max-h-full object-contain grayscale opacity-70"
-                      />
-                    ) : (
-                      <span className="text-muted-foreground font-medium text-center px-2">
-                        {partner.name}
-                      </span>
-                    )}
-                  </div>
+                <img
+                  src={partner.logo_url || ''}
+                  alt={partner.name || "Partner logo"}
+                  className="h-16 w-auto object-contain"
+                />
+                {partner.name && (
+                  <span className="text-sm font-medium text-center text-muted-foreground">
+                    {partner.name}
+                  </span>
                 )}
               </div>
             ))}

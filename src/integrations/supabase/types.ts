@@ -44,6 +44,39 @@ export type Database = {
         }
         Relationships: []
       }
+      banners: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          link: string | null
+          logo_url: string
+          name: string | null
+          priority: number
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          link?: string | null
+          logo_url: string
+          name?: string | null
+          priority?: number
+          type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          link?: string | null
+          logo_url?: string
+          name?: string | null
+          priority?: number
+          type?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           created_at: string
