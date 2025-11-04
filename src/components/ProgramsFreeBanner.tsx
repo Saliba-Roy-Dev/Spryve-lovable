@@ -1,17 +1,45 @@
 import { useEffect, useState } from 'react';
-import { listSponsors, Sponsor } from '@/lib/sponsors';
+import { supabase } from '@/integrations/supabase/client';
+
+type Program = {
+  id: string;
+  name: string | null;
+  logo_url: string;
+};
 
 const ProgramsFreeBanner = () => {
-  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
+  const [programs, setPrograms] = useState<Program[]>([]);
 
   useEffect(() => {
-    listSponsors().then(setSponsors);
+    const fetchPrograms = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('banners')
+          .select('id, name, logo_url')
+          .eq('type', 'program')
+          .eq('is_active', true)
+          .order('priority', { ascending: true });
+
+        if (error) {
+          console.error('Error fetching programs:', error);
+          return;
+        }
+
+        if (data && data.length > 0) {
+          setPrograms(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch programs:', error);
+      }
+    };
+
+    fetchPrograms();
   }, []);
 
-  if (!sponsors.length) return null;
+  if (!programs.length) return null;
 
-  // Duplicate sponsors for seamless loop
-  const allSponsors = [...sponsors, ...sponsors];
+  // Duplicate programs for seamless loop
+  const allPrograms = [...programs, ...programs];
 
   return (
     <section className="py-16 px-4 sm:px-6 lg:px-8">
@@ -23,40 +51,19 @@ const ProgramsFreeBanner = () => {
           
           <div className="relative w-full overflow-hidden">
             <div className="flex sponsors-scroll hover:pause-animation gap-12 py-4">
-              {allSponsors.map((sponsor, idx) => (
+              {allPrograms.map((program, idx) => (
                 <div
-                  key={`${sponsor.id}-${idx}`}
-                  className="flex-shrink-0 flex items-center justify-center transition-transform duration-200 hover:scale-105"
+                  key={`${program.id}-${idx}`}
+                  className="flex-shrink-0 flex items-center gap-3 transition-transform duration-200 hover:scale-105"
                 >
-                  {sponsor.url ? (
-                    <a
-                      href={sponsor.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-primary transition-colors font-medium text-lg whitespace-nowrap"
-                      aria-label={`Visit ${sponsor.name}`}
-                    >
-                      {sponsor.logo_url ? (
-                        <img
-                          src={sponsor.logo_url}
-                          alt={sponsor.name}
-                          className="h-12 w-auto object-contain"
-                        />
-                      ) : (
-                        sponsor.name
-                      )}
-                    </a>
-                  ) : (
+                  <img
+                    src={program.logo_url}
+                    alt={program.name || "Program logo"}
+                    className="h-12 w-12 object-contain flex-shrink-0"
+                  />
+                  {program.name && (
                     <span className="text-muted-foreground font-medium text-lg whitespace-nowrap">
-                      {sponsor.logo_url ? (
-                        <img
-                          src={sponsor.logo_url}
-                          alt={sponsor.name}
-                          className="h-12 w-auto object-contain"
-                        />
-                      ) : (
-                        sponsor.name
-                      )}
+                      {program.name}
                     </span>
                   )}
                 </div>

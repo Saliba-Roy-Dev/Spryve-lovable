@@ -7,8 +7,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import SponsorsMarquee from "@/components/SponsorsMarquee";
 import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
 import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
-import PartnerBanner from "@/components/PartnerBanner";
-import CategoryBanner from "@/components/CategoryBanner";
 import { goLearnMore } from "@/lib/learn-more";
 import { motion } from "framer-motion";
 import { IconBadge } from "@/components/ui/IconBadge";
@@ -178,12 +176,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
 
       {/* Trusted Partners Banner */}
       <TrustedPartnersBanner />
-
-      {/* Dynamic Partner Banner */}
-      <PartnerBanner />
-
-      {/* Dynamic Category Banner */}
-      <CategoryBanner />
 
       {/* Resources Hub Section */}
       <section id="what-we-offer" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8">
