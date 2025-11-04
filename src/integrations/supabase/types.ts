@@ -774,45 +774,6 @@ export type Database = {
         }
         Relationships: []
       }
-      sponsors: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          id: string
-          is_active: boolean
-          kind: string
-          logo_url: string | null
-          name: string
-          priority: number
-          updated_at: string
-          url: string | null
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          kind?: string
-          logo_url?: string | null
-          name: string
-          priority?: number
-          updated_at?: string
-          url?: string | null
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          kind?: string
-          logo_url?: string | null
-          name?: string
-          priority?: number
-          updated_at?: string
-          url?: string | null
-        }
-        Relationships: []
-      }
       subscriptions: {
         Row: {
           amount: number
