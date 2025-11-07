@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Button } from "@/components/ui/button";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus, Loader2, Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { BannersTable } from "@/components/admin/BannersTable";
 import { BannerFormDialog } from "@/components/admin/BannerFormDialog";
@@ -160,13 +161,21 @@ export default function AdminBanners() {
             Manage partners, programs, and category banners
           </p>
         </div>
-        <Button onClick={() => {
-          setEditingBanner(null);
-          setDialogOpen(true);
-        }}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Banner
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild variant="outline">
+            <Link to="/" className="flex items-center gap-2">
+              <Home className="h-4 w-4" />
+              Home
+            </Link>
+          </Button>
+          <Button onClick={() => {
+            setEditingBanner(null);
+            setDialogOpen(true);
+          }}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add Banner
+          </Button>
+        </div>
       </div>
 
       {loading ? (
