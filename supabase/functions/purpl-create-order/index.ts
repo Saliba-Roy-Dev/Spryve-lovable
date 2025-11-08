@@ -27,9 +27,9 @@ async function getPurplSettings(supabase: any) {
     create_order_endpoint: config.create_order_endpoint || "/v1/orders/create",
     token_endpoint: config.token_endpoint || "/oauth/token",
     client_id: config.client_id || "",
-    client_secret: config.client_secret || "",
+    client_secret: config.client_secret || Deno.env.get("PURPL_CLIENT_SECRET") || "",
     test_mode: config.test_mode !== false,
-    webhook_secret: config.webhook_secret || "",
+    webhook_secret: config.webhook_secret || Deno.env.get("PURPL_WEBHOOK_SECRET") || "",
   };
 }
 
