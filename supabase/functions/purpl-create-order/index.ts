@@ -38,17 +38,20 @@ async function fetchNewToken(settings: any) {
 
   console.log("Fetching new access token from:", tokenUrl);
 
+  // OAuth2 standard expects form-urlencoded format
+  const params = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: settings.client_id,
+    client_secret: settings.client_secret,
+    scope: "orders:write checkout:read",
+  });
+
   const response = await fetch(tokenUrl, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
     },
-    body: JSON.stringify({
-      client_id: settings.client_id,
-      client_secret: settings.client_secret,
-      grant_type: "client_credentials",
-      scope: "orders:write checkout:read",
-    }),
+    body: params.toString(),
   });
 
   const data = await response.json();
