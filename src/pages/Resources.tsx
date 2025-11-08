@@ -20,6 +20,15 @@ import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { Lock } from "lucide-react";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+  PaginationEllipsis,
+} from "@/components/ui/pagination";
 
 const Resources = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -29,15 +38,19 @@ const Resources = () => {
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [allIndustries, setAllIndustries] = useState<string[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
   const { isAdmin } = useIsAdmin();
   const { canViewContent, shouldShowPaymentGate } = useVisibilityGate();
   const { previewMode } = useAdminPreview();
 
+  const PAGE_SIZE = 6;
+
   // Get filters from URL
   const currentType = searchParams.get('type') || 'all';
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
+  const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
 
   const tabs = [
     { label: 'All Resources', value: 'all' },
@@ -122,7 +135,7 @@ const Resources = () => {
   }, [isAdmin, industryFilter.join(',')]);
 
   // Filter resources in memory based on preview mode and type
-  const resources = useMemo(() => {
+  const allFilteredResources = useMemo(() => {
     let filtered = allResources;
 
     // Apply visibility filter based on preview mode (for admins) or payment status
@@ -135,6 +148,15 @@ const Resources = () => {
 
     return filtered;
   }, [allResources, canViewContent, currentType, previewMode]);
+
+  // Paginate the filtered resources
+  const resources = useMemo(() => {
+    const from = (currentPage - 1) * PAGE_SIZE;
+    const to = from + PAGE_SIZE;
+    return allFilteredResources.slice(from, to);
+  }, [allFilteredResources, currentPage]);
+
+  const totalPages = Math.max(1, Math.ceil(allFilteredResources.length / PAGE_SIZE));
 
   // Set page meta
   useEffect(() => {
@@ -152,7 +174,9 @@ const Resources = () => {
     } else {
       newParams.set('type', type);
     }
+    newParams.delete('page'); // Reset to page 1
     setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleIndustryChange = (selected: string[]) => {
@@ -162,7 +186,20 @@ const Resources = () => {
     } else {
       newParams.set("industry", selected.join(","));
     }
+    newParams.delete('page'); // Reset to page 1
     setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePageChange = (page: number) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (page === 1) {
+      newParams.delete('page');
+    } else {
+      newParams.set('page', String(page));
+    }
+    setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
 
@@ -186,6 +223,7 @@ const Resources = () => {
 
   const clearAllFilters = () => {
     setSearchParams(new URLSearchParams());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -285,6 +323,65 @@ const Resources = () => {
                   ))}
                 </div>
                 
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="mt-12">
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious
+                            onClick={() => handlePageChange(currentPage - 1)}
+                            aria-disabled={currentPage === 1}
+                            className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                        
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                          // Show first page, last page, current page, and pages around current
+                          const showPage = page === 1 || 
+                                          page === totalPages || 
+                                          (page >= currentPage - 1 && page <= currentPage + 1);
+                          
+                          const showEllipsisBefore = page === currentPage - 2 && currentPage > 3;
+                          const showEllipsisAfter = page === currentPage + 2 && currentPage < totalPages - 2;
+
+                          if (showEllipsisBefore || showEllipsisAfter) {
+                            return (
+                              <PaginationItem key={page}>
+                                <PaginationEllipsis />
+                              </PaginationItem>
+                            );
+                          }
+
+                          if (!showPage) return null;
+
+                          return (
+                            <PaginationItem key={page}>
+                              <PaginationLink
+                                onClick={() => handlePageChange(page)}
+                                isActive={currentPage === page}
+                                aria-label={`Go to page ${page}`}
+                                aria-current={currentPage === page ? "page" : undefined}
+                                className="cursor-pointer"
+                              >
+                                {page}
+                              </PaginationLink>
+                            </PaginationItem>
+                          );
+                        })}
+
+                        <PaginationItem>
+                          <PaginationNext
+                            onClick={() => handlePageChange(currentPage + 1)}
+                            aria-disabled={currentPage === totalPages}
+                            className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  </div>
+                )}
+
                 {/* Unlock CTA for free users (hide for admins) */}
                 {shouldShowPaymentGate && (
                   <div className="mt-16 text-center">

@@ -23,6 +23,15 @@ import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { Lock } from "lucide-react";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+  PaginationEllipsis,
+} from "@/components/ui/pagination";
 
 const StartupPrograms = () => {
   const { user } = useAuth();
@@ -36,10 +45,13 @@ const StartupPrograms = () => {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const PAGE_SIZE = 6;
+
   // query params for filters
   const categoryFilter = searchParams.get("category") || "";
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
   const countryFilter = (searchParams.get("country") || "").split(",").filter(Boolean);
+  const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
 
   // Load favorites on mount (same pattern as Resources)
   useEffect(() => {
@@ -154,7 +166,7 @@ const StartupPrograms = () => {
   }, [allPrograms]);
 
   // Filter programs in memory based on preview mode, category, industry, and country
-  const filteredPrograms = useMemo(() => {
+  const allFilteredPrograms = useMemo(() => {
     // First apply visibility filter based on preview mode (for admins) or payment status
     let filtered = allPrograms.filter((p: any) => canViewContent(p.tier));
 
@@ -172,6 +184,15 @@ const StartupPrograms = () => {
     return filtered;
   }, [allPrograms, canViewContent, categoryFilter, industryFilter, countryFilter, previewMode]);
 
+  // Paginate the filtered programs
+  const filteredPrograms = useMemo(() => {
+    const from = (currentPage - 1) * PAGE_SIZE;
+    const to = from + PAGE_SIZE;
+    return allFilteredPrograms.slice(from, to);
+  }, [allFilteredPrograms, currentPage]);
+
+  const totalPages = Math.max(1, Math.ceil(allFilteredPrograms.length / PAGE_SIZE));
+
   const handleCategoryChange = (category: string) => {
     const next = new URLSearchParams(searchParams);
     if (!category) {
@@ -179,7 +200,9 @@ const StartupPrograms = () => {
     } else {
       next.set("category", category);
     }
+    next.delete('page'); // Reset to page 1
     setSearchParams(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleIndustryChange = (selected: string[]) => {
@@ -189,7 +212,9 @@ const StartupPrograms = () => {
     } else {
       next.set("industry", selected.join(","));
     }
+    next.delete('page'); // Reset to page 1
     setSearchParams(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCountryChange = (selected: string[]) => {
@@ -199,12 +224,26 @@ const StartupPrograms = () => {
     } else {
       next.set("country", selected.join(","));
     }
+    next.delete('page'); // Reset to page 1
     setSearchParams(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePageChange = (page: number) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (page === 1) {
+      newParams.delete('page');
+    } else {
+      newParams.set('page', String(page));
+    }
+    setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const clearAllFilters = () => {
     const newParams = new URLSearchParams();
     setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleToggleFavorite = async (program: Program) => {
@@ -316,6 +355,65 @@ const StartupPrograms = () => {
                   ))}
                 </div>
                 
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="mt-12">
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious
+                            onClick={() => handlePageChange(currentPage - 1)}
+                            aria-disabled={currentPage === 1}
+                            className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                        
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                          // Show first page, last page, current page, and pages around current
+                          const showPage = page === 1 || 
+                                          page === totalPages || 
+                                          (page >= currentPage - 1 && page <= currentPage + 1);
+                          
+                          const showEllipsisBefore = page === currentPage - 2 && currentPage > 3;
+                          const showEllipsisAfter = page === currentPage + 2 && currentPage < totalPages - 2;
+
+                          if (showEllipsisBefore || showEllipsisAfter) {
+                            return (
+                              <PaginationItem key={page}>
+                                <PaginationEllipsis />
+                              </PaginationItem>
+                            );
+                          }
+
+                          if (!showPage) return null;
+
+                          return (
+                            <PaginationItem key={page}>
+                              <PaginationLink
+                                onClick={() => handlePageChange(page)}
+                                isActive={currentPage === page}
+                                aria-label={`Go to page ${page}`}
+                                aria-current={currentPage === page ? "page" : undefined}
+                                className="cursor-pointer"
+                              >
+                                {page}
+                              </PaginationLink>
+                            </PaginationItem>
+                          );
+                        })}
+
+                        <PaginationItem>
+                          <PaginationNext
+                            onClick={() => handlePageChange(currentPage + 1)}
+                            aria-disabled={currentPage === totalPages}
+                            className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  </div>
+                )}
+
                 {/* Unlock CTA for free users (hide for admins) */}
                 {shouldShowPaymentGate && (
                   <div className="mt-16 text-center">
