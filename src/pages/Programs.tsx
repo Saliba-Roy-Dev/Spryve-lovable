@@ -32,6 +32,7 @@ import {
   PaginationPrevious,
   PaginationEllipsis,
 } from "@/components/ui/pagination";
+import { Input } from "@/components/ui/input";
 
 const StartupPrograms = () => {
   const { user } = useAuth();
@@ -44,6 +45,8 @@ const StartupPrograms = () => {
   const [allPrograms, setAllPrograms] = useState<Program[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [jumpToPage, setJumpToPage] = useState<string>("");
+  const [showJumpInput, setShowJumpInput] = useState(false);
 
   const PAGE_SIZE = 6;
 
@@ -243,6 +246,30 @@ const StartupPrograms = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleJumpToPage = () => {
+    const pageNum = parseInt(jumpToPage, 10);
+    if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+      handlePageChange(pageNum);
+      setJumpToPage("");
+      setShowJumpInput(false);
+    } else {
+      toast({
+        title: "Invalid page number",
+        description: `Please enter a number between 1 and ${totalPages}`,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleJumpInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleJumpToPage();
+    } else if (e.key === 'Escape') {
+      setShowJumpInput(false);
+      setJumpToPage("");
+    }
+  };
+
   const clearAllFilters = () => {
     const newParams = new URLSearchParams();
     setSearchParams(newParams);
@@ -383,7 +410,35 @@ const StartupPrograms = () => {
                           if (showEllipsisBefore || showEllipsisAfter) {
                             return (
                               <PaginationItem key={page}>
-                                <PaginationEllipsis />
+                                {showJumpInput ? (
+                                  <div className="flex items-center gap-2 px-2">
+                                    <Input
+                                      type="number"
+                                      min="1"
+                                      max={totalPages}
+                                      value={jumpToPage}
+                                      onChange={(e) => setJumpToPage(e.target.value)}
+                                      onKeyDown={handleJumpInputKeyDown}
+                                      onBlur={() => {
+                                        setTimeout(() => {
+                                          setShowJumpInput(false);
+                                          setJumpToPage("");
+                                        }, 200);
+                                      }}
+                                      placeholder="Page"
+                                      className="w-16 h-9 text-center"
+                                      autoFocus
+                                    />
+                                  </div>
+                                ) : (
+                                  <button
+                                    onClick={() => setShowJumpInput(true)}
+                                    className="flex h-9 w-9 items-center justify-center hover:bg-accent rounded-md transition-colors"
+                                    aria-label="Jump to page"
+                                  >
+                                    <PaginationEllipsis />
+                                  </button>
+                                )}
                               </PaginationItem>
                             );
                           }
