@@ -212,34 +212,48 @@ serve(async (req) => {
       test_mode: settings.test_mode,
     });
 
-    // Fetch user profile for customer details
-    const { data: profile } = await supabase.from("profiles").select("full_name, email").eq("id", user.id).single();
+    // Fetch the latest subscription for billing information
+    const { data: subscription } = await supabase
+      .from("subscriptions")
+      .select("billing_full_name, billing_email, billing_phone")
+      .eq("user_id", user.id)
+      .eq("plan_id", planId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single();
+
+    if (!subscription || !subscription.billing_email) {
+      throw new Error("Billing information not found. Please complete the billing form.");
+    }
+
+    // Calculate amount in major units (dollars)
+    const amountValue = (plan.amount_minor / 100).toFixed(2);
 
     // Prepare Purpl API request
     const createOrderUrl = new URL(settings.create_order_endpoint, settings.api_base_url).toString();
 
     const purplPayload = {
       customer: {
-        name: "",
-        phone_number: "",
-        email: "",
+        name: subscription.billing_full_name || "",
+        phone_number: subscription.billing_phone || "",
+        email: subscription.billing_email || "",
       },
       lines: [
         {
           item: {
             type: "product-variation",
-            id: 12,
+            id: plan.purpl_product_id || 12,
           },
           unit_price: {
-            currency: "USD",
-            value: "15.00",
+            currency: plan.currency,
+            value: amountValue,
           },
           quantity: 1,
         },
       ],
       amount: {
-        currency: "USD",
-        value: "15.00",
+        currency: plan.currency,
+        value: amountValue,
       },
     };
     console.log("Calling Purpl API:", createOrderUrl);
