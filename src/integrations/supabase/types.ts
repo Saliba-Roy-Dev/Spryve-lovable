@@ -956,27 +956,6 @@ export type Database = {
       }
       get_all_resources_admin:
         | {
-            Args: { p_countries?: string[]; p_industries?: string[] }
-            Returns: {
-              countries: string[]
-              created_at: string
-              description: string
-              external_url: string
-              id: string
-              industries: string[]
-              industry: string
-              is_public: boolean
-              kind: string
-              logo_url: string
-              short_desc: string
-              slug: string
-              tags: string[]
-              tier: Database["public"]["Enums"]["tier"]
-              title: string
-              updated_at: string
-            }[]
-          }
-        | {
             Args: { p_industries?: string[] }
             Returns: {
               created_at: string
@@ -1096,31 +1075,6 @@ export type Database = {
           }
         | {
             Args: { p_industries?: string[] }
-            Returns: {
-              created_at: string
-              description: string | null
-              external_url: string
-              id: string
-              industries: string[] | null
-              industry: string | null
-              is_public: boolean | null
-              kind: string
-              logo_url: string | null
-              short_desc: string
-              slug: string | null
-              tags: string[] | null
-              title: string
-              updated_at: string
-            }[]
-            SetofOptions: {
-              from: "*"
-              to: "resources"
-              isOneToOne: false
-              isSetofReturn: true
-            }
-          }
-        | {
-            Args: { p_countries?: string[]; p_industries?: string[] }
             Returns: {
               created_at: string
               description: string | null
