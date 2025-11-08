@@ -37,6 +37,12 @@ async function fetchNewToken(settings: any) {
   const tokenUrl = new URL(settings.token_endpoint, settings.api_base_url).toString();
 
   console.log("Fetching new access token from:", tokenUrl);
+  console.log("Credentials check:", {
+    has_client_id: !!settings.client_id,
+    client_id_length: settings.client_id?.length || 0,
+    has_client_secret: !!settings.client_secret,
+    client_secret_length: settings.client_secret?.length || 0,
+  });
 
   // OAuth2 standard expects form-urlencoded format
   const params = new URLSearchParams({
@@ -45,6 +51,8 @@ async function fetchNewToken(settings: any) {
     client_secret: settings.client_secret,
     scope: "orders:write checkout:read",
   });
+
+  console.log("Request body params (keys only):", Array.from(params.keys()));
 
   const response = await fetch(tokenUrl, {
     method: "POST",
@@ -58,6 +66,7 @@ async function fetchNewToken(settings: any) {
 
   if (!response.ok || !data.access_token) {
     console.error("Token fetch failed:", response.status, data);
+    console.error("Response headers:", Object.fromEntries(response.headers.entries()));
     throw new Error(`Failed to obtain access token: ${response.status} - ${JSON.stringify(data)}`);
   }
 
