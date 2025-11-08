@@ -45,11 +45,11 @@ async function fetchNewToken(settings: any) {
   });
 
   // OAuth2 standard expects form-urlencoded format
+  // Purpl docs say scope is optional - try without it first
   const params = new URLSearchParams({
     grant_type: "client_credentials",
     client_id: settings.client_id,
     client_secret: settings.client_secret,
-    scope: "orders:write checkout:read",
   });
 
   console.log("Request body params (keys only):", Array.from(params.keys()));
