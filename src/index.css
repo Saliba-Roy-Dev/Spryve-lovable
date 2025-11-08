@@ -237,6 +237,34 @@ All colors MUST be HSL.
     display: none;
   }
 
+  /* Marquee animation for infinite banners */
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  .marquee-wrap {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  }
+
+  .marquee-track {
+    animation: marquee 18s linear infinite;
+    animation-fill-mode: both;
+    will-change: transform;
+  }
+
+  .marquee-wrap:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (max-width: 768px) {
+    .marquee-track {
+      animation-duration: 14s;
+    }
+  }
+
   /* Fade animations */
   .animate-fade-in {
     animation: fade-in 0.3s ease-out;

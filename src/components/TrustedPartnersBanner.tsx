@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 
 type Partner = {
@@ -11,7 +10,6 @@ type Partner = {
 
 const TrustedPartnersBanner = () => {
   const [partners, setPartners] = useState<Partner[]>([]);
-  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const fetchPartners = async () => {
@@ -52,31 +50,14 @@ const TrustedPartnersBanner = () => {
           Our Trusted Partners
         </h2>
         
-        {/* Desktop auto-scroll */}
-        <div 
-          className="hidden md:block relative overflow-hidden"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          style={{
-            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-          }}
-        >
-          <motion.div
-            className="flex gap-12 items-center will-change-transform"
-            animate={isPaused ? {} : { x: ['0%', '-50%'] }}
-            transition={{
-              duration: 18,
-              ease: 'linear',
-              repeat: Infinity,
-            }}
-          >
+        <div className="marquee-wrap">
+          <ul className="marquee-track flex gap-12 md:gap-12 gap-8 items-center">
             {duplicatedPartners.map((partner, index) => {
               const content = (
                 <img
                   src={partner.logo_url}
                   alt={partner.name || "Partner logo"}
-                  className="h-12 md:h-14 lg:h-16 object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all duration-300"
+                  className="h-10 md:h-12 lg:h-14 xl:h-16 object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all duration-300"
                   loading="eager"
                   decoding="async"
                   draggable={false}
@@ -84,7 +65,7 @@ const TrustedPartnersBanner = () => {
               );
 
               return (
-                <div
+                <li
                   key={`${partner.id}-${index}`}
                   className="flex-shrink-0 flex items-center justify-center"
                 >
@@ -101,63 +82,10 @@ const TrustedPartnersBanner = () => {
                   ) : (
                     content
                   )}
-                </div>
+                </li>
               );
             })}
-          </motion.div>
-        </div>
-
-        {/* Mobile auto-scroll (faster) */}
-        <div 
-          className="md:hidden overflow-hidden"
-          style={{
-            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-          }}
-        >
-          <motion.div
-            className="flex gap-8 items-center will-change-transform"
-            animate={{ x: ['0%', '-50%'] }}
-            transition={{
-              duration: 14,
-              ease: 'linear',
-              repeat: Infinity,
-            }}
-          >
-            {duplicatedPartners.map((partner, index) => {
-              const content = (
-                <img
-                  src={partner.logo_url}
-                  alt={partner.name || "Partner logo"}
-                  className="h-10 object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all duration-300"
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                />
-              );
-
-              return (
-                <div
-                  key={`${partner.id}-${index}`}
-                  className="flex-shrink-0 flex items-center justify-center"
-                >
-                  {partner.link ? (
-                    <a 
-                      href={partner.link} 
-                      aria-label={partner.name || 'Partner logo'} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="block"
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    content
-                  )}
-                </div>
-              );
-            })}
-          </motion.div>
+          </ul>
         </div>
       </div>
     </section>
