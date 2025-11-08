@@ -78,7 +78,7 @@ const ProgramsFreeBanner = () => {
                 <img
                   src={program.logo_url}
                   alt={program.name || "Program logo"}
-                  className="h-12 md:h-14 lg:h-16 object-contain opacity-80 hover:opacity-100 transition-opacity duration-300"
+                  className="h-12 md:h-14 lg:h-16 object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all duration-300"
                   loading="eager"
                   decoding="async"
                   draggable={false}
@@ -113,7 +113,7 @@ const ProgramsFreeBanner = () => {
                 <img
                   src={program.logo_url}
                   alt={program.name || "Program logo"}
-                  className="h-10 object-contain opacity-80 transition-opacity duration-300"
+                  className="h-10 object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all duration-300"
                   loading="eager"
                   decoding="async"
                   draggable={false}
