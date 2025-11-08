@@ -25,6 +25,7 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [uploadTab, setUploadTab] = useState<'file' | 'url'>('file');
+  const [nameError, setNameError] = useState(false);
   
   const [formData, setFormData] = useState<BannerInsert>({
     type: 'partner',
@@ -55,6 +56,7 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
         is_active: true,
       });
     }
+    setNameError(false);
   }, [banner, open]);
 
   const slugify = (text: string) => {
@@ -133,7 +135,8 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.name) {
+    if (!formData.name?.trim()) {
+      setNameError(true);
       toast({
         title: "Validation Error",
         description: "Name is required",
@@ -199,10 +202,18 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
             <Input
               id="name"
               value={formData.name || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+              onChange={(e) => {
+                setFormData(prev => ({ ...prev, name: e.target.value }));
+                if (nameError && e.target.value.trim()) {
+                  setNameError(false);
+                }
+              }}
               placeholder="Enter banner name"
-              required
+              className={nameError ? 'border-destructive' : ''}
             />
+            {nameError && (
+              <p className="text-sm text-destructive">Banner name is required.</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -281,7 +292,7 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={loading}>
+            <Button type="submit" disabled={loading || !formData.name?.trim()}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : banner ? 'Update' : 'Create'}
             </Button>
           </div>
