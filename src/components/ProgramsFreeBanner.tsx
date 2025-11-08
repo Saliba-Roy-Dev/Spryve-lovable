@@ -48,7 +48,7 @@ const ProgramsFreeBanner = () => {
           x: {
             repeat: Infinity,
             repeatType: "loop",
-            duration: 60,
+            duration: 35,
             ease: "linear",
           },
         },
@@ -63,7 +63,11 @@ const ProgramsFreeBanner = () => {
     const x = e.clientX - rect.left;
     const width = rect.width;
     const tiltValue = ((x / width) - 0.5) * 10;
-    setTilt(tiltValue);
+    
+    // Throttle updates to prevent performance issues
+    if (Math.abs(tiltValue - tilt) > 0.5) {
+      setTilt(tiltValue);
+    }
   };
 
   const handleMouseLeave = () => {
@@ -72,8 +76,10 @@ const ProgramsFreeBanner = () => {
 
   if (!programs.length) return null;
 
-  // Duplicate for seamless infinite scroll
-  const duplicatedPrograms = [...programs, ...programs, ...programs];
+  // Duplicate for seamless infinite scroll (limit to prevent performance issues)
+  const duplicatedPrograms = programs.length > 10 
+    ? [...programs, ...programs]
+    : [...programs, ...programs, ...programs];
 
   return (
     <section className="w-full py-10 md:py-14 overflow-hidden">

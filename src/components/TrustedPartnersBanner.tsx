@@ -49,7 +49,7 @@ const TrustedPartnersBanner = () => {
           x: {
             repeat: Infinity,
             repeatType: "loop",
-            duration: 60,
+            duration: 35,
             ease: "linear",
           },
         },
@@ -64,7 +64,11 @@ const TrustedPartnersBanner = () => {
     const x = e.clientX - rect.left;
     const width = rect.width;
     const tiltValue = ((x / width) - 0.5) * 10;
-    setTilt(tiltValue);
+    
+    // Throttle updates to prevent performance issues
+    if (Math.abs(tiltValue - tilt) > 0.5) {
+      setTilt(tiltValue);
+    }
   };
 
   const handleMouseLeave = () => {
@@ -73,8 +77,10 @@ const TrustedPartnersBanner = () => {
 
   if (!partners.length) return null;
 
-  // Duplicate for seamless infinite scroll
-  const duplicatedPartners = [...partners, ...partners, ...partners];
+  // Duplicate for seamless infinite scroll (limit to prevent performance issues)
+  const duplicatedPartners = partners.length > 10 
+    ? [...partners, ...partners]
+    : [...partners, ...partners, ...partners];
 
   return (
     <section className="w-full py-10 md:py-14 overflow-hidden">
