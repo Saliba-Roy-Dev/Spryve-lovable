@@ -44,19 +44,19 @@ async function fetchNewToken(settings: any) {
     client_secret_length: settings.client_secret?.length || 0,
   });
 
-  // OAuth2 standard expects form-urlencoded format
-  // Purpl docs say scope is optional - try without it first
+  // Try Basic Auth (many OAuth2 providers prefer this over body credentials)
+  const basicAuth = btoa(`${settings.client_id}:${settings.client_secret}`);
+  
   const params = new URLSearchParams({
     grant_type: "client_credentials",
-    client_id: settings.client_id,
-    client_secret: settings.client_secret,
   });
 
-  console.log("Request body params (keys only):", Array.from(params.keys()));
+  console.log("Using Basic Auth for token request");
 
   const response = await fetch(tokenUrl, {
     method: "POST",
     headers: {
+      "Authorization": `Basic ${basicAuth}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: params.toString(),
