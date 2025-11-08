@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion, useAnimation } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 
 type Program = {
@@ -9,6 +10,9 @@ type Program = {
 
 const ProgramsFreeBanner = () => {
   const [programs, setPrograms] = useState<Program[]>([]);
+  const [tilt, setTilt] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const controls = useAnimation();
 
   useEffect(() => {
     const fetchPrograms = async () => {
@@ -36,43 +40,107 @@ const ProgramsFreeBanner = () => {
     fetchPrograms();
   }, []);
 
+  useEffect(() => {
+    if (!isPaused && programs.length > 0) {
+      controls.start({
+        x: [0, -50],
+        transition: {
+          x: {
+            repeat: Infinity,
+            repeatType: "loop",
+            duration: 60,
+            ease: "linear",
+          },
+        },
+      });
+    } else {
+      controls.stop();
+    }
+  }, [isPaused, programs.length, controls]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const width = rect.width;
+    const tiltValue = ((x / width) - 0.5) * 10;
+    setTilt(tiltValue);
+  };
+
+  const handleMouseLeave = () => {
+    setTilt(0);
+  };
+
   if (!programs.length) return null;
 
+  // Duplicate for seamless infinite scroll
+  const duplicatedPrograms = [...programs, ...programs, ...programs];
+
   return (
-    <section className="w-full py-10 md:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
+    <section className="w-full py-10 md:py-14 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-center text-3xl md:text-4xl font-semibold tracking-tight mb-8">
           Programs Available for Free
         </h2>
         
-        {/* Desktop grid */}
-        <ul className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-10 gap-y-8 items-center justify-items-center">
-          {programs.map((program) => (
-            <li key={program.id} className="flex items-center justify-center">
-              <img
-                src={program.logo_url}
-                alt={program.name || "Program logo"}
-                className="h-10 md:h-12 lg:h-14 object-contain opacity-80 hover:opacity-100 transition-opacity duration-200"
-                loading="lazy"
-              />
-            </li>
-          ))}
-        </ul>
-
-        {/* Mobile horizontal rail */}
-        <div className="md:hidden overflow-x-auto px-2 -mx-2">
-          <ul className="flex gap-8 items-center snap-x snap-mandatory pb-2">
-            {programs.map((program) => (
-              <li key={program.id} className="snap-center flex items-center justify-center flex-shrink-0">
+        {/* Desktop auto-scroll */}
+        <div 
+          className="hidden md:block relative"
+          onMouseMove={handleMouseMove}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => {
+            setIsPaused(false);
+            handleMouseLeave();
+          }}
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+          }}
+        >
+          <motion.div
+            animate={controls}
+            className="flex gap-12 items-center"
+            style={{ x: `${tilt}px` }}
+          >
+            {duplicatedPrograms.map((program, index) => (
+              <div
+                key={`${program.id}-${index}`}
+                className="flex-shrink-0 flex items-center justify-center"
+              >
                 <img
                   src={program.logo_url}
                   alt={program.name || "Program logo"}
-                  className="h-10 object-contain opacity-80 hover:opacity-100 transition-opacity duration-200"
+                  className="h-12 md:h-14 lg:h-16 object-contain opacity-80 hover:opacity-100 transition-opacity duration-300"
                   loading="lazy"
+                  draggable={false}
                 />
-              </li>
+              </div>
             ))}
-          </ul>
+          </motion.div>
+        </div>
+
+        {/* Mobile swipeable carousel */}
+        <div className="md:hidden overflow-x-auto px-2 -mx-2 scrollbar-hide">
+          <motion.div
+            className="flex gap-8 items-center pb-2"
+            drag="x"
+            dragConstraints={{ left: -1000, right: 0 }}
+            dragElastic={0.1}
+          >
+            {programs.map((program) => (
+              <div
+                key={program.id}
+                className="flex-shrink-0 flex items-center justify-center"
+              >
+                <img
+                  src={program.logo_url}
+                  alt={program.name || "Program logo"}
+                  className="h-10 object-contain opacity-80 active:opacity-100 transition-opacity duration-300"
+                  loading="lazy"
+                  draggable={false}
+                />
+              </div>
+            ))}
+          </motion.div>
         </div>
       </div>
     </section>
