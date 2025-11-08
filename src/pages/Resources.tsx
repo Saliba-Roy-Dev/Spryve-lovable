@@ -214,7 +214,7 @@ const Resources = () => {
             </div>
 
             {/* Multi-Select Filter Controls */}
-            <div className="max-w-md mx-auto mb-8">
+            <div className="max-w-2xl mx-auto mb-8">
               <MultiSelect
                 options={industryOptions}
                 selected={industryFilter}
