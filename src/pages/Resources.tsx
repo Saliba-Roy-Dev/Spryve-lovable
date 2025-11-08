@@ -38,7 +38,6 @@ const Resources = () => {
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [allIndustries, setAllIndustries] = useState<string[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
   const { isAdmin } = useIsAdmin();
@@ -107,37 +106,18 @@ const Resources = () => {
     loadFavorites();
   }, [user]);
 
-  // Load resources with multi-select filters and pagination using Supabase range
+  // Load resources with multi-select filters
   useEffect(() => {
     const loadResources = async () => {
       setLoading(true);
       try {
-        const from = (currentPage - 1) * PAGE_SIZE;
-        const to = from + PAGE_SIZE - 1;
-
         const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
         const { data, error } = await supabase.rpc(rpcName, {
           p_industries: industryFilter.length > 0 ? industryFilter : null,
         });
         if (error) throw error;
 
-        // Store all resources for total count calculation
-        const allData = (data || []) as Resource[];
-        
-        // Apply visibility filter
-        let filtered = allData.filter((r: any) => canViewContent(r.tier));
-        
-        // Apply type filter
-        if (currentType && currentType !== 'all') {
-          filtered = filtered.filter((r: Resource) => r.kind === currentType);
-        }
-
-        // Calculate total pages
-        const total = filtered.length;
-        setTotalCount(total);
-        
-        // Slice for current page
-        setAllResources(filtered.slice(from, from + PAGE_SIZE));
+        setAllResources((data || []) as Resource[]);
       } catch (error) {
         console.error('Failed to load resources:', error);
         toast({
@@ -151,10 +131,32 @@ const Resources = () => {
     };
 
     loadResources();
-  }, [isAdmin, industryFilter.join(','), currentType, currentPage, canViewContent, previewMode]);
+  }, [isAdmin, industryFilter.join(',')]);
 
-  const resources = allResources;
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  // Filter and paginate resources in memory (no flickering)
+  const { resources, totalPages, totalCount: displayCount } = useMemo(() => {
+    // Apply visibility filter
+    let filtered = allResources.filter((r: any) => canViewContent(r.tier));
+    
+    // Apply type filter
+    if (currentType && currentType !== 'all') {
+      filtered = filtered.filter((r: Resource) => r.kind === currentType);
+    }
+
+    const total = filtered.length;
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    
+    // Paginate
+    const from = (currentPage - 1) * PAGE_SIZE;
+    const to = from + PAGE_SIZE;
+    const paginated = filtered.slice(from, to);
+
+    return { 
+      resources: paginated, 
+      totalPages: pages,
+      totalCount: total 
+    };
+  }, [allResources, canViewContent, currentType, currentPage, previewMode]);
 
   // Set page meta
   useEffect(() => {
