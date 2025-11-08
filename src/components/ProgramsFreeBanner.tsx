@@ -38,40 +38,41 @@ const ProgramsFreeBanner = () => {
 
   if (!programs.length) return null;
 
-  // Duplicate items for seamless loop
-  const duplicatedPrograms = [...programs, ...programs];
-
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-background to-muted/30">
+    <section className="w-full py-10 md:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="rounded-2xl bg-card/50 backdrop-blur-sm border border-border shadow-elegant p-8 sm:p-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 bg-gradient-primary bg-clip-text text-transparent">
-            Programs Available for Free
-          </h2>
-          
-          <div className="relative overflow-hidden">
-            <div className="flex items-center">
-              <div className="sponsors-scroll flex items-center gap-8 whitespace-nowrap">
-                {duplicatedPrograms.map((program, index) => (
-                  <div
-                    key={`${program.id}-${index}`}
-                    className="inline-flex flex-col items-center justify-center gap-3 p-4 rounded-lg bg-card/50 border border-border transition-all duration-200 hover:scale-105 hover:shadow-glow hover:border-primary/30 flex-shrink-0"
-                  >
-                    <img
-                      src={program.logo_url}
-                      alt={program.name || "Program logo"}
-                      className="h-16 w-auto object-contain"
-                    />
-                    {program.name && (
-                      <span className="text-sm font-medium text-center text-muted-foreground">
-                        {program.name}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+        <h2 className="text-center text-3xl md:text-4xl font-semibold tracking-tight mb-8">
+          Programs Available for Free
+        </h2>
+        
+        {/* Desktop grid */}
+        <ul className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-10 gap-y-8 items-center justify-items-center">
+          {programs.map((program) => (
+            <li key={program.id} className="flex items-center justify-center">
+              <img
+                src={program.logo_url}
+                alt={program.name || "Program logo"}
+                className="h-10 md:h-12 lg:h-14 object-contain opacity-80 hover:opacity-100 transition-opacity duration-200"
+                loading="lazy"
+              />
+            </li>
+          ))}
+        </ul>
+
+        {/* Mobile horizontal rail */}
+        <div className="md:hidden overflow-x-auto px-2 -mx-2">
+          <ul className="flex gap-8 items-center snap-x snap-mandatory pb-2">
+            {programs.map((program) => (
+              <li key={program.id} className="snap-center flex items-center justify-center flex-shrink-0">
+                <img
+                  src={program.logo_url}
+                  alt={program.name || "Program logo"}
+                  className="h-10 object-contain opacity-80 hover:opacity-100 transition-opacity duration-200"
+                  loading="lazy"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
