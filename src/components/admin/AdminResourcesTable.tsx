@@ -16,6 +16,9 @@ interface Resource {
   external_url: string;
   is_public?: boolean;
   tags?: string[];
+  industry?: string;
+  industries?: string[];
+  countries?: string[];
   created_at: string;
   updated_at: string;
   tier?: 'paid' | 'free_paid';
@@ -29,38 +32,20 @@ export default function AdminResourcesTable() {
     const loadResources = async () => {
       setLoading(true);
       try {
-        const { data: resourcesData, error: resourcesError } = await supabase
-          .from('resources')
-          .select('*')
-          .order('updated_at', { ascending: false });
+        // Use RPC to get resources with tier info
+        const { data, error } = await supabase.rpc('get_all_resources_admin', {
+          p_industries: null,
+          p_countries: null,
+        });
         
-        if (resourcesError) throw resourcesError;
+        if (error) throw error;
 
-        // Fetch visibility tiers for all resources
-        const { data: visibilityData, error: visibilityError } = await supabase
-          .from('resource_visibility')
-          .select('resource_id, tier');
-
-        if (visibilityError) console.error('Error loading visibility:', visibilityError);
-
-        // Merge tier data with resources
-        const visibilityMap = new Map(
-          (visibilityData || []).map(v => [v.resource_id, v.tier])
-        );
-
-        const enrichedResources = (resourcesData || []).map(r => ({
-          ...r,
-          tier: (visibilityMap.get(r.id) === 'both' || visibilityMap.get(r.id) === 'free') 
-            ? 'free_paid' 
-            : (visibilityMap.get(r.id) as 'paid' | 'free_paid' || 'free_paid')
-        }));
-
-        setResources(enrichedResources);
+        setResources((data || []) as Resource[]);
       } catch (error) {
         console.error('Error loading resources:', error);
-        setResources([]);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     loadResources();

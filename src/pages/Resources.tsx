@@ -4,11 +4,11 @@ import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MultiSelect } from "@/components/multi-select";
 import ResourceCard, { Resource } from "@/components/resource-card";
 import ResourceDetailsDialog from "@/components/resource-details-dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/favorites";
+import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/unified-favorites";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsPaid } from "@/hooks/useIsPaid";
@@ -34,8 +34,10 @@ const Resources = () => {
   const { canViewContent, shouldShowPaymentGate } = useVisibilityGate();
   const { previewMode } = useAdminPreview();
 
+  // Get filters from URL
   const currentType = searchParams.get('type') || 'all';
-  const currentIndustry = searchParams.get('industry') || 'all';
+  const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
+  const countryFilter = (searchParams.get("country") || "").split(",").filter(Boolean);
 
   const tabs = [
     { label: 'All Resources', value: 'all' },
@@ -61,18 +63,19 @@ const Resources = () => {
     loadFavorites();
   }, [user]);
 
-  // Load ALL resources once (fetch only, no filtering here)
+  // Load resources with multi-select filters (server-side filtering via RPC)
   useEffect(() => {
     const loadResources = async () => {
       setLoading(true);
       try {
-        // Admins fetch ALL resources, regular users get filtered by tier
         const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
-        const industryParam = currentIndustry === 'all' ? null : currentIndustry;
-        const { data, error } = await supabase.rpc(rpcName, { p_industry: industryParam });
+        const { data, error } = await supabase.rpc(rpcName, {
+          p_industries: industryFilter.length > 0 ? industryFilter : null,
+          p_countries: countryFilter.length > 0 ? countryFilter : null,
+        });
         if (error) throw error;
 
-        setAllResources(data || []);
+        setAllResources((data || []) as Resource[]);
       } catch (error) {
         console.error('Failed to load resources:', error);
         toast({
@@ -86,7 +89,7 @@ const Resources = () => {
     };
 
     loadResources();
-  }, [isAdmin, currentIndustry]);
+  }, [isAdmin, industryFilter.join(','), countryFilter.join(',')]);
 
   // Filter resources in memory based on preview mode and type
   const resources = useMemo(() => {
@@ -122,29 +125,58 @@ const Resources = () => {
     setSearchParams(newParams);
   };
 
-  const handleIndustryChange = (industry: string) => {
+  const handleIndustryChange = (selected: string[]) => {
     const newParams = new URLSearchParams(searchParams);
-    if (industry === 'all') {
-      newParams.delete('industry');
+    if (selected.length === 0) {
+      newParams.delete("industry");
     } else {
-      newParams.set('industry', industry);
+      newParams.set("industry", selected.join(","));
     }
     setSearchParams(newParams);
   };
 
-  // Get unique industries from all resources
-  const industries = useMemo(() => {
-    const uniqueIndustries = new Set<string>();
-    allResources.forEach(resource => {
-      if (resource.industry) {
-        uniqueIndustries.add(resource.industry);
+  const handleCountryChange = (selected: string[]) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (selected.length === 0) {
+      newParams.delete("country");
+    } else {
+      newParams.set("country", selected.join(","));
+    }
+    setSearchParams(newParams);
+  };
+
+  // Build industry options from loaded resources
+  const industryOptions = useMemo(() => {
+    const set = new Set<string>();
+    allResources.forEach((r) => {
+      if (r.industries && Array.isArray(r.industries)) {
+        r.industries.forEach(ind => set.add(ind));
+      } else if (r.industry) {
+        set.add(r.industry);
       }
     });
-    return Array.from(uniqueIndustries).sort();
+    return Array.from(set).sort().map((industry) => ({
+      label: industry.charAt(0).toUpperCase() + industry.slice(1),
+      value: industry.toLowerCase().replace(/\s+/g, '-')
+    }));
   }, [allResources]);
 
+  // Fixed country options (can be expanded based on your data)
+  const countryOptions = [
+    { label: "United Arab Emirates", value: "uae" },
+    { label: "Egypt", value: "egypt" },
+    { label: "Saudi Arabia", value: "saudi-arabia" },
+    { label: "Lebanon", value: "lebanon" },
+    { label: "United States", value: "usa" },
+    { label: "United Kingdom", value: "uk" },
+    { label: "France", value: "france" },
+    { label: "Germany", value: "germany" },
+    { label: "Canada", value: "canada" },
+    { label: "Singapore", value: "singapore" },
+  ];
+
   const handleToggleFavorite = async (resource: Resource) => {
-    await toggleFavorite(resource.id, resource.title, favoriteIds, setFavoriteIds);
+    await toggleFavorite(resource.id, 'resource', resource.title, favoriteIds, setFavoriteIds);
   };
 
   const handleLearnMore = (resource: Resource) => {
@@ -153,8 +185,7 @@ const Resources = () => {
   };
 
   const clearAllFilters = () => {
-    const newParams = new URLSearchParams();
-    setSearchParams(newParams);
+    setSearchParams(new URLSearchParams());
   };
 
   return (
@@ -206,24 +237,36 @@ const Resources = () => {
               ))}
             </div>
 
-            {/* Industry Filter Dropdown */}
-            <div className="flex justify-center mb-12">
-              <div className="w-full max-w-xs">
-                <Select value={currentIndustry} onValueChange={handleIndustryChange}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Filter by industry" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Industries</SelectItem>
-                    {industries.map((industry) => (
-                      <SelectItem key={industry} value={industry}>
-                        {industry}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+            {/* Multi-Select Filter Controls */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-8">
+              <MultiSelect
+                options={industryOptions}
+                selected={industryFilter}
+                onSelectionChange={handleIndustryChange}
+                placeholder="Select Industries..."
+                emptyText="No industries found."
+                ariaLabel="Filter by industry"
+                className="h-12 text-base rounded-xl"
+              />
+              <MultiSelect
+                options={countryOptions}
+                selected={countryFilter}
+                onSelectionChange={handleCountryChange}
+                placeholder="Select Countries..."
+                emptyText="No countries found."
+                ariaLabel="Filter by country"
+                className="h-12 text-base rounded-xl"
+              />
             </div>
+
+            {/* Clear filters button */}
+            {(currentType !== "all" || industryFilter.length > 0 || countryFilter.length > 0) && (
+              <div className="flex justify-center mb-12">
+                <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
+                  Clear All Filters
+                </Button>
+              </div>
+            )}
 
             {/* Upsell Banner for non-premium users (hide for admins) */}
             {shouldShowPaymentGate && (
