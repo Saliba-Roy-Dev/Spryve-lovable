@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, useAnimation } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 
 type Program = {
@@ -10,9 +10,7 @@ type Program = {
 
 const ProgramsFreeBanner = () => {
   const [programs, setPrograms] = useState<Program[]>([]);
-  const [tilt, setTilt] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const controls = useAnimation();
 
   useEffect(() => {
     const fetchPrograms = async () => {
@@ -40,46 +38,11 @@ const ProgramsFreeBanner = () => {
     fetchPrograms();
   }, []);
 
-  useEffect(() => {
-    if (!isPaused && programs.length > 0) {
-      controls.start({
-        x: [0, -50],
-        transition: {
-          x: {
-            repeat: Infinity,
-            repeatType: "loop",
-            duration: 35,
-            ease: "linear",
-          },
-        },
-      });
-    } else {
-      controls.stop();
-    }
-  }, [isPaused, programs.length, controls]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const width = rect.width;
-    const tiltValue = ((x / width) - 0.5) * 10;
-    
-    // Throttle updates to prevent performance issues
-    if (Math.abs(tiltValue - tilt) > 0.5) {
-      setTilt(tiltValue);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setTilt(0);
-  };
 
   if (!programs.length) return null;
 
-  // Duplicate for seamless infinite scroll (limit to prevent performance issues)
-  const duplicatedPrograms = programs.length > 10 
-    ? [...programs, ...programs]
-    : [...programs, ...programs, ...programs];
+  // Duplicate twice for seamless infinite scroll
+  const duplicatedPrograms = [...programs, ...programs];
 
   return (
     <section className="w-full py-10 md:py-14 overflow-hidden">
@@ -90,22 +53,22 @@ const ProgramsFreeBanner = () => {
         
         {/* Desktop auto-scroll */}
         <div 
-          className="hidden md:block relative"
-          onMouseMove={handleMouseMove}
+          className="hidden md:block relative overflow-hidden"
           onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => {
-            setIsPaused(false);
-            handleMouseLeave();
-          }}
+          onMouseLeave={() => setIsPaused(false)}
           style={{
             maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
             WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
           }}
         >
           <motion.div
-            animate={controls}
-            className="flex gap-12 items-center"
-            style={{ x: `${tilt}px` }}
+            className="flex gap-12 items-center will-change-transform"
+            animate={isPaused ? {} : { x: ['0%', '-50%'] }}
+            transition={{
+              duration: 18,
+              ease: 'linear',
+              repeat: Infinity,
+            }}
           >
             {duplicatedPrograms.map((program, index) => (
               <div
@@ -116,7 +79,8 @@ const ProgramsFreeBanner = () => {
                   src={program.logo_url}
                   alt={program.name || "Program logo"}
                   className="h-12 md:h-14 lg:h-16 object-contain opacity-80 hover:opacity-100 transition-opacity duration-300"
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                   draggable={false}
                 />
               </div>
@@ -124,24 +88,34 @@ const ProgramsFreeBanner = () => {
           </motion.div>
         </div>
 
-        {/* Mobile swipeable carousel */}
-        <div className="md:hidden overflow-x-auto px-2 -mx-2 scrollbar-hide">
+        {/* Mobile auto-scroll (faster) */}
+        <div 
+          className="md:hidden overflow-hidden"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+          }}
+        >
           <motion.div
-            className="flex gap-8 items-center pb-2"
-            drag="x"
-            dragConstraints={{ left: -1000, right: 0 }}
-            dragElastic={0.1}
+            className="flex gap-8 items-center will-change-transform"
+            animate={{ x: ['0%', '-50%'] }}
+            transition={{
+              duration: 14,
+              ease: 'linear',
+              repeat: Infinity,
+            }}
           >
-            {programs.map((program) => (
+            {duplicatedPrograms.map((program, index) => (
               <div
-                key={program.id}
+                key={`${program.id}-${index}`}
                 className="flex-shrink-0 flex items-center justify-center"
               >
                 <img
                   src={program.logo_url}
                   alt={program.name || "Program logo"}
-                  className="h-10 object-contain opacity-80 active:opacity-100 transition-opacity duration-300"
-                  loading="lazy"
+                  className="h-10 object-contain opacity-80 transition-opacity duration-300"
+                  loading="eager"
+                  decoding="async"
                   draggable={false}
                 />
               </div>
