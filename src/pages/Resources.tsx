@@ -28,6 +28,7 @@ const Resources = () => {
   const [loading, setLoading] = useState(true);
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [allIndustries, setAllIndustries] = useState<string[]>([]);
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
   const { isAdmin } = useIsAdmin();
@@ -43,6 +44,37 @@ const Resources = () => {
     { label: 'Business Tools', value: 'business-tools' },
     { label: 'Podcasts', value: 'podcasts' },
   ];
+
+  // Load all distinct industries on mount (independent of filters)
+  useEffect(() => {
+    const loadAllIndustries = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('resources')
+          .select('industries')
+          .not('industries', 'is', null);
+        
+        if (error) throw error;
+
+        const industriesSet = new Set<string>();
+        (data || []).forEach((row: any) => {
+          if (row.industries && Array.isArray(row.industries)) {
+            row.industries.forEach((ind: string) => {
+              if (ind && ind.trim()) {
+                industriesSet.add(ind.trim());
+              }
+            });
+          }
+        });
+
+        setAllIndustries(Array.from(industriesSet).sort());
+      } catch (error) {
+        console.error('Failed to load industries:', error);
+      }
+    };
+
+    loadAllIndustries();
+  }, []);
 
   // Load favorites on mount
   useEffect(() => {
@@ -134,21 +166,13 @@ const Resources = () => {
   };
 
 
-  // Build industry options from loaded resources
+  // Build industry options from all distinct industries (not filtered data)
   const industryOptions = useMemo(() => {
-    const set = new Set<string>();
-    allResources.forEach((r) => {
-      if (r.industries && Array.isArray(r.industries)) {
-        r.industries.forEach(ind => set.add(ind));
-      } else if (r.industry) {
-        set.add(r.industry);
-      }
-    });
-    return Array.from(set).sort().map((industry) => ({
-      label: industry.charAt(0).toUpperCase() + industry.slice(1),
-      value: industry.toLowerCase().replace(/\s+/g, '-')
+    return allIndustries.map((industry) => ({
+      label: industry,
+      value: industry
     }));
-  }, [allResources]);
+  }, [allIndustries]);
 
 
   const handleToggleFavorite = async (resource: Resource) => {
