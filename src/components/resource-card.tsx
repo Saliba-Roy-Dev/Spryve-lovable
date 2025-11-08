@@ -15,7 +15,6 @@ export interface Resource {
   description?: string;
   industry?: string;
   industries?: string[];
-  countries?: string[];
 }
 
 interface ResourceCardProps {

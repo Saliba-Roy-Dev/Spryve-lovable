@@ -18,7 +18,6 @@ interface Resource {
   tags?: string[];
   industry?: string;
   industries?: string[];
-  countries?: string[];
   created_at: string;
   updated_at: string;
   tier?: 'paid' | 'free_paid';
@@ -35,7 +34,6 @@ export default function AdminResourcesTable() {
         // Use RPC to get resources with tier info
         const { data, error } = await supabase.rpc('get_all_resources_admin', {
           p_industries: null,
-          p_countries: null,
         });
         
         if (error) throw error;

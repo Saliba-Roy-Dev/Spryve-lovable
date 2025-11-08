@@ -37,7 +37,6 @@ const Resources = () => {
   // Get filters from URL
   const currentType = searchParams.get('type') || 'all';
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
-  const countryFilter = (searchParams.get("country") || "").split(",").filter(Boolean);
 
   const tabs = [
     { label: 'All Resources', value: 'all' },
@@ -71,7 +70,6 @@ const Resources = () => {
         const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
         const { data, error } = await supabase.rpc(rpcName, {
           p_industries: industryFilter.length > 0 ? industryFilter : null,
-          p_countries: countryFilter.length > 0 ? countryFilter : null,
         });
         if (error) throw error;
 
@@ -89,7 +87,7 @@ const Resources = () => {
     };
 
     loadResources();
-  }, [isAdmin, industryFilter.join(','), countryFilter.join(',')]);
+  }, [isAdmin, industryFilter.join(',')]);
 
   // Filter resources in memory based on preview mode and type
   const resources = useMemo(() => {
@@ -135,15 +133,6 @@ const Resources = () => {
     setSearchParams(newParams);
   };
 
-  const handleCountryChange = (selected: string[]) => {
-    const newParams = new URLSearchParams(searchParams);
-    if (selected.length === 0) {
-      newParams.delete("country");
-    } else {
-      newParams.set("country", selected.join(","));
-    }
-    setSearchParams(newParams);
-  };
 
   // Build industry options from loaded resources
   const industryOptions = useMemo(() => {
@@ -161,19 +150,6 @@ const Resources = () => {
     }));
   }, [allResources]);
 
-  // Fixed country options (can be expanded based on your data)
-  const countryOptions = [
-    { label: "United Arab Emirates", value: "uae" },
-    { label: "Egypt", value: "egypt" },
-    { label: "Saudi Arabia", value: "saudi-arabia" },
-    { label: "Lebanon", value: "lebanon" },
-    { label: "United States", value: "usa" },
-    { label: "United Kingdom", value: "uk" },
-    { label: "France", value: "france" },
-    { label: "Germany", value: "germany" },
-    { label: "Canada", value: "canada" },
-    { label: "Singapore", value: "singapore" },
-  ];
 
   const handleToggleFavorite = async (resource: Resource) => {
     await toggleFavorite(resource.id, 'resource', resource.title, favoriteIds, setFavoriteIds);
@@ -238,7 +214,7 @@ const Resources = () => {
             </div>
 
             {/* Multi-Select Filter Controls */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-8">
+            <div className="max-w-md mx-auto mb-8">
               <MultiSelect
                 options={industryOptions}
                 selected={industryFilter}
@@ -248,19 +224,10 @@ const Resources = () => {
                 ariaLabel="Filter by industry"
                 className="h-12 text-base rounded-xl"
               />
-              <MultiSelect
-                options={countryOptions}
-                selected={countryFilter}
-                onSelectionChange={handleCountryChange}
-                placeholder="Select Countries..."
-                emptyText="No countries found."
-                ariaLabel="Filter by country"
-                className="h-12 text-base rounded-xl"
-              />
             </div>
 
             {/* Clear filters button */}
-            {(currentType !== "all" || industryFilter.length > 0 || countryFilter.length > 0) && (
+            {(currentType !== "all" || industryFilter.length > 0) && (
               <div className="flex justify-center mb-12">
                 <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
                   Clear All Filters
