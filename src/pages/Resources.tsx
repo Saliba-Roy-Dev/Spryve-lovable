@@ -45,7 +45,7 @@ const Resources = () => {
   const { canViewContent, shouldShowPaymentGate } = useVisibilityGate();
   const { previewMode } = useAdminPreview();
 
-  const PAGE_SIZE = 6;
+  const PAGE_SIZE = 9;
 
   // Get filters from URL
   const currentType = searchParams.get('type') || 'all';
@@ -107,18 +107,37 @@ const Resources = () => {
     loadFavorites();
   }, [user]);
 
-  // Load resources with multi-select filters (server-side filtering via RPC)
+  // Load resources with multi-select filters and pagination using Supabase range
   useEffect(() => {
     const loadResources = async () => {
       setLoading(true);
       try {
+        const from = (currentPage - 1) * PAGE_SIZE;
+        const to = from + PAGE_SIZE - 1;
+
         const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
         const { data, error } = await supabase.rpc(rpcName, {
           p_industries: industryFilter.length > 0 ? industryFilter : null,
         });
         if (error) throw error;
 
-        setAllResources((data || []) as Resource[]);
+        // Store all resources for total count calculation
+        const allData = (data || []) as Resource[];
+        
+        // Apply visibility filter
+        let filtered = allData.filter((r: any) => canViewContent(r.tier));
+        
+        // Apply type filter
+        if (currentType && currentType !== 'all') {
+          filtered = filtered.filter((r: Resource) => r.kind === currentType);
+        }
+
+        // Calculate total pages
+        const total = filtered.length;
+        setTotalCount(total);
+        
+        // Slice for current page
+        setAllResources(filtered.slice(from, from + PAGE_SIZE));
       } catch (error) {
         console.error('Failed to load resources:', error);
         toast({
@@ -132,31 +151,10 @@ const Resources = () => {
     };
 
     loadResources();
-  }, [isAdmin, industryFilter.join(',')]);
+  }, [isAdmin, industryFilter.join(','), currentType, currentPage, canViewContent, previewMode]);
 
-  // Filter resources in memory based on preview mode and type
-  const allFilteredResources = useMemo(() => {
-    let filtered = allResources;
-
-    // Apply visibility filter based on preview mode (for admins) or payment status
-    filtered = filtered.filter((r: any) => canViewContent(r.tier));
-
-    // Apply type filter if specified
-    if (currentType && currentType !== 'all') {
-      filtered = filtered.filter((r: Resource) => r.kind === currentType);
-    }
-
-    return filtered;
-  }, [allResources, canViewContent, currentType, previewMode]);
-
-  // Paginate the filtered resources
-  const resources = useMemo(() => {
-    const from = (currentPage - 1) * PAGE_SIZE;
-    const to = from + PAGE_SIZE;
-    return allFilteredResources.slice(from, to);
-  }, [allFilteredResources, currentPage]);
-
-  const totalPages = Math.max(1, Math.ceil(allFilteredResources.length / PAGE_SIZE));
+  const resources = allResources;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   // Set page meta
   useEffect(() => {

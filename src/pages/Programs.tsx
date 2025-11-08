@@ -165,8 +165,8 @@ const StartupPrograms = () => {
     }));
   }, [allPrograms]);
 
-  // Filter programs in memory based on preview mode, category, industry, and country
-  const allFilteredPrograms = useMemo(() => {
+  // Filter and paginate programs
+  const { filteredPrograms, totalPages, totalCount } = useMemo(() => {
     // First apply visibility filter based on preview mode (for admins) or payment status
     let filtered = allPrograms.filter((p: any) => canViewContent(p.tier));
 
@@ -181,17 +181,20 @@ const StartupPrograms = () => {
       return matchesCategory && matchesIndustry && matchesCountry;
     });
 
-    return filtered;
-  }, [allPrograms, canViewContent, categoryFilter, industryFilter, countryFilter, previewMode]);
-
-  // Paginate the filtered programs
-  const filteredPrograms = useMemo(() => {
+    const total = filtered.length;
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    
+    // Paginate
     const from = (currentPage - 1) * PAGE_SIZE;
     const to = from + PAGE_SIZE;
-    return allFilteredPrograms.slice(from, to);
-  }, [allFilteredPrograms, currentPage]);
+    const paginated = filtered.slice(from, to);
 
-  const totalPages = Math.max(1, Math.ceil(allFilteredPrograms.length / PAGE_SIZE));
+    return { 
+      filteredPrograms: paginated, 
+      totalPages: pages,
+      totalCount: total 
+    };
+  }, [allPrograms, canViewContent, categoryFilter, industryFilter, countryFilter, previewMode, currentPage]);
 
   const handleCategoryChange = (category: string) => {
     const next = new URLSearchParams(searchParams);
