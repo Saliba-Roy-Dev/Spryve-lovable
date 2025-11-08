@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 
 type Partner = {
@@ -10,6 +11,7 @@ type Partner = {
 
 const TrustedPartnersBanner = () => {
   const [partners, setPartners] = useState<Partner[]>([]);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const fetchPartners = async () => {
@@ -40,8 +42,8 @@ const TrustedPartnersBanner = () => {
 
   if (!partners.length) return null;
 
-  // Duplicate twice for seamless infinite scroll
-  const duplicatedPartners = [...partners, ...partners];
+  // Duplicate multiple times for seamless infinite scroll
+  const duplicatedPartners = [...partners, ...partners, ...partners];
 
   return (
     <section className="w-full py-10 md:py-14 overflow-hidden">
@@ -50,8 +52,26 @@ const TrustedPartnersBanner = () => {
           Our Trusted Partners
         </h2>
         
-        <div className="marquee-wrap">
-          <ul className="marquee-track flex gap-12 md:gap-12 gap-8 items-center">
+        <div 
+          className="overflow-hidden"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+          }}
+        >
+          <motion.div
+            className="flex gap-8 md:gap-12 items-center will-change-transform"
+            animate={isPaused ? {} : { x: [0, '-33.333%'] }}
+            transition={{
+              x: {
+                duration: 18,
+                ease: 'linear',
+                repeat: Infinity,
+              },
+            }}
+          >
             {duplicatedPartners.map((partner, index) => {
               const content = (
                 <img
@@ -65,7 +85,7 @@ const TrustedPartnersBanner = () => {
               );
 
               return (
-                <li
+                <div
                   key={`${partner.id}-${index}`}
                   className="flex-shrink-0 flex items-center justify-center"
                 >
@@ -82,10 +102,10 @@ const TrustedPartnersBanner = () => {
                   ) : (
                     content
                   )}
-                </li>
+                </div>
               );
             })}
-          </ul>
+          </motion.div>
         </div>
       </div>
     </section>

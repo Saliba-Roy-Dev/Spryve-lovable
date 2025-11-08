@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 
 type Program = {
@@ -9,6 +10,7 @@ type Program = {
 
 const ProgramsFreeBanner = () => {
   const [programs, setPrograms] = useState<Program[]>([]);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const fetchPrograms = async () => {
@@ -39,8 +41,8 @@ const ProgramsFreeBanner = () => {
 
   if (!programs.length) return null;
 
-  // Duplicate twice for seamless infinite scroll
-  const duplicatedPrograms = [...programs, ...programs];
+  // Duplicate multiple times for seamless infinite scroll
+  const duplicatedPrograms = [...programs, ...programs, ...programs];
 
   return (
     <section className="w-full py-10 md:py-14 overflow-hidden">
@@ -49,10 +51,28 @@ const ProgramsFreeBanner = () => {
           Programs Available for Free
         </h2>
         
-        <div className="marquee-wrap">
-          <ul className="marquee-track flex gap-12 md:gap-12 gap-8 items-center">
+        <div 
+          className="overflow-hidden"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+          }}
+        >
+          <motion.div
+            className="flex gap-8 md:gap-12 items-center will-change-transform"
+            animate={isPaused ? {} : { x: [0, '-33.333%'] }}
+            transition={{
+              x: {
+                duration: 18,
+                ease: 'linear',
+                repeat: Infinity,
+              },
+            }}
+          >
             {duplicatedPrograms.map((program, index) => (
-              <li
+              <div
                 key={`${program.id}-${index}`}
                 className="flex-shrink-0 flex items-center justify-center"
               >
@@ -64,9 +84,9 @@ const ProgramsFreeBanner = () => {
                   decoding="async"
                   draggable={false}
                 />
-              </li>
+              </div>
             ))}
-          </ul>
+          </motion.div>
         </div>
       </div>
     </section>
