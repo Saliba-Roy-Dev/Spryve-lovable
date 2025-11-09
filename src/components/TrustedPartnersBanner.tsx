@@ -69,6 +69,7 @@ const TrustedPartnersBanner = () => {
                 duration: 18,
                 ease: 'linear',
                 repeat: Infinity,
+                repeatType: 'loop',
               },
             }}
           >
