@@ -250,6 +250,9 @@ All colors MUST be HSL.
   }
 
   .marquee-track {
+    display: flex;
+    gap: 3rem;
+    align-items: center;
     animation: marquee 18s linear infinite;
     animation-fill-mode: both;
     will-change: transform;
@@ -272,6 +275,13 @@ All colors MUST be HSL.
   
   .animate-fade-out {
     animation: fade-out 0.3s ease-out;
+  }
+
+  /* Respect reduced motion for marquee specifically */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
   }
 
   /* Respect reduced motion for all animations */

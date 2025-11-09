@@ -1,22 +1,23 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import InfiniteLogoMarquee from './InfiniteLogoMarquee';
 
 type Program = {
   id: string;
   name: string | null;
   logo_url: string;
+  link?: string | null;
 };
 
 const ProgramsFreeBanner = () => {
   const [programs, setPrograms] = useState<Program[]>([]);
-  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const fetchPrograms = async () => {
       try {
         const { data, error } = await supabase
           .from('banners')
-          .select('id, name, logo_url')
+          .select('id, name, logo_url, link')
           .eq('type', 'program')
           .eq('is_active', true)
           .order('priority', { ascending: true });
@@ -37,52 +38,15 @@ const ProgramsFreeBanner = () => {
     fetchPrograms();
   }, []);
 
-
   if (!programs.length) return null;
 
-  // Duplicate multiple times for seamless loop
-  const duplicatedPrograms = [...programs, ...programs, ...programs, ...programs];
-
   return (
-    <section className="w-full py-10 md:py-14 overflow-hidden border-y border-border/30 bg-gradient-to-b from-background via-background/50 to-background shadow-sm">
+    <section className="w-full py-10 md:py-14 border-y border-border/30 bg-gradient-to-b from-background via-background/50 to-background shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-center text-3xl md:text-4xl font-semibold tracking-tight mb-8">
           Programs Available for Free
         </h2>
-        
-        <div 
-          className="overflow-hidden"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          style={{
-            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-          }}
-        >
-          <div
-            className="inline-flex gap-8 md:gap-12 items-center"
-            style={{
-              animation: isPaused ? 'none' : 'scroll 36s linear infinite',
-              willChange: 'transform',
-            }}
-          >
-            {duplicatedPrograms.map((program, index) => (
-              <div
-                key={`${program.id}-${index}`}
-                className="flex-shrink-0 flex items-center justify-center"
-              >
-                <img
-                  src={program.logo_url}
-                  alt={program.name || "Program logo"}
-                  className="h-10 md:h-12 lg:h-14 xl:h-16 object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all duration-300"
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
+        <InfiniteLogoMarquee logos={programs} clickBehavior="none" />
       </div>
     </section>
   );

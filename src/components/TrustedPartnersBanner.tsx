@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import InfiniteLogoMarquee from './InfiniteLogoMarquee';
 
 type Partner = {
   id: string;
@@ -10,7 +11,6 @@ type Partner = {
 
 const TrustedPartnersBanner = () => {
   const [partners, setPartners] = useState<Partner[]>([]);
-  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const fetchPartners = async () => {
@@ -38,70 +38,15 @@ const TrustedPartnersBanner = () => {
     fetchPartners();
   }, []);
 
-
   if (!partners.length) return null;
 
-  // Duplicate multiple times for seamless loop
-  const duplicatedPartners = [...partners, ...partners, ...partners, ...partners];
-
   return (
-    <section className="w-full py-10 md:py-14 overflow-hidden border-y border-border/30 bg-gradient-to-b from-background via-background/50 to-background shadow-sm">
+    <section className="w-full py-10 md:py-14 border-y border-border/30 bg-gradient-to-b from-background via-background/50 to-background shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-center text-3xl md:text-4xl font-semibold tracking-tight mb-8">
           Our Trusted Partners
         </h2>
-        
-        <div 
-          className="overflow-hidden"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          style={{
-            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-          }}
-        >
-          <div
-            className="inline-flex gap-8 md:gap-12 items-center"
-            style={{
-              animation: isPaused ? 'none' : 'scroll 36s linear infinite',
-              willChange: 'transform',
-            }}
-          >
-            {duplicatedPartners.map((partner, index) => {
-              const content = (
-                <img
-                  src={partner.logo_url}
-                  alt={partner.name || "Partner logo"}
-                  className="h-10 md:h-12 lg:h-14 xl:h-16 object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all duration-300"
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                />
-              );
-
-              return (
-                <div
-                  key={`${partner.id}-${index}`}
-                  className="flex-shrink-0 flex items-center justify-center"
-                >
-                  {partner.link ? (
-                    <a 
-                      href={partner.link} 
-                      aria-label={partner.name || 'Partner logo'} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="block"
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    content
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <InfiniteLogoMarquee logos={partners} clickBehavior="newtab" />
       </div>
     </section>
   );
