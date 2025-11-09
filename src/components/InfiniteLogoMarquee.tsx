@@ -1,3 +1,5 @@
+import { useState, useRef, useEffect } from 'react';
+
 interface Logo {
   id: string;
   name?: string | null;
@@ -11,13 +13,45 @@ interface InfiniteLogoMarqueeProps {
 }
 
 const InfiniteLogoMarquee = ({ logos, clickBehavior = 'none' }: InfiniteLogoMarqueeProps) => {
+  const [parallaxX, setParallaxX] = useState(0);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!wrapperRef.current) return;
+      
+      const rect = wrapperRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const centerX = rect.width / 2;
+      
+      // Subtle parallax: max 2px shift based on mouse position
+      const shift = ((x - centerX) / centerX) * 2;
+      setParallaxX(shift);
+    };
+
+    const handleMouseLeave = () => {
+      setParallaxX(0);
+    };
+
+    const wrapper = wrapperRef.current;
+    if (wrapper) {
+      wrapper.addEventListener('mousemove', handleMouseMove);
+      wrapper.addEventListener('mouseleave', handleMouseLeave);
+      
+      return () => {
+        wrapper.removeEventListener('mousemove', handleMouseMove);
+        wrapper.removeEventListener('mouseleave', handleMouseLeave);
+      };
+    }
+  }, []);
+
   if (!logos.length) return null;
 
-  // Duplicate logos once for seamless loop
-  const track = [...logos, ...logos];
+  // Duplicate logos twice for extra seamless coverage
+  const track = [...logos, ...logos, ...logos];
 
   return (
-    <div className="marquee-wrap">
+    <div ref={wrapperRef} className="marquee-wrap">
       <ul className="marquee-track" aria-label="scrolling logos">
         {track.map((logo, index) => {
           const key = `${logo.id}-${index}`;
@@ -26,6 +60,10 @@ const InfiniteLogoMarquee = ({ logos, clickBehavior = 'none' }: InfiniteLogoMarq
               src={logo.logo_url}
               alt={logo.name || 'logo'}
               className="h-12 md:h-14 lg:h-16 object-contain opacity-80 hover:opacity-100 transition-opacity duration-300"
+              style={{
+                transform: `translateX(${parallaxX}px)`,
+                transition: 'transform 0.3s ease-out'
+              }}
               loading="eager"
               decoding="async"
               draggable={false}

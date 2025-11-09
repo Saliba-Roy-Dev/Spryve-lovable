@@ -237,25 +237,27 @@ All colors MUST be HSL.
     display: none;
   }
 
-  /* Marquee animation for infinite banners */
+  /* Marquee animation for infinite banners - seamless loop */
   @keyframes marquee {
     from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(-50%, 0, 0); }
+    to { transform: translate3d(-33.333%, 0, 0); }
   }
 
   .marquee-wrap {
     overflow: hidden;
-    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    position: relative;
+    mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
   }
 
   .marquee-track {
     display: flex;
     gap: 3rem;
     align-items: center;
-    animation: marquee 18s linear infinite;
+    animation: marquee 24s linear infinite;
     animation-fill-mode: both;
     will-change: transform;
+    width: max-content;
   }
 
   .marquee-wrap:hover .marquee-track {
@@ -264,7 +266,8 @@ All colors MUST be HSL.
 
   @media (max-width: 768px) {
     .marquee-track {
-      animation-duration: 14s;
+      animation-duration: 18s;
+      gap: 2rem;
     }
   }
 
