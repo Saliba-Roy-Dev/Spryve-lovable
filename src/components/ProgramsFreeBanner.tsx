@@ -44,7 +44,7 @@ const ProgramsFreeBanner = () => {
   const duplicatedPrograms = [...programs, ...programs, ...programs, ...programs];
 
   return (
-    <section className="w-full py-10 md:py-14 overflow-hidden">
+    <section className="w-full py-10 md:py-14 overflow-hidden border-y border-border/30 bg-gradient-to-b from-background via-background/50 to-background shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-center text-3xl md:text-4xl font-semibold tracking-tight mb-8">
           Programs Available for Free
