@@ -61,9 +61,11 @@ const TrustedPartnersBanner = () => {
           }}
         >
           <div
-            className="flex gap-8 md:gap-12 items-center will-change-transform"
+            className="flex gap-8 md:gap-12 items-center"
             style={{
               animation: isPaused ? 'none' : 'scroll 18s linear infinite',
+              animationFillMode: 'both',
+              willChange: 'transform',
             }}
           >
             {duplicatedPartners.map((partner, index) => {
