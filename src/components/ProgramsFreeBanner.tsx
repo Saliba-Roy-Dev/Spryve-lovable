@@ -41,8 +41,8 @@ const ProgramsFreeBanner = () => {
 
   if (!programs.length) return null;
 
-  // Duplicate multiple times for seamless infinite scroll
-  const duplicatedPrograms = [...programs, ...programs, ...programs];
+  // Duplicate 4 times for truly seamless infinite scroll
+  const duplicatedPrograms = [...programs, ...programs, ...programs, ...programs];
 
   return (
     <section className="w-full py-10 md:py-14 overflow-hidden">
@@ -62,7 +62,7 @@ const ProgramsFreeBanner = () => {
         >
           <motion.div
             className="flex gap-8 md:gap-12 items-center will-change-transform"
-            animate={isPaused ? {} : { x: [0, '-33.333%'] }}
+            animate={isPaused ? {} : { x: '-25%' }}
             transition={{
               x: {
                 duration: 18,
