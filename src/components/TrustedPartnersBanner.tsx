@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 
 type Partner = {
@@ -61,15 +60,10 @@ const TrustedPartnersBanner = () => {
             WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
           }}
         >
-          <motion.div
+          <div
             className="flex gap-8 md:gap-12 items-center will-change-transform"
-            initial={{ x: 0 }}
-            animate={isPaused ? {} : { x: '-50%' }}
-            transition={{
-              duration: 18,
-              ease: 'linear',
-              repeat: Infinity,
-              repeatType: 'loop',
+            style={{
+              animation: isPaused ? 'none' : 'scroll 18s linear infinite',
             }}
           >
             {duplicatedPartners.map((partner, index) => {
@@ -105,7 +99,7 @@ const TrustedPartnersBanner = () => {
                 </div>
               );
             })}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
