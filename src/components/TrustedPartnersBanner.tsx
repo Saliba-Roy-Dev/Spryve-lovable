@@ -41,8 +41,8 @@ const TrustedPartnersBanner = () => {
 
   if (!partners.length) return null;
 
-  // Duplicate for seamless loop
-  const duplicatedPartners = [...partners, ...partners];
+  // Duplicate multiple times for seamless loop
+  const duplicatedPartners = [...partners, ...partners, ...partners, ...partners];
 
   return (
     <section className="w-full py-10 md:py-14 overflow-hidden">
@@ -61,10 +61,9 @@ const TrustedPartnersBanner = () => {
           }}
         >
           <div
-            className="flex gap-8 md:gap-12 items-center"
+            className="inline-flex gap-8 md:gap-12 items-center"
             style={{
-              animation: isPaused ? 'none' : 'scroll 18s linear infinite',
-              animationFillMode: 'both',
+              animation: isPaused ? 'none' : 'scroll 36s linear infinite',
               willChange: 'transform',
             }}
           >

@@ -40,8 +40,8 @@ const ProgramsFreeBanner = () => {
 
   if (!programs.length) return null;
 
-  // Duplicate for seamless loop
-  const duplicatedPrograms = [...programs, ...programs];
+  // Duplicate multiple times for seamless loop
+  const duplicatedPrograms = [...programs, ...programs, ...programs, ...programs];
 
   return (
     <section className="w-full py-10 md:py-14 overflow-hidden">
@@ -60,10 +60,9 @@ const ProgramsFreeBanner = () => {
           }}
         >
           <div
-            className="flex gap-8 md:gap-12 items-center"
+            className="inline-flex gap-8 md:gap-12 items-center"
             style={{
-              animation: isPaused ? 'none' : 'scroll 18s linear infinite',
-              animationFillMode: 'both',
+              animation: isPaused ? 'none' : 'scroll 36s linear infinite',
               willChange: 'transform',
             }}
           >
