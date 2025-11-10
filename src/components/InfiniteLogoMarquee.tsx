@@ -54,7 +54,8 @@ const InfiniteLogoMarquee = ({ logos, clickBehavior = 'none' }: InfiniteLogoMarq
     <div ref={wrapperRef} className="marquee-wrap">
       <ul className="marquee-track" aria-label="scrolling logos">
         {track.map((logo, index) => {
-          const key = `${logo.id}-${index}`;
+          // Use logo_url in key to force re-render when image changes
+          const key = `${logo.id}-${logo.logo_url}-${index}`;
           const img = (
             <img
               src={logo.logo_url}
