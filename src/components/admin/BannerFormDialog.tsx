@@ -68,12 +68,13 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
     try {
       setLoading(true);
       const fileExt = file.name.split('.').pop();
-      const slugName = slugify(formData.name || 'image');
-      const fileName = `${formData.type}s/${slugName}.${fileExt}`;
+      const timestamp = Date.now();
+      const slugName = formData.name ? slugify(formData.name) : `banner-${timestamp}`;
+      const fileName = `${formData.type}s/${slugName}-${timestamp}.${fileExt}`;
 
       const { error: uploadError, data } = await supabase.storage
         .from('banners')
-        .upload(fileName, file, { upsert: true });
+        .upload(fileName, file, { upsert: false });
 
       if (uploadError) throw uploadError;
 
@@ -102,8 +103,9 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
   const handleUrlImport = async (url: string) => {
     try {
       setLoading(true);
-      const slugName = slugify(formData.name || 'image');
-      const path = `${formData.type}s/${slugName}.png`;
+      const timestamp = Date.now();
+      const slugName = formData.name ? slugify(formData.name) : `banner-${timestamp}`;
+      const path = `${formData.type}s/${slugName}-${timestamp}.png`;
 
       const { data, error } = await supabase.functions.invoke('import-banner-image', {
         body: { url, path },
