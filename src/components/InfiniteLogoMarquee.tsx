@@ -57,7 +57,7 @@ const InfiniteLogoMarquee = ({ logos, clickBehavior = 'none' }: InfiniteLogoMarq
           // Use logo_url in key to force re-render when image changes
           const key = `${logo.id}-${logo.logo_url}-${index}`;
           const img = (
-            <div className="border border-border/20 rounded-lg p-4 flex items-center justify-center w-32 h-20 md:w-36 md:h-24 lg:w-40 lg:h-28 transition-all duration-300 shadow-sm hover:shadow-md hover:border-border/40 bg-muted/30 dark:bg-muted/40">
+            <div className="border border-border/20 rounded-lg p-4 flex items-center justify-center w-32 h-20 md:w-36 md:h-24 lg:w-40 lg:h-28 transition-all duration-300 shadow-sm hover:shadow-md hover:border-border/40 hover:scale-105 bg-muted/30 dark:bg-muted/40">
               <img
                 src={logo.logo_url}
                 alt={logo.name || 'logo'}
