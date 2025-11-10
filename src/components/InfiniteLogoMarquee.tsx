@@ -57,18 +57,20 @@ const InfiniteLogoMarquee = ({ logos, clickBehavior = 'none' }: InfiniteLogoMarq
           // Use logo_url in key to force re-render when image changes
           const key = `${logo.id}-${logo.logo_url}-${index}`;
           const img = (
-            <img
-              src={logo.logo_url}
-              alt={logo.name || 'logo'}
-              className="h-12 md:h-14 lg:h-16 object-contain opacity-80 hover:opacity-100 transition-opacity duration-300"
-              style={{
-                transform: `translateX(${parallaxX}px)`,
-                transition: 'transform 0.3s ease-out'
-              }}
-              loading="eager"
-              decoding="async"
-              draggable={false}
-            />
+            <div className="bg-background/80 dark:bg-muted/60 backdrop-blur-sm rounded-lg p-4 flex items-center justify-center w-32 h-20 md:w-36 md:h-24 lg:w-40 lg:h-28 transition-all duration-300 hover:bg-background dark:hover:bg-muted/80">
+              <img
+                src={logo.logo_url}
+                alt={logo.name || 'logo'}
+                className="max-w-full max-h-full object-contain opacity-90 hover:opacity-100 transition-opacity duration-300"
+                style={{
+                  transform: `translateX(${parallaxX}px)`,
+                  transition: 'transform 0.3s ease-out'
+                }}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+              />
+            </div>
           );
 
           if (!logo.link || clickBehavior === 'none') {
