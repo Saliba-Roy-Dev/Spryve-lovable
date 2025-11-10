@@ -104,11 +104,11 @@ Deno.serve(async (req) => {
 
     // POST /receipts - Create receipt (server-only, requires service role)
     if (method === 'POST' && path.endsWith('/receipts')) {
-      // Verify service role authentication
+      // Verify service role authentication with exact comparison
       const authHeader = req.headers.get('Authorization');
       const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
       
-      if (!authHeader || !authHeader.includes(serviceRoleKey || '')) {
+      if (!authHeader || !serviceRoleKey || authHeader !== `Bearer ${serviceRoleKey}`) {
         console.error('Unauthorized receipt creation attempt');
         return new Response(JSON.stringify({ error: 'Unauthorized' }), {
           status: 401,
