@@ -44,15 +44,7 @@ function Icon({ name, className }: { name: string; className?: string }) {
 }
 
 // Helper component for footer links
-function FooterLink({
-  href,
-  icon,
-  children,
-}: {
-  href: string;
-  icon: string;
-  children: React.ReactNode;
-}) {
+function FooterLink({ href, icon, children }: { href: string; icon: string; children: React.ReactNode }) {
   return (
     <Link
       to={href}
@@ -111,7 +103,7 @@ const Footer = () => {
                 <Linkedin className="w-5 h-5" />
               </a>
               <a
-                href="https://x.com/ignitiaglobal?s=11"
+                href="https://x.com/ignitiaglobal/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-indigo-600 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
@@ -122,7 +114,7 @@ const Footer = () => {
                 </svg>
               </a>
               <a
-                href="https://www.instagram.com/ignitiaglobal?igsh=bWNsajJzeDl3ZDJu&utm_source=qr"
+                href="https://www.instagram.com/ignitiaglobal/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-indigo-600 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
@@ -136,9 +128,7 @@ const Footer = () => {
           {/* Newsletter */}
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-white">Newsletter</h3>
-            <p className="text-sm text-white/70">
-              Stay updated with the latest startup opportunities and resources.
-            </p>
+            <p className="text-sm text-white/70">Stay updated with the latest startup opportunities and resources.</p>
 
             <div className="space-y-2">
               <input
@@ -184,17 +174,10 @@ const Footer = () => {
                 Cookie Policy
               </FooterLink>
               <button
-                onClick={() =>
-                  import("@/lib/cookies/events").then((m) =>
-                    m.openCookieSettings()
-                  )
-                }
+                onClick={() => import("@/lib/cookies/events").then((m) => m.openCookieSettings())}
                 className="group flex items-center gap-2 text-left text-sm text-white/70 hover:text-indigo-400 transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f] rounded"
               >
-                <Icon
-                  name="Settings"
-                  className="w-4 h-4 text-white/40 group-hover:text-indigo-400 transition"
-                />
+                <Icon name="Settings" className="w-4 h-4 text-white/40 group-hover:text-indigo-400 transition" />
                 Cookie Settings
               </button>
             </nav>
@@ -215,10 +198,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-2 text-white/80">
                 <Icon name="Phone" className="w-4 h-4 text-indigo-400" />
-                <a
-                  href="tel:+15551234567"
-                  className="hover:text-white transition focus:outline-none focus:underline"
-                >
+                <a href="tel:+15551234567" className="hover:text-white transition focus:outline-none focus:underline">
                   +1 (555) 123-4567
                 </a>
               </li>
@@ -234,16 +214,10 @@ const Footer = () => {
         <div className="mt-10 border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/60">
           <span>&copy; {new Date().getFullYear()} Ignitia. All rights reserved.</span>
           <div className="flex items-center gap-4">
-            <Link
-              to="/terms-and-conditions"
-              className="hover:text-white transition focus:outline-none focus:underline"
-            >
+            <Link to="/terms-and-conditions" className="hover:text-white transition focus:outline-none focus:underline">
               Terms
             </Link>
-            <Link
-              to="/privacy-policy"
-              className="hover:text-white transition focus:outline-none focus:underline"
-            >
+            <Link to="/privacy-policy" className="hover:text-white transition focus:outline-none focus:underline">
               Privacy
             </Link>
           </div>
