@@ -102,7 +102,7 @@ const Footer = () => {
             </div>
             <div className="flex items-center gap-3 pt-2">
               <a
-                href="https://www.linkedin.com/company/ignitia"
+                href="https://www.linkedin.com/company/ignitia-global/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-indigo-600 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
@@ -111,7 +111,7 @@ const Footer = () => {
                 <Linkedin className="w-5 h-5" />
               </a>
               <a
-                href="https://twitter.com/ignitia"
+                href="https://x.com/ignitiaglobal?s=11"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-indigo-600 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
@@ -122,7 +122,7 @@ const Footer = () => {
                 </svg>
               </a>
               <a
-                href="https://www.instagram.com/ignitia"
+                href="https://www.instagram.com/ignitiaglobal?igsh=bWNsajJzeDl3ZDJu&utm_source=qr"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg bg-white/5 text-white/70 hover:bg-indigo-600 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#0b0b0f]"
