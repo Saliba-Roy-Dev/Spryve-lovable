@@ -7,14 +7,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 interface PurplCardCheckoutProps {
-  planId: string;
+  planKey: "monthly" | "quarterly" | "yearly";
   amount: number;
   currency: string;
   planTitle: string;
 }
 
 export function PurplCardCheckout({
-  planId,
+  planKey,
   amount,
   currency,
   planTitle,
@@ -24,21 +24,21 @@ export function PurplCardCheckout({
   const { requireAuth } = useRequireAuth();
 
   const handlePayment = async () => {
-    const isAuth = requireAuth({ next: `/subscription?plan=${planId}` });
+    const isAuth = requireAuth({ next: `/subscription?plan=${planKey}` });
     if (!isAuth) return;
 
     try {
       setLoading(true);
 
-      console.log('Initiating payment for plan:', planId);
+      console.log('Initiating payment for plan:', planKey);
 
-      // Get auth token
+      // Get auth session
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
+      if (!session?.access_token) {
         throw new Error('Not authenticated');
       }
 
-      // Call create-order via fetch with proper error handling
+      // Call create-order Edge Function with planKey and user info
       const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
       const response = await fetch(
         `${SUPABASE_URL}/functions/v1/purpl-create-order`,
@@ -48,24 +48,25 @@ export function PurplCardCheckout({
             'Authorization': `Bearer ${session.access_token}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ planId }),
+          body: JSON.stringify({
+            planKey,
+            user: {
+              email: session.user?.email,
+              name: session.user?.user_metadata?.full_name || session.user?.email,
+              phone: session.user?.user_metadata?.phone || undefined,
+            },
+          }),
         }
       );
 
-      const text = await response.text();
-      let data: any = {};
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        console.error('Failed to parse response:', text);
-      }
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         console.error('Create order error:', response.status, data);
-        throw new Error(data?.error || `Create-order ${response.status}: ${text}`);
+        throw new Error(data?.error || `Create-order ${response.status}`);
       }
 
-      if (!data?.success || !data?.checkoutUrl) {
+      if (!data?.checkoutUrl) {
         console.error('Invalid response:', data);
         throw new Error(data?.error || 'Failed to get checkout URL');
       }

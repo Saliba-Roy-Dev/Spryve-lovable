@@ -82,7 +82,7 @@ export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail 
             className="animate-in fade-in duration-200"
           >
             <PurplCardCheckout
-              planId={selectedPlan.id}
+              planKey={selectedPlan.slug as "monthly" | "quarterly" | "yearly"}
               amount={selectedPlan.amount_minor}
               currency={selectedPlan.currency}
               planTitle={selectedPlan.title}
