@@ -112,7 +112,7 @@ serve(async (req) => {
     const amountStr = toAmountStr(plan.usd);
     console.log("Plan details:", { plan, amountStr });
 
-    // 1) Create order on Purpl (let Purpl use item's configured price)
+    // 1) Create order on Purpl (with required price fields)
     const orderPayload = {
       customer: {
         name:  user?.name  || user?.email || "Ignitia User",
@@ -125,9 +125,11 @@ serve(async (req) => {
             type: "product-variation",
             id: plan.itemId 
           },
+          unit_price: { currency: "USD", value: amountStr },
           quantity: 1,
         },
       ],
+      amount: { currency: "USD", value: amountStr },
       metadata: { plan_key: planKey, months: plan.months, source: "ignitia" },
     };
 
