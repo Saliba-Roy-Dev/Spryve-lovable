@@ -121,7 +121,7 @@ serve(async (req) => {
       },
       lines: [
         {
-          item: { type: "custom", id: null },
+          item: { type: "custom" },
           name: plan.name,
           unit_price: { currency: "USD", value: amountStr },
           quantity: 1,
