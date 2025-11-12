@@ -10,10 +10,10 @@ const corsHeaders = {
 
 type PlanKey = "monthly" | "quarterly" | "yearly";
 
-const PLANS: Record<PlanKey, { name: string; usd: number; months: number; itemId: string }> = {
-  monthly:   { name: "Ignitia Premium Plan - 1 Month",  usd: 15,  months: 1,  itemId: "11" },
-  quarterly: { name: "Ignitia Premium Plan - 3 Months", usd: 40,  months: 3,  itemId: "12" },
-  yearly:    { name: "Ignitia Premium Plan - 1 Year",   usd: 150, months: 12, itemId: "13" },
+const PLANS: Record<PlanKey, { name: string; usd: number; months: number; itemId: number }> = {
+  monthly:   { name: "Ignitia Premium Plan - 1 Month",  usd: 15,  months: 1,  itemId: 11 },
+  quarterly: { name: "Ignitia Premium Plan - 3 Months", usd: 40,  months: 3,  itemId: 12 },
+  yearly:    { name: "Ignitia Premium Plan - 1 Year",   usd: 150, months: 12, itemId: 13 },
 };
 
 function toMinor(usd: number) { return Math.round(usd * 100); }
@@ -112,7 +112,7 @@ serve(async (req) => {
     const amountStr = toAmountStr(plan.usd);
     console.log("Plan details:", { plan, amountStr });
 
-    // 1) Create order on Purpl (using real item IDs with pricing)
+    // 1) Create order on Purpl (using product-variation format)
     const orderPayload = {
       customer: {
         name:  user?.name  || user?.email || "Ignitia User",
@@ -121,7 +121,10 @@ serve(async (req) => {
       },
       lines: [
         {
-          item: { id: plan.itemId },
+          item: { 
+            type: "product-variation",
+            id: plan.itemId 
+          },
           unit_price: { currency: "USD", value: amountStr },
           quantity: 1,
         },
