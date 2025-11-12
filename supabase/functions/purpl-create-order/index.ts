@@ -113,6 +113,7 @@ serve(async (req) => {
     console.log("Plan details:", { plan, amountStr });
 
     // 1) Create order on Purpl (using a custom line item with the correct USD amount)
+    const customItemId = `ignitia-${planKey}-${Date.now()}`;
     const orderPayload = {
       customer: {
         name:  user?.name  || user?.email || "Ignitia User",
@@ -121,7 +122,7 @@ serve(async (req) => {
       },
       lines: [
         {
-          item: { type: "custom" },
+          item: { type: "custom", id: customItemId },
           name: plan.name,
           unit_price: { currency: "USD", value: amountStr },
           quantity: 1,
