@@ -3,6 +3,11 @@
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
 type PlanKey = "monthly" | "quarterly" | "yearly";
 
 const PLANS: Record<PlanKey, { name: string; usd: number; months: number }> = {
@@ -78,12 +83,17 @@ async function purplFetch(pathOrUrl: string, init: RequestInit = {}): Promise<Re
 }
 
 serve(async (req) => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
   try {
     console.log("=== Purpl Create Order Request ===");
     console.log("Method:", req.method);
     
     if (req.method !== "POST") {
-      return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const { planKey, user } = await req.json().catch(() => ({})) as {
@@ -95,7 +105,7 @@ serve(async (req) => {
 
     if (!planKey || !(planKey in PLANS)) {
       console.error("Invalid planKey:", planKey);
-      return new Response(JSON.stringify({ error: "Invalid or missing planKey" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Invalid or missing planKey" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const plan = PLANS[planKey];
@@ -135,7 +145,7 @@ serve(async (req) => {
       console.error("Purpl order creation failed:", createRes.status, data);
       return new Response(JSON.stringify({ error: `Purpl order error ${createRes.status}`, details: data }), {
         status: 502,
-        headers: { "Content-Type": "application/json" },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -148,13 +158,13 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ orderId, checkoutUrl }), {
       status: 200,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
     console.error("Edge function error:", e);
     return new Response(JSON.stringify({ error: (e as Error).message || "Internal error" }), {
       status: 500,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
