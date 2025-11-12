@@ -11,9 +11,9 @@ const corsHeaders = {
 type PlanKey = "monthly" | "quarterly" | "yearly";
 
 const PLANS: Record<PlanKey, { name: string; usd: number; months: number; itemId: number }> = {
-  monthly:   { name: "Ignitia Premium Plan - 1 Month",  usd: 15,  months: 1,  itemId: 11 },
-  quarterly: { name: "Ignitia Premium Plan - 3 Months", usd: 40,  months: 3,  itemId: 12 },
-  yearly:    { name: "Ignitia Premium Plan - 1 Year",   usd: 150, months: 12, itemId: 13 },
+  monthly:   { name: "Ignitia Premium Plan - 1 Month",  usd: 15,  months: 1,  itemId: 12 },
+  quarterly: { name: "Ignitia Premium Plan - 3 Months", usd: 40,  months: 3,  itemId: 13 },
+  yearly:    { name: "Ignitia Premium Plan - 1 Year",   usd: 150, months: 12, itemId: 14 },
 };
 
 function toMinor(usd: number) { return Math.round(usd * 100); }
