@@ -6,6 +6,8 @@ type Partner = {
   id: string;
   name: string | null;
   logo_url: string;
+  logo_url_light?: string | null;
+  logo_url_dark?: string | null;
   link?: string | null;
 };
 
@@ -17,7 +19,7 @@ const TrustedPartnersBanner = () => {
       try {
         const { data, error } = await supabase
           .from('banners')
-          .select('id, name, logo_url, link')
+          .select('id, name, logo_url, logo_url_light, logo_url_dark, link')
           .eq('type', 'partner')
           .eq('is_active', true)
           .order('priority', { ascending: true });

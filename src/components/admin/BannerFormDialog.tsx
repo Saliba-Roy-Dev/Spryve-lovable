@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Upload } from "lucide-react";
+import { Loader2, Upload, Sun, Moon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -24,12 +24,16 @@ interface BannerFormDialogProps {
 export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerFormDialogProps) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [uploadTab, setUploadTab] = useState<'file' | 'url'>('file');
+  const [uploadTabLight, setUploadTabLight] = useState<'file' | 'url'>('file');
+  const [uploadTabDark, setUploadTabDark] = useState<'file' | 'url'>('file');
+  const [previewTheme, setPreviewTheme] = useState<'light' | 'dark'>('light');
   
   const [formData, setFormData] = useState<BannerInsert>({
     type: 'partner',
     name: '',
     logo_url: '',
+    logo_url_light: null,
+    logo_url_dark: null,
     link: null,
     priority: 1,
     is_active: true,
@@ -41,6 +45,8 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
         type: banner.type,
         name: banner.name || '',
         logo_url: banner.logo_url || '',
+        logo_url_light: banner.logo_url_light || null,
+        logo_url_dark: banner.logo_url_dark || null,
         link: banner.link,
         priority: banner.priority,
         is_active: banner.is_active,
@@ -50,6 +56,8 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
         type: 'partner',
         name: '',
         logo_url: '',
+        logo_url_light: null,
+        logo_url_dark: null,
         link: null,
         priority: 1,
         is_active: true,
@@ -64,13 +72,13 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
       .replace(/(^-|-$)/g, '');
   };
 
-  const handleFileUpload = async (file: File) => {
+  const handleFileUpload = async (file: File, theme: 'light' | 'dark') => {
     try {
       setLoading(true);
       const fileExt = file.name.split('.').pop();
       const timestamp = Date.now();
       const slugName = formData.name ? slugify(formData.name) : `banner-${timestamp}`;
-      const fileName = `${formData.type}s/${slugName}-${timestamp}.${fileExt}`;
+      const fileName = `${formData.type}s/${theme}/${slugName}-${theme}-${timestamp}.${fileExt}`;
 
       const { error: uploadError, data } = await supabase.storage
         .from('banners')
@@ -82,11 +90,15 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
         .from('banners')
         .getPublicUrl(fileName);
 
-      setFormData(prev => ({ ...prev, logo_url: urlData.publicUrl }));
+      if (theme === 'light') {
+        setFormData(prev => ({ ...prev, logo_url_light: urlData.publicUrl }));
+      } else {
+        setFormData(prev => ({ ...prev, logo_url_dark: urlData.publicUrl }));
+      }
       
       toast({
         title: "Success",
-        description: "Logo uploaded successfully",
+        description: `${theme === 'light' ? 'Light' : 'Dark'} logo uploaded successfully`,
       });
     } catch (error: any) {
       console.error('Upload error:', error);
@@ -100,12 +112,12 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
     }
   };
 
-  const handleUrlImport = async (url: string) => {
+  const handleUrlImport = async (url: string, theme: 'light' | 'dark') => {
     try {
       setLoading(true);
       const timestamp = Date.now();
       const slugName = formData.name ? slugify(formData.name) : `banner-${timestamp}`;
-      const path = `${formData.type}s/${slugName}-${timestamp}.png`;
+      const path = `${formData.type}s/${theme}/${slugName}-${theme}-${timestamp}.png`;
 
       const { data, error } = await supabase.functions.invoke('import-banner-image', {
         body: { url, path },
@@ -114,11 +126,15 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
       if (error) throw error;
       if (!data.ok) throw new Error(data.error);
 
-      setFormData(prev => ({ ...prev, logo_url: data.publicUrl }));
+      if (theme === 'light') {
+        setFormData(prev => ({ ...prev, logo_url_light: data.publicUrl }));
+      } else {
+        setFormData(prev => ({ ...prev, logo_url_dark: data.publicUrl }));
+      }
       
       toast({
         title: "Success",
-        description: "Image imported successfully",
+        description: `${theme === 'light' ? 'Light' : 'Dark'} image imported successfully`,
       });
     } catch (error: any) {
       console.error('Import error:', error);
@@ -135,21 +151,44 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (formData.is_active && !formData.logo_url) {
+    // Validate at least one logo
+    const hasLogo = formData.logo_url || formData.logo_url_light || formData.logo_url_dark;
+    if (formData.is_active && !hasLogo) {
       toast({
         title: "Validation Error",
-        description: "Cannot activate banner without a logo",
+        description: "Cannot activate banner without at least one logo",
         variant: "destructive",
       });
       return;
     }
 
-    onSave(formData);
+    // Auto-fill missing logo with the other if only one is provided
+    let finalData = { ...formData };
+    if (formData.logo_url_light && !formData.logo_url_dark) {
+      finalData.logo_url_dark = formData.logo_url_light;
+    } else if (formData.logo_url_dark && !formData.logo_url_light) {
+      finalData.logo_url_light = formData.logo_url_dark;
+    }
+
+    // Keep legacy logo_url in sync for backward compatibility
+    if (!finalData.logo_url && (finalData.logo_url_light || finalData.logo_url_dark)) {
+      finalData.logo_url = finalData.logo_url_light || finalData.logo_url_dark || '';
+    }
+
+    onSave(finalData);
+  };
+
+  const getPreviewLogo = () => {
+    if (previewTheme === 'light') {
+      return formData.logo_url_light || formData.logo_url || formData.logo_url_dark;
+    } else {
+      return formData.logo_url_dark || formData.logo_url || formData.logo_url_light;
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{banner ? 'Edit Banner' : 'Add New Banner'}</DialogTitle>
           <DialogDescription>
@@ -208,9 +247,13 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
             />
           </div>
 
+          {/* Light Logo Section */}
           <div className="space-y-4">
-            <Label>Logo</Label>
-            <Tabs value={uploadTab} onValueChange={(v) => setUploadTab(v as 'file' | 'url')}>
+            <div className="flex items-center gap-2">
+              <Sun className="h-4 w-4" />
+              <Label>Logo (Light Theme)</Label>
+            </div>
+            <Tabs value={uploadTabLight} onValueChange={(v) => setUploadTabLight(v as 'file' | 'url')}>
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="file">Upload File</TabsTrigger>
                 <TabsTrigger value="url">Paste URL</TabsTrigger>
@@ -222,7 +265,7 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
                   accept="image/*"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (file) handleFileUpload(file);
+                    if (file) handleFileUpload(file, 'light');
                   }}
                   disabled={loading}
                 />
@@ -231,15 +274,15 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
               <TabsContent value="url" className="space-y-4">
                 <div className="flex gap-2">
                   <Input
-                    placeholder="https://example.com/image.png"
-                    id="import-url"
+                    placeholder="https://example.com/light-logo.png"
+                    id="import-url-light"
                     disabled={loading}
                   />
                   <Button
                     type="button"
                     onClick={() => {
-                      const input = document.getElementById('import-url') as HTMLInputElement;
-                      if (input.value) handleUrlImport(input.value);
+                      const input = document.getElementById('import-url-light') as HTMLInputElement;
+                      if (input.value) handleUrlImport(input.value, 'light');
                     }}
                     disabled={loading}
                   >
@@ -249,16 +292,98 @@ export function BannerFormDialog({ open, onOpenChange, banner, onSave }: BannerF
               </TabsContent>
             </Tabs>
 
-            {formData.logo_url && (
-              <div className="border rounded-lg p-4">
+            {formData.logo_url_light && (
+              <div className="text-xs text-muted-foreground truncate">
+                {formData.logo_url_light}
+              </div>
+            )}
+          </div>
+
+          {/* Dark Logo Section */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Moon className="h-4 w-4" />
+              <Label>Logo (Dark Theme)</Label>
+            </div>
+            <Tabs value={uploadTabDark} onValueChange={(v) => setUploadTabDark(v as 'file' | 'url')}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="file">Upload File</TabsTrigger>
+                <TabsTrigger value="url">Paste URL</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="file" className="space-y-4">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleFileUpload(file, 'dark');
+                  }}
+                  disabled={loading}
+                />
+              </TabsContent>
+              
+              <TabsContent value="url" className="space-y-4">
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="https://example.com/dark-logo.png"
+                    id="import-url-dark"
+                    disabled={loading}
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      const input = document.getElementById('import-url-dark') as HTMLInputElement;
+                      if (input.value) handleUrlImport(input.value, 'dark');
+                    }}
+                    disabled={loading}
+                  >
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </TabsContent>
+            </Tabs>
+
+            {formData.logo_url_dark && (
+              <div className="text-xs text-muted-foreground truncate">
+                {formData.logo_url_dark}
+              </div>
+            )}
+          </div>
+
+          {/* Preview Section */}
+          {getPreviewLogo() && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Preview</Label>
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={previewTheme === 'light' ? 'default' : 'outline'}
+                    onClick={() => setPreviewTheme('light')}
+                  >
+                    <Sun className="h-3 w-3" />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={previewTheme === 'dark' ? 'default' : 'outline'}
+                    onClick={() => setPreviewTheme('dark')}
+                  >
+                    <Moon className="h-3 w-3" />
+                  </Button>
+                </div>
+              </div>
+              <div className={`border rounded-lg p-6 ${previewTheme === 'dark' ? 'bg-slate-900' : 'bg-white'}`}>
                 <img 
-                  src={formData.logo_url} 
+                  src={getPreviewLogo() || ''} 
                   alt="Preview" 
                   className="h-24 w-auto mx-auto object-contain"
                 />
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="flex items-center space-x-2">
             <Switch
