@@ -6,8 +6,6 @@ type Program = {
   id: string;
   name: string | null;
   logo_url: string;
-  logo_url_light?: string | null;
-  logo_url_dark?: string | null;
   link?: string | null;
 };
 
@@ -17,9 +15,9 @@ const ProgramsFreeBanner = () => {
   useEffect(() => {
     const fetchPrograms = async () => {
       try {
-        const { data, error } = await supabase
+        const { data, error} = await supabase
           .from('banners')
-          .select('id, name, logo_url, logo_url_light, logo_url_dark, link')
+          .select('id, name, logo_url, link')
           .eq('type', 'program')
           .eq('is_active', true)
           .order('priority', { ascending: true });

@@ -19,9 +19,9 @@ export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail 
   const [activeMethod, setActiveMethod] = useState<PaymentMethod>('card');
 
   const methods = [
-    { id: 'card' as const, label: 'Credit Card', icon: CreditCard, desc: 'Instant activation' },
-    { id: 'omt' as const, label: 'OMT Transfer', icon: Building2, desc: 'Bank transfer' },
-    { id: 'wish' as const, label: 'Wish Transfer', icon: Wallet, desc: 'Mobile payment' },
+    { id: 'card' as const, label: 'Credit Card', icon: CreditCard, desc: 'Instant activation', available: true },
+    { id: 'omt' as const, label: 'OMT Transfer', icon: Building2, desc: 'Coming soon', available: false },
+    { id: 'wish' as const, label: 'Wish Transfer', icon: Wallet, desc: 'Coming soon', available: false },
   ];
 
   const handlePaymentSuccess = () => {
@@ -47,13 +47,16 @@ export function PaymentMethodTabs({ selectedPlan, subscriptionId, customerEmail 
                 role="tab"
                 aria-selected={isActive}
                 aria-controls={`panel-${method.id}`}
-                onClick={() => setActiveMethod(method.id)}
+                onClick={() => method.available && setActiveMethod(method.id)}
+                disabled={!method.available}
                 className={`
                   relative flex flex-col items-center gap-2 px-4 py-4 rounded-lg
                   transition-all duration-200 ease-out
-                  ${isActive 
-                    ? 'bg-primary text-primary-foreground shadow-lg' 
-                    : 'hover:bg-accent/50 text-muted-foreground hover:text-foreground'
+                  ${!method.available 
+                    ? 'opacity-50 cursor-not-allowed bg-muted/30' 
+                    : isActive 
+                      ? 'bg-primary text-primary-foreground shadow-lg' 
+                      : 'hover:bg-accent/50 text-muted-foreground hover:text-foreground'
                   }
                 `}
               >

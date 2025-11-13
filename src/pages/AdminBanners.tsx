@@ -201,9 +201,9 @@ export default function AdminBanners() {
         banner={editingBanner}
         onSave={(banner) => {
           if (editingBanner) {
-            handleUpdate(editingBanner.id, banner);
+            handleUpdate(editingBanner.id, banner as BannerUpdate);
           } else {
-            handleCreate(banner);
+            handleCreate(banner as BannerInsert);
           }
         }}
       />
