@@ -43,7 +43,8 @@ export function BannersTable({ banners, onEdit, onDelete, onToggleActive, onReor
         <TableHeader>
           <TableRow>
             <TableHead className="w-[50px]">Order</TableHead>
-            <TableHead className="w-[100px]">Logo</TableHead>
+            <TableHead className="w-[100px]">Logo (Light)</TableHead>
+            <TableHead className="w-[100px]">Logo (Dark)</TableHead>
             <TableHead>Name</TableHead>
             <TableHead>Type</TableHead>
             <TableHead>Link</TableHead>
@@ -54,7 +55,7 @@ export function BannersTable({ banners, onEdit, onDelete, onToggleActive, onReor
         <TableBody>
           {banners.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+              <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                 No banners found. Click "Add Banner" to create one.
               </TableCell>
             </TableRow>
@@ -87,15 +88,28 @@ export function BannersTable({ banners, onEdit, onDelete, onToggleActive, onReor
                   </div>
                 </TableCell>
                 <TableCell>
-                  {banner.logo_url ? (
+                  {banner.logo_url_light || banner.logo_url ? (
                     <img 
-                      src={banner.logo_url} 
-                      alt={banner.name || ''} 
+                      src={banner.logo_url_light || banner.logo_url || ''} 
+                      alt={`${banner.name || ''} light`} 
                       className="h-12 w-12 object-contain rounded"
                     />
                   ) : (
-                    <div className="h-12 w-12 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground">
-                      No logo
+                    <div className="h-12 w-12 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground border-2 border-dashed">
+                      -
+                    </div>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {banner.logo_url_dark || banner.logo_url ? (
+                    <img 
+                      src={banner.logo_url_dark || banner.logo_url || ''} 
+                      alt={`${banner.name || ''} dark`} 
+                      className="h-12 w-12 object-contain rounded"
+                    />
+                  ) : (
+                    <div className="h-12 w-12 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground border-2 border-dashed">
+                      -
                     </div>
                   )}
                 </TableCell>
