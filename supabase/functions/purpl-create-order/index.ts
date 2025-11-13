@@ -26,7 +26,7 @@ const PURPL_ORDERS_EP     = Deno.env.get("PURPL_ORDERS_ENDPOINT") ?? "/orders/";
 const PURPL_CLIENT_ID     = Deno.env.get("PURPL_CLIENT_ID") ?? "";
 const PURPL_CLIENT_SECRET = Deno.env.get("PURPL_CLIENT_SECRET") ?? "";
 const PURPL_CHECKOUT_HOST = Deno.env.get("PURPL_CHECKOUT_HOST") ?? "https://purpl-generic-checkout-test.vercel.app";
-const SITE_BASE_URL       = Deno.env.get("SITE_BASE_URL") ?? "http://localhost:3000";
+const SITE_BASE_URL       = Deno.env.get("SITE_BASE_URL") ?? "https://ignitiaglobal.com";
 
 // ---------- Token Cache ----------
 let tokenCache: { value: string; exp: number } | null = null;
