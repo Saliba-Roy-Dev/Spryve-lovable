@@ -74,19 +74,26 @@ async function createPurplOrder(
   const siteBase = Deno.env.get('SITE_BASE_URL') || 'https://your-site.com';
 
   const plan = PLANS[planKey];
+  const amountStr = (plan.cents / 100).toFixed(2);
   
   const orderBody = {
-    currency: 'USD',
+    customer: {
+      name: "Ignitia User",
+      email: "user@ignitia.com"
+    },
     lines: [
       {
-        description: plan.label,
-        value: plan.cents,
+        item: { type: "custom", id: null },
+        name: plan.label,
+        unit_price: { currency: "USD", value: amountStr },
         quantity: 1
       }
     ],
+    amount: { currency: "USD", value: amountStr },
     metadata: {
       user_id: userId,
-      plan_key: planKey
+      plan_key: planKey,
+      source: "ignitia"
     }
   };
 
