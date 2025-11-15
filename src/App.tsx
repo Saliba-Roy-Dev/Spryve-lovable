@@ -14,6 +14,7 @@ import OrgAdmin from "./pages/OrgAdmin";
 import AdminPaymentSettings from "./pages/AdminPaymentSettings";
 import AdminPaymentVerification from "./pages/AdminPaymentVerification";
 import AdminBanners from "./pages/AdminBanners";
+import AdminContactSettings from "./pages/AdminContactSettings";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -168,6 +169,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminBanners />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/contact-settings" 
+              element={
+                <ProtectedRoute>
+                  <AdminContactSettings />
                 </ProtectedRoute>
               } 
             />
