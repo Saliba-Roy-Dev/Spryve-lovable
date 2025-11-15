@@ -393,6 +393,27 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_links: {
+        Row: {
+          created_at: string
+          order_id: string
+          plan_key: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          order_id: string
+          plan_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          order_id?: string
+          plan_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payment_receipts: {
         Row: {
           created_at: string
@@ -566,6 +587,8 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          is_premium: boolean
+          premium_until: string | null
           updated_at: string
         }
         Insert: {
@@ -573,6 +596,8 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          is_premium?: boolean
+          premium_until?: string | null
           updated_at?: string
         }
         Update: {
@@ -580,6 +605,8 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          is_premium?: boolean
+          premium_until?: string | null
           updated_at?: string
         }
         Relationships: []

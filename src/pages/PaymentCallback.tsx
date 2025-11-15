@@ -36,40 +36,55 @@ const PaymentCallback = () => {
         return;
       }
 
-      if (!user || !reference) {
+      if (!user) {
         setProcessing(false);
         return;
       }
 
       if (status === 'success') {
         try {
-          // Try to create or fetch receipt
           const SUPABASE_URL = 'https://jkiwobwsygxsgsywwcuf.supabase.co';
           const { data: { session } } = await supabase.auth.getSession();
           const token = session?.access_token;
 
-          const response = await fetch(
-            `${SUPABASE_URL}/functions/v1/create-receipt`,
-            {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ reference })
-            }
-          );
+          // Poll profile status to wait for webhook to flip premium flag
+          let isPremium = false;
+          for (let i = 0; i < 5; i++) {
+            console.log(`Checking premium status (attempt ${i + 1}/5)...`);
+            const statusRes = await fetch(
+              `${SUPABASE_URL}/functions/v1/profile-status?userId=${user.id}`,
+              {
+                headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json',
+                }
+              }
+            );
 
-          if (response.ok) {
-            const data = await response.json();
-            setReceiptNumber(data.receiptNumber);
+            if (statusRes.ok) {
+              const statusData = await statusRes.json();
+              if (statusData?.is_premium) {
+                isPremium = true;
+                console.log('User is now premium!');
+                break;
+              }
+            }
+
+            if (i < 4) {
+              await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+          }
+
+          if (!isPremium) {
+            console.warn('Premium status not confirmed after polling');
+            toast.error('Payment confirmed but account upgrade pending. Please refresh in a moment.');
           }
 
           setSuccess(true);
         } catch (error) {
           console.error('Failed to process payment:', error);
-          toast.error('Payment processed but failed to generate receipt');
-          setSuccess(true); // Still mark as success
+          toast.error('Payment processed but status check failed');
+          setSuccess(true);
         }
       } else if (status === 'cancel') {
         setSuccess(false);
