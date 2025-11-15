@@ -12,13 +12,19 @@ interface PlanSelectionProps {
 // Feature mapping for each plan type
 const planFeatures: Record<string, string[]> = {
   monthly: [
-    "Access to all programs, resources and podcasts links"
+    "Access to all programs",
+    "Access to all resources",
+    "Access to all podcasts and links"
   ],
   quarterly: [
-    "Access to all programs, resources and podcasts links"
+    "Access to all programs",
+    "Access to all resources",
+    "Access to all podcasts and links"
   ],
   yearly: [
-    "Access to all programs, resources and podcasts links"
+    "Access to all programs",
+    "Access to all resources",
+    "Access to all podcasts and links"
   ]
 };
 
