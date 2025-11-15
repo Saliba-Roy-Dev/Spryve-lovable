@@ -51,6 +51,8 @@ export type Database = {
           is_active: boolean
           link: string | null
           logo_url: string
+          logo_url_dark: string | null
+          logo_url_light: string | null
           name: string | null
           priority: number
           type: string
@@ -61,6 +63,8 @@ export type Database = {
           is_active?: boolean
           link?: string | null
           logo_url: string
+          logo_url_dark?: string | null
+          logo_url_light?: string | null
           name?: string | null
           priority?: number
           type: string
@@ -71,6 +75,8 @@ export type Database = {
           is_active?: boolean
           link?: string | null
           logo_url?: string
+          logo_url_dark?: string | null
+          logo_url_light?: string | null
           name?: string | null
           priority?: number
           type?: string
