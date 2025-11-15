@@ -58,10 +58,10 @@ const Contact = () => {
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
               <Phone className="h-5 w-5 text-primary" />
               <a 
-                href="tel:+15551234567"
+                href="tel:+96176530993"
                 className="text-lg font-medium hover:text-primary transition-colors"
               >
-                +1 (555) 123-4567
+                +961 76 530 993
               </a>
             </div>
 
