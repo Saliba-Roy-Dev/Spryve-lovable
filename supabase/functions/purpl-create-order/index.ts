@@ -83,7 +83,7 @@ async function createPurplOrder(
     },
     lines: [
       {
-        item: { type: "custom", id: null },
+        item: { type: "custom" },
         name: plan.label,
         unit_price: { currency: "USD", value: amountStr },
         quantity: 1
