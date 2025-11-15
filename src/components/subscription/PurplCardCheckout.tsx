@@ -38,7 +38,7 @@ export function PurplCardCheckout({
         throw new Error('Not authenticated');
       }
 
-      // Call create-order Edge Function with planKey and user info
+      // Call create-order Edge Function with planKey
       const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
       const response = await fetch(
         `${SUPABASE_URL}/functions/v1/purpl-create-order`,
@@ -50,11 +50,8 @@ export function PurplCardCheckout({
           },
           body: JSON.stringify({
             planKey,
-            user: {
-              email: session.user?.email,
-              name: session.user?.user_metadata?.full_name || session.user?.email,
-              phone: session.user?.user_metadata?.phone || undefined,
-            },
+            successUrl: `${window.location.origin}/payment-callback`,
+            cancelUrl: `${window.location.origin}/payment-callback?status=canceled`
           }),
         }
       );

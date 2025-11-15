@@ -13,6 +13,7 @@ import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
 import AdminPaymentSettings from "./pages/AdminPaymentSettings";
 import AdminPaymentVerification from "./pages/AdminPaymentVerification";
+import AdminPayments from "./pages/AdminPayments";
 import AdminBanners from "./pages/AdminBanners";
 import AdminContactSettings from "./pages/AdminContactSettings";
 import Index from "./pages/Index";
@@ -153,6 +154,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminPaymentSettings />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/payments" 
+              element={
+                <ProtectedRoute>
+                  <AdminPayments />
                 </ProtectedRoute>
               } 
             />
