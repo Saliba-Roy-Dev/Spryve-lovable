@@ -1,172 +1,215 @@
-// Deno (Supabase Edge Function)
-// Robust Purpl integration: token cache, 401 retry, env-config, USD plans.
-
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-type PlanKey = "monthly" | "quarterly" | "yearly";
+const PLANS = {
+  monthly: { cents: 1500, label: "Ignitia Premium Plan - 1 Month" },
+  quarterly: { cents: 4000, label: "Ignitia Premium Plan - 3 Months" },
+  yearly: { cents: 15000, label: "Ignitia Premium Plan - 1 Year" }
+} as const;
 
-const PLANS: Record<PlanKey, { name: string; usd: number; months: number; itemId: number }> = {
-  monthly:   { name: "Ignitia Premium Plan - 1 Month",  usd: 15,  months: 1,  itemId: 12 },
-  quarterly: { name: "Ignitia Premium Plan - 3 Months", usd: 40,  months: 3,  itemId: 13 },
-  yearly:    { name: "Ignitia Premium Plan - 1 Year",   usd: 150, months: 12, itemId: 14 },
-};
+// Token cache
+let cachedToken: { access_token: string; expires_at: number } | null = null;
 
-function toMinor(usd: number) { return Math.round(usd * 100); }
-function toAmountStr(usd: number) { return (toMinor(usd) / 100).toFixed(2); }
+async function getAccessToken(): Promise<string> {
+  const now = Date.now();
+  
+  // Return cached token if still valid (with 60s buffer)
+  if (cachedToken && cachedToken.expires_at > now + 60000) {
+    console.log('Using cached Purpl token');
+    return cachedToken.access_token;
+  }
 
-// ---------- Environment ----------
-const PURPL_API_BASE      = Deno.env.get("PURPL_API_BASE") ?? "https://api.test.purplme.com";
-const PURPL_TOKEN_EP      = Deno.env.get("PURPL_TOKEN_ENDPOINT") ?? "/tokens/";
-const PURPL_ORDERS_EP     = Deno.env.get("PURPL_ORDERS_ENDPOINT") ?? "/orders/";
-const PURPL_CLIENT_ID     = Deno.env.get("PURPL_CLIENT_ID") ?? "";
-const PURPL_CLIENT_SECRET = Deno.env.get("PURPL_CLIENT_SECRET") ?? "";
-const PURPL_CHECKOUT_HOST = Deno.env.get("PURPL_CHECKOUT_HOST") ?? "https://purpl-generic-checkout-test.vercel.app";
-const SITE_BASE_URL       = Deno.env.get("SITE_BASE_URL") ?? "https://ignitiaglobal.com";
+  console.log('Fetching new Purpl token');
+  const apiBase = Deno.env.get('PURPL_API_BASE') || 'https://api.test.purplme.com';
+  const tokenEndpoint = Deno.env.get('PURPL_TOKEN_ENDPOINT') || '/tokens/';
+  const clientId = Deno.env.get('PURPL_CLIENT_ID');
+  const clientSecret = Deno.env.get('PURPL_CLIENT_SECRET');
 
-// ---------- Token Cache ----------
-let tokenCache: { value: string; exp: number } | null = null;
+  if (!clientId || !clientSecret) {
+    throw new Error('PURPL_CLIENT_ID and PURPL_CLIENT_SECRET must be set');
+  }
 
-async function fetchNewToken(): Promise<string> {
-  const url = new URL(PURPL_TOKEN_EP, PURPL_API_BASE).toString();
-  console.log("Fetching new Purpl token...");
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+  const response = await fetch(`${apiBase}${tokenEndpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      grant_type: "client_credentials",
-      client_id: PURPL_CLIENT_ID,
-      client_secret: PURPL_CLIENT_SECRET,
-    }),
+      grant_type: 'client_credentials',
+      client_id: clientId,
+      client_secret: clientSecret
+    })
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data?.access_token) {
-    console.error("Purpl token error:", res.status, data);
-    throw new Error(`Purpl token error ${res.status}: ${JSON.stringify(data)}`);
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('Token fetch failed:', response.status, errorText);
+    throw new Error(`Failed to get access token: ${response.status}`);
   }
-  const ttl = Number(data.expires_in ?? 300);
-  tokenCache = { value: data.access_token, exp: Date.now() + (ttl - 60) * 1000 };
-  console.log("Token fetched, expires in:", ttl, "seconds");
-  return tokenCache.value;
+
+  const data = await response.json();
+  const expiresIn = data.expires_in || 3600;
+  
+  cachedToken = {
+    access_token: data.access_token,
+    expires_at: now + (expiresIn * 1000)
+  };
+
+  return data.access_token;
 }
 
-async function getToken(): Promise<string> {
-  if (tokenCache && Date.now() < tokenCache.exp) {
-    console.log("Using cached token");
-    return tokenCache.value;
+async function createPurplOrder(
+  token: string,
+  planKey: keyof typeof PLANS,
+  userId: string,
+  successUrl?: string,
+  cancelUrl?: string
+): Promise<{ orderId: string; checkoutUrl: string }> {
+  const apiBase = Deno.env.get('PURPL_API_BASE') || 'https://api.test.purplme.com';
+  const ordersEndpoint = Deno.env.get('PURPL_ORDERS_ENDPOINT') || '/orders/';
+  const checkoutHost = Deno.env.get('PURPL_CHECKOUT_HOST') || 'https://purpl-generic-checkout-test.vercel.app';
+  const siteBase = Deno.env.get('SITE_BASE_URL') || 'https://your-site.com';
+
+  const plan = PLANS[planKey];
+  
+  const orderBody = {
+    currency: 'USD',
+    lines: [
+      {
+        description: plan.label,
+        value: plan.cents,
+        quantity: 1
+      }
+    ],
+    metadata: {
+      user_id: userId,
+      plan_key: planKey
+    }
+  };
+
+  console.log('Creating Purpl order:', JSON.stringify(orderBody, null, 2));
+
+  const response = await fetch(`${apiBase}${ordersEndpoint}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify(orderBody)
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('Order creation failed:', response.status, errorText);
+    throw new Error(`Failed to create order: ${response.status} - ${errorText}`);
   }
-  return fetchNewToken();
-}
 
-// Generic purplFetch with 401 retry
-async function purplFetch(pathOrUrl: string, init: RequestInit = {}): Promise<Response> {
-  const url = pathOrUrl.startsWith("http") ? pathOrUrl : new URL(pathOrUrl, PURPL_API_BASE).toString();
+  const orderData = await response.json();
+  const orderId = orderData.id;
 
-  const doFetch = async (tk: string) =>
-    fetch(url, {
-      ...init,
-      headers: { "Content-Type": "application/json", ...(init.headers || {}), Authorization: `Bearer ${tk}` },
-    });
+  console.log('Purpl order created:', orderId);
 
-  let tk = await getToken();
-  let res = await doFetch(tk);
-  if (res.status === 401) {
-    console.log("Got 401, fetching new token and retrying...");
-    tk = await fetchNewToken();
-    res = await doFetch(tk);
-  }
-  return res;
+  const returnUrl = successUrl || `${siteBase}/payment-callback?orderId=${orderId}`;
+  const cancelReturnUrl = cancelUrl || `${siteBase}/payment-callback?orderId=${orderId}&status=canceled`;
+  
+  const checkoutUrl = `${checkoutHost}?orderId=${orderId}&showSuccessPage=true&returnUrl=${encodeURIComponent(returnUrl)}&cancelUrl=${encodeURIComponent(cancelReturnUrl)}`;
+
+  return { orderId, checkoutUrl };
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    console.log("=== Purpl Create Order Request ===");
-    console.log("Method:", req.method);
-    
-    if (req.method !== "POST") {
-      return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    const { planKey, user } = await req.json().catch(() => ({})) as {
-      planKey?: PlanKey;
-      user?: { email?: string; name?: string; phone?: string };
-    };
-
-    console.log("Request payload:", { planKey, user });
-
-    if (!planKey || !(planKey in PLANS)) {
-      console.error("Invalid planKey:", planKey);
-      return new Response(JSON.stringify({ error: "Invalid or missing planKey" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    const plan = PLANS[planKey];
-    const amountStr = toAmountStr(plan.usd);
-    console.log("Plan details:", { plan, amountStr });
-
-    // 1) Create order on Purpl (with required price fields)
-    const orderPayload = {
-      customer: {
-        name:  user?.name  || user?.email || "Ignitia User",
-        email: user?.email || undefined,
-        phone_number: user?.phone || undefined,
-      },
-      lines: [
-        {
-          item: { 
-            type: "product-variation",
-            id: plan.itemId 
-          },
-          unit_price: { currency: "USD", value: amountStr },
-          quantity: 1,
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      {
+        global: {
+          headers: { Authorization: req.headers.get('Authorization')! },
         },
-      ],
-      amount: { currency: "USD", value: amountStr },
-      metadata: { plan_key: planKey, months: plan.months, source: "ignitia" },
-    };
+      }
+    );
 
-    console.log("Creating Purpl order:", JSON.stringify(orderPayload, null, 2));
-
-    const createRes = await purplFetch(PURPL_ORDERS_EP, {
-      method: "POST",
-      body: JSON.stringify(orderPayload),
-    });
-
-    const data = await createRes.json().catch(() => ({}));
-    console.log("Purpl response:", createRes.status, data);
-
-    if (!createRes.ok || !data?.id) {
-      console.error("Purpl order creation failed:", createRes.status, data);
-      return new Response(JSON.stringify({ error: `Purpl order error ${createRes.status}`, details: data }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+    
+    if (authError || !user) {
+      console.error('Auth error:', authError);
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-    // 2) Build hosted checkout URL
-    const orderId = data.id;
-    const returnUrl = new URL("/payment-callback", SITE_BASE_URL).toString();
-    const checkoutUrl = `${PURPL_CHECKOUT_HOST}/?orderId=${encodeURIComponent(orderId)}&showSuccessPage=true&returnUrl=${encodeURIComponent(returnUrl)}`;
+    const { planKey, successUrl, cancelUrl } = await req.json();
 
-    console.log("Order created successfully:", { orderId, checkoutUrl });
+    if (!planKey || !PLANS[planKey as keyof typeof PLANS]) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid plan key. Must be monthly, quarterly, or yearly.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
-    return new Response(JSON.stringify({ orderId, checkoutUrl }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (e) {
-    console.error("Edge function error:", e);
-    return new Response(JSON.stringify({ error: (e as Error).message || "Internal error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    let token = await getAccessToken();
+    let orderId: string;
+    let checkoutUrl: string;
+
+    try {
+      const result = await createPurplOrder(token, planKey, user.id, successUrl, cancelUrl);
+      orderId = result.orderId;
+      checkoutUrl = result.checkoutUrl;
+    } catch (error: any) {
+      // If 401, refresh token and retry once
+      if (error.message.includes('401')) {
+        console.log('Got 401, refreshing token and retrying...');
+        cachedToken = null;
+        token = await getAccessToken();
+        const result = await createPurplOrder(token, planKey, user.id, successUrl, cancelUrl);
+        orderId = result.orderId;
+        checkoutUrl = result.checkoutUrl;
+      } else {
+        throw error;
+      }
+    }
+
+    // Insert payment record
+    const plan = PLANS[planKey as keyof typeof PLANS];
+    const { error: dbError } = await supabaseClient
+      .from('payments_purpl')
+      .insert({
+        order_id: orderId,
+        user_id: user.id,
+        plan_key: planKey,
+        amount_cents: plan.cents,
+        currency: 'USD',
+        status: 'pending'
+      });
+
+    if (dbError) {
+      console.error('Database insert error:', dbError);
+      return new Response(
+        JSON.stringify({ error: 'Failed to record payment' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log('Payment record created for order:', orderId);
+
+    return new Response(
+      JSON.stringify({ orderId, checkoutUrl }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+
+  } catch (error: any) {
+    console.error('Error in purpl-create-order:', error);
+    return new Response(
+      JSON.stringify({ error: error.message || 'Internal server error' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 });
