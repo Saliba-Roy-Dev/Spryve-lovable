@@ -1,52 +1,11 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { createHmac } from "https://deno.land/std@0.177.0/node/crypto.ts";
-import { timingSafeEqual } from "https://deno.land/std@0.177.0/node/crypto.ts";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.56.0';
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-purpl-signature',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-const PLANS = {
-  monthly: { cents: 1500, label: "Ignitia Premium Plan - 1 Month" },
-  quarterly: { cents: 4000, label: "Ignitia Premium Plan - 3 Months" },
-  yearly: { cents: 15000, label: "Ignitia Premium Plan - 1 Year" }
-} as const;
-
-function verifySignature(payload: string, signature: string, secret: string): boolean {
-  try {
-    const hmac = createHmac('sha256', secret);
-    hmac.update(payload);
-    const expectedSignature = hmac.digest('hex');
-    
-    const sigBuffer = Buffer.from(signature);
-    const expectedBuffer = Buffer.from(expectedSignature);
-    
-    if (sigBuffer.length !== expectedBuffer.length) {
-      return false;
-    }
-    
-    return timingSafeEqual(sigBuffer, expectedBuffer);
-  } catch (error) {
-    console.error('Signature verification error:', error);
-    return false;
-  }
-}
-
-async function generateReceiptNumber(supabase: any): Promise<string> {
-  const year = new Date().getFullYear();
-  
-  // Count existing receipts to get next number
-  const { count } = await supabase
-    .from('receipts_purpl')
-    .select('*', { count: 'exact', head: true });
-  
-  const nextNum = (count || 0) + 1;
-  const paddedNum = String(nextNum).padStart(6, '0');
-  
-  return `IG-${year}-${paddedNum}`;
-}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -54,51 +13,140 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+    console.log('Purpl webhook received');
 
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Get raw body for replay protection and signature verification
     const rawBody = await req.text();
     const payload = JSON.parse(rawBody);
     
-    console.log('Received webhook payload:', JSON.stringify(payload, null, 2));
+    const {
+      order_id,
+      status,
+      id: providerPaymentId,
+      amount,
+      currency,
+      metadata,
+      timestamp,
+    } = payload;
 
-    // Verify signature if webhook secret is configured
-    const webhookSecret = Deno.env.get('PURPL_WEBHOOK_SECRET');
-    if (webhookSecret) {
-      const signature = req.headers.get('x-purpl-signature');
-      if (!signature || !verifySignature(rawBody, signature, webhookSecret)) {
-        console.error('Invalid webhook signature');
+    // Replay protection: Check timestamp (reject webhooks older than 5 minutes)
+    if (timestamp) {
+      const webhookTime = new Date(timestamp).getTime();
+      const currentTime = Date.now();
+      const fiveMinutes = 5 * 60 * 1000;
+      
+      if (currentTime - webhookTime > fiveMinutes) {
+        console.error('Webhook too old:', { timestamp, age: currentTime - webhookTime });
         return new Response(
-          JSON.stringify({ error: 'Invalid signature' }),
+          JSON.stringify({ error: 'Webhook timestamp too old' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    // Replay protection: Check for duplicate event_id
+    if (providerPaymentId) {
+      const { data: existingEvent } = await supabase
+        .from('webhook_events')
+        .select('id')
+        .eq('provider', 'purpl')
+        .eq('event_id', providerPaymentId)
+        .maybeSingle();
+
+      if (existingEvent) {
+        console.warn('Duplicate webhook detected:', providerPaymentId);
+        return new Response(
+          JSON.stringify({ 
+            success: true, 
+            message: 'Webhook already processed',
+            order_id,
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Store webhook event to prevent replays
+      await supabase
+        .from('webhook_events')
+        .insert({
+          provider: 'purpl',
+          event_id: providerPaymentId,
+          order_id: order_id,
+          payload: payload,
+        });
+    }
+
+    // Fetch webhook secret from settings
+    const { data: settingsData } = await supabase
+      .from('payment_integration_settings')
+      .select('config')
+      .eq('provider', 'purpl')
+      .maybeSingle();
+
+    const webhookSecret = settingsData?.config?.webhook_secret;
+
+    const signature = req.headers.get('x-purpl-signature');
+
+    // Verify webhook signature (required in production)
+    if (webhookSecret) {
+      if (!signature) {
+        console.error('Webhook signature missing but secret is configured');
+        return new Response(
+          JSON.stringify({ error: 'Signature required' }),
           { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
-      console.log('Webhook signature verified');
+
+      // Verify HMAC-SHA256 signature
+      const expectedSignature = createHmac('sha256', webhookSecret)
+        .update(rawBody)
+        .digest('hex');
+
+      // Use timing-safe comparison to prevent timing attacks
+      try {
+        const actualBuffer = Buffer.from(signature, 'hex');
+        const expectedBuffer = Buffer.from(expectedSignature, 'hex');
+
+        if (actualBuffer.length !== expectedBuffer.length || 
+            !timingSafeEqual(actualBuffer, expectedBuffer)) {
+          console.error('Invalid webhook signature');
+          return new Response(
+            JSON.stringify({ error: 'Invalid signature' }),
+            { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      } catch (error) {
+        console.error('Signature verification failed:', error);
+        return new Response(
+          JSON.stringify({ error: 'Invalid signature format' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      console.log('Webhook signature verified successfully');
+    } else {
+      console.warn('Webhook secret not configured - accepting without verification (DEVELOPMENT MODE ONLY)');
     }
 
-    const orderId = payload.order_id || payload.orderId || payload.id;
-    const status = payload.status?.toLowerCase();
-    const reference = payload.reference || payload.transaction_id;
+    console.log('Webhook payload:', JSON.stringify(payload, null, 2));
 
-    if (!orderId) {
-      console.error('Missing orderId in webhook payload');
-      return new Response(
-        JSON.stringify({ error: 'Missing orderId' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (!order_id) {
+      throw new Error('Missing order_id in webhook payload');
     }
 
-    // Find payment record
-    const { data: payment, error: fetchError } = await supabaseClient
-      .from('payments_purpl')
+    // Find payment by reference
+    const { data: payment, error: paymentError } = await supabase
+      .from('payments')
       .select('*')
-      .eq('order_id', orderId)
+      .eq('reference', order_id)
       .single();
 
-    if (fetchError || !payment) {
-      console.error('Payment not found for order:', orderId, fetchError);
+    if (paymentError || !payment) {
+      console.error('Payment not found for order_id:', order_id);
       return new Response(
         JSON.stringify({ error: 'Payment not found' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -107,144 +155,159 @@ serve(async (req) => {
 
     console.log('Found payment:', payment.id);
 
-    // Update payment based on status
-    let updateData: any = {
-      raw_event: payload,
-      reference: reference || payment.reference
-    };
-
-    if (status === 'paid' || status === 'completed' || status === 'success') {
-      updateData.status = 'paid';
-      updateData.paid_at = new Date().toISOString();
-      console.log('Marking payment as paid');
-    } else if (status === 'failed' || status === 'declined') {
-      updateData.status = 'failed';
-      console.log('Marking payment as failed');
-    } else if (status === 'canceled' || status === 'cancelled') {
-      updateData.status = 'canceled';
-      console.log('Marking payment as canceled');
+    // Validate amount and currency
+    if (amount && payment.amount !== amount / 100) {
+      console.warn(`Amount mismatch: expected ${payment.amount}, got ${amount / 100}`);
     }
 
-    const { error: updateError } = await supabaseClient
-      .from('payments_purpl')
-      .update(updateData)
-      .eq('id', payment.id);
-
-    if (updateError) {
-      console.error('Failed to update payment:', updateError);
-      return new Response(
-        JSON.stringify({ error: 'Failed to update payment' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (currency && payment.currency !== currency) {
+      console.warn(`Currency mismatch: expected ${payment.currency}, got ${currency}`);
     }
 
-    // If paid, create receipt and update subscription
-    if (updateData.status === 'paid') {
-      // Check if receipt already exists
-      const { data: existingReceipt } = await supabaseClient
-        .from('receipts_purpl')
-        .select('id')
-        .eq('payment_id', payment.id)
-        .maybeSingle();
+    // Handle status
+    if (status === 'success' || status === 'completed' || status === 'succeeded') {
+      console.log('Processing successful payment');
 
-      if (!existingReceipt) {
-        const plan = PLANS[payment.plan_key as keyof typeof PLANS];
-        const receiptNo = await generateReceiptNumber(supabaseClient);
+      // Update payment status
+      const { error: updateError } = await supabase
+        .from('payments')
+        .update({
+          status: 'succeeded',
+          provider_payment_id: providerPaymentId,
+          metadata: {
+            ...payment.metadata,
+            webhook_received_at: new Date().toISOString(),
+            webhook_payload: payload,
+          },
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', payment.id);
 
-        // Get user profile for receipt
-        const { data: profile } = await supabaseClient
-          .from('profiles')
-          .select('email, full_name')
-          .eq('id', payment.user_id)
+      if (updateError) {
+        console.error('Failed to update payment:', updateError);
+        throw updateError;
+      }
+
+      console.log('Payment updated to succeeded');
+
+      // Activate subscription
+      const planId = payment.metadata?.plan_id;
+
+      if (planId) {
+        // Check if subscription exists
+        const { data: existingSub } = await supabase
+          .from('subscriptions')
+          .select('*')
+          .eq('user_id', payment.user_id)
+          .eq('plan_id', planId)
           .maybeSingle();
 
-        const { error: receiptError } = await supabaseClient
-          .from('receipts_purpl')
-          .insert({
-            payment_id: payment.id,
-            user_id: payment.user_id,
-            receipt_no: receiptNo,
-            billing_name: profile?.full_name || null,
-            billing_email: profile?.email || null,
-            line_description: plan.label,
-            amount_cents: payment.amount_cents,
-            currency: payment.currency
-          });
+        if (existingSub) {
+          // Update existing subscription
+          await supabase
+            .from('subscriptions')
+            .update({
+              status: 'active',
+              payment_reference: order_id,
+              processor_txn_id: providerPaymentId,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', existingSub.id);
 
-        if (receiptError) {
-          console.error('Failed to create receipt:', receiptError);
-        } else {
-          console.log('Receipt created:', receiptNo);
-        }
-      }
-
-      // Update or create subscription
-      const { data: existingSub } = await supabaseClient
-        .from('subscriptions')
-        .select('*')
-        .eq('user_id', payment.user_id)
-        .eq('plan_id', payment.plan_key)
-        .maybeSingle();
-
-      const now = new Date();
-      let nextBillingDate: Date;
-
-      if (payment.plan_key === 'monthly') {
-        nextBillingDate = new Date(now.setMonth(now.getMonth() + 1));
-      } else if (payment.plan_key === 'quarterly') {
-        nextBillingDate = new Date(now.setMonth(now.getMonth() + 3));
-      } else {
-        nextBillingDate = new Date(now.setFullYear(now.getFullYear() + 1));
-      }
-
-      if (existingSub) {
-        const { error: subError } = await supabaseClient
-          .from('subscriptions')
-          .update({
-            status: 'active',
-            next_billing_at: nextBillingDate.toISOString(),
-            processor_txn_id: reference || payment.reference
-          })
-          .eq('id', existingSub.id);
-
-        if (subError) {
-          console.error('Failed to update subscription:', subError);
-        } else {
           console.log('Subscription updated:', existingSub.id);
-        }
-      } else {
-        const plan = PLANS[payment.plan_key as keyof typeof PLANS];
-        const { error: subError } = await supabaseClient
-          .from('subscriptions')
-          .insert({
-            user_id: payment.user_id,
-            plan_id: payment.plan_key,
-            plan_name: plan.label,
-            amount: payment.amount_cents / 100,
-            interval: payment.plan_key,
-            status: 'active',
-            payment_method: 'card',
-            processor_txn_id: reference || payment.reference,
-            next_billing_at: nextBillingDate.toISOString()
-          });
-
-        if (subError) {
-          console.error('Failed to create subscription:', subError);
         } else {
-          console.log('Subscription created');
+          // Create new subscription
+          const { data: plan } = await supabase
+            .from('plans')
+            .select('*')
+            .eq('id', planId)
+            .single();
+
+          if (plan) {
+            await supabase
+              .from('subscriptions')
+              .insert({
+                user_id: payment.user_id,
+                plan_id: planId,
+                plan_name: plan.name,
+                amount: payment.amount,
+                interval: 'monthly', // Adjust based on plan
+                status: 'active',
+                payment_reference: order_id,
+                processor_txn_id: providerPaymentId,
+              });
+
+            console.log('Subscription created');
+          }
         }
       }
+
+      // Create receipt if receipts table exists
+      try {
+        await supabase
+          .from('receipts')
+          .insert({
+            user_id: payment.user_id,
+            provider: 'purpl',
+            provider_txn_id: providerPaymentId || order_id,
+            amount_cents: Math.round(payment.amount * 100),
+            currency: payment.currency,
+            plan_name: payment.metadata?.plan_name || 'Subscription',
+            interval: 'monthly',
+            paid_at: new Date().toISOString(),
+            extra: {
+              payment_id: payment.id,
+              order_id: order_id,
+            },
+          });
+
+        console.log('Receipt created');
+      } catch (receiptError) {
+        console.warn('Could not create receipt (table may not exist):', receiptError);
+      }
+
+      console.log('Payment flow completed successfully');
+
+    } else if (status === 'failed' || status === 'cancelled') {
+      console.log('Processing failed/cancelled payment');
+
+      await supabase
+        .from('payments')
+        .update({
+          status: 'failed',
+          metadata: {
+            ...payment.metadata,
+            webhook_received_at: new Date().toISOString(),
+            webhook_payload: payload,
+          },
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', payment.id);
+
+      console.log('Payment marked as failed');
+    } else {
+      console.log('Unhandled payment status:', status);
     }
 
     return new Response(
-      JSON.stringify({ ok: true }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ 
+        success: true,
+        message: 'Webhook processed',
+        order_id,
+      }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
-
-  } catch (error: any) {
-    console.error('Error in purpl-webhook:', error);
+  } catch (error) {
+    console.error('Error in purpl-webhook:', {
+      error: error.message,
+      stack: error.stack,
+      timestamp: new Date().toISOString()
+    });
     return new Response(
-      JSON.stringify({ error: error.message || 'Internal server error' }),
+      JSON.stringify({ 
+        success: false,
+        error: 'Webhook processing failed'
+      }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

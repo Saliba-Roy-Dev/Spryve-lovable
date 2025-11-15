@@ -476,51 +476,6 @@ export type Database = {
         }
         Relationships: []
       }
-      payments_purpl: {
-        Row: {
-          amount_cents: number
-          created_at: string | null
-          currency: string
-          id: string
-          order_id: string
-          paid_at: string | null
-          plan_key: string
-          raw_event: Json | null
-          reference: string | null
-          status: string
-          updated_at: string | null
-          user_id: string | null
-        }
-        Insert: {
-          amount_cents: number
-          created_at?: string | null
-          currency?: string
-          id?: string
-          order_id: string
-          paid_at?: string | null
-          plan_key: string
-          raw_event?: Json | null
-          reference?: string | null
-          status?: string
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          amount_cents?: number
-          created_at?: string | null
-          currency?: string
-          id?: string
-          order_id?: string
-          paid_at?: string | null
-          plan_key?: string
-          raw_event?: Json | null
-          reference?: string | null
-          status?: string
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       plans: {
         Row: {
           amount_minor: number
@@ -732,53 +687,6 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
-      }
-      receipts_purpl: {
-        Row: {
-          amount_cents: number
-          billing_email: string | null
-          billing_name: string | null
-          currency: string
-          id: string
-          issued_at: string
-          line_description: string
-          payment_id: string
-          receipt_no: string
-          user_id: string
-        }
-        Insert: {
-          amount_cents: number
-          billing_email?: string | null
-          billing_name?: string | null
-          currency?: string
-          id?: string
-          issued_at?: string
-          line_description: string
-          payment_id: string
-          receipt_no: string
-          user_id: string
-        }
-        Update: {
-          amount_cents?: number
-          billing_email?: string | null
-          billing_name?: string | null
-          currency?: string
-          id?: string
-          issued_at?: string
-          line_description?: string
-          payment_id?: string
-          receipt_no?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "receipts_purpl_payment_id_fkey"
-            columns: ["payment_id"]
-            isOneToOne: false
-            referencedRelation: "payments_purpl"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       resource_visibility: {
         Row: {
