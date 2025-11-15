@@ -21,9 +21,20 @@ export function useIsPaid() {
 
       setChecking(true);
       try {
-        const { data, error } = await supabase.rpc('is_user_paid');
-        if (mounted && !error) {
-          setIsPaid(data || false);
+        // Check profile's is_premium flag
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('is_premium, premium_until')
+          .eq('id', user.id)
+          .maybeSingle();
+
+        if (mounted && !error && data) {
+          // Check if premium and not expired
+          const isPremiumActive = data.is_premium && 
+            (!data.premium_until || new Date(data.premium_until) > new Date());
+          setIsPaid(isPremiumActive);
+        } else if (mounted) {
+          setIsPaid(false);
         }
       } catch (error) {
         console.error('Failed to check paid status:', error);
