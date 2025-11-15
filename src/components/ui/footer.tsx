@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useContactSettings } from "@/hooks/useContactSettings";
 
 // Icon map for dynamic lookup
 const iconMap: Record<string, LucideIcon> = {
@@ -58,6 +59,10 @@ function FooterLink({ href, icon, children }: { href: string; icon: string; chil
 
 const Footer = () => {
   const { user } = useAuth();
+  const { data: settings } = useContactSettings();
+  
+  const phone = settings?.find(s => s.key === 'phone')?.value || '+961 76 530 993';
+  const email = settings?.find(s => s.key === 'email')?.value || 'info@ignitiaglobal.com';
 
   return (
     <footer className="bg-[#0b0b0f] border-t border-white/10">
@@ -190,16 +195,16 @@ const Footer = () => {
               <li className="flex items-center gap-2 text-white/80">
                 <Icon name="Mail" className="w-4 h-4 text-indigo-400" />
                 <a
-                  href="mailto:info@ignitiaglobal.com"
+                  href={`mailto:${email}`}
                   className="hover:text-white transition focus:outline-none focus:underline"
                 >
-                  info@ignitiaglobal.com
+                  {email}
                 </a>
               </li>
               <li className="flex items-center gap-2 text-white/80">
                 <Icon name="Phone" className="w-4 h-4 text-indigo-400" />
-                <a href="tel:+96176530993" className="hover:text-white transition focus:outline-none focus:underline">
-                  +961 76 530 993
+                <a href={`tel:${phone.replace(/\s/g, '')}`} className="hover:text-white transition focus:outline-none focus:underline">
+                  {phone}
                 </a>
               </li>
               <li className="flex items-center gap-2 text-white/80">

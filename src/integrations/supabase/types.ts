@@ -125,6 +125,36 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_settings: {
+        Row: {
+          category: string
+          id: string
+          key: string
+          label: string
+          updated_at: string
+          updated_by: string | null
+          value: string
+        }
+        Insert: {
+          category?: string
+          id?: string
+          key: string
+          label: string
+          updated_at?: string
+          updated_by?: string | null
+          value: string
+        }
+        Update: {
+          category?: string
+          id?: string
+          key?: string
+          label?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
       cookie_prefs: {
         Row: {
           analytics: boolean

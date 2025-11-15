@@ -1,15 +1,28 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Mail, Phone, Calendar } from "lucide-react";
+import { Mail, Phone, Calendar, Loader2 } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { ContactForm } from "@/components/ContactForm";
-
-const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
+import { useContactSettings } from "@/hooks/useContactSettings";
 
 const Contact = () => {
+  const { data: settings, isLoading } = useContactSettings();
+  
+  const phone = settings?.find(s => s.key === 'phone')?.value || '+961 76 530 993';
+  const email = settings?.find(s => s.key === 'email')?.value || 'info@ignitiaglobal.com';
+  const schedulerUrl = settings?.find(s => s.key === 'scheduler_url')?.value || 'https://calendly.com/ignitiaglobal-info/meet-with-ignitia-team';
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -48,20 +61,20 @@ const Contact = () => {
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
               <Mail className="h-5 w-5 text-primary" />
               <a 
-                href="mailto:info@ignitiaglobal.com"
+                href={`mailto:${email}`}
                 className="text-lg font-medium hover:text-primary transition-colors"
               >
-                info@ignitiaglobal.com
+                {email}
               </a>
             </div>
 
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
               <Phone className="h-5 w-5 text-primary" />
               <a 
-                href="tel:+96176530993"
+                href={`tel:${phone.replace(/\s/g, '')}`}
                 className="text-lg font-medium hover:text-primary transition-colors"
               >
-                +961 76 530 993
+                {phone}
               </a>
             </div>
 
@@ -71,7 +84,7 @@ const Contact = () => {
               className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-200"
             >
               <a 
-                href={SCHEDULER_URL} 
+                href={schedulerUrl} 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2"
