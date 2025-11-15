@@ -204,8 +204,18 @@ const Navigation = () => {
               </> : null}
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden">
+          {/* Mobile menu button and auth */}
+          <div className="md:hidden flex items-center gap-2">
+            {!user && location.pathname !== '/auth' && (
+              <>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to="/auth">Sign In</Link>
+                </Button>
+                <Button size="sm" className="bg-gradient-primary hover:shadow-glow" asChild>
+                  <Link to="/auth?tab=signup">Sign Up</Link>
+                </Button>
+              </>
+            )}
             <Button variant="ghost" size="sm" onClick={() => setIsMenuOpen(!isMenuOpen)}>
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
