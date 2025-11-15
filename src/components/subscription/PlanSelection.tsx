@@ -12,25 +12,13 @@ interface PlanSelectionProps {
 // Feature mapping for each plan type
 const planFeatures: Record<string, string[]> = {
   monthly: [
-    "Premium resource library",
-    "1-on-1 mentorship session",
-    "Priority support",
-    "Community forum access"
+    "Access to all programs, resources and podcasts links"
   ],
   quarterly: [
-    "All monthly features",
-    "Quarterly business review",
-    "Startup toolkit access",
-    "Networking events access",
-    "Save 11% vs monthly"
+    "Access to all programs, resources and podcasts links"
   ],
   yearly: [
-    "All quarterly features",
-    "Annual strategy session",
-    "Exclusive industry reports",
-    "VIP event access",
-    "Direct founder connections",
-    "Save 17% vs monthly"
+    "Access to all programs, resources and podcasts links"
   ]
 };
 
