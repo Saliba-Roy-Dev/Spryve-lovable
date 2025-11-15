@@ -1,188 +1,212 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Loader2, AlertCircle, FileText, Home } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
-import { toast } from "sonner";
 
-const PaymentCallback = () => {
+interface PaymentStatus {
+  status: string;
+  paid_at: string | null;
+  amount_cents: number;
+  currency: string;
+  plan_key: string;
+  receipt: {
+    receipt_no: string;
+    issued_at: string;
+    line_description: string;
+    amount_cents: number;
+    currency: string;
+    billing_name: string | null;
+    billing_email: string | null;
+  } | null;
+}
+
+export default function PaymentCallback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { isAdmin } = useIsAdmin();
-  const [processing, setProcessing] = useState(true);
-  const [success, setSuccess] = useState(false);
-  const [receiptNumber, setReceiptNumber] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const status = searchParams.get('status');
-  const reference = searchParams.get('ref');
-  const code = searchParams.get('code');
+  const orderId = searchParams.get('orderId');
+  const urlStatus = searchParams.get('status');
 
   useEffect(() => {
-    document.title = "Processing Payment - Ignitia";
-  }, []);
+    if (!orderId) {
+      setError('No order ID provided');
+      setLoading(false);
+      return;
+    }
 
-  useEffect(() => {
-    const processPayment = async () => {
-      // Allow admin to bypass payment requirement
-      if (isAdmin && !reference) {
-        setProcessing(false);
-        setSuccess(true);
-        return;
-      }
+    if (urlStatus === 'canceled') {
+      setError('Payment was canceled');
+      setLoading(false);
+      return;
+    }
 
-      if (!user || !reference) {
-        setProcessing(false);
-        return;
-      }
+    let attempts = 0;
+    const maxAttempts = 30; // 30 * 2 = 60 seconds
 
-      if (status === 'success') {
-        try {
-          // Try to create or fetch receipt
-          const SUPABASE_URL = 'https://jkiwobwsygxsgsywwcuf.supabase.co';
-          const { data: { session } } = await supabase.auth.getSession();
-          const token = session?.access_token;
+    const pollPaymentStatus = async () => {
+      attempts++;
 
-          const response = await fetch(
-            `${SUPABASE_URL}/functions/v1/create-receipt`,
-            {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ reference })
-            }
-          );
-
-          if (response.ok) {
-            const data = await response.json();
-            setReceiptNumber(data.receiptNumber);
-          }
-
-          setSuccess(true);
-        } catch (error) {
-          console.error('Failed to process payment:', error);
-          toast.error('Payment processed but failed to generate receipt');
-          setSuccess(true); // Still mark as success
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (!session) {
+          setError('Not authenticated');
+          setLoading(false);
+          return;
         }
-      } else if (status === 'cancel') {
-        setSuccess(false);
-      }
 
-      setProcessing(false);
+        // Call payment-status edge function
+        const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
+        const url = `${SUPABASE_URL}/functions/v1/payment-status?orderId=${encodeURIComponent(orderId)}`;
+
+        const statusResponse = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (!statusResponse.ok) {
+          throw new Error('Failed to fetch payment status');
+        }
+
+        const data = await statusResponse.json();
+
+        if (data.status === 'paid') {
+          setPaymentStatus(data);
+          setLoading(false);
+        } else if (data.status === 'failed' || data.status === 'canceled') {
+          setError('Payment failed');
+          setLoading(false);
+        } else if (attempts >= maxAttempts) {
+          setError('Payment confirmation timeout. Please check your email or contact support.');
+          setLoading(false);
+        } else {
+          // Continue polling
+          setTimeout(pollPaymentStatus, 2000);
+        }
+      } catch (err: any) {
+        console.error('Error polling payment status:', err);
+        if (attempts >= maxAttempts) {
+          setError('Unable to confirm payment. Please contact support if you were charged.');
+          setLoading(false);
+        } else {
+          // Continue polling even on error
+          setTimeout(pollPaymentStatus, 2000);
+        }
+      }
     };
 
-    processPayment();
-  }, [status, reference, user, isAdmin]);
+    pollPaymentStatus();
+  }, [orderId, urlStatus]);
+
+  const formatCurrency = (cents: number, currency: string) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency || 'USD',
+    }).format(cents / 100);
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen flex flex-col">
       <Navigation />
       
-      <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-16 flex items-center justify-center">
-        <div className="max-w-lg w-full">
-          {isAdmin && !reference && (
-            <Badge variant="outline" className="mb-4 mx-auto flex w-fit">
-              <AlertCircle className="h-3 w-3 mr-1" />
-              Admin Test Mode
-            </Badge>
-          )}
-          
-          {processing ? (
-            <div className="bg-white/5 rounded-2xl ring-1 ring-white/10 p-8 text-center space-y-4">
-              <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
-                <Loader2 className="w-8 h-8 text-primary animate-spin" />
-              </div>
-              <h1 className="text-2xl font-bold text-white">Processing Payment...</h1>
+      <main className="flex-1 container mx-auto px-4 py-12 flex items-center justify-center">
+        <Card className="max-w-2xl w-full p-8">
+          {loading && (
+            <div className="text-center">
+              <Loader2 className="h-16 w-16 animate-spin mx-auto mb-4 text-primary" />
+              <h2 className="text-2xl font-bold mb-2">Confirming your payment...</h2>
               <p className="text-muted-foreground">
-                Please wait while we confirm your payment.
+                Please wait while we verify your payment with our payment processor.
               </p>
             </div>
-          ) : success ? (
-            <div className="bg-white/5 rounded-2xl ring-1 ring-white/10 p-8 text-center space-y-6">
-              <div className="w-20 h-20 mx-auto rounded-full bg-green-500/10 flex items-center justify-center animate-in fade-in zoom-in duration-500">
-                <CheckCircle2 className="w-10 h-10 text-green-500" />
-              </div>
-              <div className="space-y-2">
-                <h1 className="text-3xl font-bold text-white">Payment Successful!</h1>
-                <p className="text-muted-foreground text-lg">
-                  Your subscription is now active.
-                </p>
-              </div>
-              
-              {reference && code && (
-                <div className="bg-white/5 rounded-lg p-4 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Ref:</span>
-                    <span className="font-mono text-white">{reference.slice(0, 8)}...</span>
-                  </div>
-                  {code && (
-                    <div className="flex items-center justify-between mt-1">
-                      <span className="text-muted-foreground">Code:</span>
-                      <span className="font-mono text-white">{code}</span>
+          )}
+
+          {!loading && paymentStatus && paymentStatus.status === 'paid' && (
+            <div className="text-center">
+              <CheckCircle2 className="h-16 w-16 mx-auto mb-4 text-green-500" />
+              <h2 className="text-3xl font-bold mb-2">Payment Successful!</h2>
+              <p className="text-muted-foreground mb-6">
+                Thank you for your purchase. Your subscription is now active.
+              </p>
+
+              {paymentStatus.receipt && (
+                <Card className="p-6 mb-6 text-left bg-muted/50">
+                  <h3 className="font-semibold text-lg mb-4">Payment Receipt</h3>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Receipt No:</span>
+                      <span className="font-mono font-semibold">{paymentStatus.receipt.receipt_no}</span>
                     </div>
-                  )}
-                </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Date:</span>
+                      <span>{formatDate(paymentStatus.receipt.issued_at)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Description:</span>
+                      <span>{paymentStatus.receipt.line_description}</span>
+                    </div>
+                    <div className="flex justify-between pt-2 border-t">
+                      <span className="font-semibold">Amount Paid:</span>
+                      <span className="font-semibold">
+                        {formatCurrency(paymentStatus.receipt.amount_cents, paymentStatus.receipt.currency)}
+                      </span>
+                    </div>
+                  </div>
+                </Card>
               )}
 
-              <div className="flex flex-col gap-3 pt-4">
-                {receiptNumber && (
-                  <Button
-                    size="lg"
-                    className="w-full gap-2"
-                    onClick={() => navigate(`/receipt/${receiptNumber}`)}
-                  >
-                    <FileText className="h-5 w-5" />
-                    View Receipt
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button onClick={() => navigate('/dashboard')}>
+                  Go to Dashboard
+                </Button>
+                {paymentStatus.receipt && (
+                  <Button variant="outline" onClick={() => navigate(`/receipt/${paymentStatus.receipt!.receipt_no}`)}>
+                    View Full Receipt
                   </Button>
                 )}
-                <Button
-                  size="lg"
-                  variant={receiptNumber ? "outline" : "default"}
-                  className="w-full gap-2"
-                  onClick={() => navigate('/dashboard')}
-                >
-                  <Home className="h-5 w-5" />
-                  Go to Dashboard
+              </div>
+            </div>
+          )}
+
+          {!loading && error && (
+            <div className="text-center">
+              <XCircle className="h-16 w-16 mx-auto mb-4 text-destructive" />
+              <h2 className="text-3xl font-bold mb-2">Payment Issue</h2>
+              <p className="text-muted-foreground mb-6">{error}</p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button onClick={() => navigate('/subscription')}>
+                  Try Again
+                </Button>
+                <Button variant="outline" onClick={() => navigate('/contact')}>
+                  Contact Support
                 </Button>
               </div>
             </div>
-          ) : (
-            <div className="bg-white/5 rounded-2xl ring-1 ring-white/10 p-8 text-center space-y-6">
-              <div className="w-20 h-20 mx-auto rounded-full bg-red-500/10 flex items-center justify-center">
-                <XCircle className="w-10 h-10 text-red-500" />
-              </div>
-              <div className="space-y-2">
-                <h1 className="text-3xl font-bold text-white">
-                  Payment {status === 'cancel' ? 'Cancelled' : 'Failed'}
-                </h1>
-                <p className="text-muted-foreground text-lg">
-                  {status === 'cancel' 
-                    ? 'Your payment was cancelled. No charges were made.' 
-                    : 'There was an issue processing your payment. Please try again.'}
-                </p>
-              </div>
-              <Button 
-                size="lg" 
-                className="w-full"
-                onClick={() => navigate('/subscription')}
-              >
-                Return to Subscription
-              </Button>
-            </div>
           )}
-        </div>
+        </Card>
       </main>
 
       <Footer />
     </div>
   );
-};
-
-export default PaymentCallback;
+}
