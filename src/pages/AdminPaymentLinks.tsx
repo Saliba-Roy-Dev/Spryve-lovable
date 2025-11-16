@@ -27,23 +27,43 @@ function AdminPaymentLinksContent() {
   async function fetchRows() {
     setLoading(true);
     
-    const params: Record<string, string> = { limit: "200" };
-    if (searchOrder) params.orderId = searchOrder;
-    if (filterPlan) params.planKey = filterPlan;
+    try {
+      const session = (await supabase.auth.getSession()).data.session;
+      if (!session) {
+        alert("Please sign in as admin.");
+        setLoading(false);
+        return;
+      }
 
-    const { data, error } = await supabase.functions.invoke("admin-payment-links", {
-      method: "GET",
-      body: params,
-    });
-    
-    if (error) {
-      alert(`Error: ${error.message}`);
+      const url = new URL("https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/admin-payment-links");
+      url.searchParams.set("limit", "200");
+      if (searchOrder) url.searchParams.set("orderId", searchOrder);
+      if (filterPlan) url.searchParams.set("planKey", filterPlan);
+
+      const res = await fetch(url.toString(), {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error("Edge function error:", errorText);
+        alert(`Error: ${res.status} - ${errorText}`);
+        setLoading(false);
+        return;
+      }
+
+      const data = await res.json();
+      setRows(data?.rows || []);
+    } catch (err) {
+      console.error("Fetch error:", err);
+      alert(`Error: ${err instanceof Error ? err.message : "Unknown error"}`);
+    } finally {
       setLoading(false);
-      return;
     }
-    
-    setRows(data?.rows || []);
-    setLoading(false);
   }
 
   useEffect(() => {
