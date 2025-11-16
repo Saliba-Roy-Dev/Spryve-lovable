@@ -5,8 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, Search, Filter } from 'lucide-react';
+import { X, Search, Filter, Eye, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { ResourcePreviewDialog } from './ResourcePreviewDialog';
+import { logAdminAction } from '@/lib/admin-audit';
 
 interface Resource {
   id: string;
@@ -33,6 +35,8 @@ export default function AdminResourcesTable() {
   const [filterType, setFilterType] = useState<string>('all');
   const [filterTier, setFilterTier] = useState<string>('all');
   const [filterTag, setFilterTag] = useState<string>('all');
+  const [previewResource, setPreviewResource] = useState<Resource | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -90,12 +94,24 @@ export default function AdminResourcesTable() {
 
   const updateVisibility = async (id: string, isPublic: boolean) => {
     try {
+      const resource = resources.find(r => r.id === id);
+      if (!resource) return;
+
       const { error } = await supabase
         .from('resources')
         .update({ is_public: isPublic })
         .eq('id', id);
 
       if (error) throw error;
+
+      // Log with audit
+      await logAdminAction(
+        'update_resource_visibility',
+        'resource',
+        id,
+        { is_public: isPublic },
+        { is_public: resource.is_public }
+      );
 
       setResources((prev) =>
         prev.map((resource) => (resource.id === id ? { ...resource, is_public: isPublic } : resource))
@@ -107,12 +123,24 @@ export default function AdminResourcesTable() {
 
   const updateTags = async (id: string, tags: string[]) => {
     try {
+      const resource = resources.find(r => r.id === id);
+      if (!resource) return;
+
       const { error } = await supabase
         .from('resources')
         .update({ tags })
         .eq('id', id);
 
       if (error) throw error;
+
+      // Log with audit
+      await logAdminAction(
+        'update_resource_tags',
+        'resource',
+        id,
+        { tags },
+        { tags: resource.tags }
+      );
 
       setResources((prev) =>
         prev.map((resource) => (resource.id === id ? { ...resource, tags } : resource))
@@ -124,12 +152,24 @@ export default function AdminResourcesTable() {
 
   const updateTier = async (id: string, tier: 'paid' | 'free_paid') => {
     try {
+      const resource = resources.find(r => r.id === id);
+      if (!resource) return;
+
       const { error } = await supabase.rpc('set_resource_tier', {
         p_resource_id: id,
         p_tier: tier
       });
 
       if (error) throw error;
+
+      // Log with audit
+      await logAdminAction(
+        'update_resource_tier',
+        'resource',
+        id,
+        { tier },
+        { tier: resource.tier }
+      );
 
       setResources((prev) =>
         prev.map((resource) => (resource.id === id ? { ...resource, tier } : resource))
@@ -221,6 +261,38 @@ export default function AdminResourcesTable() {
     }
   };
 
+  const exportToCSV = () => {
+    const headers = ['Title', 'Type', 'Public', 'Tier', 'Tags', 'URL'];
+    const rows = filteredResources.map(r => [
+      r.title,
+      r.kind,
+      r.is_public ? 'Yes' : 'No',
+      r.tier === 'free_paid' ? 'Free/Paid' : 'Paid Only',
+      (r.tags || []).join('; '),
+      r.external_url
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `resources-export-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Success",
+      description: `Exported ${filteredResources.length} resources to CSV`,
+    });
+  };
+
   if (loading) {
     return (
       <div className="border rounded-2xl p-8">
@@ -232,8 +304,28 @@ export default function AdminResourcesTable() {
   }
 
   return (
-    <div className="border rounded-2xl p-6 space-y-4">
-      {/* Search and Filters */}
+    <>
+      <ResourcePreviewDialog
+        resource={previewResource}
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+      />
+
+      <div className="border rounded-2xl p-6 space-y-4">
+        {/* Export Button */}
+        <div className="flex justify-end">
+          <Button
+            onClick={exportToCSV}
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
+
+        {/* Search and Filters */}
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
@@ -353,6 +445,7 @@ export default function AdminResourcesTable() {
               <th className="py-2">Public</th>
               <th className="py-2">Tier</th>
               <th className="py-2">Tags</th>
+              <th className="py-2">Preview</th>
               <th className="py-2">Actions</th>
             </tr>
           </thead>
@@ -390,6 +483,18 @@ export default function AdminResourcesTable() {
                     onChange={(tags) => updateTags(resource.id, tags)}
                   />
                 </td>
+                <td className="py-2 pr-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setPreviewResource(resource);
+                      setPreviewOpen(true);
+                    }}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
+                </td>
                 <td className="py-2">
                   <Button
                     size="sm"
@@ -412,7 +517,8 @@ export default function AdminResourcesTable() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

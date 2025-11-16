@@ -24,6 +24,7 @@ import AdminUsers from "./pages/AdminUsers";
 import AdminAuditLog from "./pages/AdminAuditLog";
 import AdminResources from "./pages/AdminResources";
 import AdminPrograms from "./pages/AdminPrograms";
+import AdminActivityDashboard from "./pages/AdminActivityDashboard";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -260,6 +261,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminPrograms />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/activity-dashboard" 
+              element={
+                <ProtectedRoute>
+                  <AdminActivityDashboard />
                 </ProtectedRoute>
               } 
             />
