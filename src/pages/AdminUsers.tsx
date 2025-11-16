@@ -192,7 +192,7 @@ const AdminUsers = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navigation />
-        <main className="flex-1 container py-8">
+        <main className="flex-1 container py-8" style={{ paddingTop: 'calc(5rem + 2rem)' }}>
           <Skeleton className="h-12 w-64 mb-6" />
           <Skeleton className="h-64 w-full" />
         </main>
@@ -206,7 +206,7 @@ const AdminUsers = () => {
       <div className="min-h-screen flex flex-col">
         <Navigation />
         
-        <main className="flex-1 container py-8 space-y-6">
+        <main className="flex-1 container py-8 space-y-6" style={{ paddingTop: 'calc(5rem + 2rem)' }}>
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"

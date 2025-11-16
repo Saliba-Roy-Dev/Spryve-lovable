@@ -385,7 +385,7 @@ const AdminAnalytics = () => {
       <AdminGuard>
         <div className="min-h-screen flex flex-col bg-background">
           <Navigation />
-          <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(var(--header-h, 64px) + 3rem)' }}>
+        <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(5rem + 3rem)' }}>
             <Skeleton className="h-12 w-64 mb-8" />
             <Skeleton className="h-96 w-full" />
           </main>
@@ -403,7 +403,7 @@ const AdminAnalytics = () => {
     <AdminGuard>
       <div className="min-h-screen flex flex-col bg-background">
         <Navigation />
-        <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(var(--header-h, 64px) + 3rem)' }}>
+        <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(5rem + 3rem)' }}>
           {/* Header */}
           <div className="mb-8 flex items-center justify-between">
             <div>

@@ -100,7 +100,7 @@ const PaymentCallback = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Navigation />
       
-      <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-16 flex items-center justify-center">
+      <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-16 flex items-center justify-center" style={{ paddingTop: 'calc(5rem + 4rem)' }}>
         <div className="max-w-lg w-full">
           {isAdmin && !reference && (
             <Badge variant="outline" className="mb-4 mx-auto flex w-fit">

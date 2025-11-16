@@ -100,7 +100,7 @@ export default function AdminPaymentSettings() {
     <div className="min-h-screen bg-background flex flex-col">
       <Navigation />
       
-      <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+      <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl" style={{ paddingTop: 'calc(5rem + 2rem)' }}>
         <Button
           variant="ghost"
           onClick={() => navigate(-1)}
