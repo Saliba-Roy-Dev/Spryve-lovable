@@ -28,9 +28,10 @@ function AdminPaymentLinksContent() {
     setLoading(true);
     
     try {
-      const session = (await supabase.auth.getSession()).data.session;
-      if (!session) {
-        alert("Please sign in as admin.");
+      // Refresh session to ensure we have a valid token
+      const { data: { session }, error: sessionError } = await supabase.auth.refreshSession();
+      if (sessionError || !session) {
+        alert("Session expired. Please sign in again.");
         setLoading(false);
         return;
       }
