@@ -1,0 +1,500 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Navigation from "@/components/ui/navigation";
+import Footer from "@/components/ui/footer";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/contexts/AuthContext";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { ArrowLeft, Download, Users, Eye, Clock, TrendingUp } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { format, subDays, startOfDay } from "date-fns";
+import AdminGuard from "@/routes/AdminGuard";
+
+interface PageStat {
+  page_path: string;
+  views: number;
+  unique_users: number;
+  avg_duration_ms: number;
+}
+
+interface ClickStat {
+  element_id: string;
+  clicks: number;
+  unique_users: number;
+}
+
+interface DailyStat {
+  date: string;
+  views: number;
+}
+
+const AdminAnalytics = () => {
+  const { user } = useAuth();
+  const { isAdmin, checking } = useIsAdmin();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  
+  const [totalUsers, setTotalUsers] = useState(0);
+  const [activeUsers, setActiveUsers] = useState(0);
+  const [totalPageViews, setTotalPageViews] = useState(0);
+  const [avgSessionDuration, setAvgSessionDuration] = useState(0);
+  
+  const [pageStats, setPageStats] = useState<PageStat[]>([]);
+  const [clickStats, setClickStats] = useState<ClickStat[]>([]);
+  const [dailyStats, setDailyStats] = useState<DailyStat[]>([]);
+
+  useEffect(() => {
+    document.title = "Analytics - Ignitia";
+  }, []);
+
+  useEffect(() => {
+    if (!checking && !isAdmin) {
+      navigate("/dashboard");
+      toast.error("Access denied");
+    }
+  }, [isAdmin, checking, navigate]);
+
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+
+    async function fetchAnalytics() {
+      try {
+        // Total registered users
+        const { count: usersCount } = await supabase
+          .from("profiles")
+          .select("*", { count: "exact", head: true });
+        setTotalUsers(usersCount || 0);
+
+        // Active users last 7 days
+        const sevenDaysAgo = subDays(new Date(), 7).toISOString();
+        const { data: activeUsersData } = await supabase
+          .from("analytics_events")
+          .select("user_id")
+          .gte("created_at", sevenDaysAgo)
+          .not("user_id", "is", null);
+        
+        const uniqueActiveUsers = new Set(activeUsersData?.map(e => e.user_id));
+        setActiveUsers(uniqueActiveUsers.size);
+
+        // Total page views
+        const { count: viewsCount } = await supabase
+          .from("analytics_events")
+          .select("*", { count: "exact", head: true })
+          .eq("event_type", "page_view");
+        setTotalPageViews(viewsCount || 0);
+
+        // Average session duration
+        const { data: durationData } = await supabase
+          .from("analytics_events")
+          .select("session_id, duration_ms")
+          .eq("event_type", "page_view")
+          .not("duration_ms", "is", null);
+        
+        if (durationData && durationData.length > 0) {
+          const sessionDurations = new Map<string, number>();
+          durationData.forEach(e => {
+            const current = sessionDurations.get(e.session_id) || 0;
+            sessionDurations.set(e.session_id, current + (e.duration_ms || 0));
+          });
+          const totalDuration = Array.from(sessionDurations.values()).reduce((a, b) => a + b, 0);
+          setAvgSessionDuration(Math.round(totalDuration / sessionDurations.size / 1000)); // Convert to seconds
+        }
+
+        // Top 10 pages by views
+        const { data: pagesData } = await supabase.rpc("get_page_stats_top10" as any);
+        
+        // If RPC doesn't exist, use manual aggregation
+        const { data: pageViewsData } = await supabase
+          .from("analytics_events")
+          .select("page_path, user_id, duration_ms")
+          .eq("event_type", "page_view");
+
+        if (pageViewsData) {
+          const pageMap = new Map<string, { views: number; users: Set<string>; durations: number[] }>();
+          pageViewsData.forEach(e => {
+            if (!pageMap.has(e.page_path)) {
+              pageMap.set(e.page_path, { views: 0, users: new Set(), durations: [] });
+            }
+            const stat = pageMap.get(e.page_path)!;
+            stat.views++;
+            if (e.user_id) stat.users.add(e.user_id);
+            if (e.duration_ms) stat.durations.push(e.duration_ms);
+          });
+
+          const topPages = Array.from(pageMap.entries())
+            .map(([path, stat]) => ({
+              page_path: path,
+              views: stat.views,
+              unique_users: stat.users.size,
+              avg_duration_ms: stat.durations.length > 0 
+                ? Math.round(stat.durations.reduce((a, b) => a + b, 0) / stat.durations.length)
+                : 0
+            }))
+            .sort((a, b) => b.views - a.views)
+            .slice(0, 10);
+          
+          setPageStats(topPages);
+        }
+
+        // Top clicked elements
+        const { data: clicksData } = await supabase
+          .from("analytics_events")
+          .select("element_id, user_id")
+          .eq("event_type", "click")
+          .not("element_id", "is", null);
+
+        if (clicksData) {
+          const clickMap = new Map<string, { clicks: number; users: Set<string> }>();
+          clicksData.forEach(e => {
+            if (!e.element_id) return;
+            if (!clickMap.has(e.element_id)) {
+              clickMap.set(e.element_id, { clicks: 0, users: new Set() });
+            }
+            const stat = clickMap.get(e.element_id)!;
+            stat.clicks++;
+            if (e.user_id) stat.users.add(e.user_id);
+          });
+
+          const topClicks = Array.from(clickMap.entries())
+            .map(([id, stat]) => ({
+              element_id: id,
+              clicks: stat.clicks,
+              unique_users: stat.users.size
+            }))
+            .sort((a, b) => b.clicks - a.clicks)
+            .slice(0, 10);
+          
+          setClickStats(topClicks);
+        }
+
+        // Daily page views for last 30 days
+        const thirtyDaysAgo = subDays(new Date(), 30);
+        const { data: dailyData } = await supabase
+          .from("analytics_events")
+          .select("created_at")
+          .eq("event_type", "page_view")
+          .gte("created_at", thirtyDaysAgo.toISOString());
+
+        if (dailyData) {
+          const dayMap = new Map<string, number>();
+          dailyData.forEach(e => {
+            const day = format(new Date(e.created_at), "yyyy-MM-dd");
+            dayMap.set(day, (dayMap.get(day) || 0) + 1);
+          });
+
+          const daily = Array.from(dayMap.entries())
+            .map(([date, views]) => ({ date, views }))
+            .sort((a, b) => a.date.localeCompare(b.date));
+          
+          setDailyStats(daily);
+        }
+
+      } catch (error) {
+        console.error("Failed to fetch analytics:", error);
+        toast.error("Failed to load analytics");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchAnalytics();
+  }, [user, isAdmin]);
+
+  const exportCSV = async (type: "all" | "page_views" | "clicks") => {
+    try {
+      let query = supabase.from("analytics_events").select("*");
+      
+      if (type === "page_views") {
+        query = query.eq("event_type", "page_view");
+      } else if (type === "clicks") {
+        query = query.eq("event_type", "click");
+      }
+
+      const { data, error } = await query.order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      const headers = [
+        "id",
+        "created_at",
+        "user_id",
+        "session_id",
+        "event_type",
+        "page_path",
+        "element_id",
+        "referrer",
+        "duration_ms"
+      ];
+
+      const rows = data?.map(row => [
+        row.id,
+        row.created_at,
+        row.user_id || "",
+        row.session_id,
+        row.event_type,
+        row.page_path,
+        row.element_id || "",
+        row.referrer || "",
+        row.duration_ms || ""
+      ]) || [];
+
+      const csvContent = [
+        headers.join(","),
+        ...rows.map(row => row.join(","))
+      ].join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `ignitia-analytics-${type}-${format(new Date(), "yyyy-MM-dd")}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      toast.success("Analytics exported successfully");
+    } catch (error) {
+      console.error("Failed to export analytics:", error);
+      toast.error("Failed to export analytics");
+    }
+  };
+
+  if (checking || loading) {
+    return (
+      <AdminGuard>
+        <div className="min-h-screen flex flex-col bg-background">
+          <Navigation />
+          <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(var(--header-h, 64px) + 3rem)' }}>
+            <Skeleton className="h-12 w-64 mb-8" />
+            <Skeleton className="h-96 w-full" />
+          </main>
+          <Footer />
+        </div>
+      </AdminGuard>
+    );
+  }
+
+  if (!isAdmin) {
+    return null;
+  }
+
+  return (
+    <AdminGuard>
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navigation />
+        <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(var(--header-h, 64px) + 3rem)' }}>
+          {/* Header */}
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-4 mb-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate("/admin")}
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Admin
+                </Button>
+              </div>
+              <h1 className="text-3xl font-bold">Analytics</h1>
+              <p className="text-muted-foreground">
+                Track user activity and engagement
+              </p>
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button>
+                  <Download className="h-4 w-4 mr-2" />
+                  Download CSV
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => exportCSV("all")}>
+                  All Analytics Events
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => exportCSV("page_views")}>
+                  Page Views Only
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => exportCSV("clicks")}>
+                  Clicks Only
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Total Users
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{totalUsers}</div>
+                <p className="text-xs text-muted-foreground">Registered accounts</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4" />
+                  Active Users
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{activeUsers}</div>
+                <p className="text-xs text-muted-foreground">Last 7 days</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                  <Eye className="h-4 w-4" />
+                  Total Page Views
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{totalPageViews.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground">All time</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  Avg Session Duration
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{avgSessionDuration}s</div>
+                <p className="text-xs text-muted-foreground">Per session</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Page Views Table */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Top Pages by Views</CardTitle>
+              <CardDescription>Most visited pages in your application</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-3 px-4">Page</th>
+                      <th className="text-right py-3 px-4">Views</th>
+                      <th className="text-right py-3 px-4">Unique Users</th>
+                      <th className="text-right py-3 px-4">Avg Time on Page</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pageStats.map((stat, idx) => (
+                      <tr key={idx} className="border-b">
+                        <td className="py-3 px-4 font-mono text-sm">{stat.page_path}</td>
+                        <td className="text-right py-3 px-4">{stat.views}</td>
+                        <td className="text-right py-3 px-4">{stat.unique_users}</td>
+                        <td className="text-right py-3 px-4">
+                          {stat.avg_duration_ms > 0 ? `${(stat.avg_duration_ms / 1000).toFixed(1)}s` : "-"}
+                        </td>
+                      </tr>
+                    ))}
+                    {pageStats.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="text-center py-8 text-muted-foreground">
+                          No page view data yet
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Top Clicked Elements */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Top Clicked Elements</CardTitle>
+              <CardDescription>Most interacted buttons and links</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-3 px-4">Element</th>
+                      <th className="text-right py-3 px-4">Clicks</th>
+                      <th className="text-right py-3 px-4">Unique Users</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {clickStats.map((stat, idx) => (
+                      <tr key={idx} className="border-b">
+                        <td className="py-3 px-4 font-mono text-sm">{stat.element_id}</td>
+                        <td className="text-right py-3 px-4">{stat.clicks}</td>
+                        <td className="text-right py-3 px-4">{stat.unique_users}</td>
+                      </tr>
+                    ))}
+                    {clickStats.length === 0 && (
+                      <tr>
+                        <td colSpan={3} className="text-center py-8 text-muted-foreground">
+                          No click data yet
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Daily Views Chart */}
+          {dailyStats.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Page Views Trend</CardTitle>
+                <CardDescription>Daily page views for the last 30 days</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {dailyStats.map((stat) => (
+                    <div key={stat.date} className="flex items-center gap-4">
+                      <div className="w-24 text-sm text-muted-foreground">
+                        {format(new Date(stat.date), "MMM dd")}
+                      </div>
+                      <div className="flex-1">
+                        <div
+                          className="bg-primary h-6 rounded"
+                          style={{
+                            width: `${(stat.views / Math.max(...dailyStats.map(s => s.views))) * 100}%`,
+                            minWidth: "2px"
+                          }}
+                        />
+                      </div>
+                      <div className="w-16 text-right text-sm font-medium">
+                        {stat.views}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </main>
+        <Footer />
+      </div>
+    </AdminGuard>
+  );
+};
+
+export default AdminAnalytics;

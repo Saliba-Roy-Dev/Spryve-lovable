@@ -9,6 +9,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { AdminPreviewProvider } from "@/contexts/AdminPreviewContext";
 import { AdminPreviewToggle } from "@/components/AdminPreviewToggle";
 import ScrollToTop from "@/components/scroll-to-top";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
 import AdminPaymentSettings from "./pages/AdminPaymentSettings";
@@ -18,6 +19,7 @@ import AdminContactSettings from "./pages/AdminContactSettings";
 import AdminPaymentLinks from "./pages/AdminPaymentLinks";
 import AdminSubscriptions from "./pages/AdminSubscriptions";
 import SubscriptionAnalytics from "./pages/SubscriptionAnalytics";
+import AdminAnalytics from "./pages/AdminAnalytics";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -107,7 +109,8 @@ function AnimatedRoutes() {
         transition={{ duration: 0.18, ease: "easeOut" }}
       >
         <main>
-          <Routes location={location}>
+          <AnalyticsTracker>
+            <Routes location={location}>
             <Route path="/" element={<Index />} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/resources" element={<Resources />} />
@@ -209,16 +212,25 @@ function AnimatedRoutes() {
               } 
             />
             <Route 
-              path="/admin/analytics" 
+              path="/admin/subscription-analytics" 
               element={
                 <ProtectedRoute>
                   <SubscriptionAnalytics />
                 </ProtectedRoute>
               } 
             />
+            <Route 
+              path="/admin/analytics" 
+              element={
+                <ProtectedRoute>
+                  <AdminAnalytics />
+                </ProtectedRoute>
+              } 
+            />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </AnalyticsTracker>
         </main>
       </motion.div>
     </AnimatePresence>
