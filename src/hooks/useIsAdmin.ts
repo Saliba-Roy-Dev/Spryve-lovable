@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
 /**
- * Hook to check if current user is an admin
- * Uses the canonical admin_users table as the single source of truth
+ * Hook to check if the current user is an admin.
+ * Checks the admin_users table (single source of truth for admin status).
  */
 export function useIsAdmin() {
   const { user } = useAuth();
@@ -15,6 +15,8 @@ export function useIsAdmin() {
     let mounted = true;
 
     async function checkAdminStatus() {
+      setChecking(true);
+
       if (!user?.id) {
         if (mounted) {
           setIsAdmin(false);
@@ -25,13 +27,13 @@ export function useIsAdmin() {
 
       try {
         const { data, error } = await supabase
-          .from("admin_users")
-          .select("user_id")
-          .eq("user_id", user.id)
+          .from('admin_users')
+          .select('user_id')
+          .eq('user_id', user.id)
           .maybeSingle();
 
         if (error) {
-          console.error("Failed to check admin status:", error);
+          console.error('Failed to check admin status:', error);
         }
 
         if (mounted) {
@@ -39,7 +41,7 @@ export function useIsAdmin() {
           setChecking(false);
         }
       } catch (error) {
-        console.error("Error checking admin status:", error);
+        console.error('Error checking admin status:', error);
         if (mounted) {
           setIsAdmin(false);
           setChecking(false);
