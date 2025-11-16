@@ -188,6 +188,34 @@ const AdminUsers = () => {
     }
   }
 
+  async function handleRoleChange(userId: string, oldRole: AdminRole, newRole: AdminRole) {
+    if (oldRole === newRole) return;
+
+    try {
+      const adminUser = admins.find(a => a.user_id === userId);
+
+      const { error } = await supabase
+        .from("admin_users")
+        .update({ role: newRole })
+        .eq("user_id", userId);
+
+      if (error) throw error;
+
+      await logAdminAction('admin_role_changed', 'user', userId, {
+        email: adminUser?.email,
+        old_role: oldRole,
+        new_role: newRole,
+        changed_by: user?.email,
+      });
+
+      toast.success(`Role changed to ${ADMIN_ROLE_LABELS[newRole]}`);
+      fetchAdmins();
+    } catch (error) {
+      console.error("Failed to change role:", error);
+      toast.error("Failed to change admin role");
+    }
+  }
+
   if (checking || loading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -312,16 +340,35 @@ const AdminUsers = () => {
                           <span>Added {format(new Date(admin.created_at), 'MMM dd, yyyy')}</span>
                         </div>
                       </div>
-                      {permissions.canManageAdmins && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setDeleteTarget(admin.user_id)}
-                          disabled={admin.user_id === user?.id}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {permissions.canManageAdmins && admin.user_id !== user?.id && (
+                          <Select
+                            value={admin.role}
+                            onValueChange={(newRole) => handleRoleChange(admin.user_id, admin.role, newRole as AdminRole)}
+                          >
+                            <SelectTrigger className="w-[140px]">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-background border border-border z-50">
+                              {Object.entries(ADMIN_ROLE_LABELS).map(([value, label]) => (
+                                <SelectItem key={value} value={value}>
+                                  {label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                        {permissions.canManageAdmins && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setDeleteTarget(admin.user_id)}
+                            disabled={admin.user_id === user?.id}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
