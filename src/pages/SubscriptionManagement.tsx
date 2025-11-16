@@ -235,12 +235,9 @@ const SubscriptionManagement = () => {
           <CardContent>
             <div className="grid gap-4 sm:grid-cols-2">
               {[
-                "Access to all premium programs",
-                "Exclusive resources and toolkits",
-                "Priority mentorship sessions",
-                "Networking events",
-                "Community forum access",
-                "Industry insights and reports",
+                "Access to all programs",
+                "Access to all resources",
+                "Access to all podcasts and links",
               ].map((feature, index) => (
                 <div key={index} className="flex items-start gap-3">
                   <div className={`mt-0.5 rounded-full p-1 ${isPremiumActive ? 'bg-primary/20' : 'bg-muted'}`}>
