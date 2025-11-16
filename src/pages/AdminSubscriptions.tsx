@@ -16,7 +16,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Search, Calendar, Crown, UserX, Clock, Filter } from "lucide-react";
+import { Search, Calendar, Crown, UserX, Clock, Filter, ArrowLeft, Download, BarChart3 } from "lucide-react";
 import { format } from "date-fns";
 
 interface Subscription {
@@ -189,6 +189,26 @@ const AdminSubscriptions = () => {
     }
   };
 
+  const exportSubscriptionsCSV = () => {
+    const csvContent = [
+      ["User", "Email", "Status", "Expiry Date", "Joined"],
+      ...filteredSubscriptions.map(sub => [
+        sub.full_name || 'Unknown',
+        sub.email || 'N/A',
+        getSubscriptionStatus(sub).label,
+        sub.premium_until ? format(new Date(sub.premium_until), "MMM d, yyyy") : '—',
+        format(new Date(sub.created_at), "MMM d, yyyy")
+      ])
+    ].map(row => row.join(",")).join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `subscriptions-${format(new Date(), "yyyy-MM-dd")}.csv`;
+    link.click();
+    toast.success("Subscriptions exported successfully");
+  };
+
   const getSubscriptionStatus = (sub: Subscription): { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' } => {
     if (!sub.is_premium) {
       return { label: 'Free', variant: 'secondary' };
@@ -257,10 +277,36 @@ const AdminSubscriptions = () => {
       <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(var(--header-h, 64px) + 3rem)' }}>
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Subscription Management</h1>
-          <p className="text-muted-foreground">
-            View and manage all user subscriptions
-          </p>
+          <div className="flex items-center gap-4 mb-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate("/admin")}
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Admin
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/admin/analytics")}
+            >
+              <BarChart3 className="h-4 w-4 mr-2" />
+              View Analytics
+            </Button>
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold mb-2">Subscription Management</h1>
+              <p className="text-muted-foreground">
+                View and manage all user subscriptions
+              </p>
+            </div>
+            <Button onClick={exportSubscriptionsCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+          </div>
         </div>
 
         {/* Stats Cards */}
