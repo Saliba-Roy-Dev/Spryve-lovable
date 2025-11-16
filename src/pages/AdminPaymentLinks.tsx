@@ -22,7 +22,7 @@ function AdminPaymentLinksContent() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchOrder, setSearchOrder] = useState("");
-  const [filterPlan, setFilterPlan] = useState<"" | "monthly" | "quarterly" | "yearly">("");
+  const [filterPlan, setFilterPlan] = useState<"all" | "monthly" | "quarterly" | "yearly">("all");
 
   async function fetchRows() {
     setLoading(true);
@@ -38,7 +38,7 @@ function AdminPaymentLinksContent() {
       const url = new URL("https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/admin-payment-links");
       url.searchParams.set("limit", "200");
       if (searchOrder) url.searchParams.set("orderId", searchOrder);
-      if (filterPlan) url.searchParams.set("planKey", filterPlan);
+      if (filterPlan && filterPlan !== "all") url.searchParams.set("planKey", filterPlan);
 
       const res = await fetch(url.toString(), {
         method: "GET",
@@ -113,7 +113,7 @@ function AdminPaymentLinksContent() {
                 <SelectValue placeholder="All plans" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All plans</SelectItem>
+                <SelectItem value="all">All plans</SelectItem>
                 <SelectItem value="monthly">Monthly ($15)</SelectItem>
                 <SelectItem value="quarterly">Quarterly ($40)</SelectItem>
                 <SelectItem value="yearly">Yearly ($150)</SelectItem>
