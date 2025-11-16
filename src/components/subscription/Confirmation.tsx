@@ -52,9 +52,35 @@ export const Confirmation = () => {
       try {
         console.log("Purpl payment successful, upgrading user to premium...");
         
-        // Calculate premium_until (1 month from now as default)
+        // Fetch plan_key from payment_links to determine subscription duration
+        let planKey = "monthly"; // default fallback
+        if (orderId) {
+          const { data: linkData, error: linkError } = await supabase
+            .from('payment_links')
+            .select('plan_key')
+            .eq('order_id', orderId)
+            .maybeSingle();
+
+          if (!linkError && linkData?.plan_key) {
+            planKey = linkData.plan_key;
+            console.log("Found plan_key:", planKey);
+          }
+        }
+
+        // Calculate premium_until based on plan
         const premiumUntil = new Date();
-        premiumUntil.setMonth(premiumUntil.getMonth() + 1);
+        switch (planKey) {
+          case "yearly":
+            premiumUntil.setFullYear(premiumUntil.getFullYear() + 1);
+            break;
+          case "quarterly":
+            premiumUntil.setMonth(premiumUntil.getMonth() + 3);
+            break;
+          case "monthly":
+          default:
+            premiumUntil.setMonth(premiumUntil.getMonth() + 1);
+            break;
+        }
 
         const { error } = await supabase
           .from('profiles')
@@ -71,7 +97,7 @@ export const Confirmation = () => {
           return;
         }
 
-        console.log("User upgraded to premium successfully");
+        console.log("User upgraded to premium successfully with plan:", planKey);
         setPaymentState("success");
         toast.success("Payment successful! Your subscription is now active.");
       } catch (error) {
@@ -86,7 +112,7 @@ export const Confirmation = () => {
     return () => {
       toast.dismiss();
     };
-  }, [user, purplStatus]);
+  }, [user, purplStatus, orderId]);
 
   // Show loading state while processing
   if (paymentState === "processing" || receiptLoading) {
