@@ -82,7 +82,7 @@ const SubscriptionManagement = () => {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Navigation />
-        <main className="flex-1 container max-w-4xl mx-auto px-4 py-12">
+        <main className="flex-1 container max-w-4xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(5rem + 3rem)' }}>
           <div className="space-y-6">
             <Skeleton className="h-12 w-64" />
             <Skeleton className="h-64 w-full" />
@@ -107,7 +107,7 @@ const SubscriptionManagement = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navigation />
-      <main className="flex-1 container max-w-4xl mx-auto px-4 py-12">
+      <main className="flex-1 container max-w-4xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(5rem + 3rem)' }}>
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Subscription Management</h1>

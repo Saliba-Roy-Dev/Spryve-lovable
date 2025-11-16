@@ -8,7 +8,7 @@ const CookiePolicy = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
-      <main className="flex-1 container mx-auto px-4 py-12 max-w-4xl">
+      <main className="flex-1 container mx-auto px-4 py-12 max-w-4xl" style={{ paddingTop: 'calc(5rem + 3rem)' }}>
         <div className="prose prose-slate dark:prose-invert max-w-none">
           {/* Header */}
           <div className="mb-8">
