@@ -138,6 +138,24 @@ export default function AdminBanners() {
     await handleUpdate(bannerId, { priority: newPriority });
   };
 
+  const handleDuplicate = (banner: Banner) => {
+    // Create a copy of the banner data without id and created_at
+    const duplicateData: BannerInsert = {
+      type: banner.type,
+      name: banner.name ? `${banner.name} (Copy)` : null,
+      logo_url: banner.logo_url,
+      logo_url_light: banner.logo_url_light,
+      logo_url_dark: banner.logo_url_dark,
+      link: banner.link,
+      priority: banner.priority + 1,
+      is_active: false, // Set to inactive by default for review
+    };
+
+    // Open the form dialog with the duplicated data
+    setEditingBanner(duplicateData as any);
+    setDialogOpen(true);
+  };
+
   if (checking) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -198,6 +216,7 @@ export default function AdminBanners() {
             setEditingBanner(banner);
             setDialogOpen(true);
           }}
+          onDuplicate={handleDuplicate}
           onDelete={handleDelete}
           onToggleActive={handleToggleActive}
           onReorder={handleReorder}

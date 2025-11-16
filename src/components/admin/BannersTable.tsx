@@ -2,7 +2,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Edit, Trash2, GripVertical, ChevronUp, ChevronDown } from "lucide-react";
+import { Edit, Trash2, GripVertical, ChevronUp, ChevronDown, Copy } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -11,12 +11,13 @@ type Banner = Database['public']['Tables']['banners']['Row'];
 interface BannersTableProps {
   banners: Banner[];
   onEdit: (banner: Banner) => void;
+  onDuplicate: (banner: Banner) => void;
   onDelete: (id: string) => void;
   onToggleActive: (id: string, currentActive: boolean) => void;
   onReorder: (bannerId: string, newPriority: number) => void;
 }
 
-export function BannersTable({ banners, onEdit, onDelete, onToggleActive, onReorder }: BannersTableProps) {
+export function BannersTable({ banners, onEdit, onDuplicate, onDelete, onToggleActive, onReorder }: BannersTableProps) {
   const getTypeColor = (type: string) => {
     switch (type) {
       case 'partner': return 'bg-blue-500';
@@ -150,8 +151,17 @@ export function BannersTable({ banners, onEdit, onDelete, onToggleActive, onReor
                       variant="ghost"
                       size="sm"
                       onClick={() => onEdit(banner)}
+                      title="Edit banner"
                     >
                       <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onDuplicate(banner)}
+                      title="Duplicate banner"
+                    >
+                      <Copy className="h-4 w-4" />
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
