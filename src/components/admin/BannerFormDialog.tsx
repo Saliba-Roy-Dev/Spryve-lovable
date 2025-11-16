@@ -76,12 +76,13 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>{banner ? 'Edit Banner' : 'Create Banner'}</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="flex flex-col overflow-hidden">
+          <div className="space-y-6 overflow-y-auto pr-2 -mr-2" style={{ maxHeight: 'calc(90vh - 180px)' }}>
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="type">Type</Label>
@@ -158,8 +159,9 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
               <Label htmlFor="is_active">Active</Label>
             </div>
           </div>
+          </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t">
+          <div className="flex justify-end gap-2 pt-4 border-t mt-4 flex-shrink-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
