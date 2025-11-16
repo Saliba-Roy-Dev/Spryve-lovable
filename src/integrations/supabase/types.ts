@@ -48,19 +48,19 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
-          role: string
+          role: Database["public"]["Enums"]["admin_role"]
           user_id: string
         }
         Insert: {
           created_at?: string
           created_by?: string | null
-          role?: string
+          role?: Database["public"]["Enums"]["admin_role"]
           user_id: string
         }
         Update: {
           created_at?: string
           created_by?: string | null
-          role?: string
+          role?: Database["public"]["Enums"]["admin_role"]
           user_id?: string
         }
         Relationships: []
@@ -1141,6 +1141,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_edit_content: { Args: { user_id: string }; Returns: boolean }
+      can_manage_admins: { Args: { user_id: string }; Returns: boolean }
+      can_view_admin: { Args: { user_id: string }; Returns: boolean }
       get_all_programs_admin: {
         Args: never
         Returns: {
@@ -1356,6 +1359,15 @@ export type Database = {
         Returns: boolean
       }
       is_user_paid: { Args: never; Returns: boolean }
+      log_admin_action: {
+        Args: {
+          p_action: string
+          p_metadata?: Json
+          p_subject_id: string
+          p_subject_type: string
+        }
+        Returns: undefined
+      }
       set_program_tier: {
         Args: {
           p_program_id: string
@@ -1372,6 +1384,7 @@ export type Database = {
       }
     }
     Enums: {
+      admin_role: "super_admin" | "editor" | "viewer"
       app_org_role: "owner" | "admin" | "editor" | "viewer"
       app_role: "admin" | "user"
       tier: "free" | "paid" | "both" | "free_paid"
@@ -1502,6 +1515,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      admin_role: ["super_admin", "editor", "viewer"],
       app_org_role: ["owner", "admin", "editor", "viewer"],
       app_role: ["admin", "user"],
       tier: ["free", "paid", "both", "free_paid"],
