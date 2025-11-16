@@ -5,11 +5,11 @@ import Footer from "@/components/ui/footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/contexts/AuthContext";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useAdminRole } from "@/hooks/useAdminRole";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Trash2, UserPlus, Shield } from "lucide-react";
@@ -25,10 +25,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import AdminGuard from "@/routes/AdminGuard";
 import { format } from "date-fns";
+import { AdminRole, ADMIN_ROLE_LABELS, ADMIN_ROLE_DESCRIPTIONS } from "@/lib/permissions";
+import { logAdminAction } from "@/lib/audit";
 
 interface AdminUser {
   user_id: string;
-  role: string;
+  role: AdminRole;
   created_at: string;
   created_by: string | null;
   email?: string;
@@ -36,12 +38,13 @@ interface AdminUser {
 
 const AdminUsers = () => {
   const { user } = useAuth();
-  const { isAdmin, checking } = useIsAdmin();
+  const { permissions, checking } = useAdminRole();
   const navigate = useNavigate();
   const [admins, setAdmins] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [addingAdmin, setAddingAdmin] = useState(false);
   const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newAdminRole, setNewAdminRole] = useState<AdminRole>("viewer");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,22 +52,21 @@ const AdminUsers = () => {
   }, []);
 
   useEffect(() => {
-    if (!checking && !isAdmin) {
+    if (!checking && !permissions.canViewAdmin) {
       navigate("/dashboard");
       toast.error("Access denied");
     }
-  }, [isAdmin, checking, navigate]);
+  }, [permissions.canViewAdmin, checking, navigate]);
 
   useEffect(() => {
-    if (!user || !isAdmin) return;
+    if (!user || !permissions.canViewAdmin) return;
     fetchAdmins();
-  }, [user, isAdmin]);
+  }, [user, permissions.canViewAdmin]);
 
   async function fetchAdmins() {
     try {
       setLoading(true);
       
-      // Fetch admin users
       const { data: adminData, error } = await supabase
         .from("admin_users")
         .select("*")
@@ -72,7 +74,6 @@ const AdminUsers = () => {
 
       if (error) throw error;
 
-      // Fetch emails from auth.users via profiles table
       if (adminData && adminData.length > 0) {
         const userIds = adminData.map(a => a.user_id);
         const { data: profilesData } = await supabase
@@ -80,7 +81,6 @@ const AdminUsers = () => {
           .select("id, email")
           .in("id", userIds);
 
-        // Merge email data
         const adminsWithEmails = adminData.map(admin => ({
           ...admin,
           email: profilesData?.find(p => p.id === admin.user_id)?.email || "Unknown"
@@ -107,7 +107,6 @@ const AdminUsers = () => {
     try {
       setAddingAdmin(true);
 
-      // First, find the user by email in profiles
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("id, email")
@@ -121,7 +120,6 @@ const AdminUsers = () => {
         return;
       }
 
-      // Check if already admin
       const { data: existing } = await supabase
         .from("admin_users")
         .select("user_id")
@@ -133,35 +131,42 @@ const AdminUsers = () => {
         return;
       }
 
-      // Add to admin_users
       const { error: insertError } = await supabase
         .from("admin_users")
-        .insert({
+        .insert([{
           user_id: profile.id,
-          role: "admin",
+          role: newAdminRole,
           created_by: user?.id
-        });
+        }]);
 
       if (insertError) throw insertError;
 
-      toast.success(`Added ${newAdminEmail} as admin`);
+      await logAdminAction('admin_added', 'user', profile.id, {
+        email: profile.email,
+        role: newAdminRole,
+        added_by: user?.email,
+      });
+
+      toast.success(`${profile.email} has been granted ${ADMIN_ROLE_LABELS[newAdminRole]} access`);
       setNewAdminEmail("");
+      setNewAdminRole("viewer");
       fetchAdmins();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Failed to add admin:", error);
-      toast.error(error.message || "Failed to add admin");
+      toast.error("Failed to add admin user");
     } finally {
       setAddingAdmin(false);
     }
   }
 
   async function handleDeleteAdmin(userId: string) {
+    if (userId === user?.id) {
+      toast.error("You cannot remove your own admin access");
+      return;
+    }
+
     try {
-      // Prevent self-deletion
-      if (userId === user?.id) {
-        toast.error("You cannot remove yourself as admin");
-        return;
-      }
+      const adminUser = admins.find(a => a.user_id === userId);
 
       const { error } = await supabase
         .from("admin_users")
@@ -170,186 +175,188 @@ const AdminUsers = () => {
 
       if (error) throw error;
 
-      toast.success("Admin removed successfully");
-      setDeleteTarget(null);
+      await logAdminAction('admin_removed', 'user', userId, {
+        email: adminUser?.email,
+        removed_by: user?.email,
+      });
+
+      toast.success("Admin access has been revoked");
       fetchAdmins();
-    } catch (error: any) {
-      console.error("Failed to remove admin:", error);
-      toast.error(error.message || "Failed to remove admin");
+    } catch (error) {
+      console.error("Failed to delete admin:", error);
+      toast.error("Failed to remove admin user");
     }
   }
 
   if (checking || loading) {
     return (
-      <AdminGuard>
-        <div className="min-h-screen flex flex-col bg-background">
-          <Navigation />
-          <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(var(--header-h, 64px) + 3rem)' }}>
-            <Skeleton className="h-12 w-64 mb-8" />
-            <Skeleton className="h-96 w-full" />
-          </main>
-          <Footer />
-        </div>
-      </AdminGuard>
+      <div className="min-h-screen flex flex-col">
+        <Navigation />
+        <main className="flex-1 container py-8">
+          <Skeleton className="h-12 w-64 mb-6" />
+          <Skeleton className="h-64 w-full" />
+        </main>
+        <Footer />
+      </div>
     );
-  }
-
-  if (!isAdmin) {
-    return null;
   }
 
   return (
     <AdminGuard>
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen flex flex-col">
         <Navigation />
-        <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(var(--header-h, 64px) + 3rem)' }}>
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-4 mb-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/admin")}
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back to Admin
-              </Button>
+        
+        <main className="flex-1 container py-8 space-y-6">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/admin")}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Admin Users</h1>
+              <p className="text-muted-foreground">
+                Manage admin access and permissions
+              </p>
             </div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <Shield className="h-8 w-8" />
-              Admin Users
-            </h1>
-            <p className="text-muted-foreground">
-              Manage who has admin access to the system
-            </p>
           </div>
 
-          {/* Add Admin Card */}
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <UserPlus className="h-5 w-5" />
-                Add Admin
-              </CardTitle>
-              <CardDescription>
-                Grant admin access to a user by their email address
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <Label htmlFor="email">Email Address</Label>
+          {permissions.canManageAdmins && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <UserPlus className="h-5 w-5" />
+                  Add New Admin
+                </CardTitle>
+                <CardDescription>
+                  Grant admin access to a user by entering their email address and selecting a role
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-4">
                   <Input
-                    id="email"
                     type="email"
                     placeholder="user@example.com"
                     value={newAdminEmail}
                     onChange={(e) => setNewAdminEmail(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        handleAddAdmin();
-                      }
-                    }}
+                    disabled={addingAdmin}
+                    className="flex-1"
                   />
-                </div>
-                <div className="flex items-end">
-                  <Button 
-                    onClick={handleAddAdmin} 
-                    disabled={addingAdmin || !newAdminEmail.trim()}
+                  <Select
+                    value={newAdminRole}
+                    onValueChange={(value) => setNewAdminRole(value as AdminRole)}
+                    disabled={addingAdmin}
                   >
-                    {addingAdmin ? "Adding..." : "Add Admin"}
+                    <SelectTrigger className="w-[200px]">
+                      <SelectValue placeholder="Select role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(ADMIN_ROLE_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    onClick={handleAddAdmin}
+                    disabled={!newAdminEmail || addingAdmin}
+                  >
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    Add Admin
                   </Button>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+                <p className="text-sm text-muted-foreground mt-2">
+                  {ADMIN_ROLE_DESCRIPTIONS[newAdminRole]}
+                </p>
+              </CardContent>
+            </Card>
+          )}
 
-          {/* Admins List */}
           <Card>
             <CardHeader>
-              <CardTitle>Current Admins</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="h-5 w-5" />
+                Current Admins
+              </CardTitle>
               <CardDescription>
-                {admins.length} admin {admins.length === 1 ? "user" : "users"} with full system access
+                {admins.length} {admins.length === 1 ? 'admin' : 'admins'} with access to the system
               </CardDescription>
             </CardHeader>
             <CardContent>
               {admins.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
+                <p className="text-center text-muted-foreground py-8">
                   No admin users found
-                </div>
+                </p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left py-3 px-4">Email</th>
-                        <th className="text-left py-3 px-4">Role</th>
-                        <th className="text-left py-3 px-4">Added</th>
-                        <th className="text-right py-3 px-4">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {admins.map((admin) => (
-                        <tr key={admin.user_id} className="border-b">
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-2">
-                              {admin.email}
-                              {admin.user_id === user?.id && (
-                                <Badge variant="secondary" className="text-xs">
-                                  You
-                                </Badge>
-                              )}
-                            </div>
-                          </td>
-                          <td className="py-3 px-4">
-                            <Badge variant="outline">{admin.role}</Badge>
-                          </td>
-                          <td className="py-3 px-4 text-sm text-muted-foreground">
-                            {format(new Date(admin.created_at), "MMM dd, yyyy")}
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setDeleteTarget(admin.user_id)}
-                              disabled={admin.user_id === user?.id}
-                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="space-y-4">
+                  {admins.map((admin) => (
+                    <div
+                      key={admin.user_id}
+                      className="flex items-center justify-between p-4 border rounded-lg"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium">{admin.email}</p>
+                          {admin.user_id === user?.id && (
+                            <Badge variant="outline" className="text-xs">You</Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Badge variant={admin.role === 'super_admin' ? 'default' : admin.role === 'editor' ? 'secondary' : 'outline'}>
+                            {ADMIN_ROLE_LABELS[admin.role]}
+                          </Badge>
+                          <span>•</span>
+                          <span>Added {format(new Date(admin.created_at), 'MMM dd, yyyy')}</span>
+                        </div>
+                      </div>
+                      {permissions.canManageAdmins && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setDeleteTarget(admin.user_id)}
+                          disabled={admin.user_id === user?.id}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
+                    </div>
+                  ))}
                 </div>
               )}
             </CardContent>
           </Card>
-
-          {/* Delete Confirmation Dialog */}
-          <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Remove Admin Access?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will remove admin privileges for this user. They will no longer have access to admin features.
-                  This action can be reversed by adding them back as an admin.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => deleteTarget && handleDeleteAdmin(deleteTarget)}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                >
-                  Remove Admin
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
         </main>
+
         <Footer />
+
+        <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remove Admin Access?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will revoke admin access for this user. They will no longer be able to access admin features.
+                This action can be reversed by re-adding them as an admin.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (deleteTarget) {
+                    handleDeleteAdmin(deleteTarget);
+                    setDeleteTarget(null);
+                  }
+                }}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Remove Access
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </AdminGuard>
   );
