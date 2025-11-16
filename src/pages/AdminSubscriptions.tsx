@@ -254,7 +254,7 @@ const AdminSubscriptions = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navigation />
-      <main className="flex-1 container max-w-7xl mx-auto px-4 py-12">
+      <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(var(--header-h, 64px) + 3rem)' }}>
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Subscription Management</h1>
