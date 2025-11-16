@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { X } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { X, Search, Filter } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface Program {
   id: string;
@@ -26,47 +28,86 @@ interface Program {
 export default function AdminProgramsTable() {
   const [programs, setPrograms] = useState<Program[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [filterTier, setFilterTier] = useState<string>('all');
+  const [filterTag, setFilterTag] = useState<string>('all');
+  const { toast } = useToast();
 
   useEffect(() => {
-    const loadPrograms = async () => {
-      setLoading(true);
-      try {
-        const { data: programsData, error: programsError } = await supabase
-          .from('programs')
-          .select('*')
-          .order('updated_at', { ascending: false });
-        
-        if (programsError) throw programsError;
-
-        // Fetch visibility tiers for all programs
-        const { data: visibilityData, error: visibilityError } = await supabase
-          .from('program_visibility')
-          .select('program_id, tier');
-
-        if (visibilityError) console.error('Error loading visibility:', visibilityError);
-
-        // Merge tier data with programs
-        const visibilityMap = new Map(
-          (visibilityData || []).map(v => [v.program_id, v.tier])
-        );
-
-        const enrichedPrograms = (programsData || []).map(p => ({
-          ...p,
-          tier: (visibilityMap.get(p.id) === 'both' || visibilityMap.get(p.id) === 'free') 
-            ? 'free_paid' 
-            : (visibilityMap.get(p.id) as 'paid' | 'free_paid' || 'free_paid')
-        }));
-
-        setPrograms(enrichedPrograms);
-      } catch (error) {
-        console.error('Error loading programs:', error);
-        setPrograms([]);
-      }
-      setLoading(false);
-    };
-
     loadPrograms();
   }, []);
+
+  const loadPrograms = async () => {
+    setLoading(true);
+    try {
+      const { data: programsData, error: programsError } = await supabase
+        .from('programs')
+        .select('*')
+        .order('updated_at', { ascending: false });
+      
+      if (programsError) throw programsError;
+
+      // Fetch visibility tiers for all programs
+      const { data: visibilityData, error: visibilityError } = await supabase
+        .from('program_visibility')
+        .select('program_id, tier');
+
+      if (visibilityError) console.error('Error loading visibility:', visibilityError);
+
+      // Merge tier data with programs
+      const visibilityMap = new Map(
+        (visibilityData || []).map(v => [v.program_id, v.tier])
+      );
+
+      const enrichedPrograms = (programsData || []).map(p => ({
+        ...p,
+        tier: (visibilityMap.get(p.id) === 'both' || visibilityMap.get(p.id) === 'free') 
+          ? 'free_paid' 
+          : (visibilityMap.get(p.id) as 'paid' | 'free_paid' || 'free_paid')
+      }));
+
+      setPrograms(enrichedPrograms);
+    } catch (error) {
+      console.error('Error loading programs:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load programs. Please try again.",
+        variant: "destructive",
+      });
+      setPrograms([]);
+    }
+    setLoading(false);
+  };
+
+  // Get unique categories and tags for filters
+  const uniqueCategories = useMemo(() => {
+    const categories = new Set(programs.map(p => p.category));
+    return Array.from(categories).sort();
+  }, [programs]);
+
+  const uniqueTags = useMemo(() => {
+    const tags = new Set(programs.flatMap(p => p.tags || []));
+    return Array.from(tags).sort();
+  }, [programs]);
+
+  // Filter programs
+  const filteredPrograms = useMemo(() => {
+    return programs.filter(program => {
+      const matchesSearch = !searchTerm || 
+        program.title.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchesCategory = filterCategory === 'all' || program.category === filterCategory;
+      
+      const matchesTier = filterTier === 'all' || program.tier === filterTier;
+      
+      const matchesTag = filterTag === 'all' || 
+        (program.tags && program.tags.includes(filterTag));
+
+      return matchesSearch && matchesCategory && matchesTier && matchesTag;
+    });
+  }, [programs, searchTerm, filterCategory, filterTier, filterTag]);
 
   const updateVisibility = async (id: string, isPublic: boolean) => {
     try {
@@ -119,6 +160,88 @@ export default function AdminProgramsTable() {
     }
   };
 
+  // Bulk actions
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds(new Set(filteredPrograms.map(p => p.id)));
+    } else {
+      setSelectedIds(new Set());
+    }
+  };
+
+  const handleSelectOne = (id: string, checked: boolean) => {
+    const newSelected = new Set(selectedIds);
+    if (checked) {
+      newSelected.add(id);
+    } else {
+      newSelected.delete(id);
+    }
+    setSelectedIds(newSelected);
+  };
+
+  const handleBulkVisibility = async (isPublic: boolean) => {
+    try {
+      const ids = Array.from(selectedIds);
+      const { error } = await supabase
+        .from('programs')
+        .update({ is_public: isPublic })
+        .in('id', ids);
+
+      if (error) throw error;
+
+      setPrograms((prev) =>
+        prev.map((program) => 
+          selectedIds.has(program.id) ? { ...program, is_public: isPublic } : program
+        )
+      );
+      
+      toast({
+        title: "Success",
+        description: `Updated visibility for ${ids.length} programs`,
+      });
+      setSelectedIds(new Set());
+    } catch (error) {
+      console.error('Error bulk updating visibility:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update visibility",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleBulkTier = async (tier: 'paid' | 'free_paid') => {
+    try {
+      const ids = Array.from(selectedIds);
+      
+      for (const id of ids) {
+        await supabase.rpc('set_program_tier', {
+          p_program_id: id,
+          p_tier: tier
+        });
+      }
+
+      setPrograms((prev) =>
+        prev.map((program) => 
+          selectedIds.has(program.id) ? { ...program, tier } : program
+        )
+      );
+      
+      toast({
+        title: "Success",
+        description: `Updated tier for ${ids.length} programs`,
+      });
+      setSelectedIds(new Set());
+    } catch (error) {
+      console.error('Error bulk updating tier:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update tier",
+        variant: "destructive",
+      });
+    }
+  };
+
   if (loading) {
     return (
       <div className="border rounded-2xl p-8">
@@ -130,160 +253,280 @@ export default function AdminProgramsTable() {
   }
 
   return (
-    <div className="border rounded-2xl p-4">
-      <h2 className="font-medium mb-3">Programs</h2>
+    <div className="border rounded-2xl p-6 space-y-4">
+      {/* Search and Filters */}
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search by title..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Filter className="h-5 w-5 text-muted-foreground" />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <Select value={filterCategory} onValueChange={setFilterCategory}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {uniqueCategories.map(category => (
+                <SelectItem key={category} value={category}>{category}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={filterTier} onValueChange={setFilterTier}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by tier" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Tiers</SelectItem>
+              <SelectItem value="free_paid">Free/Paid</SelectItem>
+              <SelectItem value="paid">Paid Only</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={filterTag} onValueChange={setFilterTag}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by tag" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Tags</SelectItem>
+              {uniqueTags.map(tag => (
+                <SelectItem key={tag} value={tag}>{tag}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Bulk Actions Bar */}
+      {selectedIds.size > 0 && (
+        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+          <span className="text-sm font-medium">
+            {selectedIds.size} selected
+          </span>
+          <div className="flex gap-2 ml-auto">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBulkVisibility(true)}
+            >
+              Make Public
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBulkVisibility(false)}
+            >
+              Make Private
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBulkTier('free_paid')}
+            >
+              Set Free/Paid
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBulkTier('paid')}
+            >
+              Set Paid Only
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setSelectedIds(new Set())}
+            >
+              Clear
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Results count */}
+      <div className="text-sm text-muted-foreground">
+        Showing {filteredPrograms.length} of {programs.length} programs
+      </div>
+
+      {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left">
+            <tr className="text-left border-b">
+              <th className="py-2 pr-2">
+                <Checkbox
+                  checked={selectedIds.size === filteredPrograms.length && filteredPrograms.length > 0}
+                  onCheckedChange={handleSelectAll}
+                />
+              </th>
               <th className="py-2">Title</th>
               <th className="py-2">Category</th>
-              <th className="py-2">Industry</th>
-              <th className="py-2">Location</th>
               <th className="py-2">Public</th>
               <th className="py-2">Tier</th>
               <th className="py-2">Tags</th>
+              <th className="py-2">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {programs.map((program) => (
+            {filteredPrograms.map((program) => (
               <tr key={program.id} className="border-t">
-                <td className="py-2 pr-2 truncate max-w-[200px]">
-                  <div className="font-medium">{program.title}</div>
-                  <div className="text-xs text-muted-foreground truncate">
-                    {program.short_desc}
-                  </div>
-                </td>
-                <td className="py-2">
-                  <Badge variant="secondary" className="text-xs">
-                    {program.category}
-                  </Badge>
-                </td>
-                <td className="py-2">
-                  <span className="text-xs">{program.industry}</span>
-                </td>
-                <td className="py-2">
-                  <span className="text-xs">{program.location}</span>
-                </td>
-                <td className="py-2">
+                <td className="py-2 pr-2">
                   <Checkbox
-                    checked={program.is_public || false}
-                    onCheckedChange={(checked) => updateVisibility(program.id, !!checked)}
+                    checked={selectedIds.has(program.id)}
+                    onCheckedChange={(checked) => handleSelectOne(program.id, checked as boolean)}
                   />
                 </td>
-                <td className="py-2">
+                <td className="py-2 pr-2 truncate max-w-[200px]">
+                  <div className="font-medium">{program.title}</div>
+                  <div className="text-xs text-muted-foreground truncate">{program.short_desc}</div>
+                </td>
+                <td className="py-2 pr-2">
+                  <Badge variant="outline">{program.category}</Badge>
+                </td>
+                <td className="py-2 pr-2">
+                  <Checkbox
+                    checked={program.is_public ?? false}
+                    onCheckedChange={(checked) => updateVisibility(program.id, checked as boolean)}
+                  />
+                </td>
+                <td className="py-2 pr-2">
                   <TierSelector
                     value={program.tier || 'free_paid'}
                     onChange={(tier) => updateTier(program.id, tier)}
                   />
                 </td>
-                <td className="py-2">
+                <td className="py-2 pr-2">
                   <TagEditor
                     value={program.tags || []}
                     onChange={(tags) => updateTags(program.id, tags)}
                   />
                 </td>
-              </tr>
-            ))}
-            {programs.length === 0 && (
-              <tr>
-                <td colSpan={7} className="py-4 text-center text-muted-foreground">
-                  No programs found
+                <td className="py-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                  >
+                    View
+                  </Button>
                 </td>
               </tr>
-            )}
+            ))}
           </tbody>
         </table>
+
+        {filteredPrograms.length === 0 && (
+          <div className="text-center py-8 text-muted-foreground">
+            No programs found matching your filters
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-interface TagEditorProps {
-  value: string[];
-  onChange: (tags: string[]) => void;
-}
+// Tag Editor Component
+function TagEditor({ value, onChange }: { value: string[]; onChange: (tags: string[]) => void }) {
+  const [newTag, setNewTag] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
 
-function TagEditor({ value, onChange }: TagEditorProps) {
-  const [tags, setTags] = useState<string[]>(value || []);
-  const [inputValue, setInputValue] = useState('');
-
-  const addTag = () => {
-    const newTag = inputValue.trim();
-    if (newTag && !tags.includes(newTag)) {
-      const newTags = [...tags, newTag];
-      setTags(newTags);
-      onChange(newTags);
-      setInputValue('');
+  const handleAddTag = () => {
+    if (newTag.trim() && !value.includes(newTag.trim())) {
+      onChange([...value, newTag.trim()]);
+      setNewTag('');
     }
   };
 
-  const removeTag = (index: number) => {
-    const newTags = tags.filter((_, i) => i !== index);
-    setTags(newTags);
-    onChange(newTags);
+  const handleRemoveTag = (tag: string) => {
+    onChange(value.filter((t) => t !== tag));
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      addTag();
-    }
-  };
+  if (!isEditing) {
+    return (
+      <div className="flex flex-wrap gap-1" onClick={() => setIsEditing(true)}>
+        {value.length === 0 ? (
+          <span className="text-xs text-muted-foreground cursor-pointer">Click to add tags</span>
+        ) : (
+          value.map((tag) => (
+            <Badge key={tag} variant="secondary" className="text-xs">
+              {tag}
+            </Badge>
+          ))
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      {tags.map((tag, index) => (
-        <Badge key={index} variant="secondary" className="text-xs">
-          {tag}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="ml-1 h-3 w-3 p-0"
-            onClick={() => removeTag(index)}
-          >
-            <X className="h-2 w-2" />
-          </Button>
-        </Badge>
-      ))}
-      <Input
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={addTag}
-        placeholder="add tag"
-        className="h-6 text-xs border-dashed min-w-[80px] max-w-[120px]"
-      />
+    <div className="flex flex-col gap-1" onBlur={() => setIsEditing(false)}>
+      <div className="flex gap-1">
+        <Input
+          size={1}
+          value={newTag}
+          onChange={(e) => setNewTag(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleAddTag();
+            }
+          }}
+          placeholder="Add tag"
+          className="h-7 text-xs"
+          autoFocus
+        />
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {value.map((tag) => (
+          <Badge key={tag} variant="secondary" className="text-xs">
+            {tag}
+            <button
+              onClick={() => handleRemoveTag(tag)}
+              className="ml-1 hover:text-destructive"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </Badge>
+        ))}
+      </div>
     </div>
   );
 }
 
-interface TierSelectorProps {
+// Tier Selector Component
+function TierSelector({
+  value,
+  onChange,
+}: {
   value: 'paid' | 'free_paid';
   onChange: (tier: 'paid' | 'free_paid') => void;
-}
-
-function TierSelector({ value, onChange }: TierSelectorProps) {
-  const tiers: Array<{ value: 'paid' | 'free_paid'; label: string }> = [
-    { value: 'free_paid', label: 'Free/Paid' },
-    { value: 'paid', label: 'Paid' },
-  ];
-
+}) {
   return (
     <div className="flex gap-1">
-      {tiers.map((tier) => (
-        <button
-          key={tier.value}
-          onClick={() => onChange(tier.value)}
-          className={`px-2 py-1 text-xs rounded transition-all ${
-            value === tier.value
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-          }`}
-        >
-          {tier.label}
-        </button>
-      ))}
+      <Button
+        size="sm"
+        variant={value === 'free_paid' ? 'default' : 'outline'}
+        onClick={() => onChange('free_paid')}
+        className="h-7 text-xs px-2"
+      >
+        Free/Paid
+      </Button>
+      <Button
+        size="sm"
+        variant={value === 'paid' ? 'default' : 'outline'}
+        onClick={() => onChange('paid')}
+        className="h-7 text-xs px-2"
+      >
+        Paid
+      </Button>
     </div>
   );
 }
