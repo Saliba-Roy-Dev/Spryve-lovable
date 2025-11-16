@@ -53,7 +53,7 @@ const Navigation = () => {
   };
 
   const closeMenu = () => setIsMenuOpen(false);
-  return <nav id="site-header" className="fixed top-0 w-full h-20 bg-surface/80 backdrop-blur-lg border-b border-border z-50">
+  return <nav id="site-header" className="fixed top-0 w-full h-20 bg-background/60 backdrop-blur-xl border-b border-border/40 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full py-4">
         <div className="flex justify-between items-center h-full">
           {/* Logo and Separator */}
