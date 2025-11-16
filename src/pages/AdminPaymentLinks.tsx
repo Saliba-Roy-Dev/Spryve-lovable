@@ -26,32 +26,23 @@ function AdminPaymentLinksContent() {
 
   async function fetchRows() {
     setLoading(true);
-    const session = (await supabase.auth.getSession()).data.session;
-    if (!session) {
-      alert("Please sign in as admin.");
-      setLoading(false);
-      return;
-    }
+    
+    const params: Record<string, string> = { limit: "200" };
+    if (searchOrder) params.orderId = searchOrder;
+    if (filterPlan) params.planKey = filterPlan;
 
-    const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-payment-links`;
-    const url = new URL(base);
-    if (searchOrder) url.searchParams.set("orderId", searchOrder);
-    if (filterPlan) url.searchParams.set("planKey", filterPlan);
-    url.searchParams.set("limit", "200");
-
-    const res = await fetch(url.toString(), {
-      headers: { Authorization: `Bearer ${session.access_token}` },
+    const { data, error } = await supabase.functions.invoke("admin-payment-links", {
+      method: "GET",
+      body: params,
     });
     
-    if (!res.ok) {
-      const j = await res.json().catch(() => ({}));
-      alert(`Error: ${j.error || res.status}`);
+    if (error) {
+      alert(`Error: ${error.message}`);
       setLoading(false);
       return;
     }
     
-    const j = await res.json();
-    setRows(j.rows || []);
+    setRows(data?.rows || []);
     setLoading(false);
   }
 
