@@ -4,10 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Button } from "@/components/ui/button";
-import { Plus, Loader2, Home } from "lucide-react";
+import { Plus, Loader2, Home, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { BannersTable } from "@/components/admin/BannersTable";
 import { BannerFormDialog } from "@/components/admin/BannerFormDialog";
+import { BulkBannerUpload } from "@/components/admin/BulkBannerUpload";
 import type { Database } from "@/integrations/supabase/types";
 
 type Banner = Database['public']['Tables']['banners']['Row'];
@@ -21,6 +22,7 @@ export default function AdminBanners() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
 
   useEffect(() => {
@@ -168,6 +170,13 @@ export default function AdminBanners() {
               Home
             </Link>
           </Button>
+          <Button
+            variant="outline"
+            onClick={() => setBulkUploadOpen(true)}
+          >
+            <Upload className="h-4 w-4 mr-2" />
+            Bulk Upload
+          </Button>
           <Button onClick={() => {
             setEditingBanner(null);
             setDialogOpen(true);
@@ -205,6 +214,15 @@ export default function AdminBanners() {
           } else {
             handleCreate(banner as BannerInsert);
           }
+        }}
+      />
+
+      <BulkBannerUpload
+        open={bulkUploadOpen}
+        onOpenChange={setBulkUploadOpen}
+        onComplete={() => {
+          fetchBanners();
+          setBulkUploadOpen(false);
         }}
       />
     </div>

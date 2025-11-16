@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { optimizeImage, getOptimizedFileName, validateImageFile } from '@/lib/image-optimizer';
 
 interface ImageUploadProps {
   id: string;
@@ -32,32 +33,31 @@ export function ImageUpload({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file');
-      return;
-    }
-
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image size must be less than 5MB');
-      return;
-    }
-
     setUploading(true);
 
     try {
-      // Generate unique filename
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `${fileName}`;
+      // Validate file
+      await validateImageFile(file);
 
-      // Upload to Supabase Storage
+      // Optimize image before upload
+      const optimizedBlob = await optimizeImage(file, {
+        maxWidth: 400,
+        maxHeight: 400,
+        quality: 0.85,
+        format: 'image/webp'
+      });
+
+      // Generate unique filename with optimized extension
+      const optimizedFileName = getOptimizedFileName(file.name, 'image/webp');
+      const filePath = `${Date.now()}-${Math.random().toString(36).substring(7)}-${optimizedFileName}`;
+
+      // Upload optimized image to Supabase Storage
       const { error: uploadError } = await supabase.storage
         .from(bucket)
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: false
+        .upload(filePath, optimizedBlob, {
+          cacheControl: '31536000', // 1 year cache
+          upsert: false,
+          contentType: 'image/webp'
         });
 
       if (uploadError) throw uploadError;
@@ -68,10 +68,10 @@ export function ImageUpload({
         .getPublicUrl(filePath);
 
       onChange(data.publicUrl);
-      toast.success('Image uploaded successfully');
+      toast.success('Image uploaded and optimized successfully');
     } catch (error) {
       console.error('Upload error:', error);
-      toast.error('Failed to upload image. Please try again.');
+      toast.error(error instanceof Error ? error.message : 'Failed to upload image. Please try again.');
     } finally {
       setUploading(false);
       if (fileInputRef.current) {
@@ -145,10 +145,10 @@ export function ImageUpload({
           >
             <Upload className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
             <p className="text-sm text-muted-foreground mb-1">
-              {uploading ? 'Uploading...' : 'Click to upload or drag and drop'}
+              {uploading ? 'Uploading & optimizing...' : 'Click to upload or drag and drop'}
             </p>
             <p className="text-xs text-muted-foreground">
-              PNG, JPG, WEBP (max 5MB)
+              PNG, JPG, WEBP (max 10MB, auto-optimized to WebP)
             </p>
           </div>
 
