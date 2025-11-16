@@ -1,93 +1,95 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { useReceipt } from "@/hooks/useReceipt";
 import ReceiptCard from "./ReceiptCard";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
+type PaymentState = "processing" | "success" | "failed";
+
 export const Confirmation = () => {
   const [searchParams] = useSearchParams();
   const receiptId = searchParams.get('receipt_id') || undefined;
-  const { data: receipt, loading: receiptLoading, error } = useReceipt(receiptId);
+  const { data: receipt, loading: receiptLoading } = useReceipt(receiptId);
   const { user } = useAuth();
-  const [checkingPremium, setCheckingPremium] = useState(true);
-  const [isPremium, setIsPremium] = useState(false);
+  const [paymentState, setPaymentState] = useState<PaymentState>("processing");
+
+  // Parse Purpl redirect parameters
+  const { orderId, purplStatus } = useMemo(() => {
+    return {
+      orderId: searchParams.get("orderId") ?? undefined,
+      purplStatus: searchParams.get("status") ?? searchParams.get("paymentStatus") ?? undefined,
+    };
+  }, [searchParams]);
 
   useEffect(() => {
     document.title = "Payment Confirmation - Ignitia";
   }, []);
 
-  // Poll profile-status to check if premium is active
+  // Check Purpl status and upgrade subscription
   useEffect(() => {
-    const checkPremiumStatus = async () => {
-      if (!user) {
-        setCheckingPremium(false);
+    if (!user) {
+      setPaymentState("failed");
+      return;
+    }
+
+    const checkAndUpgrade = async () => {
+      const normalized = purplStatus?.toUpperCase();
+      const isSuccess =
+        normalized &&
+        ["AUTHORIZED", "CHARGED", "PAID", "SUCCESS"].includes(normalized);
+
+      if (!isSuccess) {
+        setPaymentState("failed");
         return;
       }
 
-      const SUPABASE_URL = 'https://jkiwobwsygxsgsywwcuf.supabase.co';
-      const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token;
+      // Payment successful per Purpl redirect - update user to premium
+      try {
+        console.log("Purpl payment successful, upgrading user to premium...");
+        
+        // Calculate premium_until (1 month from now as default)
+        const premiumUntil = new Date();
+        premiumUntil.setMonth(premiumUntil.getMonth() + 1);
 
-      // Poll up to 5 times with 2-second delays
-      for (let i = 0; i < 5; i++) {
-        console.log(`Checking premium status (attempt ${i + 1}/5)...`);
-        try {
-          const statusRes = await fetch(
-            `${SUPABASE_URL}/functions/v1/profile-status?userId=${user.id}`,
-            {
-              headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-              }
-            }
-          );
+        const { error } = await supabase
+          .from('profiles')
+          .update({
+            is_premium: true,
+            premium_until: premiumUntil.toISOString(),
+          })
+          .eq('id', user.id);
 
-          if (statusRes.ok) {
-            const statusData = await statusRes.json();
-            const premium = !!statusData?.is_premium;
-            const until = statusData?.premium_until ? new Date(statusData.premium_until) : null;
-            const notExpired = !until || until > new Date();
-
-            if (premium && notExpired) {
-              console.log('User is now premium!');
-              setIsPremium(true);
-              setCheckingPremium(false);
-              toast.success("Payment successful! Your subscription is now active.", { id: "pay" });
-              return;
-            }
-          }
-        } catch (err) {
-          console.error('Error checking premium status:', err);
+        if (error) {
+          console.error('Failed to update premium status:', error);
+          toast.error("Failed to activate subscription. Please contact support.");
+          setPaymentState("failed");
+          return;
         }
 
-        // Wait 2 seconds before next attempt (except on last iteration)
-        if (i < 4) {
-          await new Promise(resolve => setTimeout(resolve, 2000));
-        }
+        console.log("User upgraded to premium successfully");
+        setPaymentState("success");
+        toast.success("Payment successful! Your subscription is now active.");
+      } catch (error) {
+        console.error('Error upgrading subscription:', error);
+        toast.error("Failed to activate subscription. Please contact support.");
+        setPaymentState("failed");
       }
-
-      // After all attempts, if still not premium
-      console.warn('Premium status not confirmed after polling');
-      setCheckingPremium(false);
-      toast.error("Payment failed. Please try again.", { id: "pay" });
     };
 
-    checkPremiumStatus();
+    checkAndUpgrade();
 
-    // Dismiss all toasts on unmount
     return () => {
       toast.dismiss();
     };
-  }, [user]);
+  }, [user, purplStatus]);
 
-  // Show loading state while checking premium status
-  if (checkingPremium || receiptLoading) {
+  // Show loading state while processing
+  if (paymentState === "processing" || receiptLoading) {
     return (
       <div className="max-w-3xl mx-auto space-y-6">
         <Card className="rounded-2xl border bg-card/60">
@@ -97,9 +99,9 @@ export const Confirmation = () => {
                 <Loader2 className="h-6 w-6 text-primary animate-spin" />
               </div>
               <div>
-                <CardTitle className="text-xl">Processing Your Subscription</CardTitle>
+                <CardTitle className="text-xl">Processing Your Payment</CardTitle>
                 <CardDescription className="mt-2">
-                  Please wait while we confirm your payment with our payment processor...
+                  Please wait while we confirm your payment...
                 </CardDescription>
               </div>
             </div>
@@ -109,8 +111,8 @@ export const Confirmation = () => {
     );
   }
 
-  // Show failure if premium check failed
-  if (!isPremium) {
+  // Show failure if payment failed
+  if (paymentState === "failed") {
     return (
       <div className="max-w-3xl mx-auto">
         <Card className="rounded-2xl border bg-card/60">
@@ -120,9 +122,9 @@ export const Confirmation = () => {
                 <XCircle className="h-6 w-6 text-destructive" />
               </div>
               <div>
-                <CardTitle className="text-xl">Subscription Failed</CardTitle>
+                <CardTitle className="text-xl">Payment Failed</CardTitle>
                 <CardDescription className="mt-2">
-                  We couldn't confirm your subscription. If the payment went through, please refresh this page or contact support.
+                  We couldn't confirm your payment. If the payment went through, please refresh this page or contact support.
                 </CardDescription>
               </div>
             </div>
@@ -142,6 +144,7 @@ export const Confirmation = () => {
     );
   }
 
+  // Success state
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Success card */}
@@ -156,6 +159,11 @@ export const Confirmation = () => {
               <CardDescription className="mt-2">
                 Your subscription is now active and you have full access to all features.
               </CardDescription>
+              {orderId && (
+                <CardDescription className="mt-1 text-xs">
+                  Reference: {orderId}
+                </CardDescription>
+              )}
             </div>
           </div>
         </CardHeader>
