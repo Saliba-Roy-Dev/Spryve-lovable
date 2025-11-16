@@ -1,18 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Download, Users, Eye, Clock, TrendingUp } from "lucide-react";
+import { ArrowLeft, Download, Users, Eye, Clock, TrendingUp, Activity, ArrowRight } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { format, subDays, startOfDay } from "date-fns";
 import AdminGuard from "@/routes/AdminGuard";
+import { analyzeUserJourneys } from "@/lib/journey-analyzer";
 
 interface PageStat {
   page_path: string;
@@ -32,6 +34,18 @@ interface DailyStat {
   views: number;
 }
 
+interface JourneyStep {
+  from: string;
+  to: string;
+  count: number;
+}
+
+interface Journey {
+  path: string[];
+  count: number;
+  users: Set<string>;
+}
+
 const AdminAnalytics = () => {
   const { user } = useAuth();
   const { isAdmin, checking } = useIsAdmin();
@@ -46,6 +60,10 @@ const AdminAnalytics = () => {
   const [pageStats, setPageStats] = useState<PageStat[]>([]);
   const [clickStats, setClickStats] = useState<ClickStat[]>([]);
   const [dailyStats, setDailyStats] = useState<DailyStat[]>([]);
+  const [journeys, setJourneys] = useState<Journey[]>([]);
+  const [transitions, setTransitions] = useState<JourneyStep[]>([]);
+  const [realtimeEvents, setRealtimeEvents] = useState<number>(0);
+  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   useEffect(() => {
     document.title = "Analytics - Ignitia";
@@ -58,10 +76,45 @@ const AdminAnalytics = () => {
     }
   }, [isAdmin, checking, navigate]);
 
+  // Set up realtime subscription
   useEffect(() => {
     if (!user || !isAdmin) return;
 
-    async function fetchAnalytics() {
+    const channel = supabase
+      .channel('analytics-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'analytics_events'
+        },
+        (payload) => {
+          console.log('New analytics event:', payload);
+          setRealtimeEvents(prev => prev + 1);
+          
+          // Trigger a refresh of stats
+          fetchAnalytics();
+        }
+      )
+      .subscribe();
+
+    channelRef.current = channel;
+
+    return () => {
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current);
+      }
+    };
+  }, [user, isAdmin]);
+
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+
+    fetchAnalytics();
+  }, [user, isAdmin, realtimeEvents]);
+
+  async function fetchAnalytics() {
       try {
         // Total registered users
         const { count: usersCount } = await supabase
@@ -193,6 +246,19 @@ const AdminAnalytics = () => {
           setDailyStats(daily);
         }
 
+        // Fetch journey data
+        const { data: journeyData } = await supabase
+          .from("analytics_events")
+          .select("session_id, page_path, created_at, user_id")
+          .eq("event_type", "page_view")
+          .order("created_at", { ascending: true });
+
+        if (journeyData) {
+          const analysis = analyzeUserJourneys(journeyData);
+          setJourneys(analysis.journeys);
+          setTransitions(analysis.transitions);
+        }
+
       } catch (error) {
         console.error("Failed to fetch analytics:", error);
         toast.error("Failed to load analytics");
@@ -200,9 +266,6 @@ const AdminAnalytics = () => {
         setLoading(false);
       }
     }
-
-    fetchAnalytics();
-  }, [user, isAdmin]);
 
   const exportCSV = async (type: "all" | "page_views" | "clicks") => {
     try {
@@ -298,10 +361,14 @@ const AdminAnalytics = () => {
                   <ArrowLeft className="h-4 w-4 mr-2" />
                   Back to Admin
                 </Button>
+                <Badge variant="outline" className="flex items-center gap-2">
+                  <Activity className="h-3 w-3 text-green-500 animate-pulse" />
+                  Live Updates
+                </Badge>
               </div>
               <h1 className="text-3xl font-bold">Analytics</h1>
               <p className="text-muted-foreground">
-                Track user activity and engagement
+                Track user activity and engagement in real-time
               </p>
             </div>
             <DropdownMenu>
@@ -449,6 +516,88 @@ const AdminAnalytics = () => {
                       <tr>
                         <td colSpan={3} className="text-center py-8 text-muted-foreground">
                           No click data yet
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* User Journey Visualization */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>User Journey Paths</CardTitle>
+              <CardDescription>Most common sequences of pages users visit</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {journeys.map((journey, idx) => (
+                  <div key={idx} className="p-4 border rounded-lg bg-card">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary">{journey.count} sessions</Badge>
+                        <Badge variant="outline">{journey.users.size} users</Badge>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {journey.path.map((page, pageIdx) => (
+                        <div key={pageIdx} className="flex items-center gap-2">
+                          <div className="px-3 py-1 bg-accent rounded-md text-sm font-mono">
+                            {page}
+                          </div>
+                          {pageIdx < journey.path.length - 1 && (
+                            <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                {journeys.length === 0 && (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No journey data yet. Data will appear as users navigate through your app.
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Page Transitions */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Page Transitions</CardTitle>
+              <CardDescription>Most common navigation flows between pages</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-3 px-4">From Page</th>
+                      <th className="text-center py-3 px-4"></th>
+                      <th className="text-left py-3 px-4">To Page</th>
+                      <th className="text-right py-3 px-4">Count</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {transitions.map((transition, idx) => (
+                      <tr key={idx} className="border-b">
+                        <td className="py-3 px-4 font-mono text-sm">{transition.from}</td>
+                        <td className="text-center py-3 px-4">
+                          <ArrowRight className="h-4 w-4 text-muted-foreground mx-auto" />
+                        </td>
+                        <td className="py-3 px-4 font-mono text-sm">{transition.to}</td>
+                        <td className="text-right py-3 px-4">
+                          <Badge variant="secondary">{transition.count}</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                    {transitions.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="text-center py-8 text-muted-foreground">
+                          No transition data yet
                         </td>
                       </tr>
                     )}
