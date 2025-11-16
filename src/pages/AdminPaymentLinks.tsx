@@ -28,11 +28,11 @@ function AdminPaymentLinksContent() {
     setLoading(true);
     
     try {
-      // Refresh session to ensure we have a valid token
-      const { data: { session }, error: sessionError } = await supabase.auth.refreshSession();
-      if (sessionError || !session) {
-        alert("Session expired. Please sign in again.");
-        setLoading(false);
+      // Get current session
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert("Please sign in again.");
+        window.location.href = "/auth";
         return;
       }
 
