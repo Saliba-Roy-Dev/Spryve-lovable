@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText, KeyRound } from "lucide-react";
+import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText, KeyRound, Check, FolderOpen, Podcast } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { useAuth } from "@/contexts/AuthContext";
@@ -253,10 +253,25 @@ const Dashboard = () => {
                 <CardHeader>
                   <CardTitle className="text-xl">Subscription</CardTitle>
                   <CardDescription>
-                    View and manage your subscription plan
+                    Your premium benefits and subscription plan
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    {[
+                      { text: "Access to all programs", Icon: Check },
+                      { text: "Access to all resources", Icon: FolderOpen },
+                      { text: "Access to all podcasts and links", Icon: Podcast },
+                    ].map((benefit, index) => {
+                      const IconComponent = benefit.Icon;
+                      return (
+                        <div key={index} className="flex items-start gap-3">
+                          <IconComponent className="h-5 w-5 text-primary mt-0.5" />
+                          <span className="text-sm">{benefit.text}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                   <Button
                     asChild
                     variant="outline"

@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { CalendarDays, CreditCard, AlertCircle, Crown, ArrowRight } from "lucide-react";
+import { CalendarDays, CreditCard, AlertCircle, Crown, ArrowRight, Check, FolderOpen, Podcast } from "lucide-react";
 import { format } from "date-fns";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
@@ -235,19 +235,20 @@ const SubscriptionManagement = () => {
           <CardContent>
             <div className="grid gap-4 sm:grid-cols-2">
               {[
-                "Access to all programs",
-                "Access to all resources",
-                "Access to all podcasts and links",
-              ].map((feature, index) => (
-                <div key={index} className="flex items-start gap-3">
-                  <div className={`mt-0.5 rounded-full p-1 ${isPremiumActive ? 'bg-primary/20' : 'bg-muted'}`}>
-                    <div className={`h-2 w-2 rounded-full ${isPremiumActive ? 'bg-primary' : 'bg-muted-foreground'}`} />
+                { text: "Access to all programs", Icon: Check },
+                { text: "Access to all resources", Icon: FolderOpen },
+                { text: "Access to all podcasts and links", Icon: Podcast },
+              ].map((benefit, index) => {
+                const IconComponent = benefit.Icon;
+                return (
+                  <div key={index} className="flex items-start gap-3">
+                    <IconComponent className={`h-5 w-5 mt-0.5 ${isPremiumActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                    <span className={`text-sm ${!isPremiumActive && 'text-muted-foreground'}`}>
+                      {benefit.text}
+                    </span>
                   </div>
-                  <span className={`text-sm ${!isPremiumActive && 'text-muted-foreground'}`}>
-                    {feature}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </CardContent>
         </Card>
