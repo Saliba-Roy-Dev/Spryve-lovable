@@ -6,7 +6,7 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Button } from "@/components/ui/button";
 import { Plus, Loader2, Home, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { BannersTable } from "@/components/admin/BannersTable";
+import { BannersTableDnd } from "@/components/admin/BannersTableDnd";
 import { BannerFormDialog } from "@/components/admin/BannerFormDialog";
 import { BulkBannerUpload } from "@/components/admin/BulkBannerUpload";
 import type { Database } from "@/integrations/supabase/types";
@@ -66,8 +66,9 @@ export default function AdminBanners() {
         description: "Banner created successfully",
       });
       
-      fetchBanners();
+      await fetchBanners(); // Refresh list
       setDialogOpen(false);
+      setEditingBanner(null);
     } catch (error: any) {
       console.error('Error creating banner:', error);
       toast({
@@ -75,6 +76,7 @@ export default function AdminBanners() {
         description: error.message || "Failed to create banner",
         variant: "destructive",
       });
+      throw error; // Keep modal open on error
     }
   };
 
@@ -92,7 +94,7 @@ export default function AdminBanners() {
         description: "Banner updated successfully",
       });
       
-      fetchBanners();
+      await fetchBanners(); // Refresh list
       setDialogOpen(false);
       setEditingBanner(null);
     } catch (error: any) {
@@ -102,6 +104,7 @@ export default function AdminBanners() {
         description: error.message || "Failed to update banner",
         variant: "destructive",
       });
+      throw error; // Keep modal open on error
     }
   };
 
@@ -119,7 +122,7 @@ export default function AdminBanners() {
         description: "Banner deleted successfully",
       });
       
-      fetchBanners();
+      await fetchBanners(); // Refresh list
     } catch (error: any) {
       console.error('Error deleting banner:', error);
       toast({
@@ -131,16 +134,77 @@ export default function AdminBanners() {
   };
 
   const handleToggleActive = async (id: string, currentActive: boolean) => {
-    await handleUpdate(id, { is_active: !currentActive });
+    try {
+      const { error } = await supabase
+        .from('banners')
+        .update({ is_active: !currentActive })
+        .eq('id', id);
+
+      if (error) throw error;
+
+      // Optimistically update local state
+      setBanners(prev => prev.map(b => 
+        b.id === id ? { ...b, is_active: !currentActive } : b
+      ));
+
+      toast({
+        title: "Success",
+        description: `Banner ${!currentActive ? 'activated' : 'deactivated'} successfully`,
+      });
+    } catch (error: any) {
+      console.error('Error toggling banner:', error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update banner status",
+        variant: "destructive",
+      });
+      // Revert on error
+      await fetchBanners();
+    }
   };
 
-  const handleReorder = async (bannerId: string, newPriority: number) => {
-    await handleUpdate(bannerId, { priority: newPriority });
+  const handleReorder = async (newOrder: Banner[]) => {
+    const previousBanners = [...banners];
+    
+    try {
+      // Optimistically update UI
+      setBanners(newOrder);
+
+      // Update priorities in database
+      const updates = newOrder.map((banner, index) => ({
+        id: banner.id,
+        priority: index + 1
+      }));
+
+      // Batch update all priorities
+      for (const update of updates) {
+        const { error } = await supabase
+          .from('banners')
+          .update({ priority: update.priority })
+          .eq('id', update.id);
+
+        if (error) throw error;
+      }
+
+      toast({
+        title: "Success",
+        description: "Banner order updated successfully",
+      });
+    } catch (error: any) {
+      console.error('Error reordering banners:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save new order. Please try again.",
+        variant: "destructive",
+      });
+      // Revert to previous order
+      setBanners(previousBanners);
+    }
   };
 
   const handleDuplicate = (banner: Banner) => {
-    // Create a copy of the banner data without id and created_at
-    const duplicateData: BannerInsert = {
+    // Create a copy of the banner data for creating a new banner
+    const duplicateData: Partial<Banner> = {
       type: banner.type,
       name: banner.name ? `${banner.name} (Copy)` : null,
       logo_url: banner.logo_url,
@@ -151,8 +215,8 @@ export default function AdminBanners() {
       is_active: false, // Set to inactive by default for review
     };
 
-    // Open the form dialog with the duplicated data
-    setEditingBanner(duplicateData as any);
+    // Open the form dialog in create mode with duplicated data (cast as Banner to pass to modal)
+    setEditingBanner(duplicateData as Banner);
     setDialogOpen(true);
   };
 
@@ -210,7 +274,7 @@ export default function AdminBanners() {
           <Loader2 className="h-8 w-8 animate-spin" />
         </div>
       ) : (
-        <BannersTable
+        <BannersTableDnd
           banners={banners}
           onEdit={(banner) => {
             setEditingBanner(banner);
@@ -227,11 +291,17 @@ export default function AdminBanners() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         banner={editingBanner}
-        onSave={(banner) => {
-          if (editingBanner) {
-            handleUpdate(editingBanner.id, banner as BannerUpdate);
-          } else {
-            handleCreate(banner as BannerInsert);
+        onSave={async (banner) => {
+          try {
+            // Check if we're editing an existing banner (has id and created_at)
+            if (editingBanner && 'id' in editingBanner && 'created_at' in editingBanner) {
+              await handleUpdate(editingBanner.id, banner as BannerUpdate);
+            } else {
+              // Creating new banner (including duplicates)
+              await handleCreate(banner as BannerInsert);
+            }
+          } catch (error) {
+            // Error handled in handleCreate/handleUpdate, modal stays open
           }
         }}
       />
