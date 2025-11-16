@@ -43,13 +43,13 @@ export function BannersTable({ banners, onEdit, onDelete, onToggleActive, onReor
         <TableHeader>
           <TableRow>
             <TableHead className="w-[50px]">Order</TableHead>
-            <TableHead className="w-[100px]">Logo (Light)</TableHead>
-            <TableHead className="w-[100px]">Logo (Dark)</TableHead>
+            <TableHead className="w-[120px]">Light Logo</TableHead>
+            <TableHead className="w-[120px]">Dark Logo</TableHead>
             <TableHead>Name</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Link</TableHead>
-            <TableHead>Active</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead className="w-[100px]">Type</TableHead>
+            <TableHead className="w-[200px]">Link</TableHead>
+            <TableHead className="w-[80px]">Active</TableHead>
+            <TableHead className="text-right w-[120px]">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -88,28 +88,38 @@ export function BannersTable({ banners, onEdit, onDelete, onToggleActive, onReor
                   </div>
                 </TableCell>
                 <TableCell>
-                  {banner.logo_url_light || banner.logo_url ? (
-                    <img 
-                      src={banner.logo_url_light || banner.logo_url || ''} 
-                      alt={`${banner.name || ''} light`} 
-                      className="h-12 w-12 object-contain rounded"
-                    />
+                  {(banner.logo_url_light || (!banner.logo_url_light && !banner.logo_url_dark && banner.logo_url)) ? (
+                    <div className="p-2 border border-border/20 rounded bg-muted/30 inline-block">
+                      <img 
+                        src={banner.logo_url_light || banner.logo_url || ''} 
+                        alt={`${banner.name || ''} light`} 
+                        className="h-12 w-auto object-contain max-w-[100px]"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
                   ) : (
                     <div className="h-12 w-12 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground border-2 border-dashed">
-                      -
+                      –
                     </div>
                   )}
                 </TableCell>
                 <TableCell>
-                  {banner.logo_url_dark || banner.logo_url ? (
-                    <img 
-                      src={banner.logo_url_dark || banner.logo_url || ''} 
-                      alt={`${banner.name || ''} dark`} 
-                      className="h-12 w-12 object-contain rounded"
-                    />
+                  {banner.logo_url_dark ? (
+                    <div className="p-2 border border-border/20 rounded bg-muted/30 inline-block">
+                      <img 
+                        src={banner.logo_url_dark} 
+                        alt={`${banner.name || ''} dark`} 
+                        className="h-12 w-auto object-contain max-w-[100px]"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
                   ) : (
                     <div className="h-12 w-12 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground border-2 border-dashed">
-                      -
+                      –
                     </div>
                   )}
                 </TableCell>

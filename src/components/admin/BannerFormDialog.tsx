@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { ImageUpload } from '@/components/ui/image-upload';
 import type { Database } from '@/integrations/supabase/types';
 
 type Banner = Database['public']['Tables']['banners']['Row'];
@@ -23,6 +24,8 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
     type: 'partner',
     name: '',
     logo_url: '',
+    logo_url_light: null,
+    logo_url_dark: null,
     link: null,
     priority: 1,
     is_active: true,
@@ -34,6 +37,8 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
         type: banner.type,
         name: banner.name || '',
         logo_url: banner.logo_url || '',
+        logo_url_light: banner.logo_url_light || null,
+        logo_url_dark: banner.logo_url_dark || null,
         link: banner.link,
         priority: banner.priority,
         is_active: banner.is_active,
@@ -43,6 +48,8 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
         type: 'partner',
         name: '',
         logo_url: '',
+        logo_url_light: null,
+        logo_url_dark: null,
         link: null,
         priority: 1,
         is_active: true,
@@ -52,7 +59,19 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(formData);
+    
+    // Ensure at least one logo is provided
+    if (!formData.logo_url_light && !formData.logo_url_dark && !formData.logo_url) {
+      return;
+    }
+
+    // For backward compatibility, set logo_url to logo_url_light if not set
+    const dataToSave = {
+      ...formData,
+      logo_url: formData.logo_url_light || formData.logo_url_dark || formData.logo_url,
+    };
+
+    onSave(dataToSave);
   };
 
   return (
@@ -91,28 +110,23 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="logo_url">Logo URL</Label>
-              <Input
-                id="logo_url"
-                value={formData.logo_url}
-                onChange={(e) => setFormData({ ...formData, logo_url: e.target.value })}
-                placeholder="https://example.com/logo.png"
-                required
-              />
-              {formData.logo_url && (
-                <div className="mt-2 p-4 border rounded-lg bg-muted/30">
-                  <img 
-                    src={formData.logo_url} 
-                    alt="Logo preview" 
-                    className="h-16 w-auto object-contain"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                </div>
-              )}
-            </div>
+            <ImageUpload
+              id="logo_url_light"
+              label="Light Logo"
+              description="(used on dark backgrounds)"
+              value={formData.logo_url_light || (banner && !banner.logo_url_light && !banner.logo_url_dark ? banner.logo_url : undefined)}
+              onChange={(url) => setFormData({ ...formData, logo_url_light: url })}
+              bucket="banners"
+            />
+
+            <ImageUpload
+              id="logo_url_dark"
+              label="Dark Logo"
+              description="(used on light backgrounds)"
+              value={formData.logo_url_dark || undefined}
+              onChange={(url) => setFormData({ ...formData, logo_url_dark: url })}
+              bucket="banners"
+            />
 
             <div className="space-y-2">
               <Label htmlFor="link">Link (optional)</Label>
