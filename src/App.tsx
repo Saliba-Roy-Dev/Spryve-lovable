@@ -20,6 +20,7 @@ import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
 import Subscription from "./pages/Subscription";
+import SubscriptionManagement from "./pages/SubscriptionManagement";
 import Auth from "./pages/Auth";
 import Items from "./pages/Items";
 import Dashboard from "./pages/Dashboard";
@@ -109,6 +110,14 @@ function AnimatedRoutes() {
             <Route path="/programs" element={<Programs />} />
             <Route path="/resources" element={<Resources />} />
             <Route path="/subscription" element={<Subscription />} />
+            <Route 
+              path="/subscription/manage" 
+              element={
+                <ProtectedRoute>
+                  <SubscriptionManagement />
+                </ProtectedRoute>
+              } 
+            />
             <Route path="/payment-callback" element={<PaymentCallback />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />

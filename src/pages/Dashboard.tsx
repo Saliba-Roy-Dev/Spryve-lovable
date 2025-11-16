@@ -247,6 +247,27 @@ const Dashboard = () => {
                   )}
                 </CardContent>
               </Card>
+
+              {/* Subscription Management Card */}
+              <Card className="bg-card/50 border-border/50 mt-6">
+                <CardHeader>
+                  <CardTitle className="text-xl">Subscription</CardTitle>
+                  <CardDescription>
+                    View and manage your subscription plan
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="w-full"
+                  >
+                    <Link to="/subscription/manage">
+                      Manage Subscription
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
             </div>
 
             {/* Saved Items */}
