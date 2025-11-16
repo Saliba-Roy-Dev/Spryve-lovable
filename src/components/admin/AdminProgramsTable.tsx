@@ -5,8 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, Search, Filter } from 'lucide-react';
+import { X, Search, Filter, Eye, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { ProgramPreviewDialog } from './ProgramPreviewDialog';
+import { logAdminAction } from '@/lib/admin-audit';
 
 interface Program {
   id: string;
@@ -33,6 +35,8 @@ export default function AdminProgramsTable() {
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterTier, setFilterTier] = useState<string>('all');
   const [filterTag, setFilterTag] = useState<string>('all');
+  const [previewProgram, setPreviewProgram] = useState<Program | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -111,12 +115,24 @@ export default function AdminProgramsTable() {
 
   const updateVisibility = async (id: string, isPublic: boolean) => {
     try {
+      const program = programs.find(p => p.id === id);
+      if (!program) return;
+
       const { error } = await supabase
         .from('programs')
         .update({ is_public: isPublic })
         .eq('id', id);
 
       if (error) throw error;
+
+      // Log with audit
+      await logAdminAction(
+        'update_program_visibility',
+        'program',
+        id,
+        { is_public: isPublic },
+        { is_public: program.is_public }
+      );
 
       setPrograms((prev) =>
         prev.map((program) => (program.id === id ? { ...program, is_public: isPublic } : program))
@@ -128,12 +144,24 @@ export default function AdminProgramsTable() {
 
   const updateTags = async (id: string, tags: string[]) => {
     try {
+      const program = programs.find(p => p.id === id);
+      if (!program) return;
+
       const { error } = await supabase
         .from('programs')
         .update({ tags })
         .eq('id', id);
 
       if (error) throw error;
+
+      // Log with audit
+      await logAdminAction(
+        'update_program_tags',
+        'program',
+        id,
+        { tags },
+        { tags: program.tags }
+      );
 
       setPrograms((prev) =>
         prev.map((program) => (program.id === id ? { ...program, tags } : program))
@@ -145,12 +173,24 @@ export default function AdminProgramsTable() {
 
   const updateTier = async (id: string, tier: 'paid' | 'free_paid') => {
     try {
+      const program = programs.find(p => p.id === id);
+      if (!program) return;
+
       const { error } = await supabase.rpc('set_program_tier', {
         p_program_id: id,
         p_tier: tier
       });
 
       if (error) throw error;
+
+      // Log with audit
+      await logAdminAction(
+        'update_program_tier',
+        'program',
+        id,
+        { tier },
+        { tier: program.tier }
+      );
 
       setPrograms((prev) =>
         prev.map((program) => (program.id === id ? { ...program, tier } : program))
@@ -242,6 +282,39 @@ export default function AdminProgramsTable() {
     }
   };
 
+  const exportToCSV = () => {
+    const headers = ['Title', 'Category', 'Industry', 'Location', 'Public', 'Tier', 'Tags'];
+    const rows = filteredPrograms.map(p => [
+      p.title,
+      p.category,
+      p.industry,
+      p.location,
+      p.is_public ? 'Yes' : 'No',
+      p.tier === 'free_paid' ? 'Free/Paid' : 'Paid Only',
+      (p.tags || []).join('; ')
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `programs-export-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Success",
+      description: `Exported ${filteredPrograms.length} programs to CSV`,
+    });
+  };
+
   if (loading) {
     return (
       <div className="border rounded-2xl p-8">
@@ -253,8 +326,28 @@ export default function AdminProgramsTable() {
   }
 
   return (
-    <div className="border rounded-2xl p-6 space-y-4">
-      {/* Search and Filters */}
+    <>
+      <ProgramPreviewDialog
+        program={previewProgram}
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+      />
+
+      <div className="border rounded-2xl p-6 space-y-4">
+        {/* Export Button */}
+        <div className="flex justify-end">
+          <Button
+            onClick={exportToCSV}
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
+
+        {/* Search and Filters */}
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
@@ -374,6 +467,7 @@ export default function AdminProgramsTable() {
               <th className="py-2">Public</th>
               <th className="py-2">Tier</th>
               <th className="py-2">Tags</th>
+              <th className="py-2">Preview</th>
               <th className="py-2">Actions</th>
             </tr>
           </thead>
@@ -411,6 +505,18 @@ export default function AdminProgramsTable() {
                     onChange={(tags) => updateTags(program.id, tags)}
                   />
                 </td>
+                <td className="py-2 pr-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setPreviewProgram(program);
+                      setPreviewOpen(true);
+                    }}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
+                </td>
                 <td className="py-2">
                   <Button
                     size="sm"
@@ -430,7 +536,8 @@ export default function AdminProgramsTable() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
