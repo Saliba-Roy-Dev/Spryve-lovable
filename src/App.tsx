@@ -20,6 +20,7 @@ import AdminPaymentLinks from "./pages/AdminPaymentLinks";
 import AdminSubscriptions from "./pages/AdminSubscriptions";
 import SubscriptionAnalytics from "./pages/SubscriptionAnalytics";
 import AdminAnalytics from "./pages/AdminAnalytics";
+import AdminUsers from "./pages/AdminUsers";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -224,6 +225,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminAnalytics />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/users" 
+              element={
+                <ProtectedRoute>
+                  <AdminUsers />
                 </ProtectedRoute>
               } 
             />
