@@ -31,6 +31,26 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
     is_active: true,
   });
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+S or Cmd+S to save
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        handleSubmit(e as any);
+      }
+      // Escape to close (handled by dialog by default, but we'll be explicit)
+      if (e.key === 'Escape') {
+        onOpenChange(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, formData, onOpenChange]);
+
   useEffect(() => {
     if (banner) {
       setFormData({
@@ -78,7 +98,12 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>{banner ? 'Edit Banner' : 'Create Banner'}</DialogTitle>
+          <DialogTitle className="flex items-center justify-between">
+            <span>{banner ? 'Edit Banner' : 'Create Banner'}</span>
+            <span className="text-xs font-normal text-muted-foreground">
+              Ctrl+S to save • Esc to close
+            </span>
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col overflow-hidden">
@@ -163,10 +188,10 @@ export function BannerFormDialog({ banner, open, onOpenChange, onSave }: BannerF
 
           <div className="flex justify-end gap-2 pt-4 border-t mt-4 flex-shrink-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              Cancel <span className="ml-2 text-xs text-muted-foreground">Esc</span>
             </Button>
             <Button type="submit">
-              {banner ? 'Update' : 'Create'}
+              {banner ? 'Update' : 'Create'} <span className="ml-2 text-xs opacity-70">Ctrl+S</span>
             </Button>
           </div>
         </form>
