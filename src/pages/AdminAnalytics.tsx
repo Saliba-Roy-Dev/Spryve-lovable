@@ -15,6 +15,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { format, subDays, startOfDay } from "date-fns";
 import AdminGuard from "@/routes/AdminGuard";
 import { analyzeUserJourneys } from "@/lib/journey-analyzer";
+import { analyzeFunnel, analyzeClickHeatmap } from "@/lib/funnel-analyzer";
+import { ConversionFunnel } from "@/components/analytics/ConversionFunnel";
+import { ClickHeatmap } from "@/components/analytics/ClickHeatmap";
 
 interface PageStat {
   page_path: string;
@@ -46,6 +49,21 @@ interface Journey {
   users: Set<string>;
 }
 
+interface FunnelStage {
+  stage: string;
+  users: number;
+  dropoffCount: number;
+  dropoffRate: number;
+  conversionRate: number;
+}
+
+interface HeatmapData {
+  elementId: string;
+  count: number;
+  uniqueUsers: number;
+  pages: string[];
+}
+
 const AdminAnalytics = () => {
   const { user } = useAuth();
   const { isAdmin, checking } = useIsAdmin();
@@ -62,6 +80,8 @@ const AdminAnalytics = () => {
   const [dailyStats, setDailyStats] = useState<DailyStat[]>([]);
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [transitions, setTransitions] = useState<JourneyStep[]>([]);
+  const [funnelData, setFunnelData] = useState<FunnelStage[]>([]);
+  const [heatmapData, setHeatmapData] = useState<HeatmapData[]>([]);
   const [realtimeEvents, setRealtimeEvents] = useState<number>(0);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
@@ -257,6 +277,41 @@ const AdminAnalytics = () => {
           const analysis = analyzeUserJourneys(journeyData);
           setJourneys(analysis.journeys);
           setTransitions(analysis.transitions);
+        }
+
+        // Fetch funnel data (all events needed)
+        const { data: funnelEventsData } = await supabase
+          .from("analytics_events")
+          .select("user_id, session_id, page_path, element_id, event_type, created_at")
+          .order("created_at", { ascending: true });
+
+        if (funnelEventsData) {
+          const funnel = analyzeFunnel(funnelEventsData);
+          setFunnelData(funnel);
+        }
+
+        // Fetch heatmap data
+        const { data: heatmapEventsData } = await supabase
+          .from("analytics_events")
+          .select("element_id, page_path, user_id, event_type")
+          .eq("event_type", "click")
+          .not("element_id", "is", null);
+
+        if (heatmapEventsData) {
+          const heatmap = analyzeClickHeatmap(heatmapEventsData);
+          
+          // Convert to array and sort by click count
+          const heatmapArray: HeatmapData[] = Array.from(heatmap.entries())
+            .map(([elementId, data]) => ({
+              elementId,
+              count: data.count,
+              uniqueUsers: data.uniqueUsers,
+              pages: Array.from(data.pages)
+            }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 20); // Top 20 elements
+          
+          setHeatmapData(heatmapArray);
         }
 
       } catch (error) {
@@ -524,6 +579,16 @@ const AdminAnalytics = () => {
               </div>
             </CardContent>
           </Card>
+
+          {/* Conversion Funnel */}
+          <div className="mb-6">
+            <ConversionFunnel data={funnelData} />
+          </div>
+
+          {/* Click Heatmap */}
+          <div className="mb-6">
+            <ClickHeatmap data={heatmapData} />
+          </div>
 
           {/* User Journey Visualization */}
           <Card className="mb-6">
