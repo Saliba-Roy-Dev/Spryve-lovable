@@ -50,6 +50,24 @@ const StartupPrograms = () => {
 
   const PAGE_SIZE = 6;
 
+  // Helper function to map location to country (temporary until DB has country field)
+  const mapLocationToCountry = (location: string): string => {
+    const loc = location.toLowerCase();
+    if (loc.includes('lebanon') || loc.includes('beirut')) return 'lebanon';
+    if (loc.includes('france') || loc.includes('paris')) return 'france';
+    if (loc.includes('uk') || loc.includes('london') || loc.includes('united kingdom')) return 'uk';
+    if (loc.includes('saudi') || loc.includes('riyadh')) return 'saudi-arabia';
+    if (loc.includes('usa') || loc.includes('united states') || loc.includes('america')) return 'usa';
+    if (loc.includes('germany') || loc.includes('berlin')) return 'germany';
+    if (loc.includes('uae') || loc.includes('dubai') || loc.includes('emirates')) return 'uae';
+    if (loc.includes('qatar') || loc.includes('doha')) return 'qatar';
+    if (loc.includes('egypt') || loc.includes('cairo')) return 'egypt';
+    if (loc.includes('canada') || loc.includes('toronto')) return 'canada';
+    if (loc.includes('singapore')) return 'singapore';
+    if (loc.includes('japan') || loc.includes('tokyo')) return 'japan';
+    return 'lebanon'; // default
+  };
+
   // query params for filters
   const categoryFilter = searchParams.get("category") || "";
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
@@ -115,24 +133,6 @@ const StartupPrograms = () => {
       metaDescription.setAttribute('content', 'Discover competitions, incubators, and accelerators that match your startup vision and help you scale.');
     }
   }, []);
-
-  // Helper function to map location to country (temporary until DB has country field)
-  const mapLocationToCountry = (location: string): string => {
-    const loc = location.toLowerCase();
-    if (loc.includes('lebanon') || loc.includes('beirut')) return 'lebanon';
-    if (loc.includes('france') || loc.includes('paris')) return 'france';
-    if (loc.includes('uk') || loc.includes('london') || loc.includes('united kingdom')) return 'uk';
-    if (loc.includes('saudi') || loc.includes('riyadh')) return 'saudi-arabia';
-    if (loc.includes('usa') || loc.includes('united states') || loc.includes('america')) return 'usa';
-    if (loc.includes('germany') || loc.includes('berlin')) return 'germany';
-    if (loc.includes('uae') || loc.includes('dubai') || loc.includes('emirates')) return 'uae';
-    if (loc.includes('qatar') || loc.includes('doha')) return 'qatar';
-    if (loc.includes('egypt') || loc.includes('cairo')) return 'egypt';
-    if (loc.includes('canada') || loc.includes('toronto')) return 'canada';
-    if (loc.includes('singapore')) return 'singapore';
-    if (loc.includes('japan') || loc.includes('tokyo')) return 'japan';
-    return 'lebanon'; // default
-  };
 
   // Fixed country options
   const countryOptions = [
