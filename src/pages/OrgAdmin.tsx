@@ -1,13 +1,32 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Home, Database, Shield, Image, Phone, Link2, Users, BarChart3, UserCog, ScrollText } from 'lucide-react';
+import { Home, Database, Shield, Image, Phone, Link2, Users, BarChart3, UserCog, ScrollText, BookOpen, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminGuard from '@/routes/AdminGuard';
-import AdminResourcesTable from '@/components/admin/AdminResourcesTable';
-import AdminProgramsTable from '@/components/admin/AdminProgramsTable';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function OrgAdminPage() {
+  const [resourceCount, setResourceCount] = useState<number | null>(null);
+  const [programCount, setProgramCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const fetchCounts = async () => {
+      const { count: resCount } = await supabase
+        .from('resources')
+        .select('*', { count: 'exact', head: true });
+      
+      const { count: progCount } = await supabase
+        .from('programs')
+        .select('*', { count: 'exact', head: true });
+      
+      setResourceCount(resCount);
+      setProgramCount(progCount);
+    };
+
+    fetchCounts();
+  }, []);
+
   return (
     <AdminGuard>
       <div className="p-6 space-y-6">
@@ -211,11 +230,52 @@ export default function OrgAdminPage() {
               </Button>
             </CardContent>
           </Card>
-        </div>
 
-        <div className="grid gap-6">
-          <AdminResourcesTable />
-          <AdminProgramsTable />
+          <Card className="rounded-2xl hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <BookOpen className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-base">Resources</CardTitle>
+                  <CardDescription className="text-xs">
+                    {resourceCount !== null ? `${resourceCount} resources` : 'Manage resources'}
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/admin/resources">
+                  Manage Resources
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Briefcase className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-base">Programs</CardTitle>
+                  <CardDescription className="text-xs">
+                    {programCount !== null ? `${programCount} programs` : 'Manage programs'}
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/admin/programs">
+                  Manage Programs
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </AdminGuard>

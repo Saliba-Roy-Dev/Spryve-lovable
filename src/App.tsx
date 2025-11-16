@@ -22,6 +22,8 @@ import SubscriptionAnalytics from "./pages/SubscriptionAnalytics";
 import AdminAnalytics from "./pages/AdminAnalytics";
 import AdminUsers from "./pages/AdminUsers";
 import AdminAuditLog from "./pages/AdminAuditLog";
+import AdminResources from "./pages/AdminResources";
+import AdminPrograms from "./pages/AdminPrograms";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -242,6 +244,22 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminAuditLog />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/resources" 
+              element={
+                <ProtectedRoute>
+                  <AdminResources />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/programs" 
+              element={
+                <ProtectedRoute>
+                  <AdminPrograms />
                 </ProtectedRoute>
               } 
             />
