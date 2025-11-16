@@ -2,12 +2,21 @@ import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+const STORAGE_KEY = 'ignitia.adminPreviewExpanded';
 
 export function AdminPreviewToggle() {
   const { isAdmin, checking } = useIsAdmin();
   const { previewMode, setPreviewMode } = useAdminPreview();
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, String(isExpanded));
+  }, [isExpanded]);
 
   if (checking || !isAdmin) {
     return null;
