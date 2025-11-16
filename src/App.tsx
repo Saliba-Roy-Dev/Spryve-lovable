@@ -21,6 +21,7 @@ import AdminSubscriptions from "./pages/AdminSubscriptions";
 import SubscriptionAnalytics from "./pages/SubscriptionAnalytics";
 import AdminAnalytics from "./pages/AdminAnalytics";
 import AdminUsers from "./pages/AdminUsers";
+import AdminAuditLog from "./pages/AdminAuditLog";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -233,6 +234,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminUsers />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/audit-log" 
+              element={
+                <ProtectedRoute>
+                  <AdminAuditLog />
                 </ProtectedRoute>
               } 
             />
