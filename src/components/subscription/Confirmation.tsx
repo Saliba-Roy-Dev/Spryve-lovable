@@ -100,6 +100,37 @@ export const Confirmation = () => {
         console.log("User upgraded to premium successfully with plan:", planKey);
         setPaymentState("success");
         toast.success("Payment successful! Your subscription is now active.");
+
+        // Send payment confirmation email
+        try {
+          const expiryDateFormatted = premiumUntil.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          });
+
+          const planNames: Record<string, string> = {
+            monthly: 'Monthly Premium',
+            quarterly: 'Quarterly Premium',
+            yearly: 'Yearly Premium',
+          };
+
+          await supabase.functions.invoke('send-subscription-email', {
+            body: {
+              type: 'payment-confirmation',
+              email: user.email,
+              userName: user.user_metadata?.full_name || 'there',
+              planName: planNames[planKey] || 'Premium',
+              amount: 0, // Amount would come from payment data if available
+              currency: 'USD',
+              expiryDate: expiryDateFormatted,
+            },
+          });
+          console.log("Payment confirmation email sent");
+        } catch (emailError) {
+          console.error('Failed to send confirmation email:', emailError);
+          // Don't fail the whole process if email fails
+        }
       } catch (error) {
         console.error('Error upgrading subscription:', error);
         toast.error("Failed to activate subscription. Please contact support.");

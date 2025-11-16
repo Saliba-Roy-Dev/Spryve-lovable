@@ -16,6 +16,7 @@ import AdminPaymentVerification from "./pages/AdminPaymentVerification";
 import AdminBanners from "./pages/AdminBanners";
 import AdminContactSettings from "./pages/AdminContactSettings";
 import AdminPaymentLinks from "./pages/AdminPaymentLinks";
+import AdminSubscriptions from "./pages/AdminSubscriptions";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -195,6 +196,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminPaymentLinks />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/subscriptions" 
+              element={
+                <ProtectedRoute>
+                  <AdminSubscriptions />
                 </ProtectedRoute>
               } 
             />
