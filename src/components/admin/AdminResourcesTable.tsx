@@ -102,8 +102,10 @@ export default function AdminResourcesTable() {
 
   if (loading) {
     return (
-      <div className="border rounded-2xl p-4">
-        <div className="text-sm">Loading resources…</div>
+      <div className="border rounded-2xl p-8">
+        <div className="flex items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
       </div>
     );
   }
