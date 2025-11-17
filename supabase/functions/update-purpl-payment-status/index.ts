@@ -36,15 +36,19 @@ serve(async (req) => {
       throw new Error('Unauthorized');
     }
 
-    // Check if user is admin
+    // Check if user is super admin (only super admins can update payment status)
     const { data: adminData } = await supabase
       .from('admin_users')
-      .select('user_id')
+      .select('role')
       .eq('user_id', user.id)
       .single();
 
     if (!adminData) {
       throw new Error('User is not an admin');
+    }
+
+    if (adminData.role !== 'super_admin') {
+      throw new Error('Only super admins can update payment status');
     }
 
     const { payment_id, new_status, reason }: UpdateStatusRequest = await req.json();
