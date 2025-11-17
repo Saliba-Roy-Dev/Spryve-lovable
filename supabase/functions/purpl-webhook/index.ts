@@ -92,6 +92,50 @@ serve(async (req) => {
 
     console.log("Profile updated successfully");
 
+    // Send email notification to user
+    try {
+      const profileRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/profiles?id=eq.${link.user_id}`,
+        { headers: HDRS }
+      );
+      const profiles = await profileRes.json();
+      const profile = profiles?.[0];
+
+      if (profile?.email) {
+        const planNames = {
+          monthly: "Monthly Premium",
+          quarterly: "Quarterly Premium", 
+          yearly: "Annual Premium"
+        };
+
+        const emailRes = await fetch(
+          `${SUPABASE_URL}/functions/v1/send-subscription-email`,
+          {
+            method: "POST",
+            headers: HDRS,
+            body: JSON.stringify({
+              type: "payment-confirmation",
+              email: profile.email,
+              userName: profile.full_name || profile.email,
+              planName: planNames[link.plan_key] || link.plan_key,
+              amount: months === 12 ? 99 : months === 3 ? 30 : 10,
+              currency: "USD",
+              expiryDate: until
+            })
+          }
+        );
+
+        if (!emailRes.ok) {
+          console.error("Failed to send email:", await emailRes.text());
+        } else {
+          console.log("Email notification sent successfully");
+        }
+      }
+    } catch (emailError) {
+      console.error("Error sending email notification:", emailError);
+      // Don't fail the webhook if email fails
+    }
+
     return new Response(
       JSON.stringify({ ok: true }), 
       { status: 200, headers: { "Content-Type": "application/json" } }
