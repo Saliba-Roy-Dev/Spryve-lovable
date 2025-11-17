@@ -109,8 +109,13 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
               <CardHeader className="text-center pb-6 pt-8">
                 <CardTitle className="text-2xl font-bold mb-2">{plan.title}</CardTitle>
                 <div className="mt-4">
-                  <span className="text-4xl font-bold">${plan.price}</span>
-                  <span className="text-muted-foreground ml-1">{plan.period}</span>
+                  <div className="text-lg text-muted-foreground line-through mb-1">
+                    ${(plan.price * 2).toFixed(0)}
+                  </div>
+                  <div>
+                    <span className="text-4xl font-bold">${plan.price}</span>
+                    <span className="text-muted-foreground ml-1">{plan.period}</span>
+                  </div>
                 </div>
                 <CardDescription className="mt-4 min-h-[3rem] text-base">
                   {plan.description}
