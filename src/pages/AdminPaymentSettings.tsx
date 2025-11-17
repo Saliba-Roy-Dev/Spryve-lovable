@@ -189,7 +189,7 @@ export default function AdminPaymentSettings() {
                     <Input
                       id="client_secret"
                       type={showClientSecret ? "text" : "password"}
-                      placeholder="Enter your Purpl Client Secret"
+                      placeholder={config.client_secret === "••••••••••••••••" ? "Secret already saved (hidden for security)" : "Enter your Purpl Client Secret"}
                       value={config.client_secret}
                       onChange={(e) => setConfig({ ...config, client_secret: e.target.value })}
                       className="pr-10"
@@ -209,7 +209,9 @@ export default function AdminPaymentSettings() {
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    This will be stored encrypted in the database and used by edge functions
+                    {config.client_secret === "••••••••••••••••" 
+                      ? "Encrypted secret is saved. Enter a new value to update it."
+                      : "This will be stored encrypted in the database and used by edge functions"}
                   </p>
                 </div>
 
@@ -219,7 +221,7 @@ export default function AdminPaymentSettings() {
                     <Input
                       id="webhook_secret"
                       type={showSecret ? "text" : "password"}
-                      placeholder="Enter Purpl Webhook Secret (optional)"
+                      placeholder={config.webhook_secret === "••••••••••••••••" ? "Secret already saved (hidden for security)" : "Enter Purpl Webhook Secret (optional)"}
                       value={config.webhook_secret}
                       onChange={(e) => setConfig({ ...config, webhook_secret: e.target.value })}
                       className="pr-10"
@@ -239,7 +241,9 @@ export default function AdminPaymentSettings() {
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Used to verify webhook requests from Purpl
+                    {config.webhook_secret === "••••••••••••••••"
+                      ? "Encrypted secret is saved. Enter a new value to update it."
+                      : "Used to verify webhook requests from Purpl"}
                   </p>
                 </div>
               </div>
