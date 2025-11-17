@@ -1,21 +1,22 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { getPurplSettings, updatePurplSettings, PurplConfig } from "@/lib/purplSettings";
-import { Eye, EyeOff, ArrowLeft, Save, Lock } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Save, Lock, ShieldAlert } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 
 export default function AdminPaymentSettings() {
   const { user } = useAuth();
-  const { isAdmin, checking } = useIsAdmin();
+  const { role, permissions, checking } = useAdminRole();
   const navigate = useNavigate();
   const { toast } = useToast();
   
@@ -34,16 +35,16 @@ export default function AdminPaymentSettings() {
   });
 
   useEffect(() => {
-    if (!checking && (!user || !isAdmin)) {
+    if (!checking && (!user || !permissions.canViewAdmin)) {
       navigate("/", { replace: true });
     }
-  }, [checking, user, isAdmin, navigate]);
+  }, [checking, user, permissions, navigate]);
 
   useEffect(() => {
-    if (isAdmin) {
+    if (permissions.canManagePaymentSettings) {
       loadSettings();
     }
-  }, [isAdmin]);
+  }, [permissions]);
 
   const loadSettings = async () => {
     try {
@@ -65,11 +66,19 @@ export default function AdminPaymentSettings() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!permissions.canManagePaymentSettings) {
+      toast({
+        variant: "destructive",
+        title: "Access Denied",
+        description: "Only super admins can update payment settings.",
+      });
+      return;
+    }
+    
     try {
       setSaving(true);
       await updatePurplSettings(config);
       
-      // Reload settings from database to show updated values
       await loadSettings();
       
       toast({
@@ -257,7 +266,11 @@ export default function AdminPaymentSettings() {
                 <Label htmlFor="test_mode">Test Mode</Label>
               </div>
 
-              <Button type="submit" disabled={saving} className="w-full">
+              <Button 
+                type="submit" 
+                disabled={saving || !permissions.canManagePaymentSettings} 
+                className="w-full"
+              >
                 <Save className="mr-2 h-4 w-4" />
                 {saving ? "Saving..." : "Save Settings"}
               </Button>

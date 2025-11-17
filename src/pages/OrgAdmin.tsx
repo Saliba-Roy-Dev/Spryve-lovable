@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminGuard from '@/routes/AdminGuard';
 import { supabase } from '@/integrations/supabase/client';
+import { PaymentNotifications } from '@/components/admin/PaymentNotifications';
 
 export default function OrgAdminPage() {
   const [resourceCount, setResourceCount] = useState<number | null>(null);
@@ -32,12 +33,15 @@ export default function OrgAdminPage() {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold">Admin Panel</h1>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/" className="flex items-center gap-2">
-              <Home className="h-4 w-4" />
-              Home
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <PaymentNotifications />
+            <Button asChild variant="outline" size="sm">
+              <Link to="/" className="flex items-center gap-2">
+                <Home className="h-4 w-4" />
+                Home
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {/* Quick Links */}
