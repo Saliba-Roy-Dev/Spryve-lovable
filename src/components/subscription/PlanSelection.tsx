@@ -112,7 +112,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
             >
               {/* Discount Badge */}
               <div className="absolute top-3 right-3">
-                <div className="bg-destructive text-destructive-foreground px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                <div className="bg-destructive text-destructive-foreground px-3 py-1 rounded-full text-xs font-bold shadow-sm animate-pulse">
                   50% OFF
                 </div>
               </div>
