@@ -6,6 +6,38 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Simple encryption using project-specific key
+const ENCRYPTION_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
+async function encryptSecret(plaintext: string): Promise<string> {
+  if (!plaintext) return "";
+  
+  const encoder = new TextEncoder();
+  const data = encoder.encode(plaintext);
+  const keyData = encoder.encode(ENCRYPTION_KEY.substring(0, 32));
+  
+  const key = await crypto.subtle.importKey(
+    "raw",
+    keyData,
+    { name: "AES-GCM" },
+    false,
+    ["encrypt"]
+  );
+  
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    data
+  );
+  
+  const combined = new Uint8Array(iv.length + encrypted.byteLength);
+  combined.set(iv);
+  combined.set(new Uint8Array(encrypted), iv.length);
+  
+  return btoa(String.fromCharCode(...combined));
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -59,12 +91,28 @@ serve(async (req) => {
 
     const { method, body } = req;
 
-    // POST - Update payment settings (non-secret fields only)
+    // POST - Update payment settings including encrypted secrets
     if (method === "POST") {
       const settings = await req.json();
 
-      // Extract only non-secret fields for database storage
-      const publicSettings = {
+      console.log("Received settings update request");
+
+      // Encrypt secrets if provided
+      let encryptedClientSecret = "";
+      let encryptedWebhookSecret = "";
+
+      if (settings.client_secret) {
+        encryptedClientSecret = await encryptSecret(settings.client_secret);
+        console.log("Client secret encrypted");
+      }
+
+      if (settings.webhook_secret) {
+        encryptedWebhookSecret = await encryptSecret(settings.webhook_secret);
+        console.log("Webhook secret encrypted");
+      }
+
+      // Prepare config with encrypted secrets
+      const configToStore: any = {
         api_base_url: settings.api_base_url,
         create_order_endpoint: settings.create_order_endpoint,
         token_endpoint: settings.token_endpoint,
@@ -72,12 +120,20 @@ serve(async (req) => {
         test_mode: settings.test_mode,
       };
 
-      // Store public settings in database
+      // Only add encrypted secrets if they were provided
+      if (encryptedClientSecret) {
+        configToStore.client_secret_encrypted = encryptedClientSecret;
+      }
+      if (encryptedWebhookSecret) {
+        configToStore.webhook_secret_encrypted = encryptedWebhookSecret;
+      }
+
+      // Store settings in database
       const { data, error } = await supabaseClient
         .from("payment_integration_settings")
         .upsert([{
           provider: "purpl",
-          config: publicSettings,
+          config: configToStore,
           updated_by: user.id,
         }], {
           onConflict: "provider"
@@ -93,14 +149,12 @@ serve(async (req) => {
         });
       }
 
-      // NOTE: Secret fields (client_secret, webhook_secret) should be updated
-      // separately via Supabase Dashboard -> Project Settings -> Edge Functions -> Secrets
-      // using environment variables: PURPL_CLIENT_SECRET, PURPL_WEBHOOK_SECRET
+      console.log("Settings updated successfully");
 
       return new Response(JSON.stringify({ 
         success: true, 
         data,
-        message: "Public settings updated. Update secrets via Supabase Dashboard -> Edge Functions -> Secrets" 
+        message: "Payment settings updated successfully (secrets encrypted)" 
       }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
