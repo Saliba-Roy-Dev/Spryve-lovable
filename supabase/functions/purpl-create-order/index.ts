@@ -1,5 +1,6 @@
 // Deno (Supabase Edge Function)
-// Robust Purpl integration: token cache, 401 retry, env-config, USD plans.
+// Purpl PRODUCTION integration with discounted pricing
+// Token cache, 401 retry, env-config
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
@@ -10,22 +11,27 @@ const corsHeaders = {
 
 type PlanKey = "monthly" | "quarterly" | "yearly";
 
-const PLANS: Record<PlanKey, { name: string; usd: number; months: number; itemId: number }> = {
-  monthly:   { name: "Ignitia Premium Plan - 1 Month",  usd: 15,  months: 1,  itemId: 12 },
-  quarterly: { name: "Ignitia Premium Plan - 3 Months", usd: 40,  months: 3,  itemId: 13 },
-  yearly:    { name: "Ignitia Premium Plan - 1 Year",   usd: 150, months: 12, itemId: 14 },
+// Production discounted product variations (Product ID: 71)
+const PLANS: Record<PlanKey, { name: string; usd: number; months: number; variationId: number }> = {
+  monthly:   { name: "Ignitia Premium Plan - 1 Month Discounted",  usd: 7.50,  months: 1,  variationId: 859 },
+  quarterly: { name: "Ignitia Premium Plan - 3 Month Discounted",  usd: 22.50, months: 3,  variationId: 857 },
+  yearly:    { name: "Ignitia Premium Plan - 1 Year Discounted",   usd: 90.00, months: 12, variationId: 858 },
 };
+
+// Full-price variations (for future use):
+// monthly:   { variationId: 854, usd: 15.00 }   // 1 Month
+// quarterly: { variationId: 855, usd: 40.00 }   // 3 Months
+// yearly:    { variationId: 856, usd: 150.00 }  // 1 Year
 
 function toMinor(usd: number) { return Math.round(usd * 100); }
 function toAmountStr(usd: number) { return (toMinor(usd) / 100).toFixed(2); }
 
-// ---------- Environment ----------
-const PURPL_API_BASE      = Deno.env.get("PURPL_API_BASE") ?? "https://api.test.purplme.com";
+// ---------- PRODUCTION Environment ----------
+const PURPL_API_BASE      = Deno.env.get("PURPL_API_BASE") ?? "https://api.purplme.com";
 const PURPL_TOKEN_EP      = Deno.env.get("PURPL_TOKEN_ENDPOINT") ?? "/tokens/";
 const PURPL_ORDERS_EP     = Deno.env.get("PURPL_ORDERS_ENDPOINT") ?? "/orders/";
-const PURPL_CLIENT_ID     = Deno.env.get("PURPL_CLIENT_ID") ?? "";
+const PURPL_CLIENT_ID     = Deno.env.get("PURPL_CLIENT_ID") ?? "Ignitia";
 const PURPL_CLIENT_SECRET = Deno.env.get("PURPL_CLIENT_SECRET") ?? "";
-const PURPL_CHECKOUT_HOST = Deno.env.get("PURPL_CHECKOUT_HOST") ?? "https://purpl-generic-checkout-test.vercel.app";
 const SITE_BASE_URL       = Deno.env.get("SITE_BASE_URL") ?? "https://ignitiaglobal.com";
 
 // ---------- Token Cache ----------
@@ -123,14 +129,14 @@ serve(async (req) => {
         {
           item: { 
             type: "product-variation",
-            id: plan.itemId 
+            id: plan.variationId 
           },
           unit_price: { currency: "USD", value: amountStr },
           quantity: 1,
         },
       ],
       amount: { currency: "USD", value: amountStr },
-      metadata: { plan_key: planKey, months: plan.months, source: "ignitia" },
+      metadata: { plan_key: planKey, months: plan.months, source: "ignitia_production" },
     };
 
     console.log("Creating Purpl order:", JSON.stringify(orderPayload, null, 2));
@@ -151,10 +157,10 @@ serve(async (req) => {
       });
     }
 
-    // 2) Build hosted checkout URL
+    // 2) Build PRODUCTION checkout URL
     const orderId = data.id;
     const returnUrl = new URL("/payment-callback", SITE_BASE_URL).toString();
-    const checkoutUrl = `${PURPL_CHECKOUT_HOST}/?orderId=${encodeURIComponent(orderId)}&showSuccessPage=true&returnUrl=${encodeURIComponent(returnUrl)}`;
+    const checkoutUrl = `https://checkout.purplme.com/pay_card?orderId=${encodeURIComponent(orderId)}&method=card`;
 
     console.log("Order created successfully:", { orderId, checkoutUrl });
 
