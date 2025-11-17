@@ -231,9 +231,13 @@ serve(async (req) => {
       });
     }
 
-    // 2) Build PRODUCTION checkout URL
+    // 2) Build PRODUCTION checkout URL with callback URLs
     const orderId = data.id;
-    const checkoutUrl = `https://checkout.purplme.com/pay_card?orderId=${encodeURIComponent(orderId)}&method=card`;
+    const callbackBaseUrl = `${SITE_BASE_URL}/payment-callback`;
+    const successUrl = `${callbackBaseUrl}?status=success&ref=${orderId}`;
+    const cancelUrl = `${callbackBaseUrl}?status=cancel&ref=${orderId}`;
+    
+    const checkoutUrl = `https://checkout.purplme.com/pay_card?orderId=${encodeURIComponent(orderId)}&method=card&successUrl=${encodeURIComponent(successUrl)}&cancelUrl=${encodeURIComponent(cancelUrl)}`;
 
     console.log("Order created successfully:", { orderId, checkoutUrl });
 
