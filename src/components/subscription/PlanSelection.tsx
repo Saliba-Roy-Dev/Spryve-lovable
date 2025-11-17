@@ -59,18 +59,30 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
     );
   }
 
-  const subscriptionPlans: SubscriptionPlan[] = plans.map((plan) => ({
-    id: plan.id,
-    slug: plan.slug,
-    title: plan.name,
-    price: plan.amount_minor / 100, // Convert to major units
-    period: plan.slug === 'monthly' ? '/month' : plan.slug === 'quarterly' ? '/3 months' : '/year',
-    interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
-    description: plan.description || '',
-    features: planFeatures[plan.slug] || [],
-    amount_minor: plan.amount_minor,
-    currency: plan.currency,
-  }));
+  const subscriptionPlans: SubscriptionPlan[] = plans.map((plan) => {
+    // Override descriptions to show 50% discount for all plans
+    let description = plan.description || '';
+    if (plan.slug === 'monthly') {
+      description = 'Full access - billed monthly (50% launch discount)';
+    } else if (plan.slug === 'quarterly') {
+      description = 'Full access - billed quarterly (50% launch discount)';
+    } else if (plan.slug === 'yearly') {
+      description = 'Full access - billed yearly (50% launch discount)';
+    }
+
+    return {
+      id: plan.id,
+      slug: plan.slug,
+      title: plan.name,
+      price: plan.amount_minor / 100, // Convert to major units
+      period: plan.slug === 'monthly' ? '/month' : plan.slug === 'quarterly' ? '/3 months' : '/year',
+      interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
+      description,
+      features: planFeatures[plan.slug] || [],
+      amount_minor: plan.amount_minor,
+      currency: plan.currency,
+    };
+  });
   return (
     <div className="max-w-7xl mx-auto">
       {/* Header */}
