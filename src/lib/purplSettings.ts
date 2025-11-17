@@ -54,9 +54,8 @@ export async function getPurplSettings(): Promise<PurplConfig> {
 
 /**
  * Client-side: Update Purpl settings (admin only)
- * SECURITY: Secrets (client_secret, webhook_secret) are NOT sent to the database.
- * They must be configured via Supabase Dashboard -> Edge Functions -> Secrets
- * as environment variables: PURPL_CLIENT_SECRET, PURPL_WEBHOOK_SECRET
+ * Secrets (client_secret, webhook_secret) are stored encrypted in the database
+ * and used securely by edge functions.
  */
 export async function updatePurplSettings(config: PurplConfig) {
   const { data: { session } } = await supabase.auth.getSession();
@@ -65,7 +64,7 @@ export async function updatePurplSettings(config: PurplConfig) {
     throw new Error("Authentication required");
   }
 
-  // Call secure edge function that only stores non-secret fields
+  // Call secure edge function that encrypts and stores all settings
   const { data, error } = await supabase.functions.invoke("payment-settings", {
     body: config,
   });
@@ -73,11 +72,6 @@ export async function updatePurplSettings(config: PurplConfig) {
   if (error) {
     console.error("Settings update failed");
     throw new Error(error.message || "Unable to update payment settings. Please try again or contact support.");
-  }
-
-  // Show warning about secrets if they were provided
-  if (config.client_secret || config.webhook_secret) {
-    console.warn("Secrets should be configured via Supabase Dashboard -> Edge Functions -> Secrets");
   }
 
   return data;
