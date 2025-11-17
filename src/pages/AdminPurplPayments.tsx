@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Home, CreditCard, Webhook, Link2 } from 'lucide-react';
+import { Home, CreditCard, Webhook, Link2, Mail, Filter, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AdminGuard from '@/routes/AdminGuard';
 import { supabase } from '@/integrations/supabase/client';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format } from 'date-fns';
+import { toast } from 'sonner';
 
 interface PurplPayment {
   id: string;
@@ -42,9 +45,18 @@ interface WebhookEvent {
 
 export default function AdminPurplPayments() {
   const [payments, setPayments] = useState<PurplPayment[]>([]);
+  const [filteredPayments, setFilteredPayments] = useState<PurplPayment[]>([]);
   const [links, setLinks] = useState<PaymentLink[]>([]);
   const [webhooks, setWebhooks] = useState<WebhookEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sendingEmail, setSendingEmail] = useState<string | null>(null);
+  
+  // Filter states
+  const [searchOrderId, setSearchOrderId] = useState('');
+  const [searchEmail, setSearchEmail] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   useEffect(() => {
     loadData();
@@ -61,6 +73,45 @@ export default function AdminPurplPayments() {
       supabase.removeChannel(paymentsChannel);
     };
   }, []);
+
+  // Apply filters whenever payments or filter values change
+  useEffect(() => {
+    let filtered = [...payments];
+
+    if (searchOrderId) {
+      filtered = filtered.filter(p => 
+        p.order_id.toLowerCase().includes(searchOrderId.toLowerCase())
+      );
+    }
+
+    if (searchEmail) {
+      filtered = filtered.filter(p => 
+        p.user_email?.toLowerCase().includes(searchEmail.toLowerCase())
+      );
+    }
+
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(p => 
+        p.status.toLowerCase() === statusFilter.toLowerCase()
+      );
+    }
+
+    if (dateFrom) {
+      filtered = filtered.filter(p => 
+        new Date(p.created_at) >= new Date(dateFrom)
+      );
+    }
+
+    if (dateTo) {
+      const endDate = new Date(dateTo);
+      endDate.setHours(23, 59, 59, 999);
+      filtered = filtered.filter(p => 
+        new Date(p.created_at) <= endDate
+      );
+    }
+
+    setFilteredPayments(filtered);
+  }, [payments, searchOrderId, searchEmail, statusFilter, dateFrom, dateTo]);
 
   async function loadData() {
     setLoading(true);
@@ -128,6 +179,64 @@ export default function AdminPurplPayments() {
     }
   }
 
+  const clearFilters = () => {
+    setSearchOrderId('');
+    setSearchEmail('');
+    setStatusFilter('all');
+    setDateFrom('');
+    setDateTo('');
+  };
+
+  const hasActiveFilters = searchOrderId || searchEmail || statusFilter !== 'all' || dateFrom || dateTo;
+
+  async function handleResendEmail(payment: PurplPayment) {
+    if (!payment.user_email) {
+      toast.error('No email address found for this user');
+      return;
+    }
+
+    if (payment.status.toLowerCase() !== 'paid' && payment.status.toLowerCase() !== 'success' && payment.status.toLowerCase() !== 'complete') {
+      toast.error('Can only send emails for paid/successful transactions');
+      return;
+    }
+
+    setSendingEmail(payment.id);
+
+    try {
+      const planNames = {
+        monthly: "Monthly Premium",
+        quarterly: "Quarterly Premium",
+        yearly: "Annual Premium"
+      };
+
+      // Calculate expiry date based on plan
+      const months = payment.plan_key === 'yearly' ? 12 : payment.plan_key === 'quarterly' ? 3 : 1;
+      const expiryDate = new Date();
+      expiryDate.setMonth(expiryDate.getMonth() + months);
+
+      const { error } = await supabase.functions.invoke('send-subscription-email', {
+        body: {
+          type: 'payment-confirmation',
+          email: payment.user_email,
+          userName: payment.user_email,
+          planName: planNames[payment.plan_key as keyof typeof planNames] || payment.plan_key,
+          amount: payment.amount_cents / 100,
+          currency: payment.currency,
+          expiryDate: expiryDate.toISOString()
+        }
+      });
+
+      if (error) throw error;
+
+      toast.success('Email notification sent successfully');
+    } catch (error: any) {
+      console.error('Error sending email:', error);
+      toast.error(error.message || 'Failed to send email notification');
+    } finally {
+      setSendingEmail(null);
+    }
+  }
+
   const getStatusBadge = (status: string) => {
     const variants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
       paid: 'default',
@@ -183,49 +292,128 @@ export default function AdminPurplPayments() {
                 <CardTitle>Purpl Payments</CardTitle>
                 <CardDescription>All payment transactions processed through Purpl</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                {/* Filters */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Filter className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">Filters</span>
+                      {hasActiveFilters && (
+                        <Badge variant="secondary">{filteredPayments.length} results</Badge>
+                      )}
+                    </div>
+                    {hasActiveFilters && (
+                      <Button variant="ghost" size="sm" onClick={clearFilters}>
+                        <X className="h-4 w-4 mr-2" />
+                        Clear filters
+                      </Button>
+                    )}
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <Input
+                      placeholder="Search Order ID..."
+                      value={searchOrderId}
+                      onChange={(e) => setSearchOrderId(e.target.value)}
+                    />
+                    <Input
+                      placeholder="Search Email..."
+                      value={searchEmail}
+                      onChange={(e) => setSearchEmail(e.target.value)}
+                    />
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Statuses</SelectItem>
+                        <SelectItem value="paid">Paid</SelectItem>
+                        <SelectItem value="success">Success</SelectItem>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="failed">Failed</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      type="date"
+                      placeholder="From Date"
+                      value={dateFrom}
+                      onChange={(e) => setDateFrom(e.target.value)}
+                    />
+                    <Input
+                      type="date"
+                      placeholder="To Date"
+                      value={dateTo}
+                      onChange={(e) => setDateTo(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* Table */}
                 {loading ? (
                   <div className="text-center py-8 text-muted-foreground">Loading...</div>
-                ) : payments.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">No payments found</div>
+                ) : filteredPayments.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    {hasActiveFilters ? 'No payments match your filters' : 'No payments found'}
+                  </div>
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Order ID</TableHead>
-                        <TableHead>User</TableHead>
-                        <TableHead>Plan</TableHead>
-                        <TableHead>Amount</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Paid At</TableHead>
-                        <TableHead>Created</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {payments.map((payment) => (
-                        <TableRow key={payment.id}>
-                          <TableCell className="font-mono text-xs">{payment.order_id}</TableCell>
-                          <TableCell>
-                            <div className="text-sm">{payment.user_email || 'Unknown'}</div>
-                            <div className="text-xs text-muted-foreground font-mono">{payment.user_id?.slice(0, 8)}...</div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline">{payment.plan_key}</Badge>
-                          </TableCell>
-                          <TableCell>
-                            {(payment.amount_cents / 100).toFixed(2)} {payment.currency}
-                          </TableCell>
-                          <TableCell>{getStatusBadge(payment.status)}</TableCell>
-                          <TableCell>
-                            {payment.paid_at ? formatDistanceToNow(new Date(payment.paid_at), { addSuffix: true }) : '-'}
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(payment.created_at), { addSuffix: true })}
-                          </TableCell>
+                  <div className="rounded-lg border">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Order ID</TableHead>
+                          <TableHead>User</TableHead>
+                          <TableHead>Plan</TableHead>
+                          <TableHead>Amount</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>Paid At</TableHead>
+                          <TableHead>Created</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredPayments.map((payment) => (
+                          <TableRow key={payment.id}>
+                            <TableCell className="font-mono text-xs">{payment.order_id}</TableCell>
+                            <TableCell>
+                              <div className="text-sm">{payment.user_email || 'Unknown'}</div>
+                              <div className="text-xs text-muted-foreground font-mono">{payment.user_id?.slice(0, 8)}...</div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline">{payment.plan_key}</Badge>
+                            </TableCell>
+                            <TableCell>
+                              {(payment.amount_cents / 100).toFixed(2)} {payment.currency}
+                            </TableCell>
+                            <TableCell>{getStatusBadge(payment.status)}</TableCell>
+                            <TableCell className="text-xs">
+                              {payment.paid_at ? (
+                                <div>
+                                  <div>{format(new Date(payment.paid_at), 'MMM d, yyyy')}</div>
+                                  <div className="text-muted-foreground">{format(new Date(payment.paid_at), 'HH:mm')}</div>
+                                </div>
+                              ) : '-'}
+                            </TableCell>
+                            <TableCell className="text-xs text-muted-foreground">
+                              {formatDistanceToNow(new Date(payment.created_at), { addSuffix: true })}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={sendingEmail === payment.id || !payment.user_email}
+                                onClick={() => handleResendEmail(payment)}
+                              >
+                                <Mail className="h-4 w-4 mr-2" />
+                                {sendingEmail === payment.id ? 'Sending...' : 'Send Email'}
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
                 )}
               </CardContent>
             </Card>
