@@ -38,3 +38,27 @@ verify_jwt = false
 
 [functions.payment-settings]
 verify_jwt = true
+
+[functions.update-purpl-payment-status]
+verify_jwt = true
+
+[functions.send-subscription-email]
+verify_jwt = true
+
+[functions.link-order]
+verify_jwt = true
+
+[functions.profile-status]
+verify_jwt = true
+
+[functions.verify-payment-event]
+verify_jwt = true
+
+[functions.admin-payment-links]
+verify_jwt = true
+
+[functions.check-expiring-subscriptions]
+verify_jwt = false
+
+[functions.import-banner-image]
+verify_jwt = true
