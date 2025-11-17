@@ -98,6 +98,13 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                 ${isPopular ? 'border-primary shadow-md' : 'border-border'}
               `}
             >
+              {/* Discount Badge */}
+              <div className="absolute top-3 right-3">
+                <div className="bg-destructive text-destructive-foreground px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                  50% OFF
+                </div>
+              </div>
+
               {isPopular && (
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                   <div className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-sm font-semibold">
@@ -115,6 +122,9 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                   <div>
                     <span className="text-4xl font-bold">${plan.price}</span>
                     <span className="text-muted-foreground ml-1">{plan.period}</span>
+                  </div>
+                  <div className="mt-2 text-sm font-medium text-green-600 dark:text-green-400">
+                    Save ${plan.price.toFixed(1)}
                   </div>
                 </div>
                 <CardDescription className="mt-4 min-h-[3rem] text-base">
