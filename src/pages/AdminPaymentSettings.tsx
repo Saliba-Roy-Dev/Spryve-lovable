@@ -68,6 +68,10 @@ export default function AdminPaymentSettings() {
     try {
       setSaving(true);
       await updatePurplSettings(config);
+      
+      // Reload settings from database to show updated values
+      await loadSettings();
+      
       toast({
         title: "Success",
         description: "Payment settings updated successfully.",

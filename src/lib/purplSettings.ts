@@ -26,14 +26,14 @@ export const DEFAULT_PURPL_CONFIG: PurplConfig = {
 /**
  * Client-side: Fetch only public Purpl settings (admin only)
  * WARNING: This function does NOT return sensitive credentials (client_secret, webhook_secret)
- * Those are only accessible server-side via edge functions
- * The returned config will have empty strings for secret fields
+ * Those are stored encrypted and only accessible server-side via edge functions
+ * The returned config will have empty strings for secret fields unless we add placeholders
  */
 export async function getPurplSettings(): Promise<PurplConfig> {
   const { data, error } = await supabase.rpc("get_purpl_public_settings");
 
   if (error) {
-    console.error("Settings fetch failed");
+    console.error("Settings fetch failed", error);
     return DEFAULT_PURPL_CONFIG;
   }
 
@@ -41,14 +41,22 @@ export async function getPurplSettings(): Promise<PurplConfig> {
     return DEFAULT_PURPL_CONFIG;
   }
 
-  // Merge with defaults - RPC doesn't return secrets, so they stay as empty strings
-  const publicSettings = data as Partial<PurplConfig>;
+  // Cast to any to access encrypted fields from database
+  const publicSettings = data as any;
+  
+  // Check if encrypted secrets exist and show placeholder
+  const hasClientSecret = publicSettings.client_secret_encrypted ? true : false;
+  const hasWebhookSecret = publicSettings.webhook_secret_encrypted ? true : false;
+  
   return { 
-    ...DEFAULT_PURPL_CONFIG, 
-    ...publicSettings,
-    // Explicitly set secret fields to empty (they're not returned from RPC)
-    client_secret: "",
-    webhook_secret: ""
+    api_base_url: publicSettings.api_base_url || DEFAULT_PURPL_CONFIG.api_base_url,
+    create_order_endpoint: publicSettings.create_order_endpoint || DEFAULT_PURPL_CONFIG.create_order_endpoint,
+    token_endpoint: publicSettings.token_endpoint || DEFAULT_PURPL_CONFIG.token_endpoint,
+    client_id: publicSettings.client_id || DEFAULT_PURPL_CONFIG.client_id,
+    test_mode: publicSettings.test_mode ?? DEFAULT_PURPL_CONFIG.test_mode,
+    // Show placeholder if secret exists, empty if not
+    client_secret: hasClientSecret ? "••••••••••••••••" : "",
+    webhook_secret: hasWebhookSecret ? "••••••••••••••••" : ""
   };
 }
 
