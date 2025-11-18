@@ -30,7 +30,6 @@ function toAmountStr(usd: number) { return (toMinor(usd) / 100).toFixed(2); }
 // ---------- Environment ----------
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const SITE_BASE_URL = Deno.env.get("SITE_BASE_URL") ?? "https://ignitiaglobal.com";
 const ENCRYPTION_KEY = SUPABASE_SERVICE_ROLE_KEY;
 
 // Decrypt encrypted secrets from database
@@ -233,9 +232,14 @@ serve(async (req) => {
 
     // 2) Build PRODUCTION checkout URL with callback URLs
     const orderId = data.id;
-    const callbackBaseUrl = `${SITE_BASE_URL}/payment-callback`;
+    
+    // Determine callback base URL from request origin
+    const origin = req.headers.get('origin') || req.headers.get('referer')?.split('/').slice(0, 3).join('/') || 'https://ignitiaglobal.com';
+    const callbackBaseUrl = `${origin}/payment-callback`;
     const successUrl = `${callbackBaseUrl}?status=success&ref=${orderId}`;
     const cancelUrl = `${callbackBaseUrl}?status=cancel&ref=${orderId}`;
+    
+    console.log('Using callback origin:', origin);
     
     const checkoutUrl = `https://checkout.purplme.com/pay_card?orderId=${encodeURIComponent(orderId)}&method=card&successUrl=${encodeURIComponent(successUrl)}&cancelUrl=${encodeURIComponent(cancelUrl)}`;
 
