@@ -131,6 +131,7 @@ function AnimatedRoutes() {
               } 
             />
             <Route path="/payment-callback" element={<PaymentCallback />} />
+            <Route path="/payment/confirm" element={<PaymentConfirm />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
