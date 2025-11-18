@@ -191,7 +191,7 @@ serve(async (req) => {
     const amountStr = toAmountStr(plan.usd);
     console.log("Plan details:", { plan, amountStr });
 
-    // Get authenticated user
+    // Get authenticated user from JWT token
     const authHeader = req.headers.get('authorization');
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Unauthorized - missing auth header" }), { 
@@ -200,11 +200,19 @@ serve(async (req) => {
       });
     }
 
-    const supabaseClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-      global: { headers: { Authorization: authHeader } }
-    });
+    // Use service role client for database operations
+    const supabaseClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    
+    // Verify user token by creating a client with anon key and the user's token
+    const supabaseUser = createClient(
+      SUPABASE_URL, 
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      {
+        global: { headers: { Authorization: authHeader } }
+      }
+    );
 
-    const { data: { user: authUser }, error: authError } = await supabaseClient.auth.getUser();
+    const { data: { user: authUser }, error: authError } = await supabaseUser.auth.getUser();
     if (authError || !authUser) {
       console.error("Auth error:", authError);
       return new Response(JSON.stringify({ error: "Unauthorized" }), { 
