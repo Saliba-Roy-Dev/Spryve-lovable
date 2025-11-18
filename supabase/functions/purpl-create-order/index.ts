@@ -235,12 +235,6 @@ serve(async (req) => {
     
     // Determine return URL from request origin
     const origin = req.headers.get('origin') || req.headers.get('referer')?.split('/').slice(0, 3).join('/') || 'https://ignitiaglobal.com';
-    const returnUrl = origin; // Back to merchant home page
-    
-    console.log('Using return URL:', returnUrl);
-    
-    // 4) Build checkout URL with return to confirmation page
-    const origin = req.headers.get('origin') || req.headers.get('referer')?.split('/').slice(0, 3).join('/') || 'https://ignitiaglobal.com';
     const returnUrl = `${origin}/payment/confirm?paymentId=${payment.id}`;
     
     console.log('Using return URL:', returnUrl);
