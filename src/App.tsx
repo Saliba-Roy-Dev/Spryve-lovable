@@ -18,6 +18,7 @@ import AdminBanners from "./pages/AdminBanners";
 import AdminContactSettings from "./pages/AdminContactSettings";
 import AdminPaymentLinks from "./pages/AdminPaymentLinks";
 import AdminPurplPayments from "./pages/AdminPurplPayments";
+import AdminPendingPayments from "./pages/AdminPendingPayments";
 import AdminSubscriptions from "./pages/AdminSubscriptions";
 import SubscriptionAnalytics from "./pages/SubscriptionAnalytics";
 import AdminAnalytics from "./pages/AdminAnalytics";
@@ -216,6 +217,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminPurplPayments />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/pending-payments" 
+              element={
+                <ProtectedRoute>
+                  <AdminPendingPayments />
                 </ProtectedRoute>
               } 
             />
