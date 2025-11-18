@@ -239,7 +239,7 @@ serve(async (req) => {
     
     console.log('Using return URL:', returnUrl);
     
-    const checkoutUrl = `https://checkout.purplme.com/?orderId=${encodeURIComponent(orderId)}&returnUrl=${encodeURIComponent(returnUrl)}`;
+    const checkoutUrl = `https://checkout.purplme.com/?orderId=${encodeURIComponent(orderId)}&returnUrl=https://ignitiaglobal.com;
 
     console.log("Order created successfully:", { orderId, checkoutUrl });
 
