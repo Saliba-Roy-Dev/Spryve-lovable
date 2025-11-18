@@ -1,0 +1,243 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import Navigation from "@/components/ui/navigation";
+import Footer from "@/components/ui/footer";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+
+interface PendingPayment {
+  id: string;
+  user_id: string;
+  amount: number;
+  currency: string;
+  provider_payment_id: string;
+  reference: string;
+  created_at: string;
+  metadata: {
+    plan_key?: string;
+    months?: number;
+  };
+  user_email?: string;
+  user_name?: string;
+  is_premium?: boolean;
+}
+
+export default function AdminPendingPayments() {
+  const navigate = useNavigate();
+  const { isAdmin, checking: adminLoading } = useIsAdmin();
+  const [payments, setPayments] = useState<PendingPayment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!adminLoading && !isAdmin) {
+      navigate("/");
+    }
+  }, [isAdmin, adminLoading, navigate]);
+
+  useEffect(() => {
+    document.title = "Pending Purpl Payments - Admin | Ignitia";
+  }, []);
+
+  useEffect(() => {
+    if (isAdmin) {
+      fetchPendingPayments();
+    }
+  }, [isAdmin]);
+
+  const fetchPendingPayments = async () => {
+    setLoading(true);
+    try {
+      // Fetch pending Purpl payments
+      const { data: paymentsData, error: paymentsError } = await supabase
+        .from("payments")
+        .select("*")
+        .eq("provider", "purpl")
+        .eq("status", "pending")
+        .order("created_at", { ascending: false });
+
+      if (paymentsError) throw paymentsError;
+
+      // Fetch user profiles for each payment
+      const userIds = [...new Set(paymentsData?.map(p => p.user_id) || [])];
+      const { data: profilesData, error: profilesError } = await supabase
+        .from("profiles")
+        .select("id, email, full_name, is_premium")
+        .in("id", userIds);
+
+      if (profilesError) throw profilesError;
+
+      // Merge payment and profile data
+      const enrichedPayments = paymentsData?.map(payment => {
+        const profile = profilesData?.find(p => p.id === payment.user_id);
+        const metadata = payment.metadata as any || {};
+        return {
+          ...payment,
+          metadata: {
+            plan_key: metadata.plan_key,
+            months: metadata.months,
+          },
+          user_email: profile?.email,
+          user_name: profile?.full_name,
+          is_premium: profile?.is_premium,
+        };
+      }) || [];
+
+      setPayments(enrichedPayments as PendingPayment[]);
+    } catch (error) {
+      console.error("Error fetching pending payments:", error);
+      toast.error("Failed to load pending payments");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const activatePayment = async (payment: PendingPayment) => {
+    setProcessing(payment.id);
+    try {
+      const months = payment.metadata?.months || 1;
+      const premiumUntil = new Date();
+      premiumUntil.setMonth(premiumUntil.getMonth() + months);
+
+      // Update user profile to premium
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          is_premium: true,
+          premium_until: premiumUntil.toISOString(),
+        })
+        .eq("id", payment.user_id);
+
+      if (profileError) throw profileError;
+
+      // Update payment status to completed
+      const { error: paymentError } = await supabase
+        .from("payments")
+        .update({
+          status: "completed",
+          paid_at: new Date().toISOString(),
+        })
+        .eq("id", payment.id);
+
+      if (paymentError) throw paymentError;
+
+      toast.success(`Successfully activated premium for ${payment.user_email}`);
+      
+      // Refresh the list
+      await fetchPendingPayments();
+    } catch (error) {
+      console.error("Error activating payment:", error);
+      toast.error("Failed to activate payment");
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  if (adminLoading || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) return null;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Navigation />
+      <main className="flex-1 container mx-auto px-4 py-8 mt-16">
+        <Card>
+          <CardHeader>
+            <CardTitle>Pending Purpl Payments</CardTitle>
+            <CardDescription>
+              Manually activate pending payments that were successfully processed by Purpl but not yet reflected in user accounts.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {payments.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <CheckCircle2 className="h-12 w-12 mx-auto mb-4 text-primary" />
+                <p>No pending payments found. All payments are up to date!</p>
+              </div>
+            ) : (
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>User</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Plan</TableHead>
+                      <TableHead>Amount</TableHead>
+                      <TableHead>Order ID</TableHead>
+                      <TableHead>Created</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {payments.map((payment) => (
+                      <TableRow key={payment.id}>
+                        <TableCell className="font-medium">
+                          {payment.user_name || "N/A"}
+                        </TableCell>
+                        <TableCell>{payment.user_email}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline">
+                            {payment.metadata?.plan_key || "Unknown"} ({payment.metadata?.months || 1}mo)
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {payment.currency} {payment.amount}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">
+                          {payment.provider_payment_id?.substring(0, 20)}...
+                        </TableCell>
+                        <TableCell>
+                          {new Date(payment.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell>
+                          {payment.is_premium ? (
+                            <Badge variant="secondary" className="gap-1">
+                              <AlertCircle className="h-3 w-3" />
+                              Already Premium
+                            </Badge>
+                          ) : (
+                            <Badge variant="destructive">Free</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            size="sm"
+                            onClick={() => activatePayment(payment)}
+                            disabled={processing === payment.id}
+                          >
+                            {processing === payment.id ? (
+                              <>
+                                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                Activating...
+                              </>
+                            ) : (
+                              "Activate"
+                            )}
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </main>
+      <Footer />
+    </div>
+  );
+}
