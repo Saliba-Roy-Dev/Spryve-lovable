@@ -73,26 +73,6 @@ export function PurplCardCheckout({
 
       console.log('Redirecting to checkout:', data.checkoutUrl);
 
-      // Link order before redirect
-      try {
-        const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
-        await fetch(`${SUPABASE_URL}/functions/v1/link-order`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${session.access_token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            orderId: data.orderId,
-            userId: session.user.id,
-            planKey,
-          }),
-        });
-        console.log('Order linked successfully');
-      } catch (linkError) {
-        console.error('Failed to link order (continuing anyway):', linkError);
-      }
-
       // Redirect to Purpl checkout
       window.location.href = data.checkoutUrl;
 

@@ -52,17 +52,18 @@ export const Confirmation = () => {
       try {
         console.log("Purpl payment successful, upgrading user to premium...");
         
-        // Fetch plan_key from payment_links to determine subscription duration
+        // Fetch plan_key from payments to determine subscription duration
         let planKey = "monthly"; // default fallback
         if (orderId) {
-          const { data: linkData, error: linkError } = await supabase
-            .from('payment_links')
-            .select('plan_key')
-            .eq('order_id', orderId)
+          const { data: paymentData, error: paymentError } = await supabase
+            .from('payments')
+            .select('metadata')
+            .eq('provider_payment_id', orderId)
+            .eq('provider', 'purpl')
             .maybeSingle();
 
-          if (!linkError && linkData?.plan_key) {
-            planKey = linkData.plan_key;
+          if (!paymentError && paymentData?.metadata) {
+            planKey = (paymentData.metadata as any)?.plan_key || "monthly";
             console.log("Found plan_key:", planKey);
           }
         }

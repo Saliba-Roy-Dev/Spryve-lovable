@@ -56,9 +56,9 @@ const Receipt = () => {
 
       try {
         const { data, error } = await supabase
-          .from('payment_receipts')
+          .from('receipts')
           .select('*')
-          .eq('receipt_number', receiptNumber)
+          .eq('id', receiptNumber)
           .single();
 
         if (error) throw error;
@@ -70,12 +70,7 @@ const Receipt = () => {
           return;
         }
 
-        // Cast the data to proper type
-        const typedReceipt: Receipt = {
-          ...data,
-          snapshot: data.snapshot as unknown as ReceiptSnapshot
-        };
-        setReceipt(typedReceipt);
+        setReceipt(data as Receipt);
       } catch (error: any) {
         console.error('Error fetching receipt:', error);
         toast.error('Failed to load receipt');

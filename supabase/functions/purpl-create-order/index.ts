@@ -239,7 +239,13 @@ serve(async (req) => {
     
     console.log('Using return URL:', returnUrl);
     
-    const checkoutUrl = `https://checkout.purplme.com/?orderId=${encodeURIComponent(orderId)}&returnUrl=https://ignitiaglobal.com;
+    // 4) Build checkout URL with return to confirmation page
+    const origin = req.headers.get('origin') || req.headers.get('referer')?.split('/').slice(0, 3).join('/') || 'https://ignitiaglobal.com';
+    const returnUrl = `${origin}/payment/confirm?paymentId=${payment.id}`;
+    
+    console.log('Using return URL:', returnUrl);
+    
+    const checkoutUrl = `https://checkout.purplme.com/?orderId=${encodeURIComponent(orderId)}&returnUrl=${encodeURIComponent(returnUrl)}`;
 
     console.log("Order created successfully:", { orderId, checkoutUrl });
 
