@@ -50,27 +50,6 @@ export default function OrgAdminPage() {
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Shield className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-base">Payment Verification</CardTitle>
-                  <CardDescription className="text-xs">Review pending payments</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <Button asChild variant="outline" className="w-full">
-                <Link to="/admin/payment-verification">
-                  Open Dashboard
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-2xl hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Database className="h-5 w-5 text-primary" />
                 </div>
                 <div>
