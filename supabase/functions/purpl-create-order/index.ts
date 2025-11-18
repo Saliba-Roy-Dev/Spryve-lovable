@@ -230,19 +230,16 @@ serve(async (req) => {
       });
     }
 
-    // 2) Build PRODUCTION checkout URL with callback URLs
+    // 2) Build PRODUCTION checkout URL
     const orderId = data.id;
     
-    // Determine callback base URL from request origin
+    // Determine return URL from request origin
     const origin = req.headers.get('origin') || req.headers.get('referer')?.split('/').slice(0, 3).join('/') || 'https://ignitiaglobal.com';
-    const callbackBaseUrl = `${origin}/payment-callback`;
-    const successUrl = `${callbackBaseUrl}?status=success&ref=${orderId}`;
-    const cancelUrl = `${callbackBaseUrl}?status=cancel&ref=${orderId}`;
     const returnUrl = origin; // Back to merchant home page
     
-    console.log('Using callback origin:', origin);
+    console.log('Using return URL:', returnUrl);
     
-    const checkoutUrl = `https://checkout.purplme.com/pay_card?orderId=${encodeURIComponent(orderId)}&method=card&successUrl=${encodeURIComponent(successUrl)}&cancelUrl=${encodeURIComponent(cancelUrl)}&returnUrl=${encodeURIComponent(returnUrl)}`;
+    const checkoutUrl = `https://checkout.purplme.com/?orderId=${encodeURIComponent(orderId)}&returnUrl=${encodeURIComponent(returnUrl)}`;
 
     console.log("Order created successfully:", { orderId, checkoutUrl });
 
