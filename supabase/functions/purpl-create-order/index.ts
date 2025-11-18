@@ -238,10 +238,11 @@ serve(async (req) => {
     const callbackBaseUrl = `${origin}/payment-callback`;
     const successUrl = `${callbackBaseUrl}?status=success&ref=${orderId}`;
     const cancelUrl = `${callbackBaseUrl}?status=cancel&ref=${orderId}`;
+    const returnUrl = origin; // Back to merchant home page
     
     console.log('Using callback origin:', origin);
     
-    const checkoutUrl = `https://checkout.purplme.com/pay_card?orderId=${encodeURIComponent(orderId)}&method=card&successUrl=${encodeURIComponent(successUrl)}&cancelUrl=${encodeURIComponent(cancelUrl)}`;
+    const checkoutUrl = `https://checkout.purplme.com/pay_card?orderId=${encodeURIComponent(orderId)}&method=card&successUrl=${encodeURIComponent(successUrl)}&cancelUrl=${encodeURIComponent(cancelUrl)}&returnUrl=${encodeURIComponent(returnUrl)}`;
 
     console.log("Order created successfully:", { orderId, checkoutUrl });
 
