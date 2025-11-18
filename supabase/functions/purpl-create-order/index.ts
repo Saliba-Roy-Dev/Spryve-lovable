@@ -191,6 +191,72 @@ serve(async (req) => {
     const amountStr = toAmountStr(plan.usd);
     console.log("Plan details:", { plan, amountStr });
 
+    // Get authenticated user
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Unauthorized - missing auth header" }), { 
+        status: 401, 
+        headers: { ...corsHeaders, "Content-Type": "application/json" } 
+      });
+    }
+
+    const supabaseClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const { data: { user: authUser }, error: authError } = await supabaseClient.auth.getUser();
+    if (authError || !authUser) {
+      console.error("Auth error:", authError);
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { 
+        status: 401, 
+        headers: { ...corsHeaders, "Content-Type": "application/json" } 
+      });
+    }
+
+    console.log("Authenticated user:", authUser.id);
+
+    // Get plan from database
+    const { data: planData, error: planError } = await supabaseClient
+      .from('plans')
+      .select('*')
+      .eq('slug', planKey)
+      .single();
+
+    if (planError || !planData) {
+      console.error("Plan not found:", planError);
+      return new Response(JSON.stringify({ error: "Plan not found" }), { 
+        status: 404, 
+        headers: { ...corsHeaders, "Content-Type": "application/json" } 
+      });
+    }
+
+    // Create pending payment record
+    const { data: payment, error: paymentError } = await supabaseClient
+      .from('payments')
+      .insert({
+        user_id: authUser.id,
+        plan_id: planData.id,
+        provider: 'purpl',
+        status: 'pending',
+        amount: planData.amount_minor / 100,
+        currency: planData.currency,
+        method: 'purpl',
+        reference: `purpl-${Date.now()}`,
+        metadata: { plan_key: planKey, months: plan.months }
+      })
+      .select()
+      .single();
+
+    if (paymentError || !payment) {
+      console.error("Failed to create payment record:", paymentError);
+      return new Response(JSON.stringify({ error: "Failed to create payment record" }), { 
+        status: 500, 
+        headers: { ...corsHeaders, "Content-Type": "application/json" } 
+      });
+    }
+
+    console.log("Payment record created:", payment.id);
+
     // 1) Create order on Purpl (with required price fields)
     const orderPayload = {
       customer: {
@@ -230,10 +296,19 @@ serve(async (req) => {
       });
     }
 
-    // 2) Build PRODUCTION checkout URL
+    // 2) Update payment record with Purpl order ID
     const orderId = data.id;
     
-    // Determine return URL from request origin
+    const { error: updateError } = await supabaseClient
+      .from('payments')
+      .update({ provider_payment_id: orderId })
+      .eq('id', payment.id);
+
+    if (updateError) {
+      console.error("Failed to update payment with order ID:", updateError);
+    }
+
+    // 3) Build checkout URL with return to confirmation page
     const origin = req.headers.get('origin') || req.headers.get('referer')?.split('/').slice(0, 3).join('/') || 'https://ignitiaglobal.com';
     const returnUrl = `${origin}/payment/confirm?paymentId=${payment.id}`;
     
@@ -241,9 +316,9 @@ serve(async (req) => {
     
     const checkoutUrl = `https://checkout.purplme.com/?orderId=${encodeURIComponent(orderId)}&returnUrl=${encodeURIComponent(returnUrl)}`;
 
-    console.log("Order created successfully:", { orderId, checkoutUrl });
+    console.log("Order created successfully:", { orderId, checkoutUrl, paymentId: payment.id });
 
-    return new Response(JSON.stringify({ orderId, checkoutUrl }), {
+    return new Response(JSON.stringify({ orderId, checkoutUrl, paymentId: payment.id }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
