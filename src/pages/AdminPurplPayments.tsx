@@ -81,7 +81,7 @@ export default function AdminPurplPayments() {
 
     if (searchOrderId) {
       filtered = filtered.filter(p => 
-        p.order_id.toLowerCase().includes(searchOrderId.toLowerCase())
+        p.provider_payment_id?.toLowerCase().includes(searchOrderId.toLowerCase())
       );
     }
 
@@ -167,7 +167,7 @@ export default function AdminPurplPayments() {
 
   const hasActiveFilters = searchOrderId || searchEmail || statusFilter !== 'all' || dateFrom || dateTo;
 
-  async function handleResendEmail(payment: PurplPayment) {
+  async function handleResendEmail(payment: Payment) {
     if (!payment.user_email) {
       toast.error('No email address found for this user');
       return;
@@ -187,8 +187,11 @@ export default function AdminPurplPayments() {
         yearly: "Annual Premium"
       };
 
+      // Get plan_key from metadata
+      const planKey = (payment.metadata as any)?.plan_key || 'monthly';
+      
       // Calculate expiry date based on plan
-      const months = payment.plan_key === 'yearly' ? 12 : payment.plan_key === 'quarterly' ? 3 : 1;
+      const months = planKey === 'yearly' ? 12 : planKey === 'quarterly' ? 3 : 1;
       const expiryDate = new Date();
       expiryDate.setMonth(expiryDate.getMonth() + months);
 
@@ -197,8 +200,8 @@ export default function AdminPurplPayments() {
           type: 'payment-confirmation',
           email: payment.user_email,
           userName: payment.user_email,
-          planName: planNames[payment.plan_key as keyof typeof planNames] || payment.plan_key,
-          amount: payment.amount_cents / 100,
+          planName: planNames[planKey as keyof typeof planNames] || planKey,
+          amount: payment.amount,
           currency: payment.currency,
           expiryDate: expiryDate.toISOString()
         }
@@ -351,19 +354,21 @@ export default function AdminPurplPayments() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {filteredPayments.map((payment) => (
-                          <TableRow key={payment.id}>
-                            <TableCell className="font-mono text-xs">{payment.order_id}</TableCell>
-                            <TableCell>
-                              <div className="text-sm">{payment.user_email || 'Unknown'}</div>
-                              <div className="text-xs text-muted-foreground font-mono">{payment.user_id?.slice(0, 8)}...</div>
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="outline">{payment.plan_key}</Badge>
-                            </TableCell>
-                            <TableCell>
-                              {(payment.amount_cents / 100).toFixed(2)} {payment.currency}
-                            </TableCell>
+                      {filteredPayments.map((payment) => {
+                        const planKey = (payment.metadata as any)?.plan_key || 'N/A';
+                        return (
+                        <TableRow key={payment.id}>
+                          <TableCell className="font-mono text-xs">{payment.provider_payment_id || 'N/A'}</TableCell>
+                          <TableCell>
+                            <div className="text-sm">{payment.user_email || 'Unknown'}</div>
+                            <div className="text-xs text-muted-foreground font-mono">{payment.user_id?.slice(0, 8)}...</div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{planKey}</Badge>
+                          </TableCell>
+                          <TableCell>
+                            {Number(payment.amount).toFixed(2)} {payment.currency}
+                          </TableCell>
                             <TableCell>{getStatusBadge(payment.status)}</TableCell>
                             <TableCell className="text-xs">
                               {payment.paid_at ? (
@@ -386,9 +391,10 @@ export default function AdminPurplPayments() {
                                 <Mail className="h-4 w-4 mr-2" />
                                 {sendingEmail === payment.id ? 'Sending...' : 'Send Email'}
                               </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                          </TableCell>
+                        </TableRow>
+                      );
+                      })}
                       </TableBody>
                     </Table>
                   </div>
@@ -400,43 +406,15 @@ export default function AdminPurplPayments() {
           <TabsContent value="links">
             <Card className="rounded-2xl">
               <CardHeader>
-                <CardTitle>Payment Links</CardTitle>
-                <CardDescription>Links between orders and users</CardDescription>
+                <CardTitle>Payment Links (Legacy)</CardTitle>
+                <CardDescription>This view has been deprecated - all data is now in the payments table</CardDescription>
               </CardHeader>
               <CardContent>
-                {loading ? (
-                  <div className="text-center py-8 text-muted-foreground">Loading...</div>
-                ) : links.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">No payment links found</div>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Order ID</TableHead>
-                        <TableHead>User</TableHead>
-                        <TableHead>Plan</TableHead>
-                        <TableHead>Created</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {links.map((link, idx) => (
-                        <TableRow key={`${link.order_id}-${idx}`}>
-                          <TableCell className="font-mono text-xs">{link.order_id}</TableCell>
-                          <TableCell>
-                            <div className="text-sm">{link.user_email || 'Unknown'}</div>
-                            <div className="text-xs text-muted-foreground font-mono">{link.user_id.slice(0, 8)}...</div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline">{link.plan_key}</Badge>
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(link.created_at), { addSuffix: true })}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
+                <Alert>
+                  <AlertDescription>
+                    Payment links have been consolidated into the unified payments table. Use the Payments tab to view all payment information.
+                  </AlertDescription>
+                </Alert>
               </CardContent>
             </Card>
           </TabsContent>

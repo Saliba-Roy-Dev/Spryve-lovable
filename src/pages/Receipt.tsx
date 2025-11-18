@@ -70,7 +70,13 @@ const Receipt = () => {
           return;
         }
 
-        setReceipt(data as Receipt);
+        // Map database receipt to Receipt interface
+        setReceipt({
+          ...data,
+          receipt_number: data.provider_txn_id,
+          issued_at: data.paid_at,
+          snapshot: data.extra as any
+        } as Receipt);
       } catch (error: any) {
         console.error('Error fetching receipt:', error);
         toast.error('Failed to load receipt');
