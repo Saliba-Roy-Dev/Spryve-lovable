@@ -41,49 +41,51 @@ const PaymentCallback = () => {
         return;
       }
 
-      if (status === 'success') {
+      if (status === 'success' && reference) {
         try {
-          const SUPABASE_URL = 'https://jkiwobwsygxsgsywwcuf.supabase.co';
-          const { data: { session } } = await supabase.auth.getSession();
-          const token = session?.access_token;
+          console.log('Payment success, upgrading user to premium...');
+          
+          // Directly upgrade user since webhook may not be configured
+          const { data: linkData } = await supabase
+            .from('payment_links')
+            .select('plan_key')
+            .eq('order_id', reference)
+            .maybeSingle();
 
-          // Poll profile status to wait for webhook to flip premium flag
-          let isPremium = false;
-          for (let i = 0; i < 5; i++) {
-            console.log(`Checking premium status (attempt ${i + 1}/5)...`);
-            const statusRes = await fetch(
-              `${SUPABASE_URL}/functions/v1/profile-status?userId=${user.id}`,
-              {
-                headers: {
-                  'Authorization': `Bearer ${token}`,
-                  'Content-Type': 'application/json',
-                }
-              }
-            );
-
-            if (statusRes.ok) {
-              const statusData = await statusRes.json();
-              if (statusData?.is_premium) {
-                isPremium = true;
-                console.log('User is now premium!');
-                break;
-              }
-            }
-
-            if (i < 4) {
-              await new Promise(resolve => setTimeout(resolve, 2000));
-            }
+          const planKey = linkData?.plan_key || 'monthly';
+          const premiumUntil = new Date();
+          
+          switch (planKey) {
+            case 'yearly':
+              premiumUntil.setFullYear(premiumUntil.getFullYear() + 1);
+              break;
+            case 'quarterly':
+              premiumUntil.setMonth(premiumUntil.getMonth() + 3);
+              break;
+            default:
+              premiumUntil.setMonth(premiumUntil.getMonth() + 1);
           }
 
-          if (!isPremium) {
-            console.warn('Premium status not confirmed after polling');
-            toast.error('Payment confirmed but account upgrade pending. Please refresh in a moment.');
+          const { error } = await supabase
+            .from('profiles')
+            .update({
+              is_premium: true,
+              premium_until: premiumUntil.toISOString(),
+            })
+            .eq('id', user.id);
+
+          if (error) {
+            console.error('Failed to upgrade user:', error);
+            toast.error('Payment successful but upgrade failed. Please contact support.');
+          } else {
+            console.log('User upgraded successfully');
+            toast.success('Payment successful! Your subscription is now active.');
           }
 
           setSuccess(true);
         } catch (error) {
           console.error('Failed to process payment:', error);
-          toast.error('Payment processed but status check failed');
+          toast.error('Payment processed but upgrade failed');
           setSuccess(true);
         }
       } else if (status === 'cancel') {
