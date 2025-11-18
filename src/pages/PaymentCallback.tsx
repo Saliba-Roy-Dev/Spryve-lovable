@@ -46,13 +46,14 @@ const PaymentCallback = () => {
           console.log('Payment success, upgrading user to premium...');
           
           // Directly upgrade user since webhook may not be configured
-          const { data: linkData } = await supabase
-            .from('payment_links')
-            .select('plan_key')
-            .eq('order_id', reference)
+          const { data: paymentData } = await supabase
+            .from('payments')
+            .select('metadata')
+            .eq('provider_payment_id', reference)
+            .eq('provider', 'purpl')
             .maybeSingle();
 
-          const planKey = linkData?.plan_key || 'monthly';
+          const planKey = (paymentData?.metadata as any)?.plan_key || 'monthly';
           const premiumUntil = new Date();
           
           switch (planKey) {

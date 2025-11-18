@@ -43,6 +43,7 @@ import CookiePolicy from "./pages/CookiePolicy";
 import NotFound from "./pages/NotFound";
 import PaymentCallback from "./pages/PaymentCallback";
 import Receipt from "./pages/Receipt";
+import PaymentConfirm from "./pages/PaymentConfirm";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CookieBanner from "./components/legal/CookieBanner";
 import CookieSettingsModal from "./components/legal/CookieSettingsModal";

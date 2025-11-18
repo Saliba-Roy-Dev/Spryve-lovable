@@ -21,25 +21,19 @@ import { BarChart, Bar, PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, Cart
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { ShieldAlert } from 'lucide-react';
 
-interface PurplPayment {
+interface Payment {
   id: string;
-  order_id: string;
   user_id: string;
-  plan_key: string;
-  amount_cents: number;
-  currency: string;
+  provider: string;
+  provider_payment_id: string | null;
   status: string;
+  amount: number;
+  currency: string;
+  metadata: any;
+  created_at: string;
   paid_at: string | null;
-  created_at: string;
   user_email?: string;
-}
-
-interface PaymentLink {
-  order_id: string;
-  user_id: string;
-  plan_key: string;
-  created_at: string;
-  user_email?: string;
+  profiles?: any;
 }
 
 interface WebhookEvent {
@@ -52,9 +46,8 @@ interface WebhookEvent {
 }
 
 export default function AdminPurplPayments() {
-  const [payments, setPayments] = useState<PurplPayment[]>([]);
-  const [filteredPayments, setFilteredPayments] = useState<PurplPayment[]>([]);
-  const [links, setLinks] = useState<PaymentLink[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [filteredPayments, setFilteredPayments] = useState<Payment[]>([]);
   const [webhooks, setWebhooks] = useState<WebhookEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [sendingEmail, setSendingEmail] = useState<string | null>(null);
@@ -126,48 +119,25 @@ export default function AdminPurplPayments() {
     try {
       // Fetch Purpl payments with user emails
       const { data: paymentsData, error: paymentsError } = await supabase
-        .from('payments_purpl')
-        .select('*')
+        .from('payments')
+        .select(`
+          *,
+          profiles!inner(email)
+        `)
+        .eq('provider', 'purpl')
         .order('created_at', { ascending: false });
 
       if (paymentsError) throw paymentsError;
 
-      // Fetch user emails for payments
-      const userIds = [...new Set(paymentsData?.map(p => p.user_id).filter(Boolean) as string[])];
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('id, email')
-        .in('id', userIds);
-
-      const emailMap = new Map(profiles?.map(p => [p.id, p.email]) || []);
-      const paymentsWithEmail = paymentsData?.map(p => ({
+      const paymentsWithEmails = (paymentsData || []).map(p => ({
         ...p,
-        user_email: p.user_id ? emailMap.get(p.user_id) : undefined
-      })) || [];
+        user_email: (p.profiles as any)?.email || 'N/A',
+      }));
 
-      setPayments(paymentsWithEmail);
+      setPayments(paymentsWithEmails);
 
-      // Fetch payment links
-      const { data: linksData, error: linksError } = await supabase
-        .from('payment_links')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (linksError) throw linksError;
-
-      const linksUserIds = [...new Set(linksData?.map(l => l.user_id) || [])];
-      const { data: linksProfiles } = await supabase
-        .from('profiles')
-        .select('id, email')
-        .in('id', linksUserIds);
-
-      const linksEmailMap = new Map(linksProfiles?.map(p => [p.id, p.email]) || []);
-      const linksWithEmail = linksData?.map(l => ({
-        ...l,
-        user_email: linksEmailMap.get(l.user_id)
-      })) || [];
-
-      setLinks(linksWithEmail);
+      // Fetch payment links (now removed - integrated into payments)
+      setLoading(false);
 
       // Fetch webhook events
       const { data: webhooksData, error: webhooksError } = await supabase
