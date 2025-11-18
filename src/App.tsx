@@ -13,7 +13,6 @@ import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
 import AdminPaymentSettings from "./pages/AdminPaymentSettings";
-import AdminPaymentVerification from "./pages/AdminPaymentVerification";
 import AdminBanners from "./pages/AdminBanners";
 import AdminContactSettings from "./pages/AdminContactSettings";
 import AdminPaymentLinks from "./pages/AdminPaymentLinks";
@@ -181,15 +180,7 @@ function AnimatedRoutes() {
               } 
             />
             <Route 
-              path="/admin/payment-verification" 
-              element={
-                <ProtectedRoute>
-                  <AdminPaymentVerification />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/admin/banners" 
+              path="/admin/banners"
               element={
                 <ProtectedRoute>
                   <AdminBanners />
