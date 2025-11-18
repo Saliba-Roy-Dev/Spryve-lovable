@@ -450,65 +450,6 @@ export type Database = {
         }
         Relationships: []
       }
-      payment_links: {
-        Row: {
-          created_at: string
-          order_id: string
-          plan_key: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          order_id: string
-          plan_key: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          order_id?: string
-          plan_key?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      payment_receipts: {
-        Row: {
-          created_at: string
-          id: string
-          issued_at: string
-          payment_id: string
-          receipt_number: string
-          snapshot: Json
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          issued_at?: string
-          payment_id: string
-          receipt_number: string
-          snapshot?: Json
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          issued_at?: string
-          payment_id?: string
-          receipt_number?: string
-          snapshot?: Json
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "payment_receipts_payment_id_fkey"
-            columns: ["payment_id"]
-            isOneToOne: false
-            referencedRelation: "payment_events"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       payments: {
         Row: {
           amount: number
@@ -517,6 +458,9 @@ export type Database = {
           id: string
           metadata: Json | null
           method: string
+          paid_at: string | null
+          plan_id: string | null
+          provider: string | null
           provider_payment_id: string | null
           provider_session_id: string | null
           reference: string
@@ -531,6 +475,9 @@ export type Database = {
           id?: string
           metadata?: Json | null
           method: string
+          paid_at?: string | null
+          plan_id?: string | null
+          provider?: string | null
           provider_payment_id?: string | null
           provider_session_id?: string | null
           reference: string
@@ -545,6 +492,9 @@ export type Database = {
           id?: string
           metadata?: Json | null
           method?: string
+          paid_at?: string | null
+          plan_id?: string | null
+          provider?: string | null
           provider_payment_id?: string | null
           provider_session_id?: string | null
           reference?: string
@@ -552,52 +502,15 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
         }
-        Relationships: []
-      }
-      payments_purpl: {
-        Row: {
-          amount_cents: number
-          created_at: string | null
-          currency: string
-          id: string
-          order_id: string
-          paid_at: string | null
-          plan_key: string
-          raw_event: Json | null
-          reference: string | null
-          status: string
-          updated_at: string | null
-          user_id: string | null
-        }
-        Insert: {
-          amount_cents: number
-          created_at?: string | null
-          currency?: string
-          id?: string
-          order_id: string
-          paid_at?: string | null
-          plan_key: string
-          raw_event?: Json | null
-          reference?: string | null
-          status?: string
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          amount_cents?: number
-          created_at?: string | null
-          currency?: string
-          id?: string
-          order_id?: string
-          paid_at?: string | null
-          plan_key?: string
-          raw_event?: Json | null
-          reference?: string | null
-          status?: string
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "payments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       plans: {
         Row: {
@@ -773,6 +686,7 @@ export type Database = {
           interval: string | null
           paid_at: string
           payment_brand: string | null
+          payment_id: string | null
           payment_last4: string | null
           period_end: string | null
           period_start: string | null
@@ -790,6 +704,7 @@ export type Database = {
           interval?: string | null
           paid_at?: string
           payment_brand?: string | null
+          payment_id?: string | null
           payment_last4?: string | null
           period_end?: string | null
           period_start?: string | null
@@ -807,6 +722,7 @@ export type Database = {
           interval?: string | null
           paid_at?: string
           payment_brand?: string | null
+          payment_id?: string | null
           payment_last4?: string | null
           period_end?: string | null
           period_start?: string | null
@@ -815,51 +731,12 @@ export type Database = {
           provider_txn_id?: string
           user_id?: string
         }
-        Relationships: []
-      }
-      receipts_purpl: {
-        Row: {
-          amount_cents: number
-          billing_email: string | null
-          billing_name: string | null
-          currency: string
-          id: string
-          issued_at: string
-          line_description: string
-          payment_id: string
-          receipt_no: string
-          user_id: string
-        }
-        Insert: {
-          amount_cents: number
-          billing_email?: string | null
-          billing_name?: string | null
-          currency?: string
-          id?: string
-          issued_at?: string
-          line_description: string
-          payment_id: string
-          receipt_no: string
-          user_id: string
-        }
-        Update: {
-          amount_cents?: number
-          billing_email?: string | null
-          billing_name?: string | null
-          currency?: string
-          id?: string
-          issued_at?: string
-          line_description?: string
-          payment_id?: string
-          receipt_no?: string
-          user_id?: string
-        }
         Relationships: [
           {
-            foreignKeyName: "receipts_purpl_payment_id_fkey"
+            foreignKeyName: "receipts_payment_id_fkey"
             columns: ["payment_id"]
             isOneToOne: false
-            referencedRelation: "payments_purpl"
+            referencedRelation: "payments"
             referencedColumns: ["id"]
           },
         ]
@@ -1138,7 +1015,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      payment_links_view: {
+        Row: {
+          created_at: string | null
+          order_id: string | null
+          plan_key: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          order_id?: string | null
+          plan_key?: never
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          order_id?: string | null
+          plan_key?: never
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       can_edit_content: { Args: { user_id: string }; Returns: boolean }
