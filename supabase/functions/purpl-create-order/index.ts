@@ -205,14 +205,12 @@ serve(async (req) => {
     
     // Verify user token by creating a client with anon key and the user's token
     const supabaseUser = createClient(
-      SUPABASE_URL, 
-      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-      {
-        global: { headers: { Authorization: authHeader } }
-      }
+      SUPABASE_URL,
+      Deno.env.get("SUPABASE_ANON_KEY") ?? ""
     );
 
-    const { data: { user: authUser }, error: authError } = await supabaseUser.auth.getUser();
+    const jwt = authHeader.replace(/^Bearer\s+/i, "");
+    const { data: { user: authUser }, error: authError } = await supabaseUser.auth.getUser(jwt);
     if (authError || !authUser) {
       console.error("Auth error:", authError);
       return new Response(JSON.stringify({ error: "Unauthorized" }), { 
