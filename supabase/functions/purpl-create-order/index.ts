@@ -320,6 +320,22 @@ serve(async (req) => {
     
     console.log('Using return URL:', returnUrl);
     
+    // Insert into payment_links for webhook tracking
+    const { error: linkError } = await supabaseClient
+      .from('payment_links')
+      .insert({
+        order_id: orderId,
+        user_id: userId,
+        plan_key: planKey
+      });
+
+    if (linkError) {
+      console.error('Failed to create payment link:', linkError);
+      throw new Error('Failed to create payment link tracking');
+    }
+
+    console.log('Payment link created for order:', orderId);
+    
     const checkoutUrl = `https://checkout.purplme.com/pay_card?orderId=${encodeURIComponent(orderId)}&method=card&returnUrl=${encodeURIComponent(returnUrl)}`;
 
     console.log("Order created successfully:", { orderId, checkoutUrl, paymentId: payment.id });
