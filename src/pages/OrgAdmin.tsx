@@ -172,6 +172,27 @@ export default function OrgAdminPage() {
             </CardContent>
           </Card>
 
+          <Card className="rounded-2xl hover:shadow-lg transition-shadow border-amber-500/20">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                  <History className="h-5 w-5 text-amber-500" />
+                </div>
+                <div>
+                  <CardTitle className="text-base">Pending Payments</CardTitle>
+                  <CardDescription className="text-xs">Manually activate stuck payments</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/admin/pending-payments">
+                  Review Pending
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
           <Card className="rounded-2xl hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="flex items-center gap-3">

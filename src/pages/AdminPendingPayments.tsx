@@ -104,6 +104,7 @@ export default function AdminPendingPayments() {
       const months = payment.metadata?.months || 1;
       const premiumUntil = new Date();
       premiumUntil.setMonth(premiumUntil.getMonth() + months);
+      const now = new Date().toISOString();
 
       // Update user profile to premium
       const { error: profileError } = await supabase
@@ -121,13 +122,49 @@ export default function AdminPendingPayments() {
         .from("payments")
         .update({
           status: "completed",
-          paid_at: new Date().toISOString(),
+          paid_at: now,
         })
         .eq("id", payment.id);
 
       if (paymentError) throw paymentError;
 
-      toast.success(`Successfully activated premium for ${payment.user_email}`);
+      // Create receipt for the manual activation
+      const planNames: Record<string, string> = {
+        monthly: "Monthly Premium",
+        quarterly: "Quarterly Premium",
+        yearly: "Annual Premium",
+      };
+
+      const periodStart = new Date();
+      const periodEnd = new Date(premiumUntil);
+
+      const { error: receiptError } = await supabase
+        .from("receipts")
+        .insert({
+          user_id: payment.user_id,
+          amount_cents: Math.round(payment.amount * 100),
+          currency: payment.currency,
+          plan_name: planNames[payment.metadata?.plan_key || "monthly"] || "Premium Plan",
+          provider: "purpl",
+          provider_txn_id: payment.provider_payment_id || payment.reference,
+          payment_id: payment.id,
+          paid_at: now,
+          interval: payment.metadata?.plan_key || "monthly",
+          period_start: periodStart.toISOString(),
+          period_end: periodEnd.toISOString(),
+          extra: {
+            activated_by: "admin_manual",
+            activation_method: "admin_pending_payments_tool",
+          },
+        });
+
+      if (receiptError) {
+        console.error("Failed to create receipt:", receiptError);
+        // Don't fail the whole operation if receipt creation fails
+        toast.warning("Payment activated but receipt creation failed");
+      } else {
+        toast.success(`Successfully activated premium for ${payment.user_email} with receipt`);
+      }
       
       // Refresh the list
       await fetchPendingPayments();
