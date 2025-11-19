@@ -10,14 +10,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Download, Users, Eye, Clock, TrendingUp, Activity, ArrowRight } from "lucide-react";
+import { ArrowLeft, Download, Users, Eye, Clock, TrendingUp, Activity, ArrowRight, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { format, subDays, startOfDay } from "date-fns";
+import { format, subDays, startOfDay, isAfter, isBefore } from "date-fns";
 import AdminGuard from "@/routes/AdminGuard";
 import { analyzeUserJourneys } from "@/lib/journey-analyzer";
 import { analyzeFunnel, analyzeClickHeatmap } from "@/lib/funnel-analyzer";
 import { ConversionFunnel } from "@/components/analytics/ConversionFunnel";
 import { ClickHeatmap } from "@/components/analytics/ClickHeatmap";
+import { DateRangePicker } from "@/components/analytics/DateRangePicker";
+import { ActiveUsersWidget } from "@/components/analytics/ActiveUsersWidget";
+import { DateRange } from "react-day-picker";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 interface PageStat {
   page_path: string;
@@ -96,6 +100,8 @@ const AdminAnalytics = () => {
   const [funnelData, setFunnelData] = useState<FunnelStage[]>([]);
   const [heatmapData, setHeatmapData] = useState<HeatmapData[]>([]);
   const [realtimeEvents, setRealtimeEvents] = useState<number>(0);
+  const [dateRange, setDateRange] = useState<DateRange | undefined>();
+  const [isClearing, setIsClearing] = useState(false);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   useEffect(() => {
@@ -145,32 +151,41 @@ const AdminAnalytics = () => {
     if (!user || !isAdmin) return;
 
     fetchAnalytics();
-  }, [user, isAdmin, realtimeEvents]);
+  }, [user, isAdmin, realtimeEvents, dateRange]);
 
   async function fetchAnalytics() {
       try {
+        // Build date filter
+        let dateFilter = dateRange?.from ? dateRange.from.toISOString() : undefined;
+        let dateFilterEnd = dateRange?.to ? dateRange.to.toISOString() : undefined;
+
         // Total registered users
         const { count: usersCount } = await supabase
           .from("profiles")
           .select("*", { count: "exact", head: true });
         setTotalUsers(usersCount || 0);
 
-        // Active users last 7 days
-        const sevenDaysAgo = subDays(new Date(), 7).toISOString();
+        // Active users in selected period (default to last 7 days)
+        const defaultStart = dateRange?.from || subDays(new Date(), 7);
         const { data: activeUsersData } = await supabase
           .from("analytics_events")
           .select("user_id")
-          .gte("created_at", sevenDaysAgo)
+          .gte("created_at", defaultStart.toISOString())
           .not("user_id", "is", null);
         
         const uniqueActiveUsers = new Set(activeUsersData?.map(e => e.user_id));
         setActiveUsers(uniqueActiveUsers.size);
 
         // Total unique page views (count distinct session_id + page_path combinations)
-        const { data: allPageViews } = await supabase
+        let pageViewsQuery = supabase
           .from("analytics_events")
           .select("session_id, page_path")
           .eq("event_type", "page_view");
+        
+        if (dateFilter) pageViewsQuery = pageViewsQuery.gte("created_at", dateFilter);
+        if (dateFilterEnd) pageViewsQuery = pageViewsQuery.lte("created_at", dateFilterEnd);
+
+        const { data: allPageViews } = await pageViewsQuery;
         
         const uniqueViews = new Set(
           allPageViews?.map(e => `${e.session_id}-${e.page_path}`)
@@ -178,11 +193,16 @@ const AdminAnalytics = () => {
         setTotalPageViews(uniqueViews.size);
 
         // Average session duration
-        const { data: durationData } = await supabase
+        let durationQuery = supabase
           .from("analytics_events")
           .select("session_id, duration_ms")
           .eq("event_type", "page_view")
           .not("duration_ms", "is", null);
+        
+        if (dateFilter) durationQuery = durationQuery.gte("created_at", dateFilter);
+        if (dateFilterEnd) durationQuery = durationQuery.lte("created_at", dateFilterEnd);
+
+        const { data: durationData } = await durationQuery;
         
         if (durationData && durationData.length > 0) {
           const sessionDurations = new Map<string, number>();
@@ -198,10 +218,15 @@ const AdminAnalytics = () => {
         const { data: pagesData } = await supabase.rpc("get_page_stats_top10" as any);
         
         // If RPC doesn't exist, use manual aggregation
-        const { data: pageViewsData } = await supabase
+        let pageDetailsQuery = supabase
           .from("analytics_events")
           .select("page_path, user_id, duration_ms")
           .eq("event_type", "page_view");
+        
+        if (dateFilter) pageDetailsQuery = pageDetailsQuery.gte("created_at", dateFilter);
+        if (dateFilterEnd) pageDetailsQuery = pageDetailsQuery.lte("created_at", dateFilterEnd);
+
+        const { data: pageViewsData } = await pageDetailsQuery;
 
         if (pageViewsData) {
           const pageMap = new Map<string, { views: number; users: Set<string>; durations: number[] }>();
@@ -231,11 +256,16 @@ const AdminAnalytics = () => {
         }
 
         // Top clicked elements
-        const { data: clicksData } = await supabase
+        let clicksQuery = supabase
           .from("analytics_events")
           .select("element_id, user_id")
           .eq("event_type", "click")
           .not("element_id", "is", null);
+        
+        if (dateFilter) clicksQuery = clicksQuery.gte("created_at", dateFilter);
+        if (dateFilterEnd) clicksQuery = clicksQuery.lte("created_at", dateFilterEnd);
+
+        const { data: clicksData } = await clicksQuery;
 
         if (clicksData) {
           const clickMap = new Map<string, { clicks: number; users: Set<string> }>();
@@ -261,13 +291,17 @@ const AdminAnalytics = () => {
           setClickStats(topClicks);
         }
 
-        // Daily page views for last 30 days
-        const thirtyDaysAgo = subDays(new Date(), 30);
-        const { data: dailyData } = await supabase
+        // Daily page views for chart
+        const chartStart = dateRange?.from || subDays(new Date(), 30);
+        let dailyQuery = supabase
           .from("analytics_events")
           .select("created_at")
           .eq("event_type", "page_view")
-          .gte("created_at", thirtyDaysAgo.toISOString());
+          .gte("created_at", chartStart.toISOString());
+        
+        if (dateFilterEnd) dailyQuery = dailyQuery.lte("created_at", dateFilterEnd);
+
+        const { data: dailyData } = await dailyQuery;
 
         if (dailyData) {
           const dayMap = new Map<string, number>();
@@ -283,41 +317,28 @@ const AdminAnalytics = () => {
           setDailyStats(daily);
         }
 
-        // Fetch journey data
-        const { data: journeyData } = await supabase
+        // Fetch all events for journey analysis
+        let eventsQuery = supabase
           .from("analytics_events")
-          .select("session_id, page_path, created_at, user_id")
-          .eq("event_type", "page_view")
+          .select("session_id, page_path, created_at, user_id, event_type, element_id")
           .order("created_at", { ascending: true });
+        
+        if (dateFilter) eventsQuery = eventsQuery.gte("created_at", dateFilter);
+        if (dateFilterEnd) eventsQuery = eventsQuery.lte("created_at", dateFilterEnd);
 
-        if (journeyData) {
-          const analysis = analyzeUserJourneys(journeyData);
+        const { data: allEvents } = await eventsQuery;
+
+        if (allEvents) {
+          const analysis = analyzeUserJourneys(allEvents.filter(e => e.event_type === 'page_view'));
           setJourneys(analysis.journeys);
           setTransitions(analysis.transitions);
-        }
 
-        // Fetch funnel data (all events needed)
-        const { data: funnelEventsData } = await supabase
-          .from("analytics_events")
-          .select("user_id, session_id, page_path, element_id, event_type, created_at")
-          .order("created_at", { ascending: true });
-
-        if (funnelEventsData) {
-          const funnel = analyzeFunnel(funnelEventsData);
+          // Analyze funnel
+          const funnel = analyzeFunnel(allEvents);
           setFunnelData(funnel);
-        }
 
-        // Fetch heatmap data
-        const { data: heatmapEventsData } = await supabase
-          .from("analytics_events")
-          .select("element_id, page_path, user_id, event_type")
-          .eq("event_type", "click")
-          .not("element_id", "is", null);
-
-        if (heatmapEventsData) {
-          const heatmap = analyzeClickHeatmap(heatmapEventsData);
-          
-          // Convert to array and sort by click count
+          // Analyze heatmap
+          const heatmap = analyzeClickHeatmap(allEvents.filter(e => e.event_type === 'click'));
           const heatmapArray: HeatmapData[] = Array.from(heatmap.entries())
             .map(([elementId, data]) => ({
               elementId,
@@ -326,8 +347,7 @@ const AdminAnalytics = () => {
               pages: Array.from(data.pages)
             }))
             .sort((a, b) => b.count - a.count)
-            .slice(0, 20); // Top 20 elements
-          
+            .slice(0, 20);
           setHeatmapData(heatmapArray);
         }
 
@@ -337,7 +357,27 @@ const AdminAnalytics = () => {
       } finally {
         setLoading(false);
       }
+  }
+
+  async function handleClearData() {
+    setIsClearing(true);
+    try {
+      const { error } = await supabase
+        .from("analytics_events")
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000"); // Delete all records
+
+      if (error) throw error;
+
+      toast.success("Analytics data cleared successfully");
+      fetchAnalytics();
+    } catch (error) {
+      console.error("Failed to clear analytics data:", error);
+      toast.error("Failed to clear analytics data");
+    } finally {
+      setIsClearing(false);
     }
+  }
 
   const exportCSV = async (type: "all" | "page_views" | "clicks") => {
     try {
@@ -422,13 +462,13 @@ const AdminAnalytics = () => {
         <Navigation />
         <main className="flex-1 container max-w-7xl mx-auto px-4 py-12" style={{ paddingTop: 'calc(5rem + 3rem)' }}>
           {/* Header */}
-          <div className="mb-8 flex items-center justify-between">
+          <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
             <div>
               <div className="flex items-center gap-4 mb-2">
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => navigate("/admin")}
+                  onClick={() => navigate("/dashboard")}
                 >
                   <ArrowLeft className="h-4 w-4 mr-2" />
                   Back to Admin
@@ -443,29 +483,60 @@ const AdminAnalytics = () => {
                 Track user activity and engagement in real-time
               </p>
             </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button>
-                  <Download className="h-4 w-4 mr-2" />
-                  Download CSV
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => exportCSV("all")}>
-                  All Analytics Events
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => exportCSV("page_views")}>
-                  Page Views Only
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => exportCSV("clicks")}>
-                  Clicks Only
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="flex items-center gap-2">
+              <DateRangePicker
+                dateRange={dateRange}
+                onDateRangeChange={setDateRange}
+              />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button>
+                    <Download className="h-4 w-4 mr-2" />
+                    Download CSV
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => exportCSV("all")}>
+                    All Events
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => exportCSV("page_views")}>
+                    Page Views Only
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => exportCSV("clicks")}>
+                    Clicks Only
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive">
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Clear Data
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Clear Analytics Data</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will permanently delete all analytics data. This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleClearData}
+                      disabled={isClearing}
+                    >
+                      {isClearing ? "Clearing..." : "Clear All Data"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </div>
 
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -488,7 +559,9 @@ const AdminAnalytics = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{activeUsers}</div>
-                <p className="text-xs text-muted-foreground">Last 7 days</p>
+                <p className="text-xs text-muted-foreground">
+                  {dateRange?.from ? "In selected period" : "Last 7 days"}
+                </p>
               </CardContent>
             </Card>
 
@@ -501,7 +574,9 @@ const AdminAnalytics = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{totalPageViews.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground">All time</p>
+                <p className="text-xs text-muted-foreground">
+                  {dateRange?.from ? "In selected period" : "All time"}
+                </p>
               </CardContent>
             </Card>
 
@@ -517,6 +592,8 @@ const AdminAnalytics = () => {
                 <p className="text-xs text-muted-foreground">Per session</p>
               </CardContent>
             </Card>
+
+            <ActiveUsersWidget />
           </div>
 
           {/* Page Views Table */}
