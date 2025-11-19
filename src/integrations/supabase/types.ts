@@ -902,6 +902,7 @@ export type Database = {
           billing_full_name: string | null
           billing_phone: string | null
           billing_vat_id: string | null
+          cancel_at_period_end: boolean | null
           created_at: string
           evidence_url: string | null
           id: string
@@ -927,6 +928,7 @@ export type Database = {
           billing_full_name?: string | null
           billing_phone?: string | null
           billing_vat_id?: string | null
+          cancel_at_period_end?: boolean | null
           created_at?: string
           evidence_url?: string | null
           id?: string
@@ -952,6 +954,7 @@ export type Database = {
           billing_full_name?: string | null
           billing_phone?: string | null
           billing_vat_id?: string | null
+          cancel_at_period_end?: boolean | null
           created_at?: string
           evidence_url?: string | null
           id?: string
