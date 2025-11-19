@@ -44,6 +44,7 @@ interface UserProfile {
   is_premium: boolean;
   premium_until: string | null;
   created_at: string;
+  phone?: string | null;
 }
 
 const AdminUsers = () => {
@@ -116,14 +117,31 @@ const AdminUsers = () => {
     try {
       setLoadingUsers(true);
       
-      const { data, error } = await supabase
+      const { data: profilesData, error } = await supabase
         .from("profiles")
         .select("*")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      setAllUsers(data || []);
+      // Fetch phone numbers from signup_info
+      if (profilesData && profilesData.length > 0) {
+        const userIds = profilesData.map(p => p.id);
+        const { data: signupData } = await supabase
+          .from("signup_info")
+          .select("user_id, phone")
+          .in("user_id", userIds);
+
+        // Merge phone data with profiles
+        const enrichedUsers = profilesData.map(profile => ({
+          ...profile,
+          phone: signupData?.find(s => s.user_id === profile.id)?.phone || null,
+        }));
+
+        setAllUsers(enrichedUsers);
+      } else {
+        setAllUsers([]);
+      }
     } catch (error) {
       console.error("Failed to fetch users:", error);
       toast.error("Failed to load users");
@@ -346,7 +364,12 @@ const AdminUsers = () => {
                                 <Badge variant="outline" className="text-xs">You</Badge>
                               )}
                             </div>
-                            <p className="text-sm text-muted-foreground">{userProfile.email || "No email"}</p>
+                            <div className="text-sm text-muted-foreground space-y-0.5">
+                              <p>{userProfile.email || "No email"}</p>
+                              {userProfile.phone && (
+                                <p>{userProfile.phone}</p>
+                              )}
+                            </div>
                             <p className="text-xs text-muted-foreground">
                               Joined {format(new Date(userProfile.created_at), "PPP")}
                               {userProfile.premium_until && (
