@@ -6,6 +6,7 @@ import { PlanSelection } from "@/components/subscription/PlanSelection";
 import { PaymentBillingForm } from "@/components/subscription/PaymentBillingForm";
 import { Confirmation } from "@/components/subscription/Confirmation";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useCurrentSubscription } from "@/hooks/useCurrentSubscription";
 import { Button } from "@/components/ui/button";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
@@ -47,6 +48,7 @@ const Subscription = () => {
   const [billingInfo, setBillingInfo] = useState<BillingInfo | null>(null);
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
   const { isAdmin } = useIsAdmin();
+  const { subscription } = useCurrentSubscription();
   const { plans } = usePlans();
   const { toast } = useToast();
 
@@ -123,6 +125,13 @@ const Subscription = () => {
     setBillingInfo(billing);
     setSubscriptionId(subId);
     setActiveTab('confirm');
+  };
+
+  const handleManagePlan = () => {
+    toast({
+      title: "Manage Subscription",
+      description: "Please contact support to manage your subscription or cancel your plan.",
+    });
   };
 
   const tabLabels: Record<TabType, string> = {
@@ -207,7 +216,13 @@ const Subscription = () => {
         </StickyOnScroll>
 
         {activeTab === 'choose' && (
-          <PlanSelection onPlanSelect={handlePlanSelect} />
+          <PlanSelection 
+            onPlanSelect={handlePlanSelect}
+            currentPlanId={subscription?.plan_id}
+            cancelAtPeriodEnd={subscription?.cancel_at_period_end}
+            nextBillingAt={subscription?.next_billing_at}
+            onManagePlan={handleManagePlan}
+          />
         )}
         
         {activeTab === 'billing' && selectedPlan && (
