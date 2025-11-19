@@ -9,10 +9,6 @@ import { format } from "date-fns";
 
 interface PlanSelectionProps {
   onPlanSelect: (plan: SubscriptionPlan) => void;
-  currentPlanId?: string | null;
-  cancelAtPeriodEnd?: boolean;
-  nextBillingAt?: string | null;
-  onManagePlan?: () => void;
 }
 
 // Feature mapping for each plan type
@@ -34,13 +30,7 @@ const planFeatures: Record<string, string[]> = {
   ]
 };
 
-export const PlanSelection = ({ 
-  onPlanSelect, 
-  currentPlanId, 
-  cancelAtPeriodEnd, 
-  nextBillingAt,
-  onManagePlan 
-}: PlanSelectionProps) => {
+export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
   const { plans, loading, error } = usePlans();
   const { requireAuth } = useRequireAuth();
 
@@ -111,7 +101,6 @@ export const PlanSelection = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
         {subscriptionPlans.map((plan) => {
           const isPopular = plan.slug === 'quarterly';
-          const isCurrent = currentPlanId === plan.id;
           
           return (
             <Card 
@@ -120,19 +109,11 @@ export const PlanSelection = ({
                 relative flex flex-col rounded-2xl border-2
                 transition-all duration-200 ease-out
                 hover:shadow-lg hover:scale-[1.02]
-                ${isCurrent ? 'border-primary shadow-xl ring-2 ring-primary/20' : 
-                  isPopular ? 'border-primary shadow-md' : 'border-border'}
+                ${isPopular ? 'border-primary shadow-md' : 'border-border'}
               `}
             >
-              {/* Current Plan or Popular Badge */}
-              {isCurrent ? (
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-                  <Badge className="bg-primary text-primary-foreground px-4 py-1.5 text-sm font-bold uppercase tracking-wider shadow-md">
-                    <Check className="w-3 h-3 mr-1 inline" />
-                    Current Plan
-                  </Badge>
-                </div>
-              ) : isPopular && (
+              {/* Popular Badge */}
+              {isPopular && (
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                   <div className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-sm font-semibold">
                     Most Popular
@@ -162,14 +143,7 @@ export const PlanSelection = ({
                   </div>
                 </div>
                 <CardDescription className="mt-4 min-h-[3rem] text-base">
-                  <div className="flex flex-col gap-2">
-                    <span>{plan.description}</span>
-                    {isCurrent && cancelAtPeriodEnd && nextBillingAt && (
-                      <span className="text-sm text-amber-500 font-medium">
-                        Cancels on {format(new Date(nextBillingAt), 'MMM dd, yyyy')}
-                      </span>
-                    )}
-                  </div>
+                  {plan.description}
                 </CardDescription>
               </CardHeader>
 
@@ -185,31 +159,20 @@ export const PlanSelection = ({
               </CardContent>
 
               <CardFooter className="pt-6 pb-8">
-                {isCurrent ? (
-                  <Button 
-                    onClick={onManagePlan}
-                    className="w-full px-6 py-6 rounded-xl font-semibold text-base transition-all duration-200 ease-out hover:scale-[1.02]"
-                    variant="secondary"
-                    aria-label="Manage your current subscription plan"
-                  >
-                    Manage Plan
-                  </Button>
-                ) : (
-                  <Button 
-                    onClick={() => handlePlanSelect(plan)}
-                    className={`
-                      w-full px-6 py-6 rounded-xl font-semibold text-base
-                      transition-all duration-200 ease-out hover:scale-[1.02]
-                      ${isPopular 
-                        ? 'bg-primary hover:bg-primary/90 text-primary-foreground' 
-                        : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
-                      }
-                    `}
-                    aria-label={`Choose ${plan.title} subscription plan`}
-                  >
-                    Choose {plan.title}
-                  </Button>
-                )}
+                <Button 
+                  onClick={() => handlePlanSelect(plan)}
+                  className={`
+                    w-full px-6 py-6 rounded-xl font-semibold text-base
+                    transition-all duration-200 ease-out hover:scale-[1.02]
+                    ${isPopular 
+                      ? 'bg-primary hover:bg-primary/90 text-primary-foreground' 
+                      : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
+                    }
+                  `}
+                  aria-label={`Choose ${plan.title} subscription plan`}
+                >
+                  Choose {plan.title}
+                </Button>
               </CardFooter>
             </Card>
           );
