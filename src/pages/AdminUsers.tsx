@@ -8,11 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdminRole } from "@/hooks/useAdminRole";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Trash2, UserPlus, Shield } from "lucide-react";
+import { ArrowLeft, Trash2, UserPlus, Shield, Users as UsersIcon } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,16 +37,28 @@ interface AdminUser {
   email?: string;
 }
 
+interface UserProfile {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  is_premium: boolean;
+  premium_until: string | null;
+  created_at: string;
+}
+
 const AdminUsers = () => {
   const { user } = useAuth();
   const { permissions, checking } = useAdminRole();
   const navigate = useNavigate();
   const [admins, setAdmins] = useState<AdminUser[]>([]);
+  const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [addingAdmin, setAddingAdmin] = useState(false);
   const [newAdminEmail, setNewAdminEmail] = useState("");
   const [newAdminRole, setNewAdminRole] = useState<AdminRole>("viewer");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [deleteUserTarget, setDeleteUserTarget] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     document.title = "Admin Users - Ignitia";
@@ -61,6 +74,7 @@ const AdminUsers = () => {
   useEffect(() => {
     if (!user || !permissions.canViewAdmin) return;
     fetchAdmins();
+    fetchAllUsers();
   }, [user, permissions.canViewAdmin]);
 
   async function fetchAdmins() {
@@ -95,6 +109,26 @@ const AdminUsers = () => {
       toast.error("Failed to load admin users");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function fetchAllUsers() {
+    try {
+      setLoadingUsers(true);
+      
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      setAllUsers(data || []);
+    } catch (error) {
+      console.error("Failed to fetch users:", error);
+      toast.error("Failed to load users");
+    } finally {
+      setLoadingUsers(false);
     }
   }
 
@@ -216,6 +250,26 @@ const AdminUsers = () => {
     }
   }
 
+  async function handleDeleteUser(userId: string) {
+    try {
+      const { error } = await supabase.auth.admin.deleteUser(userId);
+      
+      if (error) throw error;
+
+      await logAdminAction("content_deleted", "user", userId, {
+        action: "delete_user_account",
+      });
+
+      toast.success("User account deleted successfully");
+      setDeleteUserTarget(null);
+      fetchAllUsers();
+      fetchAdmins(); // Refresh admins too in case the deleted user was an admin
+    } catch (error: any) {
+      console.error("Failed to delete user:", error);
+      toast.error(error.message || "Failed to delete user account");
+    }
+  }
+
   if (checking || loading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -244,15 +298,84 @@ const AdminUsers = () => {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">Admin Users</h1>
+              <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
               <p className="text-muted-foreground">
-                Manage admin access and permissions
+                Manage users and admin access
               </p>
             </div>
           </div>
 
-          {permissions.canManageAdmins && (
-            <Card>
+          <Tabs defaultValue="users" className="space-y-6">
+            <TabsList>
+              <TabsTrigger value="users">All Users</TabsTrigger>
+              <TabsTrigger value="admins">Admin Users</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="users" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <UsersIcon className="h-5 w-5" />
+                    <CardTitle>All Users</CardTitle>
+                  </div>
+                  <CardDescription>View and manage user accounts</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {loadingUsers ? (
+                    <div className="space-y-4">
+                      {[1, 2, 3].map((i) => (
+                        <Skeleton key={i} className="h-20 w-full" />
+                      ))}
+                    </div>
+                  ) : allUsers.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-8">No users found</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {allUsers.map((userProfile) => (
+                        <div 
+                          key={userProfile.id} 
+                          className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+                        >
+                          <div className="flex-1 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium">{userProfile.full_name || "No name"}</p>
+                              {userProfile.is_premium && (
+                                <Badge variant="default">Premium</Badge>
+                              )}
+                              {userProfile.id === user?.id && (
+                                <Badge variant="outline" className="text-xs">You</Badge>
+                              )}
+                            </div>
+                            <p className="text-sm text-muted-foreground">{userProfile.email || "No email"}</p>
+                            <p className="text-xs text-muted-foreground">
+                              Joined {format(new Date(userProfile.created_at), "PPP")}
+                              {userProfile.premium_until && (
+                                <> • Premium until {format(new Date(userProfile.premium_until), "PPP")}</>
+                              )}
+                            </p>
+                          </div>
+                          {permissions.canManageAdmins && (
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => setDeleteUserTarget(userProfile)}
+                              disabled={userProfile.id === user?.id}
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Delete Account
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="admins" className="space-y-6">
+              {permissions.canManageAdmins && (
+                <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <UserPlus className="h-5 w-5" />
@@ -375,10 +498,13 @@ const AdminUsers = () => {
               )}
             </CardContent>
           </Card>
+            </TabsContent>
+          </Tabs>
         </main>
 
         <Footer />
 
+        {/* Delete Admin Confirmation Dialog */}
         <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -400,6 +526,29 @@ const AdminUsers = () => {
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 Remove Access
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Delete User Account Confirmation Dialog */}
+        <AlertDialog open={deleteUserTarget !== null} onOpenChange={(open) => !open && setDeleteUserTarget(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete User Account</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to permanently delete the account for{" "}
+                <strong>{deleteUserTarget?.email}</strong>? This action cannot be undone.
+                All user data, subscriptions, and content will be permanently removed.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => deleteUserTarget && handleDeleteUser(deleteUserTarget.id)}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Delete Account
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
