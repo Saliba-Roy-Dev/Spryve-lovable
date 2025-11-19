@@ -9,7 +9,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface PendingPayment {
   id: string;
@@ -34,6 +44,7 @@ export default function AdminPendingPayments() {
   const [payments, setPayments] = useState<PendingPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PendingPayment | null>(null);
 
   useEffect(() => {
     if (!adminLoading && !isAdmin) {
@@ -176,6 +187,26 @@ export default function AdminPendingPayments() {
     }
   };
 
+  const deletePayment = async (payment: PendingPayment) => {
+    try {
+      const { error } = await supabase
+        .from("payments")
+        .delete()
+        .eq("id", payment.id);
+
+      if (error) throw error;
+
+      toast.success(`Successfully deleted pending payment for ${payment.user_email}`);
+      setDeleteTarget(null);
+      
+      // Refresh the list
+      await fetchPendingPayments();
+    } catch (error) {
+      console.error("Error deleting payment:", error);
+      toast.error("Failed to delete payment");
+    }
+  };
+
   if (adminLoading || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -250,20 +281,30 @@ export default function AdminPendingPayments() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Button
-                            size="sm"
-                            onClick={() => activatePayment(payment)}
-                            disabled={processing === payment.id}
-                          >
-                            {processing === payment.id ? (
-                              <>
-                                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                                Activating...
-                              </>
-                            ) : (
-                              "Activate"
-                            )}
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => activatePayment(payment)}
+                              disabled={processing === payment.id}
+                            >
+                              {processing === payment.id ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                  Activating...
+                                </>
+                              ) : (
+                                "Activate"
+                              )}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => setDeleteTarget(payment)}
+                              disabled={processing === payment.id}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -275,6 +316,29 @@ export default function AdminPendingPayments() {
         </Card>
       </main>
       <Footer />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Pending Payment?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this pending payment for{" "}
+              <strong>{deleteTarget?.user_email}</strong>? This action cannot be undone.
+              The payment will be permanently removed from the pending list.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteTarget && deletePayment(deleteTarget)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete Payment
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
