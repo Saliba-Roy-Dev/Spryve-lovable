@@ -487,6 +487,9 @@ export type Database = {
           provider: string | null
           provider_payment_id: string | null
           provider_session_id: string | null
+          purpl_order_id: string | null
+          purpl_payment_id: string | null
+          raw: Json | null
           reference: string
           status: string
           updated_at: string | null
@@ -504,6 +507,9 @@ export type Database = {
           provider?: string | null
           provider_payment_id?: string | null
           provider_session_id?: string | null
+          purpl_order_id?: string | null
+          purpl_payment_id?: string | null
+          raw?: Json | null
           reference: string
           status?: string
           updated_at?: string | null
@@ -521,6 +527,9 @@ export type Database = {
           provider?: string | null
           provider_payment_id?: string | null
           provider_session_id?: string | null
+          purpl_order_id?: string | null
+          purpl_payment_id?: string | null
+          raw?: Json | null
           reference?: string
           status?: string
           updated_at?: string | null

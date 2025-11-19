@@ -1,17 +1,10 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const HDRS = { 
-  "apikey": SERVICE_KEY, 
-  "Authorization": `Bearer ${SERVICE_KEY}`, 
-  "Content-Type": "application/json" 
-};
-
-function addMonths(d: Date, m: number) {
-  const x = new Date(d);
-  x.setMonth(x.getMonth() + m);
-  return x;
+function addMonths(date: Date, months: number): Date {
+  const result = new Date(date);
+  result.setMonth(result.getMonth() + months);
+  return result;
 }
 
 serve(async (req) => {
@@ -20,30 +13,62 @@ serve(async (req) => {
       return new Response("Method Not Allowed", { status: 405 });
     }
 
-    const evt = await req.json();
-    console.log("Purpl webhook received:", JSON.stringify(evt, null, 2));
+    const webhookData = await req.json();
+    console.log("Purpl webhook received:", JSON.stringify(webhookData, null, 2));
 
-    // Extract status and orderId from common fields Purpl uses
-    const status = (evt?.status || evt?.type || "").toLowerCase();
-    const paid = status.includes("paid") || status.includes("success") || status.includes("complete");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const orderId =
-      evt?.order?.id ??
-      evt?.data?.order?.id ??
-      evt?.data?.id ??
-      evt?.id;
+    // Extract order and payment info from webhook
+    const status = (webhookData?.status || webhookData?.type || "").toLowerCase();
+    const isPaid = status.includes("paid") || status.includes("success") || status.includes("complete");
+    
+    const orderId = webhookData?.order?.id ?? 
+                    webhookData?.data?.order?.id ?? 
+                    webhookData?.data?.id ?? 
+                    webhookData?.id;
+
+    const paymentId = webhookData?.payment?.id ?? 
+                      webhookData?.data?.payment?.id ?? 
+                      webhookData?.payment_id;
+
+    const eventId = webhookData?.event_id || `${orderId}-${Date.now()}`;
 
     if (!orderId) {
       console.error("Missing orderId in webhook");
       return new Response(
-        JSON.stringify({ error: "Missing orderId in webhook" }), 
+        JSON.stringify({ error: "Missing orderId" }), 
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    console.log("Processing order:", orderId, "Status:", status, "Paid:", paid);
+    console.log("Processing order:", orderId, "Status:", status, "Paid:", isPaid);
 
-    if (!paid) {
+    // Check for duplicate webhook (idempotency)
+    const { data: existingEvent } = await supabase
+      .from('webhook_events')
+      .select('id')
+      .eq('event_id', eventId)
+      .maybeSingle();
+
+    if (existingEvent) {
+      console.log("Duplicate webhook event, skipping:", eventId);
+      return new Response(
+        JSON.stringify({ ok: true, duplicate: true }), 
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // Log webhook event
+    await supabase.from('webhook_events').insert({
+      provider: 'purpl',
+      event_id: eventId,
+      order_id: orderId,
+      payload: webhookData
+    });
+
+    if (!isPaid) {
       console.log("Skipping non-paid event");
       return new Response(
         JSON.stringify({ ok: true, skipped: true }), 
@@ -51,100 +76,169 @@ serve(async (req) => {
       );
     }
 
-    // Look up who owns this order
-    const linkRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/payment_links?select=user_id,plan_key&order_id=eq.${orderId}`, 
-      { headers: HDRS }
-    );
-    const linkRows = await linkRes.json() as Array<{ user_id: string; plan_key: "monthly"|"quarterly"|"yearly" }>;
-    const link = linkRows?.[0];
+    // Find payment by purpl_order_id
+    const { data: payment } = await supabase
+      .from('payments')
+      .select('*')
+      .eq('purpl_order_id', orderId)
+      .maybeSingle();
 
-    if (!link?.user_id) {
-      console.error("No payment link found for order:", orderId);
+    if (!payment) {
+      // Fallback: check payment_links for older records
+      const { data: linkData } = await supabase
+        .from('payment_links')
+        .select('user_id, plan_key')
+        .eq('order_id', orderId)
+        .maybeSingle();
+
+      if (linkData) {
+        console.log("Found payment link, upgrading user via legacy flow");
+        // Map plan_key to months
+        const planMonths: Record<string, number> = {
+          monthly: 1,
+          quarterly: 3,
+          yearly: 12
+        };
+        const months = planMonths[linkData.plan_key] || 1;
+        const premiumUntil = addMonths(new Date(), months).toISOString();
+
+        // Update profile
+        await supabase
+          .from('profiles')
+          .update({ is_premium: true, premium_until: premiumUntil })
+          .eq('id', linkData.user_id);
+
+        return new Response(
+          JSON.stringify({ ok: true, legacy: true }), 
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      console.error("No payment found for order:", orderId);
       return new Response(
-        JSON.stringify({ ok: true, missing: "link" }), 
+        JSON.stringify({ ok: true, missing: "payment" }), 
         { status: 200, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    console.log("Found payment link:", link);
-
-    // Calculate premium expiry based on plan
-    const months = link.plan_key === "yearly" ? 12 : link.plan_key === "quarterly" ? 3 : 1;
-    const until = addMonths(new Date(), months).toISOString();
-
-    console.log("Flipping user to premium:", { userId: link.user_id, until });
-
-    // Flip profile to premium
-    const updateRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles?id=eq.${link.user_id}`, 
-      {
-        method: "PATCH",
-        headers: HDRS,
-        body: JSON.stringify({ is_premium: true, premium_until: until }),
-      }
-    );
-
-    if (!updateRes.ok) {
-      console.error("Failed to update profile:", await updateRes.text());
-      throw new Error("Failed to update profile");
+    // Check if already succeeded (idempotency)
+    if (payment.status === 'succeeded') {
+      console.log("Payment already succeeded:", payment.id);
+      return new Response(
+        JSON.stringify({ ok: true, already_processed: true }), 
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
     }
 
-    console.log("Profile updated successfully");
+    console.log("Processing payment:", payment.id);
 
-    // Send email notification to user
-    try {
-      const profileRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/profiles?id=eq.${link.user_id}`,
-        { headers: HDRS }
+    // Update payment status
+    await supabase
+      .from('payments')
+      .update({ 
+        status: 'succeeded',
+        purpl_payment_id: paymentId,
+        paid_at: new Date().toISOString(),
+        raw: webhookData
+      })
+      .eq('id', payment.id);
+
+    // Get plan details
+    const { data: plan } = await supabase
+      .from('plans')
+      .select('slug, name')
+      .eq('id', payment.plan_id)
+      .single();
+
+    if (!plan) {
+      console.error("Plan not found:", payment.plan_id);
+      return new Response(
+        JSON.stringify({ ok: true, error: "plan_not_found" }), 
+        { status: 200, headers: { "Content-Type": "application/json" } }
       );
-      const profiles = await profileRes.json();
-      const profile = profiles?.[0];
+    }
+
+    // Calculate subscription period
+    const planMonths: Record<string, number> = {
+      monthly: 1,
+      quarterly: 3,
+      yearly: 12
+    };
+    const months = planMonths[plan.slug] || 1;
+    const currentPeriodEnd = addMonths(new Date(), months);
+
+    // Upsert subscription
+    const { error: subError } = await supabase
+      .from('subscriptions')
+      .upsert({
+        user_id: payment.user_id,
+        plan_id: payment.plan_id,
+        plan_name: plan.name,
+        amount: payment.amount,
+        interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
+        status: 'active',
+        next_billing_at: currentPeriodEnd.toISOString(),
+        cancel_at_period_end: false,
+        payment_method: 'purpl',
+        payment_reference: orderId,
+        processor_txn_id: paymentId
+      }, { 
+        onConflict: 'user_id' 
+      });
+
+    if (subError) {
+      console.error("Subscription upsert error:", subError);
+    } else {
+      console.log("Subscription updated successfully");
+    }
+
+    // Update profile premium status
+    await supabase
+      .from('profiles')
+      .update({ 
+        is_premium: true, 
+        premium_until: currentPeriodEnd.toISOString() 
+      })
+      .eq('id', payment.user_id);
+
+    console.log("User upgraded to premium:", payment.user_id);
+
+    // Send email notification
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('email, full_name')
+        .eq('id', payment.user_id)
+        .single();
 
       if (profile?.email) {
-        const planNames = {
-          monthly: "Monthly Premium",
-          quarterly: "Quarterly Premium", 
-          yearly: "Annual Premium"
-        };
-
-        const emailRes = await fetch(
-          `${SUPABASE_URL}/functions/v1/send-subscription-email`,
-          {
-            method: "POST",
-            headers: HDRS,
-            body: JSON.stringify({
-              type: "payment-confirmation",
-              email: profile.email,
-              userName: profile.full_name || profile.email,
-              planName: planNames[link.plan_key] || link.plan_key,
-              amount: months === 12 ? 99 : months === 3 ? 30 : 10,
-              currency: "USD",
-              expiryDate: until
-            })
+        await supabase.functions.invoke('send-subscription-email', {
+          body: {
+            type: 'payment-confirmation',
+            email: profile.email,
+            userName: profile.full_name || profile.email,
+            planName: plan.name,
+            amount: payment.amount / 100,
+            currency: payment.currency,
+            expiryDate: currentPeriodEnd.toISOString()
           }
-        );
-
-        if (!emailRes.ok) {
-          console.error("Failed to send email:", await emailRes.text());
-        } else {
-          console.log("Email notification sent successfully");
-        }
+        });
+        console.log("Email sent successfully");
       }
     } catch (emailError) {
-      console.error("Error sending email notification:", emailError);
-      // Don't fail the webhook if email fails
+      console.error("Email error:", emailError);
     }
 
     return new Response(
       JSON.stringify({ ok: true }), 
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
-  } catch (e) {
-    console.error("Error in purpl-webhook:", e);
+
+  } catch (error) {
+    console.error("Webhook error:", error);
     return new Response(
-      JSON.stringify({ error: (e as Error).message }), 
-      { status: 400, headers: { "Content-Type": "application/json" } }
+      JSON.stringify({ error: String(error) }), 
+      { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
 });
