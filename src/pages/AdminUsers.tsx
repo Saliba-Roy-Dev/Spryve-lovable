@@ -9,11 +9,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdminRole } from "@/hooks/useAdminRole";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Trash2, UserPlus, Shield, Users as UsersIcon } from "lucide-react";
+import { ArrowLeft, Trash2, UserPlus, Shield, Users as UsersIcon, Copy, Check, Edit2, Loader2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,6 +47,9 @@ interface UserProfile {
   premium_until: string | null;
   created_at: string;
   phone?: string | null;
+  country?: string | null;
+  industry?: string | null;
+  startup_name?: string | null;
 }
 
 const AdminUsers = () => {
@@ -60,6 +65,10 @@ const AdminUsers = () => {
   const [newAdminRole, setNewAdminRole] = useState<AdminRole>("viewer");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [deleteUserTarget, setDeleteUserTarget] = useState<UserProfile | null>(null);
+  const [editTarget, setEditTarget] = useState<UserProfile | null>(null);
+  const [editForm, setEditForm] = useState({ full_name: "", email: "", phone: "" });
+  const [saving, setSaving] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = "Admin Users - Ignitia";
@@ -124,19 +133,25 @@ const AdminUsers = () => {
 
       if (error) throw error;
 
-      // Fetch phone numbers from signup_info
+      // Fetch additional info from signup_info
       if (profilesData && profilesData.length > 0) {
         const userIds = profilesData.map(p => p.id);
         const { data: signupData } = await supabase
           .from("signup_info")
-          .select("user_id, phone")
+          .select("user_id, phone, country, industry, startup_name")
           .in("user_id", userIds);
 
-        // Merge phone data with profiles
-        const enrichedUsers = profilesData.map(profile => ({
-          ...profile,
-          phone: signupData?.find(s => s.user_id === profile.id)?.phone || null,
-        }));
+        // Merge signup data with profiles
+        const enrichedUsers = profilesData.map(profile => {
+          const signupInfo = signupData?.find(s => s.user_id === profile.id);
+          return {
+            ...profile,
+            phone: signupInfo?.phone || null,
+            country: signupInfo?.country || null,
+            industry: signupInfo?.industry || null,
+            startup_name: signupInfo?.startup_name || null,
+          };
+        });
 
         setAllUsers(enrichedUsers);
       } else {
@@ -288,6 +303,70 @@ const AdminUsers = () => {
     }
   }
 
+  const handleEditUser = (userProfile: UserProfile) => {
+    setEditTarget(userProfile);
+    setEditForm({
+      full_name: userProfile.full_name || "",
+      email: userProfile.email || "",
+      phone: userProfile.phone || "",
+    });
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editTarget) return;
+
+    setSaving(true);
+    try {
+      // Update profile
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          full_name: editForm.full_name.trim(),
+          email: editForm.email.trim().toLowerCase(),
+        })
+        .eq("id", editTarget.id);
+
+      if (profileError) throw profileError;
+
+      // Update phone in signup_info if it exists
+      if (editForm.phone.trim()) {
+        const { error: signupError } = await supabase
+          .from("signup_info")
+          .update({ phone: editForm.phone.trim() })
+          .eq("user_id", editTarget.id);
+
+        if (signupError) {
+          console.error("Failed to update phone:", signupError);
+        }
+      }
+
+      await logAdminAction("content_updated", "user", editTarget.id, {
+        action: "update_user_info",
+        changes: editForm,
+      });
+
+      toast.success("User information updated successfully");
+      setEditTarget(null);
+      fetchAllUsers();
+    } catch (error: any) {
+      console.error("Failed to update user:", error);
+      toast.error(error.message || "Failed to update user information");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const copyToClipboard = async (text: string, field: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      toast.success("Copied to clipboard");
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch (error) {
+      toast.error("Failed to copy");
+    }
+  };
+
   if (checking || loading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -354,7 +433,7 @@ const AdminUsers = () => {
                           key={userProfile.id} 
                           className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
                         >
-                          <div className="flex-1 space-y-1">
+                          <div className="flex-1 space-y-2">
                             <div className="flex items-center gap-2">
                               <p className="font-medium">{userProfile.full_name || "No name"}</p>
                               {userProfile.is_premium && (
@@ -364,12 +443,62 @@ const AdminUsers = () => {
                                 <Badge variant="outline" className="text-xs">You</Badge>
                               )}
                             </div>
-                            <div className="text-sm text-muted-foreground space-y-0.5">
-                              <p>{userProfile.email || "No email"}</p>
+                            
+                            <div className="text-sm space-y-1">
+                              {userProfile.email && (
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                  <span>{userProfile.email}</span>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 w-6 p-0"
+                                    onClick={() => copyToClipboard(userProfile.email!, `email-${userProfile.id}`)}
+                                  >
+                                    {copiedField === `email-${userProfile.id}` ? (
+                                      <Check className="h-3 w-3 text-green-500" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" />
+                                    )}
+                                  </Button>
+                                </div>
+                              )}
                               {userProfile.phone && (
-                                <p>{userProfile.phone}</p>
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                  <span>{userProfile.phone}</span>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 w-6 p-0"
+                                    onClick={() => copyToClipboard(userProfile.phone!, `phone-${userProfile.id}`)}
+                                  >
+                                    {copiedField === `phone-${userProfile.id}` ? (
+                                      <Check className="h-3 w-3 text-green-500" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" />
+                                    )}
+                                  </Button>
+                                </div>
                               )}
                             </div>
+
+                            <div className="flex flex-wrap gap-2 text-xs">
+                              {userProfile.country && (
+                                <Badge variant="secondary" className="font-normal">
+                                  📍 {userProfile.country}
+                                </Badge>
+                              )}
+                              {userProfile.industry && (
+                                <Badge variant="secondary" className="font-normal">
+                                  💼 {userProfile.industry}
+                                </Badge>
+                              )}
+                              {userProfile.startup_name && (
+                                <Badge variant="secondary" className="font-normal">
+                                  🚀 {userProfile.startup_name}
+                                </Badge>
+                              )}
+                            </div>
+
                             <p className="text-xs text-muted-foreground">
                               Joined {format(new Date(userProfile.created_at), "PPP")}
                               {userProfile.premium_until && (
@@ -378,15 +507,25 @@ const AdminUsers = () => {
                             </p>
                           </div>
                           {permissions.canManageAdmins && (
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => setDeleteUserTarget(userProfile)}
-                              disabled={userProfile.id === user?.id}
-                            >
-                              <Trash2 className="h-4 w-4 mr-2" />
-                              Delete Account
-                            </Button>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleEditUser(userProfile)}
+                              >
+                                <Edit2 className="h-4 w-4 mr-2" />
+                                Edit
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => setDeleteUserTarget(userProfile)}
+                                disabled={userProfile.id === user?.id}
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Delete
+                              </Button>
+                            </div>
                           )}
                         </div>
                       ))}
@@ -576,6 +715,64 @@ const AdminUsers = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Edit User Dialog */}
+        <Dialog open={editTarget !== null} onOpenChange={(open) => !open && setEditTarget(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit User Information</DialogTitle>
+              <DialogDescription>
+                Update user details. Changes will be reflected immediately.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-name">Full Name</Label>
+                <Input
+                  id="edit-name"
+                  value={editForm.full_name}
+                  onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
+                  placeholder="Enter full name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-email">Email</Label>
+                <Input
+                  id="edit-email"
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  placeholder="Enter email address"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-phone">Phone Number</Label>
+                <Input
+                  id="edit-phone"
+                  type="tel"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  placeholder="Enter phone number"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setEditTarget(null)} disabled={saving}>
+                Cancel
+              </Button>
+              <Button onClick={handleSaveEdit} disabled={saving}>
+                {saving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save Changes"
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </AdminGuard>
   );
