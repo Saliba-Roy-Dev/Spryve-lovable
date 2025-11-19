@@ -10,6 +10,7 @@ import { AdminPreviewProvider } from "@/contexts/AdminPreviewContext";
 import { AdminPreviewToggle } from "@/components/AdminPreviewToggle";
 import ScrollToTop from "@/components/scroll-to-top";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
+import { PresenceTracker } from "@/components/PresenceTracker";
 import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
 import AdminPaymentSettings from "./pages/AdminPaymentSettings";
@@ -118,6 +119,7 @@ function AnimatedRoutes() {
       >
         <main>
           <AnalyticsTracker>
+            <PresenceTracker />
             <Routes location={location}>
             <Route path="/" element={<Index />} />
             <Route path="/programs" element={<Programs />} />
