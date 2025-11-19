@@ -64,6 +64,19 @@ interface HeatmapData {
   pages: string[];
 }
 
+// Helper function to format duration
+const formatDuration = (seconds: number): string => {
+  if (seconds < 60) {
+    return `${seconds}s`;
+  } else if (seconds < 3600) {
+    const mins = Math.round(seconds / 60);
+    return `${mins}min`;
+  } else {
+    const hours = Math.round(seconds / 3600);
+    return `${hours}h`;
+  }
+};
+
 const AdminAnalytics = () => {
   const { user } = useAuth();
   const { isAdmin, checking } = useIsAdmin();
@@ -153,12 +166,16 @@ const AdminAnalytics = () => {
         const uniqueActiveUsers = new Set(activeUsersData?.map(e => e.user_id));
         setActiveUsers(uniqueActiveUsers.size);
 
-        // Total page views
-        const { count: viewsCount } = await supabase
+        // Total unique page views (count distinct session_id + page_path combinations)
+        const { data: allPageViews } = await supabase
           .from("analytics_events")
-          .select("*", { count: "exact", head: true })
+          .select("session_id, page_path")
           .eq("event_type", "page_view");
-        setTotalPageViews(viewsCount || 0);
+        
+        const uniqueViews = new Set(
+          allPageViews?.map(e => `${e.session_id}-${e.page_path}`)
+        );
+        setTotalPageViews(uniqueViews.size);
 
         // Average session duration
         const { data: durationData } = await supabase
@@ -496,7 +513,7 @@ const AdminAnalytics = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{avgSessionDuration}s</div>
+                <div className="text-2xl font-bold">{formatDuration(avgSessionDuration)}</div>
                 <p className="text-xs text-muted-foreground">Per session</p>
               </CardContent>
             </Card>

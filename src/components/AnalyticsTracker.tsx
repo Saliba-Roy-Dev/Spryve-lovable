@@ -20,21 +20,13 @@ export function AnalyticsTracker({ children }: { children: React.ReactNode }) {
       trackPageView(previousPath, user?.id, undefined, durationMs);
     }
 
-    // Track new page view
+    // Track new page view (only once per navigation, not on unmount)
     trackPageView(currentPath, user?.id);
 
     // Update refs for next navigation
     previousPathRef.current = currentPath;
     startTimeRef.current = Date.now();
   }, [location.pathname, user?.id]);
-
-  // Track duration on unmount
-  useEffect(() => {
-    return () => {
-      const durationMs = Date.now() - startTimeRef.current;
-      trackPageView(location.pathname, user?.id, undefined, durationMs);
-    };
-  }, []);
 
   return <>{children}</>;
 }
