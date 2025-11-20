@@ -13,7 +13,55 @@ serve(async (req) => {
       return new Response("Method Not Allowed", { status: 405 });
     }
 
-    const webhookData = await req.json();
+    // Verify webhook signature for security
+    const signature = req.headers.get('x-purpl-signature') || req.headers.get('x-webhook-signature');
+    const webhookSecret = Deno.env.get('PURPL_WEBHOOK_SECRET');
+    
+    if (!webhookSecret) {
+      console.error("PURPL_WEBHOOK_SECRET not configured");
+      return new Response(
+        JSON.stringify({ error: "Webhook secret not configured" }), 
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const rawBody = await req.text();
+    
+    if (signature) {
+      // Verify HMAC signature
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(webhookSecret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+      );
+      
+      const expectedSignatureBuffer = await crypto.subtle.sign(
+        'HMAC',
+        key,
+        encoder.encode(rawBody)
+      );
+      
+      const expectedSignature = btoa(String.fromCharCode(...new Uint8Array(expectedSignatureBuffer)));
+      
+      if (signature !== expectedSignature) {
+        console.error("Invalid webhook signature");
+        return new Response(
+          JSON.stringify({ error: "Invalid signature" }), 
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      
+      console.log("Webhook signature verified successfully");
+    } else {
+      console.warn("No signature provided in webhook request");
+      // For backwards compatibility during migration, allow requests without signature
+      // Remove this else block after Purpl is configured to send signatures
+    }
+
+    const webhookData = JSON.parse(rawBody);
     console.log("Purpl webhook received:", JSON.stringify(webhookData, null, 2));
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
