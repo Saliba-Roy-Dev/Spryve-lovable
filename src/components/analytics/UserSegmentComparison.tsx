@@ -18,7 +18,7 @@ interface UserSegmentComparisonProps {
 
 export const UserSegmentComparison = ({ freeUsers, premiumUsers }: UserSegmentComparisonProps) => {
   const formatDuration = (seconds: number): string => {
-    if (seconds < 60) return `${seconds}s`;
+    if (seconds < 60) return `${Math.round(seconds)}s`;
     if (seconds < 3600) return `${Math.round(seconds / 60)}min`;
     return `${Math.round(seconds / 3600)}h`;
   };
@@ -36,20 +36,18 @@ export const UserSegmentComparison = ({ freeUsers, premiumUsers }: UserSegmentCo
     premiumValue: any; 
     format?: (v: any) => string;
   }) => (
-    <div className="flex items-center justify-between py-3 border-b border-border/50 last:border-0">
+    <div className="grid grid-cols-[1fr,auto,auto] gap-4 items-center py-3 border-b border-border/50 last:border-0">
       <div className="flex items-center gap-2">
         <Icon className="h-4 w-4 text-muted-foreground" />
-        <span className="text-sm">{label}</span>
+        <span className="text-sm font-medium">{label}</span>
       </div>
-      <div className="flex gap-6">
-        <div className="text-right">
-          <div className="text-sm font-medium">{format(freeValue)}</div>
-          <div className="text-xs text-muted-foreground">Free</div>
-        </div>
-        <div className="text-right">
-          <div className="text-sm font-medium text-primary">{format(premiumValue)}</div>
-          <div className="text-xs text-muted-foreground">Premium</div>
-        </div>
+      <div className="text-right min-w-[80px]">
+        <div className="text-sm font-medium">{format(freeValue)}</div>
+        <div className="text-xs text-muted-foreground">Free</div>
+      </div>
+      <div className="text-right min-w-[80px]">
+        <div className="text-sm font-medium text-primary">{format(premiumValue)}</div>
+        <div className="text-xs text-muted-foreground">Premium</div>
       </div>
     </div>
   );
@@ -106,13 +104,13 @@ export const UserSegmentComparison = ({ freeUsers, premiumUsers }: UserSegmentCo
             premiumValue={premiumUsers.clicks}
           />
         </div>
-        <div className="mt-4 flex gap-4 justify-center">
-          <Badge variant="outline">
-            <Users className="h-3 w-3 mr-1" />
+        <div className="mt-6 pt-4 border-t flex gap-4 justify-center">
+          <Badge variant="outline" className="gap-1">
+            <Users className="h-3 w-3" />
             Free Users
           </Badge>
-          <Badge variant="default">
-            <Crown className="h-3 w-3 mr-1" />
+          <Badge variant="default" className="gap-1">
+            <Crown className="h-3 w-3" />
             Premium Users
           </Badge>
         </div>
@@ -120,3 +118,4 @@ export const UserSegmentComparison = ({ freeUsers, premiumUsers }: UserSegmentCo
     </Card>
   );
 };
+
