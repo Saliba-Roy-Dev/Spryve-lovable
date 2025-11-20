@@ -18,11 +18,11 @@ export const EngagementMetrics = ({
   interactionRate
 }: EngagementMetricsProps) => {
   const formatDuration = (seconds: number): string => {
-    if (seconds < 60) return `${seconds}s`;
+    if (!seconds || seconds <= 0) return "0s";
+    if (seconds < 60) return `${Math.round(seconds)}s`;
     if (seconds < 3600) return `${Math.round(seconds / 60)}min`;
     return `${Math.round(seconds / 3600)}h`;
   };
-
   const getEngagementLevel = (rate: number) => {
     if (rate >= 70) return { label: "Excellent", variant: "default" as const, color: "text-green-500" };
     if (rate >= 50) return { label: "Good", variant: "secondary" as const, color: "text-blue-500" };
