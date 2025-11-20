@@ -20,6 +20,9 @@ import { ConversionFunnel } from "@/components/analytics/ConversionFunnel";
 import { ClickHeatmap } from "@/components/analytics/ClickHeatmap";
 import { DateRangePicker } from "@/components/analytics/DateRangePicker";
 import { ActiveUsersWidget } from "@/components/analytics/ActiveUsersWidget";
+import { BounceRateWidget } from "@/components/analytics/BounceRateWidget";
+import { UserSegmentComparison } from "@/components/analytics/UserSegmentComparison";
+import { EngagementMetrics } from "@/components/analytics/EngagementMetrics";
 import { DateRange } from "react-day-picker";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
@@ -91,6 +94,30 @@ const AdminAnalytics = () => {
   const [activeUsers, setActiveUsers] = useState(0);
   const [totalPageViews, setTotalPageViews] = useState(0);
   const [avgSessionDuration, setAvgSessionDuration] = useState(0);
+  const [bounceRate, setBounceRate] = useState(0);
+  const [totalSessions, setTotalSessions] = useState(0);
+  const [bouncedSessions, setBouncedSessions] = useState(0);
+  const [avgPagesPerSession, setAvgPagesPerSession] = useState(0);
+  const [avgClicksPerSession, setAvgClicksPerSession] = useState(0);
+  const [avgTimeOnPage, setAvgTimeOnPage] = useState(0);
+  const [returningVisitorRate, setReturningVisitorRate] = useState(0);
+  const [interactionRate, setInteractionRate] = useState(0);
+  const [freeUserMetrics, setFreeUserMetrics] = useState({
+    users: 0,
+    sessions: 0,
+    pageViews: 0,
+    avgSessionDuration: 0,
+    avgPagesPerSession: 0,
+    clicks: 0,
+  });
+  const [premiumUserMetrics, setPremiumUserMetrics] = useState({
+    users: 0,
+    sessions: 0,
+    pageViews: 0,
+    avgSessionDuration: 0,
+    avgPagesPerSession: 0,
+    clicks: 0,
+  });
   
   const [pageStats, setPageStats] = useState<PageStat[]>([]);
   const [clickStats, setClickStats] = useState<ClickStat[]>([]);
@@ -320,7 +347,7 @@ const AdminAnalytics = () => {
         // Fetch all events for journey analysis
         let eventsQuery = supabase
           .from("analytics_events")
-          .select("session_id, page_path, created_at, user_id, event_type, element_id")
+          .select("session_id, page_path, created_at, user_id, event_type, element_id, duration_ms")
           .order("created_at", { ascending: true });
         
         if (dateFilter) eventsQuery = eventsQuery.gte("created_at", dateFilter);
@@ -349,6 +376,99 @@ const AdminAnalytics = () => {
             .sort((a, b) => b.count - a.count)
             .slice(0, 20);
           setHeatmapData(heatmapArray);
+
+          // Calculate bounce rate and engagement metrics
+          const pageViewEvents = allEvents.filter(e => e.event_type === 'page_view');
+          const clickEvents = allEvents.filter(e => e.event_type === 'click');
+          
+          const sessionMap = new Map<string, any[]>();
+          pageViewEvents.forEach(e => {
+            if (!sessionMap.has(e.session_id)) {
+              sessionMap.set(e.session_id, []);
+            }
+            sessionMap.get(e.session_id)!.push(e);
+          });
+
+          const sessions = Array.from(sessionMap.values());
+          const totalSessionsCount = sessions.length;
+          const singlePageSessions = sessions.filter(s => s.length === 1).length;
+          const bounceRateCalc = totalSessionsCount > 0 ? (singlePageSessions / totalSessionsCount) * 100 : 0;
+
+          setBounceRate(bounceRateCalc);
+          setTotalSessions(totalSessionsCount);
+          setBouncedSessions(singlePageSessions);
+
+          // Engagement metrics
+          const avgPages = totalSessionsCount > 0 ? pageViewEvents.length / totalSessionsCount : 0;
+          setAvgPagesPerSession(avgPages);
+
+          const avgClicks = totalSessionsCount > 0 ? clickEvents.length / totalSessionsCount : 0;
+          setAvgClicksPerSession(avgClicks);
+
+          const totalDuration = pageViewEvents.reduce((sum, e) => sum + (e.duration_ms || 0), 0);
+          const avgTime = pageViewEvents.length > 0 ? totalDuration / pageViewEvents.length / 1000 : 0;
+          setAvgTimeOnPage(avgTime);
+
+          // Returning visitors
+          const userSessions = new Map<string, number>();
+          pageViewEvents.forEach(e => {
+            if (e.user_id) {
+              userSessions.set(e.user_id, (userSessions.get(e.user_id) || 0) + 1);
+            }
+          });
+          const returningUsers = Array.from(userSessions.values()).filter(count => count > 1).length;
+          const returningRate = userSessions.size > 0 ? (returningUsers / userSessions.size) * 100 : 0;
+          setReturningVisitorRate(returningRate);
+
+          // Interaction rate (sessions with clicks / total sessions)
+          const sessionsWithClicks = new Set(clickEvents.map(e => e.session_id)).size;
+          const interactionRateCalc = totalSessionsCount > 0 ? (sessionsWithClicks / totalSessionsCount) * 100 : 0;
+          setInteractionRate(interactionRateCalc);
+        }
+
+        // User segmentation analysis
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, is_premium");
+
+        const premiumUserIds = new Set(
+          profiles?.filter(p => p.is_premium).map(p => p.id) || []
+        );
+
+        if (allEvents && profiles) {
+          const freeEvents = allEvents.filter(e => e.user_id && !premiumUserIds.has(e.user_id));
+          const premiumEvents = allEvents.filter(e => e.user_id && premiumUserIds.has(e.user_id));
+
+          const calculateSegmentMetrics = (events: typeof allEvents) => {
+            const pageViews = events.filter(e => e.event_type === 'page_view');
+            const clicks = events.filter(e => e.event_type === 'click');
+            const uniqueUsers = new Set(events.map(e => e.user_id).filter(Boolean));
+            
+            const sessionMap = new Map<string, any[]>();
+            pageViews.forEach(e => {
+              if (!sessionMap.has(e.session_id)) {
+                sessionMap.set(e.session_id, []);
+              }
+              sessionMap.get(e.session_id)!.push(e);
+            });
+
+            const sessions = sessionMap.size;
+            const totalDuration = pageViews.reduce((sum, e) => sum + (e.duration_ms || 0), 0);
+            const avgDuration = pageViews.length > 0 ? totalDuration / pageViews.length / 1000 : 0;
+            const pagesPerSession = sessions > 0 ? pageViews.length / sessions : 0;
+
+            return {
+              users: uniqueUsers.size,
+              sessions,
+              pageViews: pageViews.length,
+              avgSessionDuration: avgDuration,
+              avgPagesPerSession: pagesPerSession,
+              clicks: clicks.length,
+            };
+          };
+
+          setFreeUserMetrics(calculateSegmentMetrics(freeEvents));
+          setPremiumUserMetrics(calculateSegmentMetrics(premiumEvents));
         }
 
       } catch (error) {
@@ -536,7 +656,7 @@ const AdminAnalytics = () => {
           </div>
 
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -594,7 +714,28 @@ const AdminAnalytics = () => {
             </Card>
 
             <ActiveUsersWidget />
+
+            <BounceRateWidget
+              bounceRate={bounceRate}
+              totalSessions={totalSessions}
+              bouncedSessions={bouncedSessions}
+            />
           </div>
+
+          {/* Engagement Metrics */}
+          <EngagementMetrics
+            avgPagesPerSession={avgPagesPerSession}
+            avgClicksPerSession={avgClicksPerSession}
+            avgTimeOnPage={avgTimeOnPage}
+            returningVisitorRate={returningVisitorRate}
+            interactionRate={interactionRate}
+          />
+
+          {/* User Segmentation */}
+          <UserSegmentComparison
+            freeUsers={freeUserMetrics}
+            premiumUsers={premiumUserMetrics}
+          />
 
           {/* Page Views Table */}
           <Card className="mb-6">
