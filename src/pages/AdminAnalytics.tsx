@@ -761,7 +761,7 @@ const AdminAnalytics = () => {
                         <td className="text-right py-3 px-4">{stat.views}</td>
                         <td className="text-right py-3 px-4">{stat.unique_users}</td>
                         <td className="text-right py-3 px-4">
-                          {stat.avg_duration_ms > 0 ? `${(stat.avg_duration_ms / 1000).toFixed(1)}s` : "-"}
+                          {stat.avg_duration_ms > 0 ? formatDuration(Math.round(stat.avg_duration_ms / 1000)) : "-"}
                         </td>
                       </tr>
                     ))}
