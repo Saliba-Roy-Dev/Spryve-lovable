@@ -71,24 +71,24 @@ serve(async (req) => {
 
     console.log("✓ User authenticated:", uid);
 
-    // Check if user is admin via user_roles table
-    const rolesUrl = `${SUPABASE_URL}/rest/v1/user_roles?select=role&user_id=eq.${uid}&role=eq.admin`;
-    console.log("Checking admin role for user:", uid);
+    // Verify admin user using the canonical admin_users table
+    const adminUrl = `${SUPABASE_URL}/rest/v1/admin_users?select=user_id&user_id=eq.${uid}`;
+    console.log("Checking admin status for user:", uid);
     
-    const rolesRes = await fetch(rolesUrl, { headers: H_SVC });
+    const adminRes = await fetch(adminUrl, { headers: H_SVC });
     
-    if (!rolesRes.ok) {
-      console.error("Error fetching roles:", rolesRes.status);
+    if (!adminRes.ok) {
+      console.error("Error fetching admin status:", adminRes.status);
       return new Response(
         JSON.stringify({ error: "Error checking admin status" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
     
-    const roles = await rolesRes.json() as any[];
-    console.log("Roles found:", roles.length);
+    const admins = await adminRes.json() as any[];
+    console.log("Admin records found:", admins.length);
     
-    if (roles.length === 0) {
+    if (admins.length === 0) {
       console.log("❌ User is not admin");
       return new Response(
         JSON.stringify({ error: "Forbidden - Admin access required" }),

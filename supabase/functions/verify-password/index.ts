@@ -63,18 +63,14 @@ serve(async (req) => {
       );
     }
 
-    // Verify the password by attempting to sign in with admin client
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    const { error: signInError } = await supabaseAdmin.auth.signInWithPassword({
+    // Verify password using the user's own session
+    // This avoids creating admin sessions and is more secure
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
       email: user.email,
       password: currentPassword,
     });
 
-    if (signInError) {
+    if (verifyError) {
       console.log('Password verification failed for user:', user.id);
       return new Response(
         JSON.stringify({ error: 'Invalid current password' }),
