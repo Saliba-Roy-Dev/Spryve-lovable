@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@3.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -27,13 +28,26 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, m => map[m]);
 }
 
-interface ContactRequest {
-  name: string;
-  email: string;
-  subject?: string;
-  message: string;
-  company?: string; // honeypot field
-}
+// Validation schema for contact form
+const contactSchema = z.object({
+  name: z.string()
+    .trim()
+    .min(2, { message: "Name must be at least 2 characters" })
+    .max(100, { message: "Name must be less than 100 characters" }),
+  email: z.string()
+    .trim()
+    .email({ message: "Invalid email address" })
+    .max(255, { message: "Email must be less than 255 characters" }),
+  subject: z.string()
+    .trim()
+    .max(200, { message: "Subject must be less than 200 characters" })
+    .optional(),
+  message: z.string()
+    .trim()
+    .min(10, { message: "Message must be at least 10 characters" })
+    .max(1000, { message: "Message must be less than 1000 characters" }),
+  company: z.string().optional(), // honeypot field
+});
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
@@ -52,10 +66,10 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { name, email, subject, message, company }: ContactRequest = await req.json();
+    const body = await req.json();
 
     // Anti-spam: honeypot check
-    if (company) {
+    if (body.company) {
       console.log("Spam detected: honeypot field filled");
       return new Response(
         JSON.stringify({ ok: false, error: "Spam detected" }),
@@ -66,10 +80,13 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Validation
-    if (!name || name.trim().length < 2) {
+    // Validate input using zod schema
+    const validationResult = contactSchema.safeParse(body);
+    if (!validationResult.success) {
+      const errors = validationResult.error.errors.map(e => e.message).join(", ");
+      console.error("Validation failed:", errors);
       return new Response(
-        JSON.stringify({ ok: false, error: "Name must be at least 2 characters" }),
+        JSON.stringify({ ok: false, error: errors }),
         {
           status: 400,
           headers: { "Content-Type": "application/json", ...corsHeaders },
@@ -77,25 +94,7 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    if (!email || !email.includes("@")) {
-      return new Response(
-        JSON.stringify({ ok: false, error: "Valid email is required" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
-    }
-
-    if (!message || message.trim().length < 10 || message.trim().length > 2000) {
-      return new Response(
-        JSON.stringify({ ok: false, error: "Message must be between 10 and 2000 characters" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
-      );
-    }
+    const { name, email, subject, message } = validationResult.data;
 
     const userAgent = req.headers.get("user-agent") || "Unknown";
     const timestamp = new Date().toISOString();
