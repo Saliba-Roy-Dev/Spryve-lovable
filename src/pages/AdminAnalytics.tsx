@@ -247,7 +247,7 @@ const AdminAnalytics = () => {
         // If RPC doesn't exist, use manual aggregation
         let pageDetailsQuery = supabase
           .from("analytics_events")
-          .select("page_path, user_id, duration_ms")
+          .select("page_path, user_id, duration_ms, session_id")
           .eq("event_type", "page_view");
         
         if (dateFilter) pageDetailsQuery = pageDetailsQuery.gte("created_at", dateFilter);
@@ -256,13 +256,22 @@ const AdminAnalytics = () => {
         const { data: pageViewsData } = await pageDetailsQuery;
 
         if (pageViewsData) {
-          const pageMap = new Map<string, { views: number; users: Set<string>; durations: number[] }>();
+          const pageMap = new Map<string, { 
+            sessions: Set<string>; 
+            users: Set<string>; 
+            durations: number[] 
+          }>();
+          
           pageViewsData.forEach(e => {
             if (!pageMap.has(e.page_path)) {
-              pageMap.set(e.page_path, { views: 0, users: new Set(), durations: [] });
+              pageMap.set(e.page_path, { 
+                sessions: new Set(), 
+                users: new Set(), 
+                durations: [] 
+              });
             }
             const stat = pageMap.get(e.page_path)!;
-            stat.views++;
+            stat.sessions.add(e.session_id);
             if (e.user_id) stat.users.add(e.user_id);
             if (e.duration_ms) stat.durations.push(e.duration_ms);
           });
@@ -270,7 +279,7 @@ const AdminAnalytics = () => {
           const topPages = Array.from(pageMap.entries())
             .map(([path, stat]) => ({
               page_path: path,
-              views: stat.views,
+              views: stat.sessions.size, // Count unique sessions
               unique_users: stat.users.size,
               avg_duration_ms: stat.durations.length > 0 
                 ? Math.round(stat.durations.reduce((a, b) => a + b, 0) / stat.durations.length)
