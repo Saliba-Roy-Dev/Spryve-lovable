@@ -327,11 +327,11 @@ const AdminAnalytics = () => {
           setClickStats(topClicks);
         }
 
-        // Daily page views for chart
+        // Daily page views for chart (unique sessions per day)
         const chartStart = dateRange?.from || subDays(new Date(), 30);
         let dailyQuery = supabase
           .from("analytics_events")
-          .select("created_at")
+          .select("created_at, session_id")
           .eq("event_type", "page_view")
           .gte("created_at", chartStart.toISOString());
         
@@ -340,14 +340,17 @@ const AdminAnalytics = () => {
         const { data: dailyData } = await dailyQuery;
 
         if (dailyData) {
-          const dayMap = new Map<string, number>();
+          const dayMap = new Map<string, Set<string>>();
           dailyData.forEach(e => {
             const day = format(new Date(e.created_at), "yyyy-MM-dd");
-            dayMap.set(day, (dayMap.get(day) || 0) + 1);
+            if (!dayMap.has(day)) {
+              dayMap.set(day, new Set());
+            }
+            dayMap.get(day)!.add(e.session_id);
           });
 
           const daily = Array.from(dayMap.entries())
-            .map(([date, views]) => ({ date, views }))
+            .map(([date, sessions]) => ({ date, views: sessions.size }))
             .sort((a, b) => a.date.localeCompare(b.date));
           
           setDailyStats(daily);
