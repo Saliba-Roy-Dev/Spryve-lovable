@@ -38,7 +38,22 @@ export function PurplCardCheckout({
         throw new Error('Not authenticated');
       }
 
-      // Call create-order Edge Function with planKey and user info
+      // Fetch plan ID from plans table using planKey
+      const { data: plan, error: planError } = await supabase
+        .from('plans')
+        .select('id')
+        .eq('slug', planKey)
+        .eq('is_active', true)
+        .single();
+
+      if (planError || !plan) {
+        console.error('Failed to fetch plan:', planError);
+        throw new Error('Plan not found');
+      }
+
+      console.log('Found plan ID:', plan.id);
+
+      // Call create-order Edge Function with planId
       const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
       const response = await fetch(
         `${SUPABASE_URL}/functions/v1/purpl-create-order`,
@@ -49,12 +64,7 @@ export function PurplCardCheckout({
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            planKey,
-            user: {
-              email: session.user?.email,
-              name: session.user?.user_metadata?.full_name || session.user?.email,
-              phone: session.user?.user_metadata?.phone || undefined,
-            },
+            planId: plan.id,
           }),
         }
       );
@@ -63,7 +73,7 @@ export function PurplCardCheckout({
 
       if (!response.ok) {
         console.error('Create order error:', response.status, data);
-        throw new Error(data?.error || `Create-order ${response.status}`);
+        throw new Error(data?.error || `Create-order failed: ${response.status}`);
       }
 
       if (!data?.checkoutUrl) {
