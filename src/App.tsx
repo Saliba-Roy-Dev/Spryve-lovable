@@ -46,6 +46,8 @@ import NotFound from "./pages/NotFound";
 import PaymentCallback from "./pages/PaymentCallback";
 import Receipt from "./pages/Receipt";
 import PaymentConfirm from "./pages/PaymentConfirm";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentFailed from "./pages/PaymentFailed";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CookieBanner from "./components/legal/CookieBanner";
 import CookieSettingsModal from "./components/legal/CookieSettingsModal";
@@ -136,6 +138,8 @@ function AnimatedRoutes() {
             />
             <Route path="/payment-callback" element={<PaymentCallback />} />
             <Route path="/payment/confirm" element={<PaymentConfirm />} />
+            <Route path="/payment/success" element={<PaymentSuccess />} />
+            <Route path="/payment/failed" element={<PaymentFailed />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/terms-and-conditions" element={<TermsAndConditions />} />

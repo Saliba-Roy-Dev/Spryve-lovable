@@ -128,7 +128,7 @@ serve(async (req) => {
     // Get payment record
     const { data: payment, error: paymentError } = await supabaseClient
       .from('payments')
-      .select('id, user_id, provider_payment_id, status, metadata')
+      .select('id, user_id, provider_payment_id, reference, status, metadata, plan_id')
       .eq('id', paymentId)
       .single();
 
@@ -140,34 +140,33 @@ serve(async (req) => {
       });
     }
 
-    // If already completed, return success
-    if (payment.status === 'completed') {
-      console.log("Payment already completed");
-      return new Response(JSON.stringify({ 
-        success: true, 
-        already_processed: true,
-        payment_id: payment.id,
-      }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // If already completed, redirect to success page
+    if (payment.status === 'completed' || payment.status === 'paid') {
+      console.log("Payment already completed, redirecting to success");
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      return Response.redirect(`${baseUrl}/payment/success?paymentId=${payment.id}`, 302);
     }
 
-    if (!payment.provider_payment_id) {
-      console.error("No Purpl order ID found");
-      return new Response(JSON.stringify({ error: "No Purpl order ID" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (!payment.provider_payment_id && !payment.reference) {
+      console.error("No Purpl order ID or merchant reference found");
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}`, 302);
     }
 
     // Verify payment with Purpl API
-    console.log("Verifying payment with Purpl:", payment.provider_payment_id);
+    console.log("Verifying payment with Purpl. Order ID:", payment.provider_payment_id, "Merchant ref:", payment.reference);
     
     const config = await loadPurplConfig();
     const token = await getPurplToken(config);
     
-    const orderUrl = new URL(`${config.ordersEndpoint}/${payment.provider_payment_id}`, config.apiBaseUrl).toString();
+    // Try to fetch order by ID first, fallback to merchant_reference
+    let orderUrl: string;
+    if (payment.provider_payment_id) {
+      orderUrl = new URL(`${config.ordersEndpoint}${payment.provider_payment_id}/`, config.apiBaseUrl).toString();
+    } else {
+      orderUrl = new URL(`${config.ordersEndpoint}?merchant_reference=${payment.reference}`, config.apiBaseUrl).toString();
+    }
+    
     const orderRes = await fetch(orderUrl, {
       headers: {
         "Authorization": `Bearer ${token}`,
@@ -177,48 +176,58 @@ serve(async (req) => {
 
     if (!orderRes.ok) {
       console.error("Failed to fetch order from Purpl:", orderRes.status);
-      return new Response(JSON.stringify({ error: "Failed to verify payment" }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}`, 302);
     }
 
-    const orderData = await orderRes.json();
+    let orderData = await orderRes.json();
+    
+    // If response is an array (from merchant_reference query), get first item
+    if (Array.isArray(orderData) && orderData.length > 0) {
+      orderData = orderData[0];
+    }
+    
     console.log("Purpl order data:", orderData);
 
-    // Check if paid
-    const status = (orderData?.status || "").toLowerCase();
-    const isPaid = status.includes("paid") || status.includes("success") || status.includes("complete");
+    // Check if paid - Purpl uses various status fields
+    const status = (orderData?.status || orderData?.payment_status || "").toLowerCase();
+    const isPaid = status.includes("paid") || status.includes("success") || status.includes("complete") || status === "approved";
 
     if (!isPaid) {
-      console.log("Payment not completed yet:", status);
-      return new Response(JSON.stringify({ 
-        success: false,
-        status: status || 'pending',
-        message: "Payment not completed",
-      }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      console.log("Payment not completed yet. Status:", status);
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&status=${status}`, 302);
     }
 
     // Payment successful - update database
     console.log("Payment verified as paid, updating database");
 
-    const planKey = (payment.metadata as any)?.plan_key || 'monthly';
+    // Get plan details to calculate expiry
+    const { data: planData } = await supabaseClient
+      .from('plans')
+      .select('slug, name')
+      .eq('id', payment.plan_id)
+      .single();
+
+    const planKey = planData?.slug || (payment.metadata as any)?.plan_key || 'monthly';
     const months = planKey === "yearly" ? 12 : planKey === "quarterly" ? 3 : 1;
     const premiumUntil = addMonths(new Date(), months).toISOString();
 
-    // Update payment
-    await supabaseClient
+    // Update payment status
+    const { error: paymentUpdateError } = await supabaseClient
       .from('payments')
       .update({ 
-        status: 'completed',
+        status: 'paid',
         paid_at: new Date().toISOString(),
+        raw: orderData
       })
       .eq('id', payment.id);
 
-    // Update user profile
+    if (paymentUpdateError) {
+      console.error("Failed to update payment:", paymentUpdateError);
+    }
+
+    // Update user profile with premium status
     const { error: profileError } = await supabaseClient
       .from('profiles')
       .update({
@@ -229,10 +238,33 @@ serve(async (req) => {
 
     if (profileError) {
       console.error("Failed to update profile:", profileError);
-      throw new Error("Failed to update user profile");
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&error=profile_update`, 302);
     }
 
-    console.log("User upgraded to premium successfully");
+    // Update or create subscription record
+    const { error: subError } = await supabaseClient
+      .from('subscriptions')
+      .upsert({
+        user_id: payment.user_id,
+        plan_id: payment.plan_id,
+        plan_name: planData?.name || planKey,
+        interval: planKey,
+        amount: (payment.metadata as any)?.amount || 0,
+        status: 'active',
+        payment_method: 'purpl',
+        payment_reference: payment.reference,
+        next_billing_at: premiumUntil,
+        processor_txn_id: orderData.id
+      }, {
+        onConflict: 'user_id'
+      });
+
+    if (subError) {
+      console.error("Failed to update subscription:", subError);
+    }
+
+    console.log("User upgraded to premium successfully. Premium until:", premiumUntil);
 
     // Send confirmation email
     try {
@@ -264,22 +296,16 @@ serve(async (req) => {
       console.error("Failed to send email (non-fatal):", emailError);
     }
 
-    return new Response(JSON.stringify({ 
-      success: true,
-      payment_id: payment.id,
-      premium_until: premiumUntil,
-    }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    // Redirect to success page
+    console.log("Redirecting to success page");
+    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+    return Response.redirect(`${baseUrl}/payment/success?paymentId=${payment.id}`, 302);
 
   } catch (e) {
     console.error("Confirmation error:", e);
-    return new Response(JSON.stringify({ 
-      error: (e as Error).message || "Internal error" 
-    }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    const url = new URL(req.url);
+    const paymentId = url.searchParams.get('paymentId');
+    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+    return Response.redirect(`${baseUrl}/payment/failed?paymentId=${paymentId || ''}&error=exception`, 302);
   }
 });

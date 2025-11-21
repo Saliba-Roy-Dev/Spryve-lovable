@@ -144,11 +144,11 @@ serve(async (req) => {
       );
     }
 
-    // Create Purpl order
+    // Create Purpl order with merchant_reference
     const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
     const orderUrl = new URL(config.create_order_endpoint || "/orders/", purplBaseUrl).toString();
     
-    console.log("Creating Purpl order...");
+    console.log("Creating Purpl order with merchant_reference:", payment.reference);
     const orderRes = await fetch(orderUrl, {
       method: "POST",
       headers: {
@@ -156,19 +156,23 @@ serve(async (req) => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        product_id: 71,
-        variation_id: variationId,
-        amount: (plan.amount_minor / 100).toFixed(2),
-        currency: plan.currency,
-        description: `Ignitia ${plan.name}`,
-        metadata: {
-          user_id: user.id,
-          plan_id: plan.id,
-          payment_id: payment.id
+        customer: {
+          name: user.user_metadata?.full_name || user.email || "Customer",
+          email: user.email,
+          phone_number: user.user_metadata?.phone || undefined
         },
-        success_url: `${baseUrl}/subscription/success?payment_id=${payment.id}`,
-        cancel_url: `${baseUrl}/subscription`,
-        notify_url: `${supabaseUrl}/functions/v1/purpl-webhook`
+        merchant_reference: payment.reference,
+        lines: [
+          {
+            item: { type: "product-variation", id: variationId },
+            unit_price: { currency: plan.currency, value: (plan.amount_minor / 100).toFixed(2) },
+            quantity: 1
+          }
+        ],
+        amount: {
+          currency: plan.currency,
+          value: (plan.amount_minor / 100).toFixed(2)
+        }
       })
     });
 
@@ -195,8 +199,14 @@ serve(async (req) => {
       .from('payments')
       .update({ 
         purpl_order_id: orderData.id,
+        provider_payment_id: orderData.id,
         provider_session_id: orderData.id,
-        raw: orderData 
+        raw: orderData,
+        metadata: {
+          plan_key: plan.slug,
+          plan_name: plan.name,
+          amount: plan.amount_minor
+        }
       })
       .eq('id', payment.id);
 
@@ -209,12 +219,22 @@ serve(async (req) => {
         plan_key: plan.slug
       });
 
+    // Build custom checkout URL with our returnUrl
+    const returnUrl = `${supabaseUrl}/functions/v1/purpl-confirm?paymentId=${payment.id}`;
+    const checkoutBaseUrl = config.test_mode 
+      ? "https://purpl-direct-checkout-test.vercel.app"
+      : "https://checkout.purplme.com";
+    
+    const checkoutUrl = `${checkoutBaseUrl}/?orderId=${orderData.id}&showSuccessPage=false&returnUrl=${encodeURIComponent(returnUrl)}&method=card`;
+
+    console.log("Built checkout URL:", checkoutUrl);
+
     return new Response(
       JSON.stringify({ 
         success: true, 
         orderId: orderData.id,
         paymentId: payment.id,
-        checkoutUrl: orderData.checkout_url || orderData.payment_url
+        checkoutUrl: checkoutUrl
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
