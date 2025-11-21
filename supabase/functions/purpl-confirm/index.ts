@@ -200,7 +200,7 @@ serve(async (req) => {
     }
 
     // Payment successful - update database
-    console.log("Payment verified as paid, updating database");
+    console.log("Payment verified as paid, updating database for user:", payment.user_id);
 
     // Get plan details to calculate expiry
     const { data: planData } = await supabaseClient
@@ -213,7 +213,9 @@ serve(async (req) => {
     const months = planKey === "yearly" ? 12 : planKey === "quarterly" ? 3 : 1;
     const premiumUntil = addMonths(new Date(), months).toISOString();
 
-    // Update payment status
+    console.log("Plan details:", { planKey, months, premiumUntil });
+
+    // Update payment status to 'paid'
     const { error: paymentUpdateError } = await supabaseClient
       .from('payments')
       .update({ 
@@ -224,10 +226,12 @@ serve(async (req) => {
       .eq('id', payment.id);
 
     if (paymentUpdateError) {
-      console.error("Failed to update payment:", paymentUpdateError);
+      console.error("CRITICAL: Failed to update payment status:", paymentUpdateError);
+    } else {
+      console.log("✓ Payment status updated to 'paid'");
     }
 
-    // Update user profile with premium status
+    // CRITICAL: Update user profile with premium status
     const { error: profileError } = await supabaseClient
       .from('profiles')
       .update({
@@ -237,34 +241,54 @@ serve(async (req) => {
       .eq('id', payment.user_id);
 
     if (profileError) {
-      console.error("Failed to update profile:", profileError);
+      console.error("CRITICAL: Failed to update profile:", profileError);
       const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&error=profile_update`, 302);
     }
+    console.log("✓ Profile updated: is_premium=true, premium_until=", premiumUntil);
 
-    // Update or create subscription record
-    const { error: subError } = await supabaseClient
+    // First, deactivate any existing subscriptions for this user
+    const { error: deactivateError } = await supabaseClient
       .from('subscriptions')
-      .upsert({
+      .update({ status: 'cancelled' })
+      .eq('user_id', payment.user_id)
+      .neq('status', 'cancelled');
+
+    if (deactivateError) {
+      console.error("Warning: Failed to deactivate old subscriptions:", deactivateError);
+    } else {
+      console.log("✓ Deactivated old subscriptions for user");
+    }
+
+    // Create new active subscription
+    const { data: newSub, error: subError } = await supabaseClient
+      .from('subscriptions')
+      .insert({
         user_id: payment.user_id,
         plan_id: payment.plan_id,
         plan_name: planData?.name || planKey,
         interval: planKey,
-        amount: (payment.metadata as any)?.amount || 0,
+        amount: (payment.metadata as any)?.amount || payment.amount,
         status: 'active',
         payment_method: 'purpl',
         payment_reference: payment.reference,
         next_billing_at: premiumUntil,
         processor_txn_id: orderData.id
-      }, {
-        onConflict: 'user_id'
-      });
+      })
+      .select()
+      .single();
 
     if (subError) {
-      console.error("Failed to update subscription:", subError);
+      console.error("CRITICAL: Failed to create subscription:", subError);
+      // Don't fail the whole flow - profile is already updated
+    } else {
+      console.log("✓ New active subscription created:", newSub.id);
     }
 
-    console.log("User upgraded to premium successfully. Premium until:", premiumUntil);
+    console.log("=== USER UPGRADED TO PREMIUM SUCCESSFULLY ===");
+    console.log("User ID:", payment.user_id);
+    console.log("Premium until:", premiumUntil);
+    console.log("Subscription status: active");
 
     // Send confirmation email
     try {

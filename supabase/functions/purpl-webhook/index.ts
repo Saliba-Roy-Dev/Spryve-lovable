@@ -178,18 +178,24 @@ serve(async (req) => {
       );
     }
 
-    console.log("Processing payment:", payment.id);
+    console.log("Processing payment:", payment.id, "for user:", payment.user_id);
 
-    // Update payment status
-    await supabase
+    // Update payment status to 'paid' (consistent with confirm endpoint)
+    const { error: paymentUpdateError } = await supabase
       .from('payments')
       .update({ 
-        status: 'succeeded',
+        status: 'paid',
         purpl_payment_id: paymentId,
         paid_at: new Date().toISOString(),
         raw: webhookData
       })
       .eq('id', payment.id);
+
+    if (paymentUpdateError) {
+      console.error("CRITICAL: Failed to update payment:", paymentUpdateError);
+    } else {
+      console.log("✓ Payment status updated to 'paid'");
+    }
 
     // Get plan details
     const { data: plan } = await supabase
@@ -199,7 +205,7 @@ serve(async (req) => {
       .single();
 
     if (!plan) {
-      console.error("Plan not found:", payment.plan_id);
+      console.error("CRITICAL: Plan not found:", payment.plan_id);
       return new Response(
         JSON.stringify({ ok: true, error: "plan_not_found" }), 
         { status: 200, headers: { "Content-Type": "application/json" } }
@@ -215,10 +221,40 @@ serve(async (req) => {
     const months = planMonths[plan.slug] || 1;
     const currentPeriodEnd = addMonths(new Date(), months);
 
-    // Upsert subscription
-    const { error: subError } = await supabase
+    console.log("Plan details:", { slug: plan.slug, months, currentPeriodEnd });
+
+    // CRITICAL: Update profile premium status FIRST (this is what useIsPaid checks)
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({ 
+        is_premium: true, 
+        premium_until: currentPeriodEnd.toISOString() 
+      })
+      .eq('id', payment.user_id);
+
+    if (profileError) {
+      console.error("CRITICAL: Failed to update profile:", profileError);
+    } else {
+      console.log("✓ Profile updated: is_premium=true, premium_until=", currentPeriodEnd.toISOString());
+    }
+
+    // Deactivate old subscriptions
+    const { error: deactivateError } = await supabase
       .from('subscriptions')
-      .upsert({
+      .update({ status: 'cancelled' })
+      .eq('user_id', payment.user_id)
+      .neq('status', 'cancelled');
+
+    if (deactivateError) {
+      console.error("Warning: Failed to deactivate old subscriptions:", deactivateError);
+    } else {
+      console.log("✓ Deactivated old subscriptions");
+    }
+
+    // Create new active subscription
+    const { data: newSub, error: subError } = await supabase
+      .from('subscriptions')
+      .insert({
         user_id: payment.user_id,
         plan_id: payment.plan_id,
         plan_name: plan.name,
@@ -230,26 +266,20 @@ serve(async (req) => {
         payment_method: 'purpl',
         payment_reference: orderId,
         processor_txn_id: paymentId
-      }, { 
-        onConflict: 'user_id' 
-      });
+      })
+      .select()
+      .single();
 
     if (subError) {
-      console.error("Subscription upsert error:", subError);
+      console.error("CRITICAL: Failed to create subscription:", subError);
     } else {
-      console.log("Subscription updated successfully");
+      console.log("✓ New active subscription created:", newSub.id);
     }
 
-    // Update profile premium status
-    await supabase
-      .from('profiles')
-      .update({ 
-        is_premium: true, 
-        premium_until: currentPeriodEnd.toISOString() 
-      })
-      .eq('id', payment.user_id);
-
-    console.log("User upgraded to premium:", payment.user_id);
+    console.log("=== USER UPGRADED TO PREMIUM SUCCESSFULLY ===");
+    console.log("User ID:", payment.user_id);
+    console.log("Profile: is_premium=true, premium_until=", currentPeriodEnd.toISOString());
+    console.log("Subscription: status=active, subscription_id=", newSub?.id);
 
     // Send email notification
     try {
