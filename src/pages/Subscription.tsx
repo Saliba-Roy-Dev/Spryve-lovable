@@ -114,6 +114,11 @@ const Subscription = () => {
     }
   }, []);
 
+  // Scroll to top when subscription step changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeTab]);
+
   const handlePlanSelect = (plan: SubscriptionPlan) => {
     setSelectedPlan(plan);
     setActiveTab('billing');
