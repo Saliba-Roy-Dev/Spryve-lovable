@@ -243,6 +243,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: "You have been signed out successfully.",
       });
       
+      // Force full page refresh to reset all state
+      window.location.reload();
+      
       return { error: null };
     } catch (error: any) {
       console.error('Sign out error:', error);
@@ -262,6 +265,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           title: "Signed out",
           description: "You have been signed out successfully.",
         });
+        
+        // Force full page refresh to reset all state
+        window.location.reload();
         
         return { error: null };
       }
