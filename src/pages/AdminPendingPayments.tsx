@@ -313,6 +313,21 @@ export default function AdminPendingPayments() {
                 </Table>
               </div>
             )}
+            
+            {payments.length > 0 && (
+              <div className="mt-4 flex justify-end">
+                <Card className="w-fit">
+                  <CardContent className="pt-6">
+                    <div className="flex items-center gap-4">
+                      <span className="text-sm text-muted-foreground">Total Pending:</span>
+                      <span className="text-2xl font-bold">
+                        ${(payments.reduce((sum, payment) => sum + payment.amount, 0) / 100).toFixed(2)}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </CardContent>
         </Card>
       </main>
