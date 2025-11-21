@@ -1222,7 +1222,7 @@ export type Database = {
             }
           }
         | {
-            Args: { p_industries?: string[] }
+            Args: { p_industry?: string }
             Returns: {
               created_at: string
               description: string | null
@@ -1247,7 +1247,7 @@ export type Database = {
             }
           }
         | {
-            Args: { p_industry?: string }
+            Args: { p_industries?: string[] }
             Returns: {
               created_at: string
               description: string | null
