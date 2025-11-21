@@ -31,8 +31,6 @@ export function PurplCardCheckout({
       setLoading(true);
 
       console.log('Initiating payment for plan:', planKey);
-      console.log('Plan title:', planTitle);
-      console.log('Amount:', amount);
 
       // Get auth session
       const { data: { session } } = await supabase.auth.getSession();
@@ -41,7 +39,6 @@ export function PurplCardCheckout({
       }
 
       // Fetch plan ID from plans table using planKey
-      console.log('Querying plans table with slug:', planKey);
       const { data: plan, error: planError } = await supabase
         .from('plans')
         .select('id')
@@ -49,27 +46,15 @@ export function PurplCardCheckout({
         .eq('is_active', true)
         .single();
 
-      console.log('Plan query result:', { plan, planError });
-
-      if (planError || !plan) {
+      if (planError || !plan?.id) {
         console.error('Failed to fetch plan:', planError);
         throw new Error(`Plan not found for slug: ${planKey}`);
-      }
-
-      if (!plan.id) {
-        console.error('Plan object missing id:', plan);
-        throw new Error('Plan ID is missing from database result');
       }
 
       console.log('Found plan ID:', plan.id);
 
       // Call create-order Edge Function with planId
       const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
-      const requestBody = {
-        planId: plan.id,
-      };
-      console.log('Calling purpl-create-order with:', requestBody);
-      
       const response = await fetch(
         `${SUPABASE_URL}/functions/v1/purpl-create-order`,
         {
@@ -78,13 +63,13 @@ export function PurplCardCheckout({
             'Authorization': `Bearer ${session.access_token}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(requestBody),
+          body: JSON.stringify({
+            planId: plan.id,
+          }),
         }
       );
 
-      console.log('Response status:', response.status);
       const data = await response.json().catch(() => ({}));
-      console.log('Response data:', data);
 
       if (!response.ok) {
         console.error('Create order error:', response.status, data);
