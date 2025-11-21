@@ -42,9 +42,9 @@ const Resources = () => {
   const [jumpToPage, setJumpToPage] = useState<string>("");
   const [showJumpInput, setShowJumpInput] = useState(false);
   const { user } = useAuth();
-  const { isPaid } = useIsPaid();
+  const { isPaid, checking } = useIsPaid();
   const { isAdmin } = useIsAdmin();
-  const { canViewContent, shouldShowPaymentGate } = useVisibilityGate();
+  const { canViewContent } = useVisibilityGate();
   const { previewMode } = useAdminPreview();
 
   const PAGE_SIZE = 9;
@@ -324,8 +324,8 @@ const Resources = () => {
               </div>
             )}
 
-            {/* Upsell Banner for non-premium users (hide for admins) */}
-            {shouldShowPaymentGate && (
+            {/* Upsell Banner for non-premium users (hide for admins and while checking) */}
+            {!checking && !isPaid && !isAdmin && (
               <StickyOnScroll offset={8} className="mb-12">
                 <UpsellPremium />
               </StickyOnScroll>
@@ -437,8 +437,8 @@ const Resources = () => {
                   </div>
                 )}
 
-                {/* Unlock CTA for free users (hide for admins) */}
-                {shouldShowPaymentGate && (
+                {/* Unlock CTA for free users (hide for admins and while checking) */}
+                {!checking && !isPaid && !isAdmin && (
                   <div className="mt-16 text-center">
                     <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
                       <Lock className="h-5 w-5 text-primary" />
