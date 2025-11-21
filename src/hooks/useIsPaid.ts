@@ -21,38 +21,48 @@ export function useIsPaid() {
 
       setChecking(true);
       try {
-        // Check for active subscription
-        const { data: subscription, error } = await supabase
-          .from('subscriptions')
-          .select('status, next_billing_at')
-          .eq('user_id', user.id)
-          .order('next_billing_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        // Check for active subscription and/or premium profile
+        const now = new Date();
 
-        if (mounted && !error && subscription) {
-          // Check if subscription is active and not expired
-          const isActive = ['active', 'trialing'].includes(subscription.status);
-          const notExpired = subscription.next_billing_at 
-            ? new Date(subscription.next_billing_at) > new Date() 
-            : false;
-          setIsPaid(isActive && notExpired);
-        } else if (mounted) {
-          // Fallback: check profile's is_premium flag for legacy support
-          const { data: profile } = await supabase
+        const [subscriptionResult, profileResult] = await Promise.all([
+          supabase
+            .from('subscriptions')
+            .select('status, next_billing_at')
+            .eq('user_id', user.id)
+            .order('next_billing_at', { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+          supabase
             .from('profiles')
             .select('is_premium, premium_until')
             .eq('id', user.id)
-            .maybeSingle();
-          
-          if (profile) {
-            const isPremiumActive = profile.is_premium && 
-              (!profile.premium_until || new Date(profile.premium_until) > new Date());
-            setIsPaid(isPremiumActive);
-          } else {
-            setIsPaid(false);
-          }
+            .maybeSingle(),
+        ]);
+
+        const { data: subscription, error: subError } = subscriptionResult;
+        const { data: profile, error: profileError } = profileResult;
+
+        let hasActiveSubscription = false;
+        if (!subError && subscription) {
+          const isActive = ['active', 'trialing'].includes(subscription.status);
+          const notExpired = subscription.next_billing_at
+            ? new Date(subscription.next_billing_at) > now
+            : true;
+          hasActiveSubscription = isActive && notExpired;
         }
+
+        let hasPremiumProfile = false;
+        if (!profileError && profile) {
+          const premiumNotExpired = profile.premium_until
+            ? new Date(profile.premium_until) > now
+            : true;
+          hasPremiumProfile = !!profile.is_premium && premiumNotExpired;
+        }
+
+        if (mounted) {
+          setIsPaid(hasActiveSubscription || hasPremiumProfile);
+        }
+
       } catch (error) {
         console.error('Failed to check paid status:', error);
         if (mounted) setIsPaid(false);
