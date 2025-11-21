@@ -36,9 +36,9 @@ import { Input } from "@/components/ui/input";
 
 const StartupPrograms = () => {
   const { user } = useAuth();
-  const { isPaid } = useIsPaid();
+  const { isPaid, checking } = useIsPaid();
   const { isAdmin } = useIsAdmin();
-  const { canViewContent, shouldShowPaymentGate } = useVisibilityGate();
+  const { canViewContent } = useVisibilityGate();
   const { previewMode } = useAdminPreview();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -360,8 +360,8 @@ const StartupPrograms = () => {
               )}
             </div>
 
-            {/* Upsell Banner for non-premium users (hide for admins) */}
-            {shouldShowPaymentGate && (
+            {/* Upsell Banner for non-premium users (hide for admins and while checking) */}
+            {!checking && !isPaid && !isAdmin && (
               <StickyOnScroll offset={8} className="mb-12">
                 <UpsellPremium />
               </StickyOnScroll>
@@ -472,8 +472,8 @@ const StartupPrograms = () => {
                   </div>
                 )}
 
-                {/* Unlock CTA for free users (hide for admins) */}
-                {shouldShowPaymentGate && (
+                {/* Unlock CTA for free users (hide for admins and while checking) */}
+                {!checking && !isPaid && !isAdmin && (
                   <div className="mt-16 text-center">
                     <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
                       <Lock className="h-5 w-5 text-primary" />
