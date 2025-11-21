@@ -262,7 +262,8 @@ export default function AdminPendingPayments() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          {payment.currency} {payment.amount}
+                          {payment.currency === 'USD' ? '$' : payment.currency}{' '}
+                          {(payment.amount / 100).toFixed(2)}
                         </TableCell>
                         <TableCell className="font-mono text-xs">
                           {payment.provider_payment_id?.substring(0, 20)}...
