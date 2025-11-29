@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Edit, Trash2, FileText, ExternalLink } from "lucide-react";
+import { Search, Plus, Edit, Trash2, FileText, ExternalLink, Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -38,6 +38,7 @@ const AdminNewsletterIssues = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [editingIssue, setEditingIssue] = useState<NewsletterIssue | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   
@@ -323,6 +324,24 @@ const AdminNewsletterIssues = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                onClick={() => {
+                                  setEditingIssue(issue);
+                                  setTitle(issue.title);
+                                  setSubtitle(issue.subtitle);
+                                  setSlug(issue.slug);
+                                  setHeaderImageUrl(issue.header_image_url || "");
+                                  setContent(issue.content);
+                                  setExternalUrl(issue.external_url || "");
+                                  setIsPublished(issue.is_published);
+                                  setPublishedAt(issue.published_at ? new Date(issue.published_at).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16));
+                                  setIsPreviewOpen(true);
+                                }}
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => openEditDialog(issue)}
                               >
                                 <Edit className="h-4 w-4" />
@@ -450,20 +469,119 @@ const AdminNewsletterIssues = () => {
             </div>
           </div>
 
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-between gap-3">
             <Button
               variant="outline"
-              onClick={() => setIsDialogOpen(false)}
-              disabled={isSaving}
+              onClick={() => {
+                setIsPreviewOpen(true);
+              }}
+              disabled={!title.trim() || !content.trim()}
             >
-              Cancel
+              <Eye className="h-4 w-4 mr-2" />
+              Preview
+            </Button>
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setIsDialogOpen(false)}
+                disabled={isSaving}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSave}
+                disabled={isSaving || !title.trim() || !subtitle.trim() || !slug.trim() || !content.trim()}
+                className="bg-gradient-primary hover:shadow-glow"
+              >
+                {isSaving ? "Saving..." : editingIssue ? "Update" : "Create"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Preview Dialog */}
+      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Newsletter Preview</DialogTitle>
+            <DialogDescription>
+              This is how the newsletter will appear to readers
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4">
+            {/* Header Image */}
+            {headerImageUrl && (
+              <div className="mb-8 rounded-lg overflow-hidden">
+                <img 
+                  src={headerImageUrl} 
+                  alt={title}
+                  className="w-full h-[300px] object-cover"
+                />
+              </div>
+            )}
+
+            {/* Title and Metadata */}
+            <div className="mb-8">
+              <h1 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-primary bg-clip-text text-transparent">
+                {title || "Newsletter Title"}
+              </h1>
+              <p className="text-lg text-muted-foreground mb-4">
+                {subtitle || "Newsletter subtitle"}
+              </p>
+              {publishedAt && (
+                <p className="text-sm text-muted-foreground">
+                  Published on {format(new Date(publishedAt), 'MMMM d, yyyy')}
+                </p>
+              )}
+              {isPublished && (
+                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-500 mt-2">
+                  Published
+                </span>
+              )}
+            </div>
+
+            {/* Content */}
+            <div 
+              className="prose prose-invert max-w-none"
+              dangerouslySetInnerHTML={{ __html: content || "<p>No content yet...</p>" }}
+            />
+
+            {externalUrl && (
+              <div className="mt-8 p-4 bg-muted/30 rounded-lg border border-border">
+                <p className="text-sm text-muted-foreground mb-2">External Link:</p>
+                <a 
+                  href={externalUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline flex items-center gap-2"
+                >
+                  {externalUrl}
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <Button
+              variant="outline"
+              onClick={() => setIsPreviewOpen(false)}
+            >
+              Close Preview
             </Button>
             <Button
-              onClick={handleSave}
-              disabled={isSaving || !title.trim() || !subtitle.trim() || !slug.trim() || !content.trim()}
+              onClick={() => {
+                setIsPreviewOpen(false);
+                if (!isDialogOpen) {
+                  setIsDialogOpen(true);
+                }
+              }}
               className="bg-gradient-primary hover:shadow-glow"
             >
-              {isSaving ? "Saving..." : editingIssue ? "Update" : "Create"}
+              <Edit className="h-4 w-4 mr-2" />
+              Edit
             </Button>
           </div>
         </DialogContent>
