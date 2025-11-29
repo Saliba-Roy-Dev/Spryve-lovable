@@ -3,13 +3,56 @@ import { Button } from "@/components/ui/button";
 import { AnimatedSection } from "@/components/AnimatedSection";
 import { motion } from "framer-motion";
 import FeatureCard from "@/components/FeatureCard";
-import { Sparkles, TrendingUp, Lightbulb } from "lucide-react";
+import * as LucideIcons from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface ComingSoonFeature {
+  id: string;
+  icon: string;
+  title: string;
+  description: string;
+  detailed_description: string | null;
+  is_active: boolean;
+  priority: number;
+}
+
+// Helper to get icon component from icon name string
+const getIconComponent = (iconName: string) => {
+  const Icons = LucideIcons as any;
+  return Icons[iconName] || LucideIcons.Sparkles;
+};
 
 const ComingSoon = () => {
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [focusedCardIndex, setFocusedCardIndex] = useState<number>(0);
-  const cardIds = ['tools', 'insights', 'learning'];
+  const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  const cardIds = features.map(f => f.id);
+
+  useEffect(() => {
+    fetchFeatures();
+  }, []);
+
+  const fetchFeatures = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("coming_soon_features")
+        .select("*")
+        .eq("is_active", true)
+        .order("priority", { ascending: true });
+
+      if (error) throw error;
+      setFeatures(data || []);
+    } catch (error: any) {
+      console.error("Failed to fetch coming soon features:", error);
+      toast.error("Failed to load features");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleCardClick = (cardId: string) => {
     const newExpandedState = expandedCard === cardId ? null : cardId;
@@ -50,6 +93,8 @@ const ComingSoon = () => {
         return;
       }
 
+      if (cardIds.length === 0) return;
+
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         setFocusedCardIndex((prev) => (prev + 1) % cardIds.length);
@@ -64,7 +109,7 @@ const ComingSoon = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [expandedCard, focusedCardIndex]);
+  }, [expandedCard, focusedCardIndex, cardIds]);
 
   return (
     <AnimatedSection>
@@ -91,50 +136,33 @@ const ComingSoon = () => {
               />
             )}
 
-            <FeatureCard
-              id="tools"
-              icon={Sparkles}
-              title="New Startup Tools"
-              description="Innovative resources and utilities designed to streamline your entrepreneurial workflow and boost productivity."
-              detailedDescription="Access cutting-edge tools that automate repetitive tasks, provide real-time analytics, and integrate seamlessly with your existing workflow. From project management to customer relationship tools, we're building solutions that save you time and help you focus on what matters most—growing your business."
-              isExpanded={expandedCard === 'tools'}
-              isHovered={hoveredCard === 'tools'}
-              isFocused={focusedCardIndex === 0}
-              hasExpandedSibling={!!expandedCard}
-              onClick={() => handleCardClick('tools')}
-              onHoverStart={() => setHoveredCard('tools')}
-              onHoverEnd={() => setHoveredCard(null)}
-            />
-            
-            <FeatureCard
-              id="insights"
-              icon={TrendingUp}
-              title="Deeper Insights"
-              description="Advanced analytics and personalized recommendations to help you discover the perfect opportunities for your venture."
-              detailedDescription="Our AI-powered recommendation engine analyzes your startup profile, industry trends, and success patterns to surface the most relevant programs, resources, and connections. Get data-driven insights that help you make smarter decisions about which opportunities to pursue and when."
-              isExpanded={expandedCard === 'insights'}
-              isHovered={hoveredCard === 'insights'}
-              isFocused={focusedCardIndex === 1}
-              hasExpandedSibling={!!expandedCard}
-              onClick={() => handleCardClick('insights')}
-              onHoverStart={() => setHoveredCard('insights')}
-              onHoverEnd={() => setHoveredCard(null)}
-            />
-            
-            <FeatureCard
-              id="learning"
-              icon={Lightbulb}
-              title="Enhanced Learning Experience"
-              description="Expanded educational content and interactive guides to accelerate your startup knowledge and skills."
-              detailedDescription="Dive into comprehensive learning modules covering everything from fundraising fundamentals to growth marketing strategies. Our interactive courses, expert-led workshops, and practical case studies are designed to help you master the essential skills needed at every stage of your entrepreneurial journey."
-              isExpanded={expandedCard === 'learning'}
-              isHovered={hoveredCard === 'learning'}
-              isFocused={focusedCardIndex === 2}
-              hasExpandedSibling={!!expandedCard}
-              onClick={() => handleCardClick('learning')}
-              onHoverStart={() => setHoveredCard('learning')}
-              onHoverEnd={() => setHoveredCard(null)}
-            />
+            {loading ? (
+              <div className="flex items-center justify-center w-full py-20">
+                <p className="text-muted-foreground">Loading features...</p>
+              </div>
+            ) : features.length === 0 ? (
+              <div className="flex items-center justify-center w-full py-20">
+                <p className="text-muted-foreground">No upcoming features at this time.</p>
+              </div>
+            ) : (
+              features.map((feature, index) => (
+                <FeatureCard
+                  key={feature.id}
+                  id={feature.id}
+                  icon={getIconComponent(feature.icon)}
+                  title={feature.title}
+                  description={feature.description}
+                  detailedDescription={feature.detailed_description || undefined}
+                  isExpanded={expandedCard === feature.id}
+                  isHovered={hoveredCard === feature.id}
+                  isFocused={focusedCardIndex === index}
+                  hasExpandedSibling={!!expandedCard}
+                  onClick={() => handleCardClick(feature.id)}
+                  onHoverStart={() => setHoveredCard(feature.id)}
+                  onHoverEnd={() => setHoveredCard(null)}
+                />
+              ))
+            )}
           </div>
 
           {/* CTA */}
