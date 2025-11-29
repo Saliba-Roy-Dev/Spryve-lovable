@@ -43,8 +43,9 @@ const TrustedPartnersBanner = () => {
   if (!partners.length) return null;
 
   return (
-    <section className="w-full py-10 md:py-14 bg-white/70 dark:bg-white/5 backdrop-blur-sm border-y border-border/30 shadow-sm transition-colors duration-500">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="w-full py-10 md:py-14 relative bg-white/70 dark:bg-white/5 backdrop-blur-sm border-y border-border/30 shadow-sm transition-colors duration-500">
+      <div className="absolute inset-0 bg-gradient-radial from-white/40 via-transparent to-white/40 dark:from-white/10 dark:via-transparent dark:to-white/10 pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <h2 className="text-center text-3xl md:text-4xl font-semibold tracking-tight mb-8">
           Our Trusted Partners
         </h2>
