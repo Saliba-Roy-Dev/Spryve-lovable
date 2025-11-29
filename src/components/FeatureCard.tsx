@@ -195,7 +195,7 @@ export default function FeatureCard({
           <h3 className="text-xl font-semibold">{title}</h3>
         </div>
         
-        <p className="text-muted-foreground text-center line-clamp-3 min-h-[4.5rem]">{description}</p>
+        <p className="text-muted-foreground line-clamp-3 min-h-[4.5rem]">{description}</p>
         
         {interactive && isExpanded && detailedDescription && (
           <motion.div
