@@ -68,11 +68,12 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				}
 			},
-			backgroundImage: {
-				'gradient-primary': 'var(--gradient-primary)',
-				'gradient-hero': 'var(--gradient-hero)',
-				'gradient-subtle': 'var(--gradient-subtle)'
-			},
+		backgroundImage: {
+			'gradient-primary': 'var(--gradient-primary)',
+			'gradient-hero': 'var(--gradient-hero)',
+			'gradient-subtle': 'var(--gradient-subtle)',
+			'gradient-radial': 'radial-gradient(ellipse at center, var(--tw-gradient-stops))'
+		},
 			boxShadow: {
 				'elegant': 'var(--shadow-elegant)',
 				'glow': 'var(--shadow-glow)'
