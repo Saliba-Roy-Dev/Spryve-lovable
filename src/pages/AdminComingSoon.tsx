@@ -16,6 +16,7 @@ interface ComingSoonFeature {
   icon: string;
   title: string;
   description: string;
+  detailed_description?: string;
   is_active: boolean;
   priority: number;
   created_at: string;
@@ -26,6 +27,7 @@ interface FeatureForm {
   icon: string;
   title: string;
   description: string;
+  detailed_description: string;
   is_active: boolean;
   priority: number;
 }
@@ -40,6 +42,7 @@ const AdminComingSoon = () => {
     icon: "Sparkles",
     title: "",
     description: "",
+    detailed_description: "",
     is_active: true,
     priority: 100,
   });
@@ -89,6 +92,7 @@ const AdminComingSoon = () => {
         icon: "Sparkles",
         title: "",
         description: "",
+        detailed_description: "",
         is_active: true,
         priority: 100,
       });
@@ -105,6 +109,7 @@ const AdminComingSoon = () => {
       icon: feature.icon,
       title: feature.title,
       description: feature.description,
+      detailed_description: feature.detailed_description || "",
       is_active: feature.is_active,
       priority: feature.priority,
     });
@@ -134,6 +139,7 @@ const AdminComingSoon = () => {
       icon: "Sparkles",
       title: "",
       description: "",
+      detailed_description: "",
       is_active: true,
       priority: 100,
     });
@@ -228,17 +234,36 @@ const AdminComingSoon = () => {
                 </div>
 
                 <div>
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">Short Description</Label>
                   <Textarea
                     id="description"
                     value={formData.description}
                     onChange={(e) =>
                       setFormData({ ...formData, description: e.target.value })
                     }
-                    placeholder="Describe the upcoming feature..."
-                    rows={3}
+                    placeholder="Brief description shown in collapsed card..."
+                    rows={2}
                     required
                   />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    This appears in the collapsed card view
+                  </p>
+                </div>
+
+                <div>
+                  <Label htmlFor="detailed_description">Detailed Description</Label>
+                  <Textarea
+                    id="detailed_description"
+                    value={formData.detailed_description}
+                    onChange={(e) =>
+                      setFormData({ ...formData, detailed_description: e.target.value })
+                    }
+                    placeholder="Detailed description shown when card is expanded..."
+                    rows={4}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    This appears when the card is clicked and expanded
+                  </p>
                 </div>
 
                 <div className="flex items-center space-x-2">
