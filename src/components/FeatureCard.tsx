@@ -17,7 +17,9 @@ interface FeatureCardProps {
   onHoverStart: () => void;
   onHoverEnd: () => void;
   className?: string;
-  // Parallax & mouse-follow config
+  // Interactive behavior toggle
+  interactive?: boolean;
+  // Parallax & mouse-follow config (only used when interactive is true)
   maxTiltDegrees?: number;
   highlightIntensity?: number;
   parallaxEnabled?: boolean;
@@ -37,6 +39,7 @@ export default function FeatureCard({
   onHoverStart,
   onHoverEnd,
   className = "",
+  interactive = true,
   maxTiltDegrees = 4,
   highlightIntensity = 0.15,
   parallaxEnabled = true,
@@ -59,7 +62,7 @@ export default function FeatureCard({
   }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current || isExpanded || hasExpandedSibling || prefersReducedMotion || !parallaxEnabled) return;
+    if (!interactive || !cardRef.current || isExpanded || hasExpandedSibling || prefersReducedMotion || !parallaxEnabled) return;
 
     const rect = cardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
@@ -74,7 +77,7 @@ export default function FeatureCard({
 
   // Calculate tilt based on mouse position
   const getTiltStyle = () => {
-    if (isExpanded || hasExpandedSibling || prefersReducedMotion || !parallaxEnabled || !isHovered) {
+    if (!interactive || isExpanded || hasExpandedSibling || prefersReducedMotion || !parallaxEnabled || !isHovered) {
       return {
         transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg)',
         transition: 'transform 0.3s ease-out',
@@ -92,6 +95,7 @@ export default function FeatureCard({
 
   // Calculate highlight position
   const getHighlightStyle = () => {
+    if (!interactive) return { opacity: 0 };
     if (!isHovered && !isFocused) return { opacity: 0 };
 
     // For keyboard focus, show centered static highlight
@@ -129,10 +133,13 @@ export default function FeatureCard({
       role="button"
       aria-expanded={isExpanded}
       aria-label={`${title} card. Press Enter to expand`}
-      whileHover={!hasExpandedSibling ? {
+      whileHover={!hasExpandedSibling ? (interactive ? {
         scale: 1.03,
         boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
-      } : {}}
+      } : {
+        scale: 1.01,
+        boxShadow: '0 4px 12px -4px hsl(var(--primary) / 0.15)',
+      }) : {}}
       animate={{
         scale: isExpanded ? 1 : hasExpandedSibling ? 0.96 : 1,
         opacity: hasExpandedSibling && !isExpanded ? 0 : 1,
@@ -155,11 +162,11 @@ export default function FeatureCard({
         style={getHighlightStyle()}
       />
       
-      <SparkleEffect active={isHovered && !hasExpandedSibling} />
+      <SparkleEffect active={interactive && isHovered && !hasExpandedSibling} />
       
       {/* Content wrapper with relative positioning to appear above highlight */}
       <div className="relative z-10">
-        {isExpanded && (
+        {interactive && isExpanded && (
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -190,7 +197,7 @@ export default function FeatureCard({
         
         <p className="text-muted-foreground text-center">{description}</p>
         
-        {isExpanded && detailedDescription && (
+        {interactive && isExpanded && detailedDescription && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
