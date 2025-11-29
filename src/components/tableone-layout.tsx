@@ -8,7 +8,7 @@ import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
 import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
 import { motion } from "framer-motion";
-import SparkleEffect from "@/components/SparkleEffect";
+import FeatureCard from "@/components/FeatureCard";
 
 const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
 
@@ -22,11 +22,18 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
     user
   } = useAuth();
   const navigate = useNavigate();
+  
+  // State for "What We Offer" section cards
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [focusedCardIndex, setFocusedCardIndex] = useState<number>(0);
-
   const cardIds = ['competitions', 'incubators', 'accelerators', 'resources', 'podcasts'];
+  
+  // State for "Values" section cards
+  const [expandedValueCard, setExpandedValueCard] = useState<string | null>(null);
+  const [hoveredValueCard, setHoveredValueCard] = useState<string | null>(null);
+  const [focusedValueCardIndex, setFocusedValueCardIndex] = useState<number>(0);
+  const valueCardIds = ['connectivity', 'upskilling', 'empowering'];
 
   const handleCardClick = (cardId: string) => {
     const newExpandedState = expandedCard === cardId ? null : cardId;
@@ -38,6 +45,16 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
     }
   };
 
+  const handleValueCardClick = (cardId: string) => {
+    const newExpandedState = expandedValueCard === cardId ? null : cardId;
+    setExpandedValueCard(newExpandedState);
+    
+    // Push state to history when expanding, to handle back button
+    if (newExpandedState) {
+      window.history.pushState({ expandedValueCard: cardId }, '');
+    }
+  };
+
   // Handle browser back button
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
@@ -45,26 +62,39 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
         event.preventDefault();
         setExpandedCard(null);
       }
+      if (expandedValueCard) {
+        event.preventDefault();
+        setExpandedValueCard(null);
+      }
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [expandedCard]);
+  }, [expandedCard, expandedValueCard]);
 
   // Handle keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Determine which section is active based on expanded state
+      const isValueSection = expandedValueCard !== null || (!expandedCard && document.activeElement?.closest('[data-section="values"]'));
+      const currentExpandedCard = isValueSection ? expandedValueCard : expandedCard;
+      const currentCardIds = isValueSection ? valueCardIds : cardIds;
+      const currentFocusedIndex = isValueSection ? focusedValueCardIndex : focusedCardIndex;
+      const setCurrentExpandedCard = isValueSection ? setExpandedValueCard : setExpandedCard;
+      const setCurrentFocusedIndex = isValueSection ? setFocusedValueCardIndex : setFocusedCardIndex;
+      const handleCurrentCardClick = isValueSection ? handleValueCardClick : handleCardClick;
+
       // Close expanded card with Escape
-      if (e.key === 'Escape' && expandedCard) {
-        setExpandedCard(null);
+      if (e.key === 'Escape' && currentExpandedCard) {
+        setCurrentExpandedCard(null);
         window.history.back();
         return;
       }
 
       // Don't handle other keys if a card is expanded
-      if (expandedCard) {
+      if (currentExpandedCard) {
         if (e.key === 'Enter') {
-          setExpandedCard(null);
+          setCurrentExpandedCard(null);
           window.history.back();
         }
         return;
@@ -73,19 +103,19 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       // Navigate between cards with arrow keys
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
-        setFocusedCardIndex((prev) => (prev + 1) % cardIds.length);
+        setCurrentFocusedIndex((prev) => (prev + 1) % currentCardIds.length);
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
-        setFocusedCardIndex((prev) => (prev - 1 + cardIds.length) % cardIds.length);
+        setCurrentFocusedIndex((prev) => (prev - 1 + currentCardIds.length) % currentCardIds.length);
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        handleCardClick(cardIds[focusedCardIndex]);
+        handleCurrentCardClick(currentCardIds[currentFocusedIndex]);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [expandedCard, focusedCardIndex]);
+  }, [expandedCard, expandedValueCard, focusedCardIndex, focusedValueCardIndex]);
 
   return <div className="min-h-screen">
       {/* Hero Section */}
@@ -138,41 +168,66 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
               </p>
             </div>
-            <motion.div 
-              className="space-y-6"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ staggerChildren: 0.08 }}
-            >
-              <div className="flex items-start space-x-4">
-                <div className="flex-shrink-0 pt-1">
-                  <Plug className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-2 text-2xl">Connectivity</h3>
-                  <p className="text-muted-foreground text-lg">Linking ideas with tailored services that matter</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-4">
-                <div className="flex-shrink-0 pt-1">
-                  <TrendingUp className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-2 text-2xl">Up-Skilling</h3>
-                  <p className="text-muted-foreground text-lg">Sharpening entrepreneurial talent for lasting growth</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-4">
-                <div className="flex-shrink-0 pt-1">
-                  <Zap className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-2 text-2xl">Empowering</h3>
-                  <p className="text-muted-foreground text-lg">Converting access and skills into thriving ventures</p>
-                </div>
-              </div>
-            </motion.div>
+            <div className="relative space-y-6" data-section="values">
+              {/* Backdrop overlay when a card is expanded */}
+              {expandedValueCard && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 rounded-xl -m-6"
+                  onClick={() => setExpandedValueCard(null)}
+                />
+              )}
+
+              <FeatureCard
+                id="connectivity"
+                icon={Plug}
+                title="Connectivity"
+                description="Linking ideas with tailored services that matter"
+                detailedDescription="We connect entrepreneurs with the right resources, mentors, and opportunities at the right time. Our platform bridges the gap between innovative ideas and the ecosystem needed to bring them to life, ensuring no great concept goes unnoticed due to lack of connections."
+                isExpanded={expandedValueCard === 'connectivity'}
+                isHovered={hoveredValueCard === 'connectivity'}
+                isFocused={focusedValueCardIndex === 0}
+                hasExpandedSibling={!!expandedValueCard}
+                onClick={() => handleValueCardClick('connectivity')}
+                onHoverStart={() => setHoveredValueCard('connectivity')}
+                onHoverEnd={() => setHoveredValueCard(null)}
+                className="relative"
+              />
+
+              <FeatureCard
+                id="upskilling"
+                icon={TrendingUp}
+                title="Up-Skilling"
+                description="Sharpening entrepreneurial talent for lasting growth"
+                detailedDescription="Through curated learning resources, workshops, and expert guidance, we help entrepreneurs develop the skills they need to navigate challenges and scale their ventures. From technical expertise to leadership development, we provide the tools for continuous growth."
+                isExpanded={expandedValueCard === 'upskilling'}
+                isHovered={hoveredValueCard === 'upskilling'}
+                isFocused={focusedValueCardIndex === 1}
+                hasExpandedSibling={!!expandedValueCard}
+                onClick={() => handleValueCardClick('upskilling')}
+                onHoverStart={() => setHoveredValueCard('upskilling')}
+                onHoverEnd={() => setHoveredValueCard(null)}
+                className="relative"
+              />
+
+              <FeatureCard
+                id="empowering"
+                icon={Zap}
+                title="Empowering"
+                description="Converting access and skills into thriving ventures"
+                detailedDescription="We empower entrepreneurs to transform their knowledge and connections into sustainable, impactful businesses. By providing not just access but also the strategic guidance and support needed to execute, we help turn potential into tangible success stories."
+                isExpanded={expandedValueCard === 'empowering'}
+                isHovered={hoveredValueCard === 'empowering'}
+                isFocused={focusedValueCardIndex === 2}
+                hasExpandedSibling={!!expandedValueCard}
+                onClick={() => handleValueCardClick('empowering')}
+                onHoverStart={() => setHoveredValueCard('empowering')}
+                onHoverEnd={() => setHoveredValueCard(null)}
+                className="relative"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -262,361 +317,80 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               />
             )}
 
-            {/* Competition Card */}
-            <motion.div 
-              className={`${expandedCard === 'competitions' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
+            <FeatureCard
+              id="competitions"
+              icon={Trophy}
+              title="Entrepreneurship Competitions"
+              description="Bootcamp programs transforming raw ideas into startup readiness"
+              detailedDescription="These intensive bootcamp-style competitions provide founders with structured frameworks to validate their ideas, build prototypes, and pitch to investors. Participants gain access to mentorship, workshops, and networking opportunities that help transform early-stage concepts into market-ready solutions. Many competitions offer prize money, in-kind services, and direct connections to accelerator programs."
+              isExpanded={expandedCard === 'competitions'}
+              isHovered={hoveredCard === 'competitions'}
+              isFocused={focusedCardIndex === 0}
+              hasExpandedSibling={!!expandedCard}
               onClick={() => handleCardClick('competitions')}
               onHoverStart={() => setHoveredCard('competitions')}
               onHoverEnd={() => setHoveredCard(null)}
-              tabIndex={0}
-              role="button"
-              aria-expanded={expandedCard === 'competitions'}
-              aria-label="Entrepreneurship Competitions card. Press Enter to expand"
-              whileHover={!expandedCard ? {
-                scale: 1.03,
-                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
-              } : {}}
-              animate={{
-                scale: expandedCard === 'competitions' ? 1 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'competitions' ? 0 : 1,
-              }}
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-              style={{
-                boxShadow: expandedCard === 'competitions' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: focusedCardIndex === 0 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'competitions' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
-                pointerEvents: expandedCard && expandedCard !== 'competitions' ? 'none' : 'auto',
-              }}
-            >
-              <SparkleEffect active={hoveredCard === 'competitions' && !expandedCard} />
-              {expandedCard === 'competitions' && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setExpandedCard(null);
-                  }}
-                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
-                  aria-label="Close"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                </button>
-              )}
-              <div className="flex items-center gap-4 mb-3">
-                <motion.div
-                  whileHover={!expandedCard ? {
-                    scale: [1, 1.1, 1],
-                    rotate: [0, -5, 5, 0],
-                  } : {}}
-                  transition={{ duration: 0.4, ease: "easeInOut" }}
-                >
-                  <Trophy className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
-                </motion.div>
-                <h3 className="text-xl font-semibold">Entrepreneurship Competitions</h3>
-              </div>
-              <p className="text-muted-foreground text-center">Bootcamp programs transforming raw ideas into startup readiness</p>
-              {expandedCard === 'competitions' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1, duration: 0.3 }}
-                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
-                >
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    These intensive bootcamp-style competitions provide founders with structured frameworks to validate their ideas, 
-                    build prototypes, and pitch to investors. Participants gain access to mentorship, workshops, and networking opportunities 
-                    that help transform early-stage concepts into market-ready solutions. Many competitions offer prize money, in-kind services, 
-                    and direct connections to accelerator programs.
-                  </p>
-                </motion.div>
-              )}
-            </motion.div>
+            />
             
-            {/* Incubators Card */}
-            <motion.div 
-              className={`${expandedCard === 'incubators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
+            <FeatureCard
+              id="incubators"
+              icon={Sprout}
+              title="Startup Incubators"
+              description="Nurturing early stage startups with mentorship and small pre-seed grants"
+              detailedDescription="Incubators provide a supportive environment for very early-stage startups to develop their business models and products. With flexible timelines and hands-on mentorship, incubators help founders navigate the crucial first steps of building a company. Programs typically include office space, advisory support, small grants or non-dilutive funding, and access to a community of fellow entrepreneurs and industry experts."
+              isExpanded={expandedCard === 'incubators'}
+              isHovered={hoveredCard === 'incubators'}
+              isFocused={focusedCardIndex === 1}
+              hasExpandedSibling={!!expandedCard}
               onClick={() => handleCardClick('incubators')}
               onHoverStart={() => setHoveredCard('incubators')}
               onHoverEnd={() => setHoveredCard(null)}
-              tabIndex={0}
-              role="button"
-              aria-expanded={expandedCard === 'incubators'}
-              aria-label="Startup Incubators card. Press Enter to expand"
-              whileHover={!expandedCard ? {
-                scale: 1.03,
-                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
-              } : {}}
-              animate={{
-                scale: expandedCard === 'incubators' ? 1 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'incubators' ? 0 : 1,
-              }}
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-              style={{
-                boxShadow: expandedCard === 'incubators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: focusedCardIndex === 1 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'incubators' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
-                pointerEvents: expandedCard && expandedCard !== 'incubators' ? 'none' : 'auto',
-              }}
-            >
-              <SparkleEffect active={hoveredCard === 'incubators' && !expandedCard} />
-              {expandedCard === 'incubators' && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setExpandedCard(null);
-                  }}
-                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
-                  aria-label="Close"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                </button>
-              )}
-              <div className="flex items-center gap-4 mb-3">
-                <motion.div
-                  whileHover={!expandedCard ? {
-                    scale: [1, 1.15, 1],
-                    y: [0, -3, 0],
-                  } : {}}
-                  transition={{ duration: 0.5, ease: "easeInOut" }}
-                >
-                  <Sprout className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
-                </motion.div>
-                <h3 className="text-xl font-semibold text-center">Startup Incubators</h3>
-              </div>
-              <p className="text-muted-foreground text-center">Nurturing early stage startups with mentorship and small pre-seed grants</p>
-              {expandedCard === 'incubators' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1, duration: 0.3 }}
-                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
-                >
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    Incubators provide a supportive environment for very early-stage startups to develop their business models and products. 
-                    With flexible timelines and hands-on mentorship, incubators help founders navigate the crucial first steps of building 
-                    a company. Programs typically include office space, advisory support, small grants or non-dilutive funding, and access 
-                    to a community of fellow entrepreneurs and industry experts.
-                  </p>
-                </motion.div>
-              )}
-            </motion.div>
+            />
             
-            {/* Accelerators Card */}
-            <motion.div 
-              className={`${expandedCard === 'accelerators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
+            <FeatureCard
+              id="accelerators"
+              icon={Rocket}
+              title="Accelerators"
+              description="Fueling founders with equity investment and strategic mentorship"
+              detailedDescription="Accelerators are intensive, time-bound programs designed to rapidly scale startups that have already achieved product-market fit. In exchange for equity, accelerators provide seed funding, strategic guidance, and direct access to investor networks. These programs culminate in demo days where founders pitch to rooms full of venture capitalists and angel investors, significantly increasing their chances of securing follow-on funding."
+              isExpanded={expandedCard === 'accelerators'}
+              isHovered={hoveredCard === 'accelerators'}
+              isFocused={focusedCardIndex === 2}
+              hasExpandedSibling={!!expandedCard}
               onClick={() => handleCardClick('accelerators')}
               onHoverStart={() => setHoveredCard('accelerators')}
               onHoverEnd={() => setHoveredCard(null)}
-              tabIndex={0}
-              role="button"
-              aria-expanded={expandedCard === 'accelerators'}
-              aria-label="Accelerators card. Press Enter to expand"
-              whileHover={!expandedCard ? {
-                scale: 1.03,
-                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
-              } : {}}
-              animate={{
-                scale: expandedCard === 'accelerators' ? 1 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'accelerators' ? 0 : 1,
-              }}
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-              style={{
-                boxShadow: expandedCard === 'accelerators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: focusedCardIndex === 2 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'accelerators' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
-                pointerEvents: expandedCard && expandedCard !== 'accelerators' ? 'none' : 'auto',
-              }}
-            >
-              <SparkleEffect active={hoveredCard === 'accelerators' && !expandedCard} />
-              {expandedCard === 'accelerators' && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setExpandedCard(null);
-                  }}
-                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
-                  aria-label="Close"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                </button>
-              )}
-              <div className="flex items-center gap-4 mb-3">
-                <motion.div
-                  whileHover={!expandedCard ? {
-                    scale: [1, 1.12, 1],
-                    rotate: [0, -8, 8, 0],
-                    y: [0, -4, 0],
-                  } : {}}
-                  transition={{ duration: 0.5, ease: "easeInOut" }}
-                >
-                  <Rocket className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
-                </motion.div>
-                <h3 className="text-xl font-semibold">Accelerators</h3>
-              </div>
-              <p className="text-muted-foreground text-center">Fueling founders with equity investment and strategic mentorship</p>
-              {expandedCard === 'accelerators' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1, duration: 0.3 }}
-                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
-                >
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    Accelerators are intensive, time-bound programs designed to rapidly scale startups that have already achieved 
-                    product-market fit. In exchange for equity, accelerators provide seed funding, strategic guidance, and direct 
-                    access to investor networks. These programs culminate in demo days where founders pitch to rooms full of venture 
-                    capitalists and angel investors, significantly increasing their chances of securing follow-on funding.
-                  </p>
-                </motion.div>
-              )}
-            </motion.div>
+            />
             
-            {/* Business Resources Card */}
-            <motion.div 
-              className={`${expandedCard === 'resources' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
+            <FeatureCard
+              id="resources"
+              icon={Brain}
+              title="Business Resources"
+              description="Smart and AI-Driven tools designed to accelerate startup building"
+              detailedDescription="Our curated library of business resources includes AI-powered tools, templates, frameworks, and software platforms that streamline critical startup operations. From financial modeling and pitch deck creation to market research and customer discovery, these resources help founders work more efficiently and make data-driven decisions. Many tools offer startup-friendly pricing or free tiers to support early-stage companies."
+              isExpanded={expandedCard === 'resources'}
+              isHovered={hoveredCard === 'resources'}
+              isFocused={focusedCardIndex === 3}
+              hasExpandedSibling={!!expandedCard}
               onClick={() => handleCardClick('resources')}
               onHoverStart={() => setHoveredCard('resources')}
               onHoverEnd={() => setHoveredCard(null)}
-              tabIndex={0}
-              role="button"
-              aria-expanded={expandedCard === 'resources'}
-              aria-label="Business Resources card. Press Enter to expand"
-              whileHover={!expandedCard ? {
-                scale: 1.03,
-                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
-              } : {}}
-              animate={{
-                scale: expandedCard === 'resources' ? 1 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'resources' ? 0 : 1,
-              }}
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-              style={{
-                boxShadow: expandedCard === 'resources' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: focusedCardIndex === 3 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'resources' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
-                pointerEvents: expandedCard && expandedCard !== 'resources' ? 'none' : 'auto',
-              }}
-            >
-              <SparkleEffect active={hoveredCard === 'resources' && !expandedCard} />
-              {expandedCard === 'resources' && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setExpandedCard(null);
-                  }}
-                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
-                  aria-label="Close"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                </button>
-              )}
-              <div className="flex items-center gap-4 mb-3">
-                <motion.div
-                  whileHover={!expandedCard ? {
-                    scale: [1, 1.1, 1.05, 1],
-                  } : {}}
-                  transition={{ duration: 0.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.5 }}
-                >
-                  <Brain className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
-                </motion.div>
-                <h3 className="text-xl font-semibold">Business Resources</h3>
-              </div>
-              <p className="text-muted-foreground text-center">Smart and AI-Driven tools designed to accelerate startup building</p>
-              {expandedCard === 'resources' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1, duration: 0.3 }}
-                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
-                >
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    Our curated library of business resources includes AI-powered tools, templates, frameworks, and software platforms 
-                    that streamline critical startup operations. From financial modeling and pitch deck creation to market research 
-                    and customer discovery, these resources help founders work more efficiently and make data-driven decisions. 
-                    Many tools offer startup-friendly pricing or free tiers to support early-stage companies.
-                  </p>
-                </motion.div>
-              )}
-            </motion.div>
+            />
             
-            {/* Podcasts Card */}
-            <motion.div 
-              className={`${expandedCard === 'podcasts' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
+            <FeatureCard
+              id="podcasts"
+              icon={Mic}
+              title="Podcasts"
+              description="Conversations with visionary disruptors sparking entrepreneurial impact"
+              detailedDescription="Learn from the journeys of successful entrepreneurs and industry leaders through carefully selected podcast series. These conversations cover fundraising strategies, scaling challenges, pivoting decisions, and lessons learned from both successes and failures. Whether you're commuting, working out, or taking a break, these audio resources provide inspiration and practical insights that you can apply to your own entrepreneurial journey."
+              isExpanded={expandedCard === 'podcasts'}
+              isHovered={hoveredCard === 'podcasts'}
+              isFocused={focusedCardIndex === 4}
+              hasExpandedSibling={!!expandedCard}
               onClick={() => handleCardClick('podcasts')}
               onHoverStart={() => setHoveredCard('podcasts')}
               onHoverEnd={() => setHoveredCard(null)}
-              tabIndex={0}
-              role="button"
-              aria-expanded={expandedCard === 'podcasts'}
-              aria-label="Podcasts card. Press Enter to expand"
-              whileHover={!expandedCard ? {
-                scale: 1.03,
-                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
-              } : {}}
-              animate={{
-                scale: expandedCard === 'podcasts' ? 1 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'podcasts' ? 0 : 1,
-              }}
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-              style={{
-                boxShadow: expandedCard === 'podcasts' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: focusedCardIndex === 4 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'podcasts' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
-                pointerEvents: expandedCard && expandedCard !== 'podcasts' ? 'none' : 'auto',
-              }}
-            >
-              <SparkleEffect active={hoveredCard === 'podcasts' && !expandedCard} />
-              {expandedCard === 'podcasts' && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setExpandedCard(null);
-                  }}
-                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
-                  aria-label="Close"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                </button>
-              )}
-              <div className="flex items-center gap-4 mb-3">
-                <motion.div
-                  whileHover={!expandedCard ? {
-                    scale: [1, 1.1, 1],
-                    rotate: [0, 5, -5, 0],
-                    y: [0, -2, 0],
-                  } : {}}
-                  transition={{ duration: 0.4, ease: "easeInOut" }}
-                >
-                  <Mic className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
-                </motion.div>
-                <h3 className="text-xl font-semibold">Podcasts</h3>
-              </div>
-              <p className="text-muted-foreground text-center">Conversations with visionary disruptors sparking entrepreneurial impact</p>
-              {expandedCard === 'podcasts' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1, duration: 0.3 }}
-                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
-                >
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    Learn from the journeys of successful entrepreneurs and industry leaders through carefully selected podcast series. 
-                    These conversations cover fundraising strategies, scaling challenges, pivoting decisions, and lessons learned from 
-                    both successes and failures. Whether you're commuting, working out, or taking a break, these audio resources provide 
-                    inspiration and practical insights that you can apply to your own entrepreneurial journey.
-                  </p>
-                </motion.div>
-              )}
-            </motion.div>
+            />
           </div>
         </div>
       </section>
