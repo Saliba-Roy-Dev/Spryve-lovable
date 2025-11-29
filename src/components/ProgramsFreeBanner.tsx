@@ -34,7 +34,7 @@ const ProgramsFreeBanner = () => {
     fetchPrograms();
   }, []);
   if (!programs.length) return null;
-  return <section className="w-full py-10 md:py-14 border-y border-border/30 bg-gradient-to-b from-muted/40 via-muted/20 to-muted/40 shadow-sm">
+  return <section className="w-full py-10 md:py-14 bg-white/70 dark:bg-white/5 backdrop-blur-sm border-y border-border/30 shadow-sm transition-colors duration-500">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-center text-3xl md:text-4xl font-semibold tracking-tight mb-8">Programs Presented for Free</h2>
         <InfiniteLogoMarquee logos={programs} clickBehavior="none" />
