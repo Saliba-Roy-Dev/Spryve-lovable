@@ -293,7 +293,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               onClick={() => handleCardClick('competitions')}
               onHoverStart={() => setHoveredCard('competitions')}
               onHoverEnd={() => setHoveredCard(null)}
-              linkTo="/programs/competitions"
             />
             
             <FeatureCard
@@ -309,7 +308,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               onClick={() => handleCardClick('incubators')}
               onHoverStart={() => setHoveredCard('incubators')}
               onHoverEnd={() => setHoveredCard(null)}
-              linkTo="/programs/incubators"
             />
             
             <FeatureCard
@@ -325,7 +323,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               onClick={() => handleCardClick('accelerators')}
               onHoverStart={() => setHoveredCard('accelerators')}
               onHoverEnd={() => setHoveredCard(null)}
-              linkTo="/programs/accelerators"
             />
             
             <FeatureCard
@@ -341,7 +338,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               onClick={() => handleCardClick('resources')}
               onHoverStart={() => setHoveredCard('resources')}
               onHoverEnd={() => setHoveredCard(null)}
-              linkTo="/resources"
             />
             
             <FeatureCard
@@ -357,7 +353,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               onClick={() => handleCardClick('podcasts')}
               onHoverStart={() => setHoveredCard('podcasts')}
               onHoverEnd={() => setHoveredCard(null)}
-              linkTo="/resources?type=podcasts"
             />
           </div>
         </div>

@@ -1,9 +1,7 @@
 import { motion } from "framer-motion";
-import { LucideIcon, ArrowRight } from "lucide-react";
+import { LucideIcon } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
 import SparkleEffect from "./SparkleEffect";
-import { Button } from "@/components/ui/button";
 
 interface FeatureCardProps {
   id: string;
@@ -19,7 +17,6 @@ interface FeatureCardProps {
   onHoverStart: () => void;
   onHoverEnd: () => void;
   className?: string;
-  linkTo?: string;
   // Interactive behavior toggle
   interactive?: boolean;
   // Parallax & mouse-follow config (only used when interactive is true)
@@ -42,7 +39,6 @@ export default function FeatureCard({
   onHoverStart,
   onHoverEnd,
   className = "",
-  linkTo,
   interactive = true,
   maxTiltDegrees = 4,
   highlightIntensity = 0.15,
@@ -208,17 +204,9 @@ export default function FeatureCard({
             transition={{ delay: 0.1, duration: 0.3 }}
             className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
           >
-            <p className="text-muted-foreground text-sm leading-relaxed mb-6">
+            <p className="text-muted-foreground text-sm leading-relaxed">
               {detailedDescription}
             </p>
-            {linkTo && (
-              <Button asChild className="w-full sm:w-auto">
-                <Link to={linkTo} className="flex items-center gap-2">
-                  View All
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            )}
           </motion.div>
         )}
       </div>
