@@ -113,12 +113,11 @@ function AnimatedRoutes() {
   const location = useLocation();
   
   return (
-    <AnimatePresence>
-      <PageTransition key={location.pathname}>
-        <main>
-          <AnalyticsTracker>
-            <PresenceTracker />
-            <Routes location={location}>
+    <PageTransition>
+      <main>
+        <AnalyticsTracker>
+          <PresenceTracker />
+          <Routes location={location}>
             <Route path="/" element={<Index />} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/resources" element={<Resources />} />
@@ -290,10 +289,9 @@ function AnimatedRoutes() {
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-          </AnalyticsTracker>
-        </main>
-      </PageTransition>
-    </AnimatePresence>
+        </AnalyticsTracker>
+      </main>
+    </PageTransition>
   );
 }
 
