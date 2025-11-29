@@ -87,10 +87,26 @@ const ComingSoon = () => {
 
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
-        setFocusedCardIndex((prev) => (prev + 1) % features.length);
+        setFocusedCardIndex((prev) => {
+          const nextIndex = (prev + 1) % features.length;
+          // Scroll into view smoothly
+          setTimeout(() => {
+            const cards = document.querySelectorAll('[role="button"][aria-label*="Click to"]');
+            cards[nextIndex]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 50);
+          return nextIndex;
+        });
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
-        setFocusedCardIndex((prev) => (prev - 1 + features.length) % features.length);
+        setFocusedCardIndex((prev) => {
+          const prevIndex = (prev - 1 + features.length) % features.length;
+          // Scroll into view smoothly
+          setTimeout(() => {
+            const cards = document.querySelectorAll('[role="button"][aria-label*="Click to"]');
+            cards[prevIndex]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 50);
+          return prevIndex;
+        });
       } else if (e.key === 'Enter' && features.length > 0) {
         e.preventDefault();
         handleCardClick(features[focusedCardIndex].id);
@@ -156,12 +172,12 @@ const ComingSoon = () => {
                     }`}
                     initial={false}
                     animate={{
-                      scale: isExpanded ? 1.05 : hasExpandedSibling && !isExpanded ? 0.95 : 1,
+                      scale: isExpanded ? 1.05 : isFocused && !expandedCard ? 1.02 : hasExpandedSibling && !isExpanded ? 0.95 : 1,
                       opacity: hasExpandedSibling && !isExpanded ? 0.3 : 1,
-                      y: isExpanded ? -10 : 0,
+                      y: isExpanded ? -10 : isFocused && !expandedCard ? -5 : 0,
                     }}
                     transition={{
-                      duration: 0.3,
+                      duration: isExpanded ? 0.3 : 0.2,
                       ease: [0.22, 0.61, 0.36, 1],
                     }}
                     style={{
@@ -169,24 +185,41 @@ const ComingSoon = () => {
                       maxWidth: isExpanded ? '800px' : '340px',
                     }}
                   >
-                    <Card
-                      className={`
-                        border-2 transition-all duration-300 cursor-pointer
-                        ${isExpanded 
-                          ? 'border-primary shadow-elegant' 
-                          : isHovered || isFocused
-                            ? 'border-primary/50 shadow-lg'
-                            : 'border-border/50 hover:border-primary/30'
-                        }
-                      `}
-                      onClick={() => handleCardClick(feature.id)}
-                      onMouseEnter={() => setHoveredCard(feature.id)}
-                      onMouseLeave={() => setHoveredCard(null)}
-                      tabIndex={0}
-                      role="button"
-                      aria-expanded={isExpanded}
-                      aria-label={`${feature.title}. Click to ${isExpanded ? 'collapse' : 'expand'} details.`}
+                    <motion.div
+                      animate={{
+                        boxShadow: isFocused && !expandedCard 
+                          ? '0 0 0 3px hsl(var(--primary) / 0.2), 0 10px 30px -10px hsl(var(--primary) / 0.3)'
+                          : isExpanded
+                            ? '0 10px 40px -10px hsl(var(--primary) / 0.2)'
+                            : '0 1px 3px 0 rgb(0 0 0 / 0.1)',
+                      }}
+                      transition={{
+                        duration: 0.2,
+                        ease: 'easeOut',
+                      }}
+                      className="rounded-lg"
                     >
+                      <Card
+                        className={`
+                          border-2 transition-all duration-200 cursor-pointer
+                          ${isExpanded 
+                            ? 'border-primary' 
+                            : isFocused && !expandedCard
+                              ? 'border-primary shadow-none'
+                              : isHovered
+                                ? 'border-primary/50 shadow-lg'
+                                : 'border-border/50 hover:border-primary/30'
+                          }
+                        `}
+                        onClick={() => handleCardClick(feature.id)}
+                        onMouseEnter={() => setHoveredCard(feature.id)}
+                        onMouseLeave={() => setHoveredCard(null)}
+                        onFocus={() => setFocusedCardIndex(index)}
+                        tabIndex={0}
+                        role="button"
+                        aria-expanded={isExpanded}
+                        aria-label={`${feature.title}. Click to ${isExpanded ? 'collapse' : 'expand'} details.`}
+                      >
                       <CardContent className="p-6">
                         <AnimatePresence mode="wait">
                           {isExpanded ? (
@@ -244,6 +277,7 @@ const ComingSoon = () => {
                       </CardContent>
                     </Card>
                   </motion.div>
+                </motion.div>
                 );
               })
             ) : (
