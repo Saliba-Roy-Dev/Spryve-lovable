@@ -21,6 +21,7 @@ const profileSchema = z.object({
   email: z.string().email("Invalid email address"),
   phone: z.string().min(1, "Phone number is required"),
   industry: z.string().min(1, "Industry is required"),
+  industry_other: z.string().optional(),
   startup_name: z.string().optional(),
   brief: z.string().max(250, "Brief must be 250 characters or less").optional(),
 }).refine((data) => {
@@ -32,6 +33,15 @@ const profileSchema = z.object({
 }, {
   message: "Please specify your country",
   path: ["country_other"],
+}).refine((data) => {
+  // If industry is "Other", industry_other must be provided
+  if (data.industry === "Other") {
+    return !!data.industry_other && data.industry_other.trim().length > 0;
+  }
+  return true;
+}, {
+  message: "Please specify your industry",
+  path: ["industry_other"],
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -91,6 +101,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
       email: user?.email || "",
       phone: "",
       industry: "",
+      industry_other: "",
       startup_name: "",
       brief: "",
     },
@@ -108,6 +119,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
           email: currentData.email || user?.email || "",
           phone: currentData.phone || "",
           industry: currentData.industry || "",
+          industry_other: currentData.industry_other || "",
           startup_name: currentData.startup_name || "",
           brief: currentData.brief || "",
         });
@@ -120,6 +132,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
           email: user?.email || "",
           phone: "",
           industry: "",
+          industry_other: "",
           startup_name: "",
           brief: "",
         });
@@ -130,6 +143,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
   const briefValue = form.watch("brief");
   const briefLength = briefValue?.length || 0;
   const selectedCountry = form.watch("country");
+  const selectedIndustry = form.watch("industry");
 
   const onSubmit = async (data: ProfileFormData) => {
     if (!user?.id) return;
@@ -145,6 +159,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
         email: data.email,
         phone: data.phone,
         industry: data.industry,
+        industry_other: data.industry === "Other" ? data.industry_other : null,
         startup_name: data.startup_name || null,
         brief: data.brief || "",
       };
@@ -330,7 +345,16 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Industry Preference *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select 
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        // Clear industry_other when changing away from "Other"
+                        if (value !== "Other") {
+                          form.setValue("industry_other", "");
+                        }
+                      }}
+                      value={field.value}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select an industry" />
@@ -348,6 +372,23 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                   </FormItem>
                 )}
               />
+
+            {/* Industry Other - shown only when "Other" is selected */}
+            {selectedIndustry === "Other" && (
+              <FormField
+                control={form.control}
+                name="industry_other"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Custom Industry *</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Please specify your industry" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             {/* Startup Name */}
               <FormField

@@ -865,6 +865,7 @@ export type Database = {
           full_name: string
           id: string
           industry: string
+          industry_other: string | null
           phone: string
           profile_completed: boolean
           startup_name: string | null
@@ -880,6 +881,7 @@ export type Database = {
           full_name: string
           id?: string
           industry?: string
+          industry_other?: string | null
           phone?: string
           profile_completed?: boolean
           startup_name?: string | null
@@ -895,6 +897,7 @@ export type Database = {
           full_name?: string
           id?: string
           industry?: string
+          industry_other?: string | null
           phone?: string
           profile_completed?: boolean
           startup_name?: string | null
