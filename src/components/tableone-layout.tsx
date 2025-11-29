@@ -194,6 +194,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 onHoverStart={() => setHoveredValueCard('connectivity')}
                 onHoverEnd={() => setHoveredValueCard(null)}
                 className="relative"
+                interactive={false}
               />
 
               <FeatureCard
@@ -210,6 +211,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 onHoverStart={() => setHoveredValueCard('upskilling')}
                 onHoverEnd={() => setHoveredValueCard(null)}
                 className="relative"
+                interactive={false}
               />
 
               <FeatureCard
@@ -226,6 +228,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 onHoverStart={() => setHoveredValueCard('empowering')}
                 onHoverEnd={() => setHoveredValueCard(null)}
                 className="relative"
+                interactive={false}
               />
             </div>
           </div>
