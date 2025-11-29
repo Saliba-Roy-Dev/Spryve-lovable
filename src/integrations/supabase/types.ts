@@ -859,6 +859,7 @@ export type Database = {
           age: number
           brief: string
           country: string
+          country_other: string | null
           created_at: string
           email: string
           full_name: string
@@ -866,13 +867,14 @@ export type Database = {
           industry: string
           phone: string
           profile_completed: boolean
-          startup_name: string
+          startup_name: string | null
           user_id: string
         }
         Insert: {
           age: number
           brief: string
           country: string
+          country_other?: string | null
           created_at?: string
           email: string
           full_name: string
@@ -880,13 +882,14 @@ export type Database = {
           industry?: string
           phone?: string
           profile_completed?: boolean
-          startup_name?: string
+          startup_name?: string | null
           user_id: string
         }
         Update: {
           age?: number
           brief?: string
           country?: string
+          country_other?: string | null
           created_at?: string
           email?: string
           full_name?: string
@@ -894,7 +897,7 @@ export type Database = {
           industry?: string
           phone?: string
           profile_completed?: boolean
-          startup_name?: string
+          startup_name?: string | null
           user_id?: string
         }
         Relationships: []
