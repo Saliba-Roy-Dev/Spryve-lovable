@@ -34,6 +34,7 @@ import AdminNewsletterIssues from "./pages/AdminNewsletterIssues";
 import NewsletterDetail from "./pages/NewsletterDetail";
 import NewsletterUnsubscribe from "./pages/NewsletterUnsubscribe";
 import AdminUnsubscribeAnalytics from "./pages/AdminUnsubscribeAnalytics";
+import AdminComingSoon from "./pages/AdminComingSoon";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -316,6 +317,16 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminUnsubscribeAnalytics />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/coming-soon" 
+              element={
+                <ProtectedRoute>
+                  <AdminGuard>
+                    <AdminComingSoon />
+                  </AdminGuard>
                 </ProtectedRoute>
               } 
             />

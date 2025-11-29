@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Home, Database, Shield, Image, Phone, Link2, Users, BarChart3, UserCog, ScrollText, BookOpen, Briefcase, History, CreditCard, Mail, FileText, TrendingDown } from 'lucide-react';
+import { Home, Database, Shield, Image, Phone, Link2, Users, BarChart3, UserCog, ScrollText, BookOpen, Briefcase, History, CreditCard, Mail, FileText, TrendingDown, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminGuard from '@/routes/AdminGuard';
@@ -360,6 +360,27 @@ export default function OrgAdminPage() {
               <Button asChild variant="outline" className="w-full">
                 <Link to="/admin/unsubscribe-analytics">
                   View Analytics
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Sparkles className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-base">Coming Soon Features</CardTitle>
+                  <CardDescription className="text-xs">Manage upcoming announcements</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/admin/coming-soon">
+                  Manage Features
                 </Link>
               </Button>
             </CardContent>
