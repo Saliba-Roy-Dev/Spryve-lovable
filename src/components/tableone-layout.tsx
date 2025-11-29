@@ -205,11 +205,15 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             <motion.div 
               className={`${expandedCard === 'competitions' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('competitions')}
+              whileHover={!expandedCard ? {
+                scale: 1.03,
+                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
+              } : {}}
               animate={{
                 scale: expandedCard === 'competitions' ? 1 : expandedCard ? 0.96 : 1,
                 opacity: expandedCard && expandedCard !== 'competitions' ? 0 : 1,
               }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'competitions' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'competitions' ? 'hsl(var(--primary) / 0.6)' : undefined,
@@ -257,11 +261,15 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             <motion.div 
               className={`${expandedCard === 'incubators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('incubators')}
+              whileHover={!expandedCard ? {
+                scale: 1.03,
+                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
+              } : {}}
               animate={{
                 scale: expandedCard === 'incubators' ? 1 : expandedCard ? 0.96 : 1,
                 opacity: expandedCard && expandedCard !== 'incubators' ? 0 : 1,
               }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'incubators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'incubators' ? 'hsl(var(--primary) / 0.6)' : undefined,
@@ -309,11 +317,15 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             <motion.div 
               className={`${expandedCard === 'accelerators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('accelerators')}
+              whileHover={!expandedCard ? {
+                scale: 1.03,
+                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
+              } : {}}
               animate={{
                 scale: expandedCard === 'accelerators' ? 1 : expandedCard ? 0.96 : 1,
                 opacity: expandedCard && expandedCard !== 'accelerators' ? 0 : 1,
               }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'accelerators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'accelerators' ? 'hsl(var(--primary) / 0.6)' : undefined,
@@ -361,11 +373,15 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             <motion.div 
               className={`${expandedCard === 'resources' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('resources')}
+              whileHover={!expandedCard ? {
+                scale: 1.03,
+                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
+              } : {}}
               animate={{
                 scale: expandedCard === 'resources' ? 1 : expandedCard ? 0.96 : 1,
                 opacity: expandedCard && expandedCard !== 'resources' ? 0 : 1,
               }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'resources' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'resources' ? 'hsl(var(--primary) / 0.6)' : undefined,
@@ -413,11 +429,15 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             <motion.div 
               className={`${expandedCard === 'podcasts' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('podcasts')}
+              whileHover={!expandedCard ? {
+                scale: 1.03,
+                boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
+              } : {}}
               animate={{
                 scale: expandedCard === 'podcasts' ? 1 : expandedCard ? 0.96 : 1,
                 opacity: expandedCard && expandedCard !== 'podcasts' ? 0 : 1,
               }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'podcasts' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'podcasts' ? 'hsl(var(--primary) / 0.6)' : undefined,
