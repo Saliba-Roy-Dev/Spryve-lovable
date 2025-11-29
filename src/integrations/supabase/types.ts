@@ -365,6 +365,36 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_unsubscribes: {
+        Row: {
+          created_at: string
+          email: string
+          feedback: string | null
+          id: string
+          reason: string | null
+          unsubscribed_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          feedback?: string | null
+          id?: string
+          reason?: string | null
+          unsubscribed_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          feedback?: string | null
+          id?: string
+          reason?: string | null
+          unsubscribed_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       org_members: {
         Row: {
           created_at: string
@@ -1054,21 +1084,27 @@ export type Database = {
           created_at: string
           email: string
           expires_at: string
+          feedback: string | null
           id: string
+          reason: string | null
           token: string
         }
         Insert: {
           created_at?: string
           email: string
           expires_at?: string
+          feedback?: string | null
           id?: string
+          reason?: string | null
           token: string
         }
         Update: {
           created_at?: string
           email?: string
           expires_at?: string
+          feedback?: string | null
           id?: string
+          reason?: string | null
           token?: string
         }
         Relationships: []

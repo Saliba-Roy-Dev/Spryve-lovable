@@ -33,6 +33,7 @@ import AdminNewsletter from "./pages/AdminNewsletter";
 import AdminNewsletterIssues from "./pages/AdminNewsletterIssues";
 import NewsletterDetail from "./pages/NewsletterDetail";
 import NewsletterUnsubscribe from "./pages/NewsletterUnsubscribe";
+import AdminUnsubscribeAnalytics from "./pages/AdminUnsubscribeAnalytics";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -307,6 +308,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminNewsletterIssues />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/unsubscribe-analytics" 
+              element={
+                <ProtectedRoute>
+                  <AdminUnsubscribeAnalytics />
                 </ProtectedRoute>
               } 
             />

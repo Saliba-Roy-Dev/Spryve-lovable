@@ -205,7 +205,7 @@ const Newsletter = () => {
       <Navigation />
       
       <div className="container mx-auto px-4 pt-32 pb-20">
-        <motion.div className="max-w-2xl mx-auto" initial={{
+        <motion.div className="max-w-4xl mx-auto" initial={{
         opacity: 0,
         y: 20
       }} animate={{
@@ -225,6 +225,113 @@ const Newsletter = () => {
               Subscribe to receive curated startup programs, resources, opportunities, and platform updates.
             </p>
           </div>
+
+          {/* Newsletter Issues Section - Moved to Top */}
+          {issues.length > 0 && (
+            <div className="mb-16">
+              <h2 className="text-3xl font-bold mb-4 text-center">Latest Issues</h2>
+              
+              {/* Category Filter */}
+              {allCategories.length > 0 && (
+                <div className="flex flex-wrap gap-2 justify-center mb-8">
+                  <Button
+                    variant={selectedCategory === null ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedCategory(null)}
+                  >
+                    All
+                  </Button>
+                  {allCategories.map((category) => (
+                    <Button
+                      key={category}
+                      variant={selectedCategory === category ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedCategory(category)}
+                    >
+                      {category}
+                    </Button>
+                  ))}
+                </div>
+              )}
+              
+              <div className="grid md:grid-cols-2 gap-6 mb-12">
+                {filteredIssues.map((issue) => (
+                  <motion.div
+                    key={issue.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card className="border-border/50 shadow-lg overflow-hidden hover:shadow-glow transition-shadow">
+                      {issue.header_image_url && (
+                        <div className="w-full h-48 overflow-hidden">
+                          <img 
+                            src={issue.header_image_url} 
+                            alt={issue.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <CardHeader>
+                        <CardTitle className="text-xl">{issue.title}</CardTitle>
+                        <CardDescription>{issue.subtitle}</CardDescription>
+                        {issue.published_at && (
+                          <p className="text-xs text-muted-foreground mt-2">
+                            {format(new Date(issue.published_at), 'MMMM d, yyyy')}
+                          </p>
+                        )}
+                        {issue.categories && issue.categories.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {issue.categories.map((cat) => (
+                              <Badge key={cat} variant="secondary" className="text-xs">
+                                {cat}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </CardHeader>
+                      <CardContent>
+                        {issue.external_url ? (
+                          <a 
+                            href={issue.external_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                          >
+                            <Button className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300">
+                              Read Newsletter
+                              <ExternalLink className="ml-2 h-4 w-4" />
+                            </Button>
+                          </a>
+                        ) : (
+                          <Link to={`/newsletter/${issue.slug}`}>
+                            <Button className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300">
+                              Read Newsletter
+                              <ArrowRight className="ml-2 h-4 w-4" />
+                            </Button>
+                          </Link>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+
+              {!isLoadingIssues && issues.length > 0 && filteredIssues.length === 0 && (
+                <div className="text-center text-muted-foreground">
+                  No newsletters found in this category.
+                </div>
+              )}
+            </div>
+          )}
+
+          {isLoadingIssues && (
+            <div className="mb-16 text-center text-muted-foreground">
+              Loading newsletters...
+            </div>
+          )}
+
+          {/* Subscribe/Unsubscribe Section */}
+          <div className="max-w-2xl mx-auto">
 
           <Card className="border-border/50 shadow-lg">
             <CardHeader>
@@ -315,110 +422,7 @@ const Newsletter = () => {
               </CardContent>
             </Card>
           )}
-
-          {/* Newsletter Issues Section */}
-          {issues.length > 0 && (
-            <div className="mt-16">
-              <h2 className="text-3xl font-bold mb-4 text-center">Latest Issues</h2>
-              
-              {/* Category Filter */}
-              {allCategories.length > 0 && (
-                <div className="flex flex-wrap gap-2 justify-center mb-8">
-                  <Button
-                    variant={selectedCategory === null ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedCategory(null)}
-                  >
-                    All
-                  </Button>
-                  {allCategories.map((category) => (
-                    <Button
-                      key={category}
-                      variant={selectedCategory === category ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedCategory(category)}
-                    >
-                      {category}
-                    </Button>
-                  ))}
-                </div>
-              )}
-              
-              <div className="grid md:grid-cols-2 gap-6">
-                {filteredIssues.map((issue) => (
-                  <motion.div
-                    key={issue.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <Card className="border-border/50 shadow-lg overflow-hidden hover:shadow-glow transition-shadow">
-                      {issue.header_image_url && (
-                        <div className="w-full h-48 overflow-hidden">
-                          <img 
-                            src={issue.header_image_url} 
-                            alt={issue.title}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      )}
-                      <CardHeader>
-                        <CardTitle className="text-xl">{issue.title}</CardTitle>
-                        <CardDescription>{issue.subtitle}</CardDescription>
-                        {issue.published_at && (
-                          <p className="text-xs text-muted-foreground mt-2">
-                            {format(new Date(issue.published_at), 'MMMM d, yyyy')}
-                          </p>
-                        )}
-                        {issue.categories && issue.categories.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {issue.categories.map((cat) => (
-                              <Badge key={cat} variant="secondary" className="text-xs">
-                                {cat}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
-                      </CardHeader>
-                      <CardContent>
-                        {issue.external_url ? (
-                          <a 
-                            href={issue.external_url} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                          >
-                            <Button className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300">
-                              Read Newsletter
-                              <ExternalLink className="ml-2 h-4 w-4" />
-                            </Button>
-                          </a>
-                        ) : (
-                          <Link to={`/newsletter/${issue.slug}`}>
-                            <Button className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300">
-                              Read Newsletter
-                              <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                          </Link>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {isLoadingIssues && (
-            <div className="mt-16 text-center text-muted-foreground">
-              Loading newsletters...
-            </div>
-          )}
-
-          {!isLoadingIssues && issues.length > 0 && filteredIssues.length === 0 && (
-            <div className="mt-16 text-center text-muted-foreground">
-              No newsletters found in this category.
-            </div>
-          )}
+          </div>
         </motion.div>
       </div>
 
