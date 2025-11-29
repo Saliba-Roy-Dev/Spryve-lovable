@@ -8,6 +8,7 @@ import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
 import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
 import { motion } from "framer-motion";
+import SparkleEffect from "@/components/SparkleEffect";
 
 const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
 
@@ -22,6 +23,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
   } = useAuth();
   const navigate = useNavigate();
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
 
   const handleCardClick = (cardId: string) => {
     setExpandedCard(expandedCard === cardId ? null : cardId);
@@ -203,8 +205,10 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
 
             {/* Competition Card */}
             <motion.div 
-              className={`${expandedCard === 'competitions' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
+              className={`${expandedCard === 'competitions' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
               onClick={() => handleCardClick('competitions')}
+              onHoverStart={() => setHoveredCard('competitions')}
+              onHoverEnd={() => setHoveredCard(null)}
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -220,6 +224,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 pointerEvents: expandedCard && expandedCard !== 'competitions' ? 'none' : 'auto',
               }}
             >
+              <SparkleEffect active={hoveredCard === 'competitions' && !expandedCard} />
               {expandedCard === 'competitions' && (
                 <button
                   onClick={(e) => {
@@ -267,8 +272,10 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             
             {/* Incubators Card */}
             <motion.div 
-              className={`${expandedCard === 'incubators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
+              className={`${expandedCard === 'incubators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
               onClick={() => handleCardClick('incubators')}
+              onHoverStart={() => setHoveredCard('incubators')}
+              onHoverEnd={() => setHoveredCard(null)}
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -284,6 +291,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 pointerEvents: expandedCard && expandedCard !== 'incubators' ? 'none' : 'auto',
               }}
             >
+              <SparkleEffect active={hoveredCard === 'incubators' && !expandedCard} />
               {expandedCard === 'incubators' && (
                 <button
                   onClick={(e) => {
@@ -331,8 +339,10 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             
             {/* Accelerators Card */}
             <motion.div 
-              className={`${expandedCard === 'accelerators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
+              className={`${expandedCard === 'accelerators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
               onClick={() => handleCardClick('accelerators')}
+              onHoverStart={() => setHoveredCard('accelerators')}
+              onHoverEnd={() => setHoveredCard(null)}
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -348,6 +358,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 pointerEvents: expandedCard && expandedCard !== 'accelerators' ? 'none' : 'auto',
               }}
             >
+              <SparkleEffect active={hoveredCard === 'accelerators' && !expandedCard} />
               {expandedCard === 'accelerators' && (
                 <button
                   onClick={(e) => {
@@ -396,8 +407,10 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             
             {/* Business Resources Card */}
             <motion.div 
-              className={`${expandedCard === 'resources' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
+              className={`${expandedCard === 'resources' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
               onClick={() => handleCardClick('resources')}
+              onHoverStart={() => setHoveredCard('resources')}
+              onHoverEnd={() => setHoveredCard(null)}
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -413,6 +426,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 pointerEvents: expandedCard && expandedCard !== 'resources' ? 'none' : 'auto',
               }}
             >
+              <SparkleEffect active={hoveredCard === 'resources' && !expandedCard} />
               {expandedCard === 'resources' && (
                 <button
                   onClick={(e) => {
@@ -459,8 +473,10 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             
             {/* Podcasts Card */}
             <motion.div 
-              className={`${expandedCard === 'podcasts' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
+              className={`${expandedCard === 'podcasts' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
               onClick={() => handleCardClick('podcasts')}
+              onHoverStart={() => setHoveredCard('podcasts')}
+              onHoverEnd={() => setHoveredCard(null)}
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -476,6 +492,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 pointerEvents: expandedCard && expandedCard !== 'podcasts' ? 'none' : 'auto',
               }}
             >
+              <SparkleEffect active={hoveredCard === 'podcasts' && !expandedCard} />
               {expandedCard === 'podcasts' && (
                 <button
                   onClick={(e) => {
