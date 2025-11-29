@@ -10,12 +10,26 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Edit, Trash2, FileText, ExternalLink, Eye } from "lucide-react";
+import { Search, Plus, Edit, Trash2, FileText, ExternalLink, Eye, Copy, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { Badge } from "@/components/ui/badge";
+
+// Predefined categories for newsletters
+const NEWSLETTER_CATEGORIES = [
+  "Updates",
+  "Features",
+  "Announcements",
+  "Resources",
+  "Tips & Tricks",
+  "Community",
+  "Events",
+  "Product",
+  "Industry News"
+];
 
 interface NewsletterIssue {
   id: string;
@@ -28,6 +42,7 @@ interface NewsletterIssue {
   is_published: boolean;
   published_at: string | null;
   created_at: string;
+  categories: string[] | null;
 }
 
 const AdminNewsletterIssues = () => {
@@ -41,6 +56,8 @@ const AdminNewsletterIssues = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [editingIssue, setEditingIssue] = useState<NewsletterIssue | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string | null>(null);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
   
   // Form state
   const [title, setTitle] = useState("");
@@ -51,6 +68,7 @@ const AdminNewsletterIssues = () => {
   const [externalUrl, setExternalUrl] = useState("");
   const [isPublished, setIsPublished] = useState(false);
   const [publishedAt, setPublishedAt] = useState("");
+  const [categories, setCategories] = useState<string[]>([]);
 
   useEffect(() => {
     if (!checking && !isAdmin) {
@@ -64,17 +82,83 @@ const AdminNewsletterIssues = () => {
   }, []);
 
   useEffect(() => {
-    if (searchQuery.trim() === "") {
-      setFilteredIssues(issues);
-    } else {
-      const filtered = issues.filter(issue =>
+    // Filter by search and category
+    let filtered = issues;
+    
+    if (searchQuery.trim() !== "") {
+      filtered = filtered.filter(issue =>
         issue.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         issue.subtitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
         issue.slug.toLowerCase().includes(searchQuery.toLowerCase())
       );
-      setFilteredIssues(filtered);
     }
-  }, [searchQuery, issues]);
+    
+    if (selectedCategoryFilter) {
+      filtered = filtered.filter(issue =>
+        issue.categories?.includes(selectedCategoryFilter)
+      );
+    }
+    
+    setFilteredIssues(filtered);
+  }, [searchQuery, issues, selectedCategoryFilter]);
+
+  // Auto-save draft to localStorage
+  useEffect(() => {
+    if (!isDialogOpen) return;
+
+    const draftKey = editingIssue ? `newsletter-draft-${editingIssue.id}` : 'newsletter-draft-new';
+    
+    const autoSaveInterval = setInterval(() => {
+      const draft = {
+        title,
+        subtitle,
+        slug,
+        headerImageUrl,
+        content,
+        externalUrl,
+        isPublished,
+        publishedAt,
+        categories,
+        timestamp: new Date().toISOString()
+      };
+      
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+      setLastSaved(new Date());
+    }, 30000); // Auto-save every 30 seconds
+
+    return () => clearInterval(autoSaveInterval);
+  }, [isDialogOpen, editingIssue, title, subtitle, slug, headerImageUrl, content, externalUrl, isPublished, publishedAt, categories]);
+
+  // Load draft from localStorage when opening dialog
+  useEffect(() => {
+    if (!isDialogOpen || editingIssue) return;
+
+    const draftKey = 'newsletter-draft-new';
+    const savedDraft = localStorage.getItem(draftKey);
+    
+    if (savedDraft) {
+      try {
+        const draft = JSON.parse(savedDraft);
+        const shouldRestore = confirm('A draft was found. Would you like to restore it?');
+        
+        if (shouldRestore) {
+          setTitle(draft.title || "");
+          setSubtitle(draft.subtitle || "");
+          setSlug(draft.slug || "");
+          setHeaderImageUrl(draft.headerImageUrl || "");
+          setContent(draft.content || "");
+          setExternalUrl(draft.externalUrl || "");
+          setIsPublished(draft.isPublished || false);
+          setPublishedAt(draft.publishedAt || new Date().toISOString().slice(0, 16));
+          setCategories(draft.categories || []);
+          setLastSaved(new Date(draft.timestamp));
+          toast.success('Draft restored');
+        }
+      } catch (error) {
+        console.error('Error restoring draft:', error);
+      }
+    }
+  }, [isDialogOpen, editingIssue]);
 
   const fetchIssues = async () => {
     try {
@@ -120,6 +204,8 @@ const AdminNewsletterIssues = () => {
     setExternalUrl("");
     setIsPublished(false);
     setPublishedAt(new Date().toISOString().slice(0, 16));
+    setCategories([]);
+    setLastSaved(null);
     setIsDialogOpen(true);
   };
 
@@ -133,7 +219,38 @@ const AdminNewsletterIssues = () => {
     setExternalUrl(issue.external_url || "");
     setIsPublished(issue.is_published);
     setPublishedAt(issue.published_at ? new Date(issue.published_at).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16));
+    setCategories(issue.categories || []);
+    setLastSaved(null);
     setIsDialogOpen(true);
+  };
+
+  const handleDuplicate = async (issue: NewsletterIssue) => {
+    try {
+      const newSlug = `${issue.slug}-copy-${Date.now()}`;
+      const duplicatedIssue = {
+        title: `${issue.title} (Copy)`,
+        subtitle: issue.subtitle,
+        slug: newSlug,
+        header_image_url: issue.header_image_url,
+        content: issue.content,
+        external_url: issue.external_url,
+        is_published: false, // Always create as draft
+        published_at: null,
+        categories: issue.categories || []
+      };
+
+      const { error } = await supabase
+        .from('newsletter_issues')
+        .insert(duplicatedIssue);
+
+      if (error) throw error;
+      
+      toast.success("Newsletter duplicated successfully");
+      fetchIssues();
+    } catch (error: any) {
+      console.error('Error duplicating newsletter:', error);
+      toast.error(error.message || "Failed to duplicate newsletter");
+    }
   };
 
   const handleSave = async () => {
@@ -154,6 +271,7 @@ const AdminNewsletterIssues = () => {
         external_url: externalUrl.trim() || null,
         is_published: isPublished,
         published_at: publishedAt ? new Date(publishedAt).toISOString() : null,
+        categories: categories.length > 0 ? categories : null,
       };
 
       if (editingIssue) {
@@ -172,6 +290,10 @@ const AdminNewsletterIssues = () => {
         if (error) throw error;
         toast.success("Newsletter issue created successfully");
       }
+
+      // Clear draft from localStorage
+      const draftKey = editingIssue ? `newsletter-draft-${editingIssue.id}` : 'newsletter-draft-new';
+      localStorage.removeItem(draftKey);
 
       setIsDialogOpen(false);
       fetchIssues();
@@ -268,6 +390,27 @@ const AdminNewsletterIssues = () => {
             />
           </div>
 
+          {/* Category Filter */}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={selectedCategoryFilter === null ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedCategoryFilter(null)}
+            >
+              All
+            </Button>
+            {NEWSLETTER_CATEGORIES.map((category) => (
+              <Button
+                key={category}
+                variant={selectedCategoryFilter === category ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategoryFilter(category)}
+              >
+                {category}
+              </Button>
+            ))}
+          </div>
+
           {/* Issues Table */}
           <Card>
             <CardHeader>
@@ -289,6 +432,7 @@ const AdminNewsletterIssues = () => {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Title</TableHead>
+                        <TableHead>Categories</TableHead>
                         <TableHead>Slug</TableHead>
                         <TableHead>Published At</TableHead>
                         <TableHead>Status</TableHead>
@@ -303,6 +447,18 @@ const AdminNewsletterIssues = () => {
                               {issue.title}
                               {issue.external_url && (
                                 <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-wrap gap-1">
+                              {issue.categories?.map((cat) => (
+                                <Badge key={cat} variant="secondary" className="text-xs">
+                                  {cat}
+                                </Badge>
+                              ))}
+                              {(!issue.categories || issue.categories.length === 0) && (
+                                <span className="text-xs text-muted-foreground">-</span>
                               )}
                             </div>
                           </TableCell>
@@ -334,6 +490,7 @@ const AdminNewsletterIssues = () => {
                                   setExternalUrl(issue.external_url || "");
                                   setIsPublished(issue.is_published);
                                   setPublishedAt(issue.published_at ? new Date(issue.published_at).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16));
+                                  setCategories(issue.categories || []);
                                   setIsPreviewOpen(true);
                                 }}
                               >
@@ -345,6 +502,13 @@ const AdminNewsletterIssues = () => {
                                 onClick={() => openEditDialog(issue)}
                               >
                                 <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDuplicate(issue)}
+                              >
+                                <Copy className="h-4 w-4" />
                               </Button>
                               <Button
                                 variant="ghost"
@@ -375,6 +539,13 @@ const AdminNewsletterIssues = () => {
               {editingIssue ? 'Update the newsletter issue details' : 'Create a new newsletter issue'}
             </DialogDescription>
           </DialogHeader>
+          
+          {lastSaved && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
+              <Clock className="h-3 w-3" />
+              <span>Last saved {formatDistanceToNow(lastSaved, { addSuffix: true })}</span>
+            </div>
+          )}
           
           <div className="space-y-4 py-4">
             <div className="space-y-2">
@@ -457,6 +628,31 @@ const AdminNewsletterIssues = () => {
                 value={publishedAt}
                 onChange={(e) => setPublishedAt(e.target.value)}
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Categories (Optional)</Label>
+              <div className="flex flex-wrap gap-2">
+                {NEWSLETTER_CATEGORIES.map((category) => (
+                  <Badge
+                    key={category}
+                    variant={categories.includes(category) ? "default" : "outline"}
+                    className="cursor-pointer"
+                    onClick={() => {
+                      if (categories.includes(category)) {
+                        setCategories(categories.filter(c => c !== category));
+                      } else {
+                        setCategories([...categories, category]);
+                      }
+                    }}
+                  >
+                    {category}
+                  </Badge>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Click categories to select/deselect
+              </p>
             </div>
 
             <div className="flex items-center space-x-2">
@@ -547,6 +743,19 @@ const AdminNewsletterIssues = () => {
               className="prose prose-invert max-w-none"
               dangerouslySetInnerHTML={{ __html: content || "<p>No content yet...</p>" }}
             />
+
+            {categories.length > 0 && (
+              <div className="mt-6">
+                <p className="text-sm text-muted-foreground mb-2">Categories:</p>
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((cat) => (
+                    <Badge key={cat} variant="secondary">
+                      {cat}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {externalUrl && (
               <div className="mt-8 p-4 bg-muted/30 rounded-lg border border-border">

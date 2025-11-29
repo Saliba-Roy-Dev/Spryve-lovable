@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
 
 interface NewsletterIssue {
   id: string;
@@ -20,6 +21,7 @@ interface NewsletterIssue {
   is_published: boolean;
   published_at: string | null;
   created_at: string;
+  categories: string[] | null;
 }
 
 const NewsletterDetail = () => {
@@ -139,9 +141,18 @@ const NewsletterDetail = () => {
               {issue.subtitle}
             </p>
             {issue.published_at && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground mb-3">
                 Published on {format(new Date(issue.published_at), 'MMMM d, yyyy')}
               </p>
+            )}
+            {issue.categories && issue.categories.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {issue.categories.map((cat) => (
+                  <Badge key={cat} variant="secondary">
+                    {cat}
+                  </Badge>
+                ))}
+              </div>
             )}
           </div>
 

@@ -304,6 +304,7 @@ export type Database = {
       }
       newsletter_issues: {
         Row: {
+          categories: string[] | null
           content: string
           created_at: string
           external_url: string | null
@@ -316,6 +317,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          categories?: string[] | null
           content: string
           created_at?: string
           external_url?: string | null
@@ -328,6 +330,7 @@ export type Database = {
           title: string
         }
         Update: {
+          categories?: string[] | null
           content?: string
           created_at?: string
           external_url?: string | null
