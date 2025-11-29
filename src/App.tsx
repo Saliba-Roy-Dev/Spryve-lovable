@@ -113,7 +113,7 @@ function AnimatedRoutes() {
   const location = useLocation();
   
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence>
       <PageTransition key={location.pathname}>
         <main>
           <AnalyticsTracker>
