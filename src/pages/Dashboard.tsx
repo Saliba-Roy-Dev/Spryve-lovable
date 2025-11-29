@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText, KeyRound, Check, FolderOpen, Podcast } from "lucide-react";
+import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText, KeyRound, Check, FolderOpen, Podcast, X } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,6 +14,7 @@ import type { UnifiedFavorite } from "@/lib/unified-favorites";
 import ProfileFormModal from "@/components/ProfileFormModal";
 import ChangePasswordModal from "@/components/ChangePasswordModal";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -24,10 +25,35 @@ const Dashboard = () => {
   const [favoritesLoading, setFavoritesLoading] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [isNewsletterSubscribed, setIsNewsletterSubscribed] = useState(false);
+  const [isCheckingNewsletter, setIsCheckingNewsletter] = useState(false);
+  const [isNewsletterLoading, setIsNewsletterLoading] = useState(false);
 
   useEffect(() => {
     document.title = "Dashboard - Ignitia";
-  }, []);
+    checkNewsletterSubscription();
+  }, [user]);
+
+  // Check newsletter subscription
+  const checkNewsletterSubscription = async () => {
+    if (!user?.email) return;
+    
+    setIsCheckingNewsletter(true);
+    try {
+      const { data, error } = await supabase
+        .from('newsletter_subscribers')
+        .select('id')
+        .or(`email.eq.${user.email},user_id.eq.${user.id}`)
+        .maybeSingle();
+
+      if (error) throw error;
+      setIsNewsletterSubscribed(!!data);
+    } catch (error) {
+      console.error('Error checking newsletter subscription:', error);
+    } finally {
+      setIsCheckingNewsletter(false);
+    }
+  };
 
   // Load favorites
   useEffect(() => {
@@ -87,6 +113,75 @@ const Dashboard = () => {
 
   const handleProfileUpdate = (data: any) => {
     refetchProfile();
+  };
+
+  const handleNewsletterSubscribe = async () => {
+    if (!user?.email) return;
+
+    setIsNewsletterLoading(true);
+    try {
+      const { error } = await supabase
+        .from('newsletter_subscribers')
+        .insert({
+          email: user.email,
+          user_id: user.id
+        });
+
+      if (error) {
+        if (error.code === '23505') {
+          toast({
+            title: "Already Subscribed",
+            description: "You're already subscribed to our newsletter.",
+          });
+        } else {
+          throw error;
+        }
+      } else {
+        setIsNewsletterSubscribed(true);
+        toast({
+          title: "Subscribed!",
+          description: "You're now subscribed to Ignitia's Newsletter.",
+        });
+      }
+    } catch (error) {
+      console.error('Newsletter subscribe error:', error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to subscribe. Please try again.",
+      });
+    } finally {
+      setIsNewsletterLoading(false);
+    }
+  };
+
+  const handleNewsletterUnsubscribe = async () => {
+    if (!user?.id) return;
+
+    setIsNewsletterLoading(true);
+    try {
+      const { error } = await supabase
+        .from('newsletter_subscribers')
+        .delete()
+        .or(`email.eq.${user.email},user_id.eq.${user.id}`);
+
+      if (error) throw error;
+      
+      setIsNewsletterSubscribed(false);
+      toast({
+        title: "Unsubscribed",
+        description: "You've been unsubscribed from our newsletter.",
+      });
+    } catch (error) {
+      console.error('Newsletter unsubscribe error:', error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to unsubscribe. Please try again.",
+      });
+    } finally {
+      setIsNewsletterLoading(false);
+    }
   };
 
   if (!user) {
@@ -281,6 +376,57 @@ const Dashboard = () => {
                       Manage Subscription
                     </Link>
                   </Button>
+                </CardContent>
+              </Card>
+
+              {/* Newsletter Subscription Card */}
+              <Card className="bg-card/50 border-border/50 mt-6">
+                <CardHeader>
+                  <CardTitle className="text-xl flex items-center gap-2">
+                    <Mail className="h-5 w-5" />
+                    Newsletter
+                  </CardTitle>
+                  <CardDescription>
+                    Stay updated with the latest opportunities
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {isCheckingNewsletter ? (
+                    <div className="h-20 bg-muted animate-pulse rounded" />
+                  ) : isNewsletterSubscribed ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-green-500">
+                        <Check className="h-5 w-5" />
+                        <span className="font-medium">Subscribed</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        You're receiving updates at {user?.email}
+                      </p>
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={handleNewsletterUnsubscribe}
+                        disabled={isNewsletterLoading}
+                      >
+                        <X className="h-4 w-4 mr-2" />
+                        {isNewsletterLoading ? "Unsubscribing..." : "Unsubscribe"}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <p className="text-sm text-muted-foreground">
+                        Get curated startup programs, resources, and platform updates delivered to your inbox.
+                      </p>
+                      <Button
+                        className="w-full bg-gradient-primary hover:shadow-glow"
+                        onClick={handleNewsletterSubscribe}
+                        disabled={isNewsletterLoading}
+                      >
+                        <Mail className="h-4 w-4 mr-2" />
+                        {isNewsletterLoading ? "Subscribing..." : "Subscribe to Newsletter"}
+                      </Button>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, CheckCircle2, ExternalLink, ArrowRight } from "lucide-react";
+import { Mail, CheckCircle2, ExternalLink, ArrowRight, X } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface NewsletterIssue {
   id: string;
@@ -27,6 +28,7 @@ interface NewsletterIssue {
 }
 
 const Newsletter = () => {
+  const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -35,10 +37,15 @@ const Newsletter = () => {
   const [isLoadingIssues, setIsLoadingIssues] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [allCategories, setAllCategories] = useState<string[]>([]);
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
+  const [unsubscribeEmail, setUnsubscribeEmail] = useState("");
+  const [isUnsubscribing, setIsUnsubscribing] = useState(false);
 
   useEffect(() => {
     fetchIssues();
-  }, []);
+    checkSubscription();
+  }, [user]);
 
   useEffect(() => {
     // Filter issues by category
@@ -48,6 +55,26 @@ const Newsletter = () => {
       setFilteredIssues(issues);
     }
   }, [selectedCategory, issues]);
+
+  const checkSubscription = async () => {
+    if (!user?.email) return;
+    
+    setIsCheckingSubscription(true);
+    try {
+      const { data, error } = await supabase
+        .from('newsletter_subscribers')
+        .select('id')
+        .or(`email.eq.${user.email},user_id.eq.${user.id}`)
+        .maybeSingle();
+
+      if (error) throw error;
+      setIsSubscribed(!!data);
+    } catch (error) {
+      console.error('Error checking subscription:', error);
+    } finally {
+      setIsCheckingSubscription(false);
+    }
+  };
 
   const fetchIssues = async () => {
     try {
@@ -84,11 +111,19 @@ const Newsletter = () => {
     }
     setIsSubmitting(true);
     try {
-      const {
-        error
-      } = await supabase.from('newsletter_subscribers').insert({
+      const insertData: any = {
         email: email.trim().toLowerCase()
-      });
+      };
+      
+      // Add user_id if user is logged in
+      if (user?.id) {
+        insertData.user_id = user.id;
+      }
+      
+      const { error } = await supabase
+        .from('newsletter_subscribers')
+        .insert(insertData);
+        
       if (error) {
         // Check for duplicate email
         if (error.code === '23505') {
@@ -99,6 +134,7 @@ const Newsletter = () => {
         }
       } else {
         setIsSuccess(true);
+        setIsSubscribed(true);
         setEmail("");
         toast.success("You're now subscribed to Ignitia's Newsletter!");
       }
@@ -107,6 +143,60 @@ const Newsletter = () => {
       toast.error("An error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleUnsubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Validate email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!unsubscribeEmail || !emailRegex.test(unsubscribeEmail)) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+
+    setIsUnsubscribing(true);
+    try {
+      const { error } = await supabase
+        .from('newsletter_subscribers')
+        .delete()
+        .eq('email', unsubscribeEmail.trim().toLowerCase());
+
+      if (error) throw error;
+      
+      toast.success("Successfully unsubscribed from newsletter");
+      setUnsubscribeEmail("");
+      if (user?.email === unsubscribeEmail.trim().toLowerCase()) {
+        setIsSubscribed(false);
+      }
+    } catch (error) {
+      console.error('Unsubscribe error:', error);
+      toast.error("Failed to unsubscribe. Please try again.");
+    } finally {
+      setIsUnsubscribing(false);
+    }
+  };
+
+  const handleQuickUnsubscribe = async () => {
+    if (!user?.id) return;
+
+    setIsUnsubscribing(true);
+    try {
+      const { error } = await supabase
+        .from('newsletter_subscribers')
+        .delete()
+        .or(`email.eq.${user.email},user_id.eq.${user.id}`);
+
+      if (error) throw error;
+      
+      toast.success("Successfully unsubscribed from newsletter");
+      setIsSubscribed(false);
+    } catch (error) {
+      console.error('Unsubscribe error:', error);
+      toast.error("Failed to unsubscribe. Please try again.");
+    } finally {
+      setIsUnsubscribing(false);
     }
   };
   return <div className="min-h-screen relative">
@@ -156,7 +246,23 @@ const Newsletter = () => {
                   <p className="text-muted-foreground">
                     Thank you for subscribing to Ignitia's Newsletter. We'll keep you updated with the best opportunities.
                   </p>
-                </motion.div> : <form onSubmit={handleSubmit} className="space-y-4">
+                </motion.div> : isSubscribed && user ? (
+                <div className="text-center py-8">
+                  <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold mb-2">You're Already Subscribed!</h3>
+                  <p className="text-muted-foreground mb-4">
+                    You're receiving Ignitia's Newsletter at {user.email}
+                  </p>
+                  <Button
+                    variant="outline"
+                    onClick={handleQuickUnsubscribe}
+                    disabled={isUnsubscribing}
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    {isUnsubscribing ? "Unsubscribing..." : "Unsubscribe"}
+                  </Button>
+                </div>
+              ) : <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
                     <Input type="email" placeholder="Enter your email address" value={email} onChange={e => setEmail(e.target.value)} className="h-12 text-base" required />
                   </div>
@@ -171,6 +277,42 @@ const Newsletter = () => {
                 </form>}
             </CardContent>
           </Card>
+
+          {/* Unsubscribe Section */}
+          {!isSuccess && !isSubscribed && (
+            <Card className="border-border/50 shadow-lg mt-6">
+              <CardHeader>
+                <CardTitle className="text-xl">Unsubscribe</CardTitle>
+                <CardDescription>
+                  No longer want to receive our newsletter?
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleUnsubscribe} className="space-y-4">
+                  <div className="space-y-2">
+                    <Input
+                      type="email"
+                      placeholder="Enter your email address"
+                      value={unsubscribeEmail}
+                      onChange={(e) => setUnsubscribeEmail(e.target.value)}
+                      className="h-12 text-base"
+                      required
+                    />
+                  </div>
+                  
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    className="w-full h-12 text-base"
+                    disabled={isUnsubscribing}
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    {isUnsubscribing ? "Unsubscribing..." : "Unsubscribe"}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Newsletter Issues Section */}
           {issues.length > 0 && (
