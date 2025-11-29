@@ -24,10 +24,69 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
   const navigate = useNavigate();
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+  const [focusedCardIndex, setFocusedCardIndex] = useState<number>(0);
+
+  const cardIds = ['competitions', 'incubators', 'accelerators', 'resources', 'podcasts'];
 
   const handleCardClick = (cardId: string) => {
-    setExpandedCard(expandedCard === cardId ? null : cardId);
+    const newExpandedState = expandedCard === cardId ? null : cardId;
+    setExpandedCard(newExpandedState);
+    
+    // Push state to history when expanding, to handle back button
+    if (newExpandedState) {
+      window.history.pushState({ expandedCard: cardId }, '');
+    }
   };
+
+  // Handle browser back button
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (expandedCard) {
+        event.preventDefault();
+        setExpandedCard(null);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [expandedCard]);
+
+  // Handle keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Close expanded card with Escape
+      if (e.key === 'Escape' && expandedCard) {
+        setExpandedCard(null);
+        window.history.back();
+        return;
+      }
+
+      // Don't handle other keys if a card is expanded
+      if (expandedCard) {
+        if (e.key === 'Enter') {
+          setExpandedCard(null);
+          window.history.back();
+        }
+        return;
+      }
+
+      // Navigate between cards with arrow keys
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setFocusedCardIndex((prev) => (prev + 1) % cardIds.length);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setFocusedCardIndex((prev) => (prev - 1 + cardIds.length) % cardIds.length);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleCardClick(cardIds[focusedCardIndex]);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [expandedCard, focusedCardIndex]);
+
   return <div className="min-h-screen">
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
@@ -205,10 +264,14 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
 
             {/* Competition Card */}
             <motion.div 
-              className={`${expandedCard === 'competitions' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
+              className={`${expandedCard === 'competitions' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
               onClick={() => handleCardClick('competitions')}
               onHoverStart={() => setHoveredCard('competitions')}
               onHoverEnd={() => setHoveredCard(null)}
+              tabIndex={0}
+              role="button"
+              aria-expanded={expandedCard === 'competitions'}
+              aria-label="Entrepreneurship Competitions card. Press Enter to expand"
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -220,7 +283,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'competitions' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: expandedCard === 'competitions' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                borderColor: focusedCardIndex === 0 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'competitions' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
                 pointerEvents: expandedCard && expandedCard !== 'competitions' ? 'none' : 'auto',
               }}
             >
@@ -272,10 +335,14 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             
             {/* Incubators Card */}
             <motion.div 
-              className={`${expandedCard === 'incubators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
+              className={`${expandedCard === 'incubators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
               onClick={() => handleCardClick('incubators')}
               onHoverStart={() => setHoveredCard('incubators')}
               onHoverEnd={() => setHoveredCard(null)}
+              tabIndex={0}
+              role="button"
+              aria-expanded={expandedCard === 'incubators'}
+              aria-label="Startup Incubators card. Press Enter to expand"
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -287,7 +354,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'incubators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: expandedCard === 'incubators' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                borderColor: focusedCardIndex === 1 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'incubators' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
                 pointerEvents: expandedCard && expandedCard !== 'incubators' ? 'none' : 'auto',
               }}
             >
@@ -339,10 +406,14 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             
             {/* Accelerators Card */}
             <motion.div 
-              className={`${expandedCard === 'accelerators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
+              className={`${expandedCard === 'accelerators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
               onClick={() => handleCardClick('accelerators')}
               onHoverStart={() => setHoveredCard('accelerators')}
               onHoverEnd={() => setHoveredCard(null)}
+              tabIndex={0}
+              role="button"
+              aria-expanded={expandedCard === 'accelerators'}
+              aria-label="Accelerators card. Press Enter to expand"
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -354,7 +425,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'accelerators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: expandedCard === 'accelerators' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                borderColor: focusedCardIndex === 2 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'accelerators' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
                 pointerEvents: expandedCard && expandedCard !== 'accelerators' ? 'none' : 'auto',
               }}
             >
@@ -407,10 +478,14 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             
             {/* Business Resources Card */}
             <motion.div 
-              className={`${expandedCard === 'resources' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
+              className={`${expandedCard === 'resources' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
               onClick={() => handleCardClick('resources')}
               onHoverStart={() => setHoveredCard('resources')}
               onHoverEnd={() => setHoveredCard(null)}
+              tabIndex={0}
+              role="button"
+              aria-expanded={expandedCard === 'resources'}
+              aria-label="Business Resources card. Press Enter to expand"
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -422,7 +497,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'resources' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: expandedCard === 'resources' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                borderColor: focusedCardIndex === 3 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'resources' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
                 pointerEvents: expandedCard && expandedCard !== 'resources' ? 'none' : 'auto',
               }}
             >
@@ -473,10 +548,14 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             
             {/* Podcasts Card */}
             <motion.div 
-              className={`${expandedCard === 'podcasts' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer relative`}
+              className={`${expandedCard === 'podcasts' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary`}
               onClick={() => handleCardClick('podcasts')}
               onHoverStart={() => setHoveredCard('podcasts')}
               onHoverEnd={() => setHoveredCard(null)}
+              tabIndex={0}
+              role="button"
+              aria-expanded={expandedCard === 'podcasts'}
+              aria-label="Podcasts card. Press Enter to expand"
               whileHover={!expandedCard ? {
                 scale: 1.03,
                 boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
@@ -488,7 +567,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'podcasts' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-                borderColor: expandedCard === 'podcasts' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                borderColor: focusedCardIndex === 4 && !expandedCard ? 'hsl(var(--primary) / 0.5)' : expandedCard === 'podcasts' ? 'hsl(var(--primary) / 0.6)' : 'hsl(var(--border))',
                 pointerEvents: expandedCard && expandedCard !== 'podcasts' ? 'none' : 'auto',
               }}
             >
