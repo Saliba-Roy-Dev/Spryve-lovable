@@ -156,6 +156,13 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                     <span className="text-sm text-foreground">{feature}</span>
                   </div>
                 ))}
+                
+                {/* What You Get benefit highlight */}
+                <div className="mt-4 pt-4 border-t border-border/50">
+                  <p className="text-sm font-medium text-primary/90 leading-relaxed">
+                    Access to 200+ programs, 500+ resources, and 5+ learning materials
+                  </p>
+                </div>
               </CardContent>
 
               <CardFooter className="pt-6 pb-8">
