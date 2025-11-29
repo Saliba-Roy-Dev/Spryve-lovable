@@ -172,10 +172,14 @@ const ComingSoon = () => {
                     }`}
                     initial={false}
                     animate={{
-                      scale: isExpanded ? 1.05 : isFocused && !expandedCard ? 1.02 : hasExpandedSibling && !isExpanded ? 0.95 : 1,
+                      scale: isExpanded ? 1.05 : hasExpandedSibling && !isExpanded ? 0.95 : 1,
                       opacity: hasExpandedSibling && !isExpanded ? 0.3 : 1,
-                      y: isExpanded ? -10 : isFocused && !expandedCard ? -5 : 0,
+                      y: isExpanded ? -10 : 0,
                     }}
+                    whileHover={!hasExpandedSibling && !isExpanded ? {
+                      scale: 1.03,
+                      y: -5,
+                    } : {}}
                     transition={{
                       duration: isExpanded ? 0.3 : 0.2,
                       ease: [0.22, 0.61, 0.36, 1],
@@ -188,11 +192,14 @@ const ComingSoon = () => {
                     <motion.div
                       animate={{
                         boxShadow: isFocused && !expandedCard 
-                          ? '0 0 0 3px hsl(var(--primary) / 0.2), 0 10px 30px -10px hsl(var(--primary) / 0.3)'
+                          ? '0 0 0 3px hsl(var(--primary) / 0.2), 0 8px 24px -6px hsl(var(--primary) / 0.3)'
                           : isExpanded
                             ? '0 10px 40px -10px hsl(var(--primary) / 0.2)'
                             : '0 1px 3px 0 rgb(0 0 0 / 0.1)',
                       }}
+                      whileHover={!hasExpandedSibling && !isExpanded ? {
+                        boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
+                      } : {}}
                       transition={{
                         duration: 0.2,
                         ease: 'easeOut',
@@ -207,8 +214,8 @@ const ComingSoon = () => {
                             : isFocused && !expandedCard
                               ? 'border-primary shadow-none'
                               : isHovered
-                                ? 'border-primary/50 shadow-lg'
-                                : 'border-border/50 hover:border-primary/30'
+                                ? 'border-primary/50'
+                                : 'border-border hover:border-primary/40'
                           }
                         `}
                         onClick={() => handleCardClick(feature.id)}
