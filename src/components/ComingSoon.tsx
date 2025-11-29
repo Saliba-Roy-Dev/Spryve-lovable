@@ -5,12 +5,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AnimatedSection } from "@/components/AnimatedSection";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { motion, AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
 
 interface ComingSoonFeature {
   id: string;
   icon: string;
   title: string;
   description: string;
+  detailed_description?: string;
   is_active: boolean;
   priority: number;
 }
@@ -18,6 +21,9 @@ interface ComingSoonFeature {
 const ComingSoon = () => {
   const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
   const [loading, setLoading] = useState(true);
+  const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+  const [focusedCardIndex, setFocusedCardIndex] = useState<number>(0);
 
   useEffect(() => {
     const fetchFeatures = async () => {
@@ -40,6 +46,61 @@ const ComingSoon = () => {
     fetchFeatures();
   }, []);
 
+  const handleCardClick = (featureId: string) => {
+    const newExpandedState = expandedCard === featureId ? null : featureId;
+    setExpandedCard(newExpandedState);
+    
+    if (newExpandedState) {
+      window.history.pushState({ expandedCard: featureId }, '');
+    }
+  };
+
+  // Handle browser back button
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (expandedCard) {
+        event.preventDefault();
+        setExpandedCard(null);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [expandedCard]);
+
+  // Handle keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && expandedCard) {
+        setExpandedCard(null);
+        window.history.back();
+        return;
+      }
+
+      if (expandedCard) {
+        if (e.key === 'Enter') {
+          setExpandedCard(null);
+          window.history.back();
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setFocusedCardIndex((prev) => (prev + 1) % features.length);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setFocusedCardIndex((prev) => (prev - 1 + features.length) % features.length);
+      } else if (e.key === 'Enter' && features.length > 0) {
+        e.preventDefault();
+        handleCardClick(features[focusedCardIndex].id);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [expandedCard, focusedCardIndex, features]);
+
   return (
     <AnimatedSection>
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
@@ -53,11 +114,22 @@ const ComingSoon = () => {
           </div>
 
           {/* Feature Cards */}
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <div className="relative flex flex-wrap justify-center gap-6 min-h-[400px] mb-12">
+            {/* Backdrop overlay when a card is expanded */}
+            {expandedCard && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 rounded-xl"
+                onClick={() => setExpandedCard(null)}
+              />
+            )}
+
             {loading ? (
               <>
                 {[1, 2, 3].map((i) => (
-                  <Card key={i} className="border-border/50">
+                  <Card key={i} className="border-border/50 w-full max-w-[340px]">
                     <CardContent className="p-6">
                       <div className="flex flex-col items-center text-center space-y-4">
                         <Skeleton className="w-12 h-12 rounded-full" />
@@ -69,26 +141,109 @@ const ComingSoon = () => {
                 ))}
               </>
             ) : features.length > 0 ? (
-              features.map((feature) => {
-                // Dynamically get the icon component from lucide-react
+              features.map((feature, index) => {
                 const Icon = (Icons as any)[feature.icon] || Icons.Sparkles;
+                const isExpanded = expandedCard === feature.id;
+                const isHovered = hoveredCard === feature.id;
+                const isFocused = focusedCardIndex === index;
+                const hasExpandedSibling = !!expandedCard;
+
                 return (
-                  <Card 
-                    key={feature.id} 
-                    className="border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-elegant"
+                  <motion.div
+                    key={feature.id}
+                    className={`relative ${
+                      isExpanded ? 'z-20' : hasExpandedSibling ? 'z-0' : 'z-10'
+                    }`}
+                    initial={false}
+                    animate={{
+                      scale: isExpanded ? 1.05 : hasExpandedSibling && !isExpanded ? 0.95 : 1,
+                      opacity: hasExpandedSibling && !isExpanded ? 0.3 : 1,
+                      y: isExpanded ? -10 : 0,
+                    }}
+                    transition={{
+                      duration: 0.3,
+                      ease: [0.22, 0.61, 0.36, 1],
+                    }}
+                    style={{
+                      width: isExpanded ? '90%' : 'auto',
+                      maxWidth: isExpanded ? '800px' : '340px',
+                    }}
                   >
-                    <CardContent className="p-6">
-                      <div className="flex flex-col items-center text-center space-y-4">
-                        <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full">
-                          <Icon className="w-6 h-6 text-primary" />
-                        </div>
-                        <h3 className="font-semibold text-xl">{feature.title}</h3>
-                        <p className="text-muted-foreground leading-relaxed">
-                          {feature.description}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
+                    <Card
+                      className={`
+                        border-2 transition-all duration-300 cursor-pointer
+                        ${isExpanded 
+                          ? 'border-primary shadow-elegant' 
+                          : isHovered || isFocused
+                            ? 'border-primary/50 shadow-lg'
+                            : 'border-border/50 hover:border-primary/30'
+                        }
+                      `}
+                      onClick={() => handleCardClick(feature.id)}
+                      onMouseEnter={() => setHoveredCard(feature.id)}
+                      onMouseLeave={() => setHoveredCard(null)}
+                      tabIndex={0}
+                      role="button"
+                      aria-expanded={isExpanded}
+                      aria-label={`${feature.title}. Click to ${isExpanded ? 'collapse' : 'expand'} details.`}
+                    >
+                      <CardContent className="p-6">
+                        <AnimatePresence mode="wait">
+                          {isExpanded ? (
+                            <motion.div
+                              key="expanded"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="space-y-4"
+                            >
+                              <div className="flex items-start justify-between">
+                                <div className="flex items-center gap-4">
+                                  <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full flex-shrink-0">
+                                    <Icon className="w-6 h-6 text-primary" />
+                                  </div>
+                                  <h3 className="text-2xl font-bold">{feature.title}</h3>
+                                </div>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="flex-shrink-0"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setExpandedCard(null);
+                                  }}
+                                  aria-label="Close expanded view"
+                                >
+                                  <X className="w-5 h-5" />
+                                </Button>
+                              </div>
+                              <p className="text-lg text-muted-foreground leading-relaxed text-left">
+                                {feature.detailed_description || feature.description}
+                              </p>
+                            </motion.div>
+                          ) : (
+                            <motion.div
+                              key="collapsed"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="flex flex-col items-center text-center space-y-4"
+                            >
+                              <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full">
+                                <Icon className="w-6 h-6 text-primary" />
+                              </div>
+                              <h3 className="font-semibold text-xl">{feature.title}</h3>
+                              <p className="text-muted-foreground leading-relaxed">
+                                {feature.description}
+                              </p>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
                 );
               })
             ) : (
