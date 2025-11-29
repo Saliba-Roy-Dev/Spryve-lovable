@@ -302,6 +302,45 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_issues: {
+        Row: {
+          content: string
+          created_at: string
+          external_url: string | null
+          header_image_url: string | null
+          id: string
+          is_published: boolean
+          published_at: string | null
+          slug: string
+          subtitle: string
+          title: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          external_url?: string | null
+          header_image_url?: string | null
+          id?: string
+          is_published?: boolean
+          published_at?: string | null
+          slug: string
+          subtitle: string
+          title: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          external_url?: string | null
+          header_image_url?: string | null
+          id?: string
+          is_published?: boolean
+          published_at?: string | null
+          slug?: string
+          subtitle?: string
+          title?: string
+        }
+        Relationships: []
+      }
       newsletter_subscribers: {
         Row: {
           created_at: string

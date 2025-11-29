@@ -1,17 +1,55 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, CheckCircle2 } from "lucide-react";
+import { Mail, CheckCircle2, ExternalLink, ArrowRight } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { format } from "date-fns";
+
+interface NewsletterIssue {
+  id: string;
+  title: string;
+  subtitle: string;
+  slug: string;
+  header_image_url: string | null;
+  content: string;
+  external_url: string | null;
+  is_published: boolean;
+  published_at: string | null;
+  created_at: string;
+}
 const Newsletter = () => {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [issues, setIssues] = useState<NewsletterIssue[]>([]);
+  const [isLoadingIssues, setIsLoadingIssues] = useState(true);
+
+  useEffect(() => {
+    fetchIssues();
+  }, []);
+
+  const fetchIssues = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('newsletter_issues')
+        .select('*')
+        .eq('is_published', true)
+        .order('published_at', { ascending: false });
+
+      if (error) throw error;
+      setIssues(data || []);
+    } catch (error) {
+      console.error('Error fetching newsletter issues:', error);
+    } finally {
+      setIsLoadingIssues(false);
+    }
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -111,38 +149,70 @@ const Newsletter = () => {
             </CardContent>
           </Card>
 
-          {/* Benefits Section */}
-          <div className="mt-12 grid md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-3">
-                <Mail className="h-6 w-6 text-primary" />
+          {/* Newsletter Issues Section */}
+          {issues.length > 0 && (
+            <div className="mt-16">
+              <h2 className="text-3xl font-bold mb-8 text-center">Latest Issues</h2>
+              <div className="grid md:grid-cols-2 gap-6">
+                {issues.map((issue) => (
+                  <motion.div
+                    key={issue.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card className="border-border/50 shadow-lg overflow-hidden hover:shadow-glow transition-shadow">
+                      {issue.header_image_url && (
+                        <div className="w-full h-48 overflow-hidden">
+                          <img 
+                            src={issue.header_image_url} 
+                            alt={issue.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <CardHeader>
+                        <CardTitle className="text-xl">{issue.title}</CardTitle>
+                        <CardDescription>{issue.subtitle}</CardDescription>
+                        {issue.published_at && (
+                          <p className="text-xs text-muted-foreground mt-2">
+                            {format(new Date(issue.published_at), 'MMMM d, yyyy')}
+                          </p>
+                        )}
+                      </CardHeader>
+                      <CardContent>
+                        {issue.external_url ? (
+                          <a 
+                            href={issue.external_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                          >
+                            <Button className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300">
+                              Read Newsletter
+                              <ExternalLink className="ml-2 h-4 w-4" />
+                            </Button>
+                          </a>
+                        ) : (
+                          <Link to={`/newsletter/${issue.slug}`}>
+                            <Button className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300">
+                              Read Newsletter
+                              <ArrowRight className="ml-2 h-4 w-4" />
+                            </Button>
+                          </Link>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
               </div>
-              <h3 className="font-semibold mb-2">Weekly Updates</h3>
-              <p className="text-sm text-muted-foreground">
-                Curated programs and opportunities delivered to your inbox
-              </p>
             </div>
-            
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-3">
-                <CheckCircle2 className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="font-semibold mb-2">Exclusive Access</h3>
-              <p className="text-sm text-muted-foreground">
-                Early notifications about new programs and resources
-              </p>
+          )}
+
+          {isLoadingIssues && (
+            <div className="mt-16 text-center text-muted-foreground">
+              Loading newsletters...
             </div>
-            
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-3">
-                <Mail className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="font-semibold mb-2">Platform Updates</h3>
-              <p className="text-sm text-muted-foreground">
-                Stay informed about new features and improvements
-              </p>
-            </div>
-          </div>
+          )}
         </motion.div>
       </div>
 
