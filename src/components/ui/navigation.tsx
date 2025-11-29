@@ -120,6 +120,7 @@ const Navigation = () => {
                   </div>
                 </div>
                 <NavLink href="/subscription" label="Subscription" />
+                <NavLink href="/newsletter" label="Newsletter" />
                 <NavLink href="/about" label="About Us" />
                 <NavLink href="/contact" label="Contact Us" />
               </div>
@@ -352,6 +353,15 @@ const Navigation = () => {
                     <NavLink 
                       href="/subscription"
                       label="Subscription"
+                      onClick={closeMenu}
+                      className="block py-2"
+                    />
+                    
+                    <Separator className="my-2" />
+                    
+                    <NavLink 
+                      href="/newsletter"
+                      label="Newsletter"
                       onClick={closeMenu}
                       className="block py-2"
                     />
