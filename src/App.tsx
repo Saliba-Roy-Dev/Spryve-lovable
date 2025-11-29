@@ -31,9 +31,6 @@ import AdminPrograms from "./pages/AdminPrograms";
 import AdminActivityDashboard from "./pages/AdminActivityDashboard";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
-import Competitions from "./pages/Competitions";
-import Incubators from "./pages/Incubators";
-import Accelerators from "./pages/Accelerators";
 import Resources from "./pages/Resources";
 import Subscription from "./pages/Subscription";
 import SubscriptionManagement from "./pages/SubscriptionManagement";
@@ -124,9 +121,6 @@ function AnimatedRoutes() {
             <Routes location={location}>
             <Route path="/" element={<Index />} />
             <Route path="/programs" element={<Programs />} />
-            <Route path="/programs/competitions" element={<Competitions />} />
-            <Route path="/programs/incubators" element={<Incubators />} />
-            <Route path="/programs/accelerators" element={<Accelerators />} />
             <Route path="/resources" element={<Resources />} />
             <Route path="/subscription" element={<Subscription />} />
             <Route path="/subscription/success" element={<SubscriptionSuccess />} />
