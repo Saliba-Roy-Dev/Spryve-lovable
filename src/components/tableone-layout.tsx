@@ -21,6 +21,11 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
     user
   } = useAuth();
   const navigate = useNavigate();
+  const [expandedCard, setExpandedCard] = useState<string | null>(null);
+
+  const handleCardClick = (cardId: string) => {
+    setExpandedCard(expandedCard === cardId ? null : cardId);
+  };
   return <div className="min-h-screen">
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
@@ -185,41 +190,140 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-6">
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
+            <motion.div 
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              onClick={() => handleCardClick('competitions')}
+              whileHover={{ scale: 1.02 }}
+            >
               <div className="flex items-center gap-4 mb-3">
                 <Trophy className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold text-justify">Entrepreneurship Competitions</h3>
               </div>
               <p className="text-muted-foreground text-center">Bootcamp programs transforming raw ideas into startup readiness</p>
-            </div>
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
+              <motion.div
+                initial={false}
+                animate={{ height: expandedCard === 'competitions' ? 'auto' : 0 }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="overflow-hidden"
+              >
+                <div className="pt-4 mt-4 border-t border-border">
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    These intensive bootcamp-style competitions provide founders with structured frameworks to validate their ideas, 
+                    build prototypes, and pitch to investors. Participants gain access to mentorship, workshops, and networking opportunities 
+                    that help transform early-stage concepts into market-ready solutions. Many competitions offer prize money, in-kind services, 
+                    and direct connections to accelerator programs.
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
+            
+            <motion.div 
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              onClick={() => handleCardClick('incubators')}
+              whileHover={{ scale: 1.02 }}
+            >
               <div className="flex items-center gap-4 mb-3">
                 <Sprout className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold text-center">Startup Incubators</h3>
               </div>
               <p className="text-muted-foreground text-center">Nurturing early stage startups with mentorship and small pre-seed grants</p>
-            </div>
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
+              <motion.div
+                initial={false}
+                animate={{ height: expandedCard === 'incubators' ? 'auto' : 0 }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="overflow-hidden"
+              >
+                <div className="pt-4 mt-4 border-t border-border">
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Incubators provide a supportive environment for very early-stage startups to develop their business models and products. 
+                    With flexible timelines and hands-on mentorship, incubators help founders navigate the crucial first steps of building 
+                    a company. Programs typically include office space, advisory support, small grants or non-dilutive funding, and access 
+                    to a community of fellow entrepreneurs and industry experts.
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
+            
+            <motion.div 
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              onClick={() => handleCardClick('accelerators')}
+              whileHover={{ scale: 1.02 }}
+            >
               <div className="flex items-center gap-4 mb-3">
                 <Rocket className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Accelerators</h3>
               </div>
               <p className="text-muted-foreground text-center">Fueling founders with equity investment and strategic mentorship</p>
-            </div>
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
+              <motion.div
+                initial={false}
+                animate={{ height: expandedCard === 'accelerators' ? 'auto' : 0 }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="overflow-hidden"
+              >
+                <div className="pt-4 mt-4 border-t border-border">
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Accelerators are intensive, time-bound programs designed to rapidly scale startups that have already achieved 
+                    product-market fit. In exchange for equity, accelerators provide seed funding, strategic guidance, and direct 
+                    access to investor networks. These programs culminate in demo days where founders pitch to rooms full of venture 
+                    capitalists and angel investors, significantly increasing their chances of securing follow-on funding.
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
+            
+            <motion.div 
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              onClick={() => handleCardClick('resources')}
+              whileHover={{ scale: 1.02 }}
+            >
               <div className="flex items-center gap-4 mb-3">
                 <Brain className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Business Resources</h3>
               </div>
               <p className="text-muted-foreground text-center">Smart and AI-Driven tools designed to accelerate startup building</p>
-            </div>
-            <div className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out">
+              <motion.div
+                initial={false}
+                animate={{ height: expandedCard === 'resources' ? 'auto' : 0 }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="overflow-hidden"
+              >
+                <div className="pt-4 mt-4 border-t border-border">
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Our curated library of business resources includes AI-powered tools, templates, frameworks, and software platforms 
+                    that streamline critical startup operations. From financial modeling and pitch deck creation to market research 
+                    and customer discovery, these resources help founders work more efficiently and make data-driven decisions. 
+                    Many tools offer startup-friendly pricing or free tiers to support early-stage companies.
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
+            
+            <motion.div 
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              onClick={() => handleCardClick('podcasts')}
+              whileHover={{ scale: 1.02 }}
+            >
               <div className="flex items-center gap-4 mb-3">
                 <Mic className="h-8 w-8 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Podcasts</h3>
               </div>
               <p className="text-muted-foreground text-center">Conversations with visionary disruptors sparking entrepreneurial impact</p>
-            </div>
+              <motion.div
+                initial={false}
+                animate={{ height: expandedCard === 'podcasts' ? 'auto' : 0 }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="overflow-hidden"
+              >
+                <div className="pt-4 mt-4 border-t border-border">
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Learn from the journeys of successful entrepreneurs and industry leaders through carefully selected podcast series. 
+                    These conversations cover fundraising strategies, scaling challenges, pivoting decisions, and lessons learned from 
+                    both successes and failures. Whether you're commuting, working out, or taking a break, these audio resources provide 
+                    inspiration and practical insights that you can apply to your own entrepreneurial journey.
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
           </div>
         </div>
       </section>
