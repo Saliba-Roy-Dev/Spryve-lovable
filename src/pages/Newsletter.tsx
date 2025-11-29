@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
+import { Badge } from "@/components/ui/badge";
 
 interface NewsletterIssue {
   id: string;
@@ -22,17 +23,31 @@ interface NewsletterIssue {
   is_published: boolean;
   published_at: string | null;
   created_at: string;
+  categories: string[] | null;
 }
+
 const Newsletter = () => {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [issues, setIssues] = useState<NewsletterIssue[]>([]);
+  const [filteredIssues, setFilteredIssues] = useState<NewsletterIssue[]>([]);
   const [isLoadingIssues, setIsLoadingIssues] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [allCategories, setAllCategories] = useState<string[]>([]);
 
   useEffect(() => {
     fetchIssues();
   }, []);
+
+  useEffect(() => {
+    // Filter issues by category
+    if (selectedCategory) {
+      setFilteredIssues(issues.filter(issue => issue.categories?.includes(selectedCategory)));
+    } else {
+      setFilteredIssues(issues);
+    }
+  }, [selectedCategory, issues]);
 
   const fetchIssues = async () => {
     try {
@@ -44,6 +59,14 @@ const Newsletter = () => {
 
       if (error) throw error;
       setIssues(data || []);
+      setFilteredIssues(data || []);
+      
+      // Extract unique categories
+      const categories = new Set<string>();
+      data?.forEach(issue => {
+        issue.categories?.forEach((cat: string) => categories.add(cat));
+      });
+      setAllCategories(Array.from(categories).sort());
     } catch (error) {
       console.error('Error fetching newsletter issues:', error);
     } finally {
@@ -152,9 +175,33 @@ const Newsletter = () => {
           {/* Newsletter Issues Section */}
           {issues.length > 0 && (
             <div className="mt-16">
-              <h2 className="text-3xl font-bold mb-8 text-center">Latest Issues</h2>
+              <h2 className="text-3xl font-bold mb-4 text-center">Latest Issues</h2>
+              
+              {/* Category Filter */}
+              {allCategories.length > 0 && (
+                <div className="flex flex-wrap gap-2 justify-center mb-8">
+                  <Button
+                    variant={selectedCategory === null ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedCategory(null)}
+                  >
+                    All
+                  </Button>
+                  {allCategories.map((category) => (
+                    <Button
+                      key={category}
+                      variant={selectedCategory === category ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedCategory(category)}
+                    >
+                      {category}
+                    </Button>
+                  ))}
+                </div>
+              )}
+              
               <div className="grid md:grid-cols-2 gap-6">
-                {issues.map((issue) => (
+                {filteredIssues.map((issue) => (
                   <motion.div
                     key={issue.id}
                     initial={{ opacity: 0, y: 20 }}
@@ -178,6 +225,15 @@ const Newsletter = () => {
                           <p className="text-xs text-muted-foreground mt-2">
                             {format(new Date(issue.published_at), 'MMMM d, yyyy')}
                           </p>
+                        )}
+                        {issue.categories && issue.categories.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {issue.categories.map((cat) => (
+                              <Badge key={cat} variant="secondary" className="text-xs">
+                                {cat}
+                              </Badge>
+                            ))}
+                          </div>
                         )}
                       </CardHeader>
                       <CardContent>
@@ -211,6 +267,12 @@ const Newsletter = () => {
           {isLoadingIssues && (
             <div className="mt-16 text-center text-muted-foreground">
               Loading newsletters...
+            </div>
+          )}
+
+          {!isLoadingIssues && issues.length > 0 && filteredIssues.length === 0 && (
+            <div className="mt-16 text-center text-muted-foreground">
+              No newsletters found in this category.
             </div>
           )}
         </motion.div>
