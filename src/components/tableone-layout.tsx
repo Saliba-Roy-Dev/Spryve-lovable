@@ -236,7 +236,15 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 </button>
               )}
               <div className="flex items-center gap-4 mb-3">
-                <Trophy className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                <motion.div
+                  whileHover={!expandedCard ? {
+                    scale: [1, 1.1, 1],
+                    rotate: [0, -5, 5, 0],
+                  } : {}}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                >
+                  <Trophy className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                </motion.div>
                 <h3 className="text-xl font-semibold">Entrepreneurship Competitions</h3>
               </div>
               <p className="text-muted-foreground text-center">Bootcamp programs transforming raw ideas into startup readiness</p>
@@ -292,7 +300,15 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 </button>
               )}
               <div className="flex items-center gap-4 mb-3">
-                <Sprout className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                <motion.div
+                  whileHover={!expandedCard ? {
+                    scale: [1, 1.15, 1],
+                    y: [0, -3, 0],
+                  } : {}}
+                  transition={{ duration: 0.5, ease: "easeInOut" }}
+                >
+                  <Sprout className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                </motion.div>
                 <h3 className="text-xl font-semibold text-center">Startup Incubators</h3>
               </div>
               <p className="text-muted-foreground text-center">Nurturing early stage startups with mentorship and small pre-seed grants</p>
@@ -348,7 +364,16 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 </button>
               )}
               <div className="flex items-center gap-4 mb-3">
-                <Rocket className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                <motion.div
+                  whileHover={!expandedCard ? {
+                    scale: [1, 1.12, 1],
+                    rotate: [0, -8, 8, 0],
+                    y: [0, -4, 0],
+                  } : {}}
+                  transition={{ duration: 0.5, ease: "easeInOut" }}
+                >
+                  <Rocket className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                </motion.div>
                 <h3 className="text-xl font-semibold">Accelerators</h3>
               </div>
               <p className="text-muted-foreground text-center">Fueling founders with equity investment and strategic mentorship</p>
@@ -404,7 +429,14 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 </button>
               )}
               <div className="flex items-center gap-4 mb-3">
-                <Brain className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                <motion.div
+                  whileHover={!expandedCard ? {
+                    scale: [1, 1.1, 1.05, 1],
+                  } : {}}
+                  transition={{ duration: 0.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.5 }}
+                >
+                  <Brain className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                </motion.div>
                 <h3 className="text-xl font-semibold">Business Resources</h3>
               </div>
               <p className="text-muted-foreground text-center">Smart and AI-Driven tools designed to accelerate startup building</p>
@@ -460,7 +492,16 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 </button>
               )}
               <div className="flex items-center gap-4 mb-3">
-                <Mic className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                <motion.div
+                  whileHover={!expandedCard ? {
+                    scale: [1, 1.1, 1],
+                    rotate: [0, 5, -5, 0],
+                    y: [0, -2, 0],
+                  } : {}}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                >
+                  <Mic className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                </motion.div>
                 <h3 className="text-xl font-semibold">Podcasts</h3>
               </div>
               <p className="text-muted-foreground text-center">Conversations with visionary disruptors sparking entrepreneurial impact</p>
