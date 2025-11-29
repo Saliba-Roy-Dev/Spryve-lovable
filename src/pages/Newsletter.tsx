@@ -158,43 +158,45 @@ const Newsletter = () => {
 
     setIsUnsubscribing(true);
     try {
-      const { error } = await supabase
-        .from('newsletter_subscribers')
-        .delete()
-        .eq('email', unsubscribeEmail.trim().toLowerCase());
+      const { data, error } = await supabase.functions.invoke('send-unsubscribe-confirmation', {
+        body: { email: unsubscribeEmail.trim().toLowerCase() }
+      });
 
       if (error) throw error;
       
-      toast.success("Successfully unsubscribed from newsletter");
-      setUnsubscribeEmail("");
-      if (user?.email === unsubscribeEmail.trim().toLowerCase()) {
-        setIsSubscribed(false);
+      if (data?.error) {
+        toast.error(data.error);
+      } else {
+        toast.success("Confirmation email sent! Please check your inbox to confirm unsubscription.");
+        setUnsubscribeEmail("");
       }
     } catch (error) {
       console.error('Unsubscribe error:', error);
-      toast.error("Failed to unsubscribe. Please try again.");
+      toast.error("Failed to send confirmation email. Please try again.");
     } finally {
       setIsUnsubscribing(false);
     }
   };
 
   const handleQuickUnsubscribe = async () => {
-    if (!user?.id) return;
+    if (!user?.email) return;
 
     setIsUnsubscribing(true);
     try {
-      const { error } = await supabase
-        .from('newsletter_subscribers')
-        .delete()
-        .or(`email.eq.${user.email},user_id.eq.${user.id}`);
+      const { data, error } = await supabase.functions.invoke('send-unsubscribe-confirmation', {
+        body: { email: user.email }
+      });
 
       if (error) throw error;
       
-      toast.success("Successfully unsubscribed from newsletter");
-      setIsSubscribed(false);
+      if (data?.error) {
+        toast.error(data.error);
+      } else {
+        toast.success("Confirmation email sent! Please check your inbox to confirm unsubscription.");
+      }
     } catch (error) {
       console.error('Unsubscribe error:', error);
-      toast.error("Failed to unsubscribe. Please try again.");
+      toast.error("Failed to send confirmation email. Please try again.");
     } finally {
       setIsUnsubscribing(false);
     }
@@ -251,7 +253,7 @@ const Newsletter = () => {
                   <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold mb-2">You're Already Subscribed!</h3>
                   <p className="text-muted-foreground mb-4">
-                    You're receiving Ignitia's Newsletter at {user.email}
+                    You're receiving Ignitia's Newsletter at {user.email}. Click below to send an unsubscribe confirmation email.
                   </p>
                   <Button
                     variant="outline"
@@ -259,7 +261,7 @@ const Newsletter = () => {
                     disabled={isUnsubscribing}
                   >
                     <X className="h-4 w-4 mr-2" />
-                    {isUnsubscribing ? "Unsubscribing..." : "Unsubscribe"}
+                    {isUnsubscribing ? "Sending Confirmation..." : "Unsubscribe"}
                   </Button>
                 </div>
               ) : <form onSubmit={handleSubmit} className="space-y-4">
@@ -284,7 +286,7 @@ const Newsletter = () => {
               <CardHeader>
                 <CardTitle className="text-xl">Unsubscribe</CardTitle>
                 <CardDescription>
-                  No longer want to receive our newsletter?
+                  No longer want to receive our newsletter? We'll send you a confirmation email.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -307,7 +309,7 @@ const Newsletter = () => {
                     disabled={isUnsubscribing}
                   >
                     <X className="h-4 w-4 mr-2" />
-                    {isUnsubscribing ? "Unsubscribing..." : "Unsubscribe"}
+                    {isUnsubscribing ? "Sending Confirmation..." : "Send Unsubscribe Email"}
                   </Button>
                 </form>
               </CardContent>

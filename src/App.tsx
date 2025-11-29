@@ -32,6 +32,7 @@ import AdminActivityDashboard from "./pages/AdminActivityDashboard";
 import AdminNewsletter from "./pages/AdminNewsletter";
 import AdminNewsletterIssues from "./pages/AdminNewsletterIssues";
 import NewsletterDetail from "./pages/NewsletterDetail";
+import NewsletterUnsubscribe from "./pages/NewsletterUnsubscribe";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -143,6 +144,7 @@ function AnimatedRoutes() {
             <Route path="/contact" element={<Contact />} />
           <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/newsletter/:slug" element={<NewsletterDetail />} />
+          <Route path="/newsletter/unsubscribe/confirm" element={<NewsletterUnsubscribe />} />
             <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/cookie-policy" element={<CookiePolicy />} />
