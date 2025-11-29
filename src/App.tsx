@@ -11,6 +11,7 @@ import { AdminPreviewToggle } from "@/components/AdminPreviewToggle";
 import ScrollToTop from "@/components/scroll-to-top";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { PresenceTracker } from "@/components/PresenceTracker";
+import ParticleBackground from "@/components/ParticleBackground";
 import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
 import AdminPaymentSettings from "./pages/AdminPaymentSettings";
@@ -317,6 +318,7 @@ const App: React.FC = () => {
                 <Sonner />
                 <AdminPreviewToggle />
                 <BrowserRouter>
+                  <ParticleBackground particleCount={50} />
                   <ScrollToTop />
                   <CookieManager />
                   <AnimatedRoutes />
