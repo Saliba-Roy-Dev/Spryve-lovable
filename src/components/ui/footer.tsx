@@ -135,22 +135,14 @@ const Footer = () => {
             <h3 className="text-lg font-semibold text-white">Newsletter</h3>
             <p className="text-sm text-white/70">Stay updated with the latest startup opportunities and resources.</p>
 
-            <div className="space-y-2">
-              <input
-                type="email"
-                disabled
-                placeholder="Coming soon"
-                className="w-full rounded-xl bg-white/5 text-white/70 placeholder-white/40 ring-1 ring-white/10 px-4 py-3 cursor-not-allowed"
-                aria-label="Newsletter email (coming soon)"
-              />
+            <Link to="/newsletter">
               <button
-                disabled
-                className="w-full rounded-xl px-4 py-3 bg-white/5 text-white/60 ring-1 ring-white/10 cursor-not-allowed text-sm"
-                aria-label="Subscribe (coming soon)"
+                className="w-full rounded-xl px-4 py-3 bg-gradient-primary hover:shadow-glow text-white font-medium ring-1 ring-white/10 transition-all duration-300 text-sm"
+                aria-label="View Newsletter"
               >
-                Coming soon
+                View Newsletter
               </button>
-            </div>
+            </Link>
           </div>
 
           {/* Quick Links */}
