@@ -1,12 +1,12 @@
 import { NavigateFunction } from "react-router-dom";
+import { smoothScrollTo } from "./smooth-scroll";
 
 export const LEARN_MORE_TARGET_ID = "what-we-offer";
 
 export function goLearnMore(navigate: NavigateFunction) {
   const onHome = window.location.pathname === "/";
   const scrollToTarget = () => {
-    const el = document.getElementById(LEARN_MORE_TARGET_ID);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    smoothScrollTo(LEARN_MORE_TARGET_ID);
   };
 
   if (onHome) {
@@ -19,3 +19,4 @@ export function goLearnMore(navigate: NavigateFunction) {
     setTimeout(scrollToTarget, 350);
   }
 }
+
