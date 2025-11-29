@@ -189,185 +189,276 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               Igniting Every Stage of Your Entrepreneurial Journey Through Our Resources Hub
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-6">
+          <div className="relative flex flex-wrap justify-center gap-6 min-h-[400px]">
+            {/* Backdrop overlay when a card is expanded */}
+            {expandedCard && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 rounded-xl"
+                onClick={() => setExpandedCard(null)}
+              />
+            )}
+
+            {/* Competition Card */}
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
+              className={`${expandedCard === 'competitions' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('competitions')}
               animate={{
-                scale: expandedCard === 'competitions' ? 1.05 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'competitions' ? 0.65 : 1,
+                scale: expandedCard === 'competitions' ? 1 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'competitions' ? 0 : 1,
               }}
-              whileHover={{ scale: expandedCard === 'competitions' ? 1.05 : 1.02 }}
               transition={{ duration: 0.3, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'competitions' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'competitions' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                pointerEvents: expandedCard && expandedCard !== 'competitions' ? 'none' : 'auto',
               }}
             >
+              {expandedCard === 'competitions' && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedCard(null);
+                  }}
+                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
+                  aria-label="Close"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              )}
               <div className="flex items-center gap-4 mb-3">
-                <Trophy className="h-8 w-8 text-primary" aria-hidden="true" />
-                <h3 className="text-xl font-semibold text-justify">Entrepreneurship Competitions</h3>
+                <Trophy className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
+                <h3 className="text-xl font-semibold">Entrepreneurship Competitions</h3>
               </div>
               <p className="text-muted-foreground text-center">Bootcamp programs transforming raw ideas into startup readiness</p>
-              <motion.div
-                initial={false}
-                animate={{ height: expandedCard === 'competitions' ? 'auto' : 0 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="overflow-hidden"
-              >
-                <div className="pt-4 mt-4 border-t border-border">
+              {expandedCard === 'competitions' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1, duration: 0.3 }}
+                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
+                >
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     These intensive bootcamp-style competitions provide founders with structured frameworks to validate their ideas, 
                     build prototypes, and pitch to investors. Participants gain access to mentorship, workshops, and networking opportunities 
                     that help transform early-stage concepts into market-ready solutions. Many competitions offer prize money, in-kind services, 
                     and direct connections to accelerator programs.
                   </p>
-                </div>
-              </motion.div>
+                </motion.div>
+              )}
             </motion.div>
             
+            {/* Incubators Card */}
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
+              className={`${expandedCard === 'incubators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('incubators')}
               animate={{
-                scale: expandedCard === 'incubators' ? 1.05 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'incubators' ? 0.65 : 1,
+                scale: expandedCard === 'incubators' ? 1 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'incubators' ? 0 : 1,
               }}
-              whileHover={{ scale: expandedCard === 'incubators' ? 1.05 : 1.02 }}
               transition={{ duration: 0.3, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'incubators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'incubators' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                pointerEvents: expandedCard && expandedCard !== 'incubators' ? 'none' : 'auto',
               }}
             >
+              {expandedCard === 'incubators' && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedCard(null);
+                  }}
+                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
+                  aria-label="Close"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              )}
               <div className="flex items-center gap-4 mb-3">
-                <Sprout className="h-8 w-8 text-primary" aria-hidden="true" />
+                <Sprout className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
                 <h3 className="text-xl font-semibold text-center">Startup Incubators</h3>
               </div>
               <p className="text-muted-foreground text-center">Nurturing early stage startups with mentorship and small pre-seed grants</p>
-              <motion.div
-                initial={false}
-                animate={{ height: expandedCard === 'incubators' ? 'auto' : 0 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="overflow-hidden"
-              >
-                <div className="pt-4 mt-4 border-t border-border">
+              {expandedCard === 'incubators' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1, duration: 0.3 }}
+                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
+                >
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     Incubators provide a supportive environment for very early-stage startups to develop their business models and products. 
                     With flexible timelines and hands-on mentorship, incubators help founders navigate the crucial first steps of building 
                     a company. Programs typically include office space, advisory support, small grants or non-dilutive funding, and access 
                     to a community of fellow entrepreneurs and industry experts.
                   </p>
-                </div>
-              </motion.div>
+                </motion.div>
+              )}
             </motion.div>
             
+            {/* Accelerators Card */}
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
+              className={`${expandedCard === 'accelerators' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('accelerators')}
               animate={{
-                scale: expandedCard === 'accelerators' ? 1.05 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'accelerators' ? 0.65 : 1,
+                scale: expandedCard === 'accelerators' ? 1 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'accelerators' ? 0 : 1,
               }}
-              whileHover={{ scale: expandedCard === 'accelerators' ? 1.05 : 1.02 }}
               transition={{ duration: 0.3, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'accelerators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'accelerators' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                pointerEvents: expandedCard && expandedCard !== 'accelerators' ? 'none' : 'auto',
               }}
             >
+              {expandedCard === 'accelerators' && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedCard(null);
+                  }}
+                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
+                  aria-label="Close"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              )}
               <div className="flex items-center gap-4 mb-3">
-                <Rocket className="h-8 w-8 text-primary" aria-hidden="true" />
+                <Rocket className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Accelerators</h3>
               </div>
               <p className="text-muted-foreground text-center">Fueling founders with equity investment and strategic mentorship</p>
-              <motion.div
-                initial={false}
-                animate={{ height: expandedCard === 'accelerators' ? 'auto' : 0 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="overflow-hidden"
-              >
-                <div className="pt-4 mt-4 border-t border-border">
+              {expandedCard === 'accelerators' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1, duration: 0.3 }}
+                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
+                >
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     Accelerators are intensive, time-bound programs designed to rapidly scale startups that have already achieved 
                     product-market fit. In exchange for equity, accelerators provide seed funding, strategic guidance, and direct 
                     access to investor networks. These programs culminate in demo days where founders pitch to rooms full of venture 
                     capitalists and angel investors, significantly increasing their chances of securing follow-on funding.
                   </p>
-                </div>
-              </motion.div>
+                </motion.div>
+              )}
             </motion.div>
             
+            {/* Business Resources Card */}
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
+              className={`${expandedCard === 'resources' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('resources')}
               animate={{
-                scale: expandedCard === 'resources' ? 1.05 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'resources' ? 0.65 : 1,
+                scale: expandedCard === 'resources' ? 1 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'resources' ? 0 : 1,
               }}
-              whileHover={{ scale: expandedCard === 'resources' ? 1.05 : 1.02 }}
               transition={{ duration: 0.3, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'resources' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'resources' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                pointerEvents: expandedCard && expandedCard !== 'resources' ? 'none' : 'auto',
               }}
             >
+              {expandedCard === 'resources' && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedCard(null);
+                  }}
+                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
+                  aria-label="Close"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              )}
               <div className="flex items-center gap-4 mb-3">
-                <Brain className="h-8 w-8 text-primary" aria-hidden="true" />
+                <Brain className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Business Resources</h3>
               </div>
               <p className="text-muted-foreground text-center">Smart and AI-Driven tools designed to accelerate startup building</p>
-              <motion.div
-                initial={false}
-                animate={{ height: expandedCard === 'resources' ? 'auto' : 0 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="overflow-hidden"
-              >
-                <div className="pt-4 mt-4 border-t border-border">
+              {expandedCard === 'resources' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1, duration: 0.3 }}
+                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
+                >
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     Our curated library of business resources includes AI-powered tools, templates, frameworks, and software platforms 
                     that streamline critical startup operations. From financial modeling and pitch deck creation to market research 
                     and customer discovery, these resources help founders work more efficiently and make data-driven decisions. 
                     Many tools offer startup-friendly pricing or free tiers to support early-stage companies.
                   </p>
-                </div>
-              </motion.div>
+                </motion.div>
+              )}
             </motion.div>
             
+            {/* Podcasts Card */}
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
+              className={`${expandedCard === 'podcasts' ? 'absolute inset-0 z-20' : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'} p-6 rounded-xl bg-card border border-border cursor-pointer`}
               onClick={() => handleCardClick('podcasts')}
               animate={{
-                scale: expandedCard === 'podcasts' ? 1.05 : expandedCard ? 0.96 : 1,
-                opacity: expandedCard && expandedCard !== 'podcasts' ? 0.65 : 1,
+                scale: expandedCard === 'podcasts' ? 1 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'podcasts' ? 0 : 1,
               }}
-              whileHover={{ scale: expandedCard === 'podcasts' ? 1.05 : 1.02 }}
               transition={{ duration: 0.3, ease: 'easeInOut' }}
               style={{
                 boxShadow: expandedCard === 'podcasts' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
                 borderColor: expandedCard === 'podcasts' ? 'hsl(var(--primary) / 0.6)' : undefined,
+                pointerEvents: expandedCard && expandedCard !== 'podcasts' ? 'none' : 'auto',
               }}
             >
+              {expandedCard === 'podcasts' && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedCard(null);
+                  }}
+                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors z-30"
+                  aria-label="Close"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              )}
               <div className="flex items-center gap-4 mb-3">
-                <Mic className="h-8 w-8 text-primary" aria-hidden="true" />
+                <Mic className="h-8 w-8 text-primary flex-shrink-0" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">Podcasts</h3>
               </div>
               <p className="text-muted-foreground text-center">Conversations with visionary disruptors sparking entrepreneurial impact</p>
-              <motion.div
-                initial={false}
-                animate={{ height: expandedCard === 'podcasts' ? 'auto' : 0 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="overflow-hidden"
-              >
-                <div className="pt-4 mt-4 border-t border-border">
+              {expandedCard === 'podcasts' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1, duration: 0.3 }}
+                  className="mt-6 pt-6 border-t border-border overflow-y-auto max-h-[60vh]"
+                >
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     Learn from the journeys of successful entrepreneurs and industry leaders through carefully selected podcast series. 
                     These conversations cover fundraising strategies, scaling challenges, pivoting decisions, and lessons learned from 
                     both successes and failures. Whether you're commuting, working out, or taking a break, these audio resources provide 
                     inspiration and practical insights that you can apply to your own entrepreneurial journey.
                   </p>
-                </div>
-              </motion.div>
+                </motion.div>
+              )}
             </motion.div>
           </div>
         </div>
