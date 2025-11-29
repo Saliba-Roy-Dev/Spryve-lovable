@@ -13,7 +13,7 @@ interface SignupInfo {
   phone?: string;
   industry?: string;
   startup_name?: string;
-  brief: string;
+  brief?: string;
   created_at: string;
 }
 
