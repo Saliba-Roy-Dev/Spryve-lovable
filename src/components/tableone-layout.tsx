@@ -8,7 +8,6 @@ import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
 import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
 import { motion } from "framer-motion";
-import { IconBadge } from "@/components/ui/IconBadge";
 
 const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
 
@@ -81,27 +80,27 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               transition={{ staggerChildren: 0.08 }}
             >
               <div className="flex items-start space-x-4">
-                <IconBadge>
-                  <Plug className="h-5 w-5" />
-                </IconBadge>
+                <div className="flex-shrink-0 pt-1">
+                  <Plug className="h-6 w-6 text-primary" />
+                </div>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Connectivity</h3>
                   <p className="text-muted-foreground text-lg">Linking ideas with tailored services that matter</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
-                <IconBadge>
-                  <TrendingUp className="h-5 w-5" />
-                </IconBadge>
+                <div className="flex-shrink-0 pt-1">
+                  <TrendingUp className="h-6 w-6 text-primary" />
+                </div>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Up-Skilling</h3>
                   <p className="text-muted-foreground text-lg">Sharpening entrepreneurial talent for lasting growth</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">
-                <IconBadge>
-                  <Zap className="h-5 w-5" />
-                </IconBadge>
+                <div className="flex-shrink-0 pt-1">
+                  <Zap className="h-6 w-6 text-primary" />
+                </div>
                 <div>
                   <h3 className="font-semibold mb-2 text-2xl">Empowering</h3>
                   <p className="text-muted-foreground text-lg">Converting access and skills into thriving ventures</p>
@@ -129,27 +128,27 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 transition={{ staggerChildren: 0.08 }}
               >
                 <div className="flex items-start space-x-4">
-                  <IconBadge>
-                    <Award className="h-5 w-5" />
-                  </IconBadge>
+                  <div className="flex-shrink-0 pt-1">
+                    <Award className="h-6 w-6 text-primary" />
+                  </div>
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Tailored Opportunities</h3>
                     <p className="text-muted-foreground">Hand-picked programs that match your startup's stage and industry.</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
-                  <IconBadge>
-                    <Rocket className="h-5 w-5" />
-                  </IconBadge>
+                  <div className="flex-shrink-0 pt-1">
+                    <Rocket className="h-6 w-6 text-primary" />
+                  </div>
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Aggregated Growth</h3>
                     <p className="text-muted-foreground">Streamline your journey with proven resources and strategic insights.</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
-                  <IconBadge>
-                    <Globe className="h-5 w-5" />
-                  </IconBadge>
+                  <div className="flex-shrink-0 pt-1">
+                    <Globe className="h-6 w-6 text-primary" />
+                  </div>
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Impactful Library</h3>
                     <p className="text-muted-foreground">Knowledge hub driving innovation and entrepreneurial growth.</p>
