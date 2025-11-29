@@ -74,3 +74,6 @@ verify_jwt = true
 
 [functions.send-newsletter]
 verify_jwt = true
+
+[functions.send-unsubscribe-confirmation]
+verify_jwt = false

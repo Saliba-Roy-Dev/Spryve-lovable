@@ -156,28 +156,34 @@ const Dashboard = () => {
   };
 
   const handleNewsletterUnsubscribe = async () => {
-    if (!user?.id) return;
+    if (!user?.email) return;
 
     setIsNewsletterLoading(true);
     try {
-      const { error } = await supabase
-        .from('newsletter_subscribers')
-        .delete()
-        .or(`email.eq.${user.email},user_id.eq.${user.id}`);
+      const { data, error } = await supabase.functions.invoke('send-unsubscribe-confirmation', {
+        body: { email: user.email }
+      });
 
       if (error) throw error;
       
-      setIsNewsletterSubscribed(false);
-      toast({
-        title: "Unsubscribed",
-        description: "You've been unsubscribed from our newsletter.",
-      });
+      if (data?.error) {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: data.error,
+        });
+      } else {
+        toast({
+          title: "Confirmation Email Sent",
+          description: "Please check your inbox to confirm unsubscription.",
+        });
+      }
     } catch (error) {
       console.error('Newsletter unsubscribe error:', error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to unsubscribe. Please try again.",
+        description: "Failed to send confirmation email. Please try again.",
       });
     } finally {
       setIsNewsletterLoading(false);
