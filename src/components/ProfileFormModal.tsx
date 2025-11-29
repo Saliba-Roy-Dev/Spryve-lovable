@@ -22,7 +22,7 @@ const profileSchema = z.object({
   phone: z.string().min(1, "Phone number is required"),
   industry: z.string().min(1, "Industry is required"),
   startup_name: z.string().optional(),
-  brief: z.string().min(100, "Brief must be at least 100 characters").max(250, "Brief must be 250 characters or less"),
+  brief: z.string().max(250, "Brief must be 250 characters or less").optional(),
 }).refine((data) => {
   // If country is "Other", country_other must be provided
   if (data.country === "Other") {
@@ -146,7 +146,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
         phone: data.phone,
         industry: data.industry,
         startup_name: data.startup_name || null,
-        brief: data.brief,
+        brief: data.brief || "",
       };
 
       // Use upsert to handle both insert and update cases
@@ -370,18 +370,18 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                 name="brief"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Brief Description *</FormLabel>
+                    <FormLabel>Brief Description</FormLabel>
                     <FormControl>
                       <Textarea 
                         {...field} 
-                        placeholder="Describe your startup idea or goals..."
+                        placeholder="Describe your startup idea or goals (optional)..."
                         className="resize-none"
                         rows={5}
                         maxLength={250}
                       />
                     </FormControl>
                     <FormDescription className={briefLength > 250 ? "text-destructive" : ""}>
-                      {briefLength}/250 characters (minimum 100)
+                      {briefLength}/250 characters
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

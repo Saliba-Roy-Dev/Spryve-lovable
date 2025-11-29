@@ -857,7 +857,7 @@ export type Database = {
       signup_info: {
         Row: {
           age: number
-          brief: string
+          brief: string | null
           country: string
           country_other: string | null
           created_at: string
@@ -872,7 +872,7 @@ export type Database = {
         }
         Insert: {
           age: number
-          brief: string
+          brief?: string | null
           country: string
           country_other?: string | null
           created_at?: string
@@ -887,7 +887,7 @@ export type Database = {
         }
         Update: {
           age?: number
-          brief?: string
+          brief?: string | null
           country?: string
           country_other?: string | null
           created_at?: string
