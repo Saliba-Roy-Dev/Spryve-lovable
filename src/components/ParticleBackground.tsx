@@ -78,8 +78,8 @@ export default function ParticleBackground({
           baseY: y,
           vx: (Math.random() - 0.5) * 0.3,
           vy: (Math.random() - 0.5) * 0.3,
-          radius: Math.random() * 2 + 0.5,
-          opacity: Math.random() * 0.3 + 0.1,
+          radius: Math.random() * 2 + 1,
+          opacity: Math.random() * 0.4 + 0.3,
           color: `hsl(${primaryColor})`,
         });
       }
@@ -146,10 +146,10 @@ export default function ParticleBackground({
           const dist = Math.sqrt(dx * dx + dy * dy);
 
           if (dist < maxDistance) {
-            const opacity = (1 - dist / maxDistance) * 0.15;
+            const opacity = (1 - dist / maxDistance) * 0.3;
             ctx.beginPath();
             ctx.strokeStyle = particle.color.replace(')', ` / ${opacity})`);
-            ctx.lineWidth = 0.5;
+            ctx.lineWidth = 1;
             ctx.moveTo(particle.x, particle.y);
             ctx.lineTo(otherParticle.x, otherParticle.y);
             ctx.stroke();
@@ -182,7 +182,7 @@ export default function ParticleBackground({
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none z-0"
-      style={{ opacity: 0.4 }}
+      style={{ opacity: 0.7 }}
     />
   );
 }
