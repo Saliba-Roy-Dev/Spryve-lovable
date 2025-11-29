@@ -1,0 +1,332 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
+import { Plus, Trash2, Edit2, Save, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import Navigation from "@/components/ui/navigation";
+
+interface ComingSoonFeature {
+  id: string;
+  icon: string;
+  title: string;
+  description: string;
+  is_active: boolean;
+  priority: number;
+  created_at: string;
+  updated_at: string;
+}
+
+interface FeatureForm {
+  icon: string;
+  title: string;
+  description: string;
+  is_active: boolean;
+  priority: number;
+}
+
+const AdminComingSoon = () => {
+  const navigate = useNavigate();
+  const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [formData, setFormData] = useState<FeatureForm>({
+    icon: "Sparkles",
+    title: "",
+    description: "",
+    is_active: true,
+    priority: 100,
+  });
+
+  useEffect(() => {
+    fetchFeatures();
+  }, []);
+
+  const fetchFeatures = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("coming_soon_features")
+        .select("*")
+        .order("priority", { ascending: true });
+
+      if (error) throw error;
+      setFeatures(data || []);
+    } catch (error: any) {
+      toast.error("Failed to fetch features: " + error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      if (editingId) {
+        const { error } = await supabase
+          .from("coming_soon_features")
+          .update(formData)
+          .eq("id", editingId);
+
+        if (error) throw error;
+        toast.success("Feature updated successfully");
+      } else {
+        const { error } = await supabase
+          .from("coming_soon_features")
+          .insert([formData]);
+
+        if (error) throw error;
+        toast.success("Feature added successfully");
+      }
+
+      setFormData({
+        icon: "Sparkles",
+        title: "",
+        description: "",
+        is_active: true,
+        priority: 100,
+      });
+      setEditingId(null);
+      setShowAddForm(false);
+      fetchFeatures();
+    } catch (error: any) {
+      toast.error("Failed to save feature: " + error.message);
+    }
+  };
+
+  const handleEdit = (feature: ComingSoonFeature) => {
+    setFormData({
+      icon: feature.icon,
+      title: feature.title,
+      description: feature.description,
+      is_active: feature.is_active,
+      priority: feature.priority,
+    });
+    setEditingId(feature.id);
+    setShowAddForm(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this feature?")) return;
+
+    try {
+      const { error } = await supabase
+        .from("coming_soon_features")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+      toast.success("Feature deleted successfully");
+      fetchFeatures();
+    } catch (error: any) {
+      toast.error("Failed to delete feature: " + error.message);
+    }
+  };
+
+  const handleCancel = () => {
+    setFormData({
+      icon: "Sparkles",
+      title: "",
+      description: "",
+      is_active: true,
+      priority: 100,
+    });
+    setEditingId(null);
+    setShowAddForm(false);
+  };
+
+  const toggleActive = async (id: string, currentStatus: boolean) => {
+    try {
+      const { error } = await supabase
+        .from("coming_soon_features")
+        .update({ is_active: !currentStatus })
+        .eq("id", id);
+
+      if (error) throw error;
+      toast.success(`Feature ${!currentStatus ? "activated" : "deactivated"}`);
+      fetchFeatures();
+    } catch (error: any) {
+      toast.error("Failed to update status: " + error.message);
+    }
+  };
+
+  if (loading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="container mx-auto px-4 py-8 pt-24">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Coming Soon Features</h1>
+            <p className="text-muted-foreground">
+              Manage features displayed on the Coming Soon section
+            </p>
+          </div>
+          <Button onClick={() => setShowAddForm(true)} disabled={showAddForm}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Feature
+          </Button>
+        </div>
+
+        {showAddForm && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>{editingId ? "Edit Feature" : "Add New Feature"}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="icon">Icon Name (Lucide Icon)</Label>
+                    <Input
+                      id="icon"
+                      value={formData.icon}
+                      onChange={(e) =>
+                        setFormData({ ...formData, icon: e.target.value })
+                      }
+                      placeholder="Sparkles, Compass, TrendingUp..."
+                      required
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Visit <a href="https://lucide.dev/icons" target="_blank" rel="noopener noreferrer" className="underline">lucide.dev</a> for icon names
+                    </p>
+                  </div>
+                  <div>
+                    <Label htmlFor="priority">Priority (lower = first)</Label>
+                    <Input
+                      id="priority"
+                      type="number"
+                      value={formData.priority}
+                      onChange={(e) =>
+                        setFormData({ ...formData, priority: parseInt(e.target.value) })
+                      }
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="title">Title</Label>
+                  <Input
+                    id="title"
+                    value={formData.title}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
+                    placeholder="New Startup Tools"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
+                    placeholder="Describe the upcoming feature..."
+                    rows={3}
+                    required
+                  />
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="is_active"
+                    checked={formData.is_active}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, is_active: checked })
+                    }
+                  />
+                  <Label htmlFor="is_active">Active (visible on site)</Label>
+                </div>
+
+                <div className="flex gap-2">
+                  <Button type="submit">
+                    <Save className="w-4 h-4 mr-2" />
+                    {editingId ? "Update" : "Add"} Feature
+                  </Button>
+                  <Button type="button" variant="outline" onClick={handleCancel}>
+                    <X className="w-4 h-4 mr-2" />
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        <div className="grid gap-4">
+          {features.map((feature) => (
+            <Card key={feature.id}>
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-xl font-semibold">{feature.title}</h3>
+                      <span className="text-xs px-2 py-1 rounded bg-muted">
+                        Priority: {feature.priority}
+                      </span>
+                      <span className="text-xs px-2 py-1 rounded bg-muted">
+                        Icon: {feature.icon}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground">{feature.description}</p>
+                  </div>
+                  <div className="flex items-center gap-2 ml-4">
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={feature.is_active}
+                        onCheckedChange={() => toggleActive(feature.id, feature.is_active)}
+                      />
+                      <span className="text-sm text-muted-foreground">
+                        {feature.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => handleEdit(feature)}
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => handleDelete(feature.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+
+          {features.length === 0 && (
+            <Card>
+              <CardContent className="p-12 text-center">
+                <p className="text-muted-foreground">
+                  No features yet. Click "Add Feature" to create one.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminComingSoon;

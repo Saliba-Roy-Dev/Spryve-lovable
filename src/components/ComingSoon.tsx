@@ -1,26 +1,44 @@
-import { Sparkles, Compass, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import * as Icons from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AnimatedSection } from "@/components/AnimatedSection";
+import { supabase } from "@/integrations/supabase/client";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface ComingSoonFeature {
+  id: string;
+  icon: string;
+  title: string;
+  description: string;
+  is_active: boolean;
+  priority: number;
+}
 
 const ComingSoon = () => {
-  const features = [
-    {
-      icon: Sparkles,
-      title: "New Startup Tools",
-      description: "Innovative resources and utilities designed to streamline your entrepreneurial workflow and boost productivity."
-    },
-    {
-      icon: Compass,
-      title: "Deeper Insights",
-      description: "Advanced analytics and personalized recommendations to help you discover the perfect opportunities for your venture."
-    },
-    {
-      icon: TrendingUp,
-      title: "Enhanced Learning Experience",
-      description: "Expanded educational content and interactive guides to accelerate your startup knowledge and skills."
-    }
-  ];
+  const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchFeatures = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("coming_soon_features")
+          .select("*")
+          .eq("is_active", true)
+          .order("priority", { ascending: true });
+
+        if (error) throw error;
+        setFeatures(data || []);
+      } catch (error) {
+        console.error("Failed to fetch coming soon features:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFeatures();
+  }, []);
 
   return (
     <AnimatedSection>
@@ -36,27 +54,48 @@ const ComingSoon = () => {
 
           {/* Feature Cards */}
           <div className="grid md:grid-cols-3 gap-6 mb-12">
-            {features.map((feature, index) => {
-              const Icon = feature.icon;
-              return (
-                <Card 
-                  key={index} 
-                  className="border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-elegant"
-                >
-                  <CardContent className="p-6">
-                    <div className="flex flex-col items-center text-center space-y-4">
-                      <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full">
-                        <Icon className="w-6 h-6 text-primary" />
+            {loading ? (
+              <>
+                {[1, 2, 3].map((i) => (
+                  <Card key={i} className="border-border/50">
+                    <CardContent className="p-6">
+                      <div className="flex flex-col items-center text-center space-y-4">
+                        <Skeleton className="w-12 h-12 rounded-full" />
+                        <Skeleton className="h-6 w-3/4" />
+                        <Skeleton className="h-16 w-full" />
                       </div>
-                      <h3 className="font-semibold text-xl">{feature.title}</h3>
-                      <p className="text-muted-foreground leading-relaxed">
-                        {feature.description}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                    </CardContent>
+                  </Card>
+                ))}
+              </>
+            ) : features.length > 0 ? (
+              features.map((feature) => {
+                // Dynamically get the icon component from lucide-react
+                const Icon = (Icons as any)[feature.icon] || Icons.Sparkles;
+                return (
+                  <Card 
+                    key={feature.id} 
+                    className="border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-elegant"
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex flex-col items-center text-center space-y-4">
+                        <div className="flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full">
+                          <Icon className="w-6 h-6 text-primary" />
+                        </div>
+                        <h3 className="font-semibold text-xl">{feature.title}</h3>
+                        <p className="text-muted-foreground leading-relaxed">
+                          {feature.description}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })
+            ) : (
+              <div className="col-span-3 text-center text-muted-foreground">
+                No upcoming features at the moment. Check back soon!
+              </div>
+            )}
           </div>
 
           {/* CTA */}
