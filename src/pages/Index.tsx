@@ -6,6 +6,7 @@ import ProfileFormModal from "@/components/ProfileFormModal";
 import ProfileBanner from "@/components/ProfileBanner";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
+import ComingSoon from "@/components/ComingSoon";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSignupInfo } from "@/hooks/useSignupInfo";
 
@@ -80,6 +81,7 @@ const Index = () => {
       )}
       </div>
     <TableOneLayout signupInfo={signupInfo} />
+    <ComingSoon />
     <Footer />
     <ContactCallTab />
     
