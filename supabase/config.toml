@@ -60,8 +60,17 @@ verify_jwt = true
 [functions.admin-payment-links]
 verify_jwt = true
 
+[functions.admin-delete-user]
+verify_jwt = true
+
 [functions.check-expiring-subscriptions]
 verify_jwt = false
 
+[functions.check-old-pending-payments]
+verify_jwt = false
+
 [functions.import-banner-image]
+verify_jwt = true
+
+[functions.send-newsletter]
 verify_jwt = true

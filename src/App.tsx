@@ -29,6 +29,7 @@ import AdminAuditLog from "./pages/AdminAuditLog";
 import AdminResources from "./pages/AdminResources";
 import AdminPrograms from "./pages/AdminPrograms";
 import AdminActivityDashboard from "./pages/AdminActivityDashboard";
+import AdminNewsletter from "./pages/AdminNewsletter";
 import Index from "./pages/Index";
 import Programs from "./pages/Programs";
 import Resources from "./pages/Resources";
@@ -285,6 +286,14 @@ function AnimatedRoutes() {
               element={
                 <ProtectedRoute>
                   <AdminActivityDashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/newsletter" 
+              element={
+                <ProtectedRoute>
+                  <AdminNewsletter />
                 </ProtectedRoute>
               } 
             />
