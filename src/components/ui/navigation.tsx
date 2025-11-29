@@ -82,13 +82,13 @@ const Navigation = () => {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
                         <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/programs?category=competition" className="w-full">Competition</Link>
+                          <Link to="/programs/competitions" className="w-full">Competitions</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/programs?category=incubator" className="w-full">Incubator</Link>
+                          <Link to="/programs/incubators" className="w-full">Incubators</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/programs?category=accelerator" className="w-full">Accelerator</Link>
+                          <Link to="/programs/accelerators" className="w-full">Accelerators</Link>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -287,25 +287,25 @@ const Navigation = () => {
                       />
                       <div className="ml-4 space-y-1">
                         <Link 
-                          to="/programs?category=competition" 
+                          to="/programs/competitions" 
                           onClick={closeMenu}
                           className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
                         >
-                          Competition
+                          Competitions
                         </Link>
                         <Link 
-                          to="/programs?category=incubator" 
+                          to="/programs/incubators" 
                           onClick={closeMenu}
                           className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
                         >
-                          Incubator
+                          Incubators
                         </Link>
                         <Link 
-                          to="/programs?category=accelerator" 
+                          to="/programs/accelerators" 
                           onClick={closeMenu}
                           className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
                         >
-                          Accelerator
+                          Accelerators
                         </Link>
                       </div>
                     </div>
