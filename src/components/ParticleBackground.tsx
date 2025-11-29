@@ -10,8 +10,6 @@ interface Particle {
   radius: number;
   opacity: number;
   color: string;
-  pulseOffset: number;
-  baseRadius: number;
 }
 
 interface ParticleBackgroundProps {
@@ -30,26 +28,6 @@ export default function ParticleBackground({
   const mouseRef = useRef({ x: 0, y: 0 });
   const animationFrameRef = useRef<number>();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  // Get color for particle based on Y position
-  const getColorForPosition = (y: number, canvasHeight: number): string => {
-    const position = y / canvasHeight;
-    
-    // Define color zones (using HSL for smooth transitions)
-    if (position < 0.25) {
-      // Top section - primary color
-      return 'hsl(var(--primary))';
-    } else if (position < 0.5) {
-      // Upper-middle - accent color
-      return 'hsl(var(--accent))';
-    } else if (position < 0.75) {
-      // Lower-middle - primary glow
-      return 'hsl(var(--primary-glow))';
-    } else {
-      // Bottom section - blend back to primary
-      return 'hsl(var(--primary))';
-    }
-  };
 
   useEffect(() => {
     // Check for reduced motion preference
@@ -83,11 +61,15 @@ export default function ParticleBackground({
     // Initialize particles
     const initParticles = () => {
       particlesRef.current = [];
+      
+      // Get CSS variable for primary color
+      const primaryColor = getComputedStyle(document.documentElement)
+        .getPropertyValue('--primary')
+        .trim();
 
       for (let i = 0; i < particleCount; i++) {
         const x = Math.random() * canvas.width;
         const y = Math.random() * canvas.height;
-        const baseRadius = Math.random() * 2 + 1;
         
         particlesRef.current.push({
           x,
@@ -96,11 +78,9 @@ export default function ParticleBackground({
           baseY: y,
           vx: (Math.random() - 0.5) * 0.3,
           vy: (Math.random() - 0.5) * 0.3,
-          radius: baseRadius,
-          baseRadius,
+          radius: Math.random() * 2 + 1,
           opacity: Math.random() * 0.4 + 0.3,
-          color: getColorForPosition(y, canvas.height),
-          pulseOffset: Math.random() * Math.PI * 2,
+          color: `hsl(${primaryColor})`,
         });
       }
     };
@@ -116,7 +96,6 @@ export default function ParticleBackground({
     // Animation loop
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const time = Date.now() * 0.001; // Time in seconds
 
       particlesRef.current.forEach((particle) => {
         // Calculate distance from mouse
@@ -154,35 +133,7 @@ export default function ParticleBackground({
         if (particle.baseY < 0) particle.baseY = canvas.height;
         if (particle.baseY > canvas.height) particle.baseY = 0;
 
-        // Update color based on position
-        particle.color = getColorForPosition(particle.y, canvas.height);
-
-        // Pulse animation
-        const pulseScale = 1 + Math.sin(time * 2 + particle.pulseOffset) * 0.15;
-        particle.radius = particle.baseRadius * pulseScale;
-
-        // Calculate glow based on mouse proximity
-        const glowIntensity = distance < mouseInfluence * 1.5 
-          ? Math.max(0, 1 - distance / (mouseInfluence * 1.5)) 
-          : 0;
-
-        // Draw particle with glow
-        if (glowIntensity > 0.1) {
-          const gradient = ctx.createRadialGradient(
-            particle.x, particle.y, 0,
-            particle.x, particle.y, particle.radius * (2 + glowIntensity * 3)
-          );
-          gradient.addColorStop(0, particle.color.replace(')', ` / ${particle.opacity})`));
-          gradient.addColorStop(0.4, particle.color.replace(')', ` / ${particle.opacity * 0.5})`));
-          gradient.addColorStop(1, particle.color.replace(')', ` / 0)`));
-          
-          ctx.beginPath();
-          ctx.arc(particle.x, particle.y, particle.radius * (2 + glowIntensity * 3), 0, Math.PI * 2);
-          ctx.fillStyle = gradient;
-          ctx.fill();
-        }
-
-        // Draw main particle
+        // Draw particle
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
         ctx.fillStyle = particle.color.replace(')', ` / ${particle.opacity})`);
