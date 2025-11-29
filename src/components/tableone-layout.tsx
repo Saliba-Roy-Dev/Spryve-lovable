@@ -28,12 +28,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [focusedCardIndex, setFocusedCardIndex] = useState<number>(0);
   const cardIds = ['competitions', 'incubators', 'accelerators', 'resources', 'podcasts'];
-  
-  // State for "Values" section cards
-  const [expandedValueCard, setExpandedValueCard] = useState<string | null>(null);
-  const [hoveredValueCard, setHoveredValueCard] = useState<string | null>(null);
-  const [focusedValueCardIndex, setFocusedValueCardIndex] = useState<number>(0);
-  const valueCardIds = ['connectivity', 'upskilling', 'empowering'];
 
   const handleCardClick = (cardId: string) => {
     const newExpandedState = expandedCard === cardId ? null : cardId;
@@ -45,16 +39,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
     }
   };
 
-  const handleValueCardClick = (cardId: string) => {
-    const newExpandedState = expandedValueCard === cardId ? null : cardId;
-    setExpandedValueCard(newExpandedState);
-    
-    // Push state to history when expanding, to handle back button
-    if (newExpandedState) {
-      window.history.pushState({ expandedValueCard: cardId }, '');
-    }
-  };
-
   // Handle browser back button
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
@@ -62,39 +46,26 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
         event.preventDefault();
         setExpandedCard(null);
       }
-      if (expandedValueCard) {
-        event.preventDefault();
-        setExpandedValueCard(null);
-      }
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [expandedCard, expandedValueCard]);
+  }, [expandedCard]);
 
   // Handle keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Determine which section is active based on expanded state
-      const isValueSection = expandedValueCard !== null || (!expandedCard && document.activeElement?.closest('[data-section="values"]'));
-      const currentExpandedCard = isValueSection ? expandedValueCard : expandedCard;
-      const currentCardIds = isValueSection ? valueCardIds : cardIds;
-      const currentFocusedIndex = isValueSection ? focusedValueCardIndex : focusedCardIndex;
-      const setCurrentExpandedCard = isValueSection ? setExpandedValueCard : setExpandedCard;
-      const setCurrentFocusedIndex = isValueSection ? setFocusedValueCardIndex : setFocusedCardIndex;
-      const handleCurrentCardClick = isValueSection ? handleValueCardClick : handleCardClick;
-
       // Close expanded card with Escape
-      if (e.key === 'Escape' && currentExpandedCard) {
-        setCurrentExpandedCard(null);
+      if (e.key === 'Escape' && expandedCard) {
+        setExpandedCard(null);
         window.history.back();
         return;
       }
 
       // Don't handle other keys if a card is expanded
-      if (currentExpandedCard) {
+      if (expandedCard) {
         if (e.key === 'Enter') {
-          setCurrentExpandedCard(null);
+          setExpandedCard(null);
           window.history.back();
         }
         return;
@@ -103,19 +74,19 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       // Navigate between cards with arrow keys
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
-        setCurrentFocusedIndex((prev) => (prev + 1) % currentCardIds.length);
+        setFocusedCardIndex((prev) => (prev + 1) % cardIds.length);
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
-        setCurrentFocusedIndex((prev) => (prev - 1 + currentCardIds.length) % currentCardIds.length);
+        setFocusedCardIndex((prev) => (prev - 1 + cardIds.length) % cardIds.length);
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        handleCurrentCardClick(currentCardIds[currentFocusedIndex]);
+        handleCardClick(cardIds[focusedCardIndex]);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [expandedCard, expandedValueCard, focusedCardIndex, focusedValueCardIndex]);
+  }, [expandedCard, focusedCardIndex]);
 
   return <div className="min-h-screen">
       {/* Hero Section */}
@@ -168,69 +139,41 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
               </p>
             </div>
-            <div className="relative space-y-6" data-section="values">
-              {/* Backdrop overlay when a card is expanded */}
-              {expandedValueCard && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 rounded-xl -m-6"
-                  onClick={() => setExpandedValueCard(null)}
-                />
-              )}
-
-              <FeatureCard
-                id="connectivity"
-                icon={Plug}
-                title="Connectivity"
-                description="Linking ideas with tailored services that matter"
-                detailedDescription="We connect entrepreneurs with the right resources, mentors, and opportunities at the right time. Our platform bridges the gap between innovative ideas and the ecosystem needed to bring them to life, ensuring no great concept goes unnoticed due to lack of connections."
-                isExpanded={expandedValueCard === 'connectivity'}
-                isHovered={hoveredValueCard === 'connectivity'}
-                isFocused={focusedValueCardIndex === 0}
-                hasExpandedSibling={!!expandedValueCard}
-                onClick={() => handleValueCardClick('connectivity')}
-                onHoverStart={() => setHoveredValueCard('connectivity')}
-                onHoverEnd={() => setHoveredValueCard(null)}
-                className="relative"
-                interactive={false}
-              />
-
-              <FeatureCard
-                id="upskilling"
-                icon={TrendingUp}
-                title="Up-Skilling"
-                description="Sharpening entrepreneurial talent for lasting growth"
-                detailedDescription="Through curated learning resources, workshops, and expert guidance, we help entrepreneurs develop the skills they need to navigate challenges and scale their ventures. From technical expertise to leadership development, we provide the tools for continuous growth."
-                isExpanded={expandedValueCard === 'upskilling'}
-                isHovered={hoveredValueCard === 'upskilling'}
-                isFocused={focusedValueCardIndex === 1}
-                hasExpandedSibling={!!expandedValueCard}
-                onClick={() => handleValueCardClick('upskilling')}
-                onHoverStart={() => setHoveredValueCard('upskilling')}
-                onHoverEnd={() => setHoveredValueCard(null)}
-                className="relative"
-                interactive={false}
-              />
-
-              <FeatureCard
-                id="empowering"
-                icon={Zap}
-                title="Empowering"
-                description="Converting access and skills into thriving ventures"
-                detailedDescription="We empower entrepreneurs to transform their knowledge and connections into sustainable, impactful businesses. By providing not just access but also the strategic guidance and support needed to execute, we help turn potential into tangible success stories."
-                isExpanded={expandedValueCard === 'empowering'}
-                isHovered={hoveredValueCard === 'empowering'}
-                isFocused={focusedValueCardIndex === 2}
-                hasExpandedSibling={!!expandedValueCard}
-                onClick={() => handleValueCardClick('empowering')}
-                onHoverStart={() => setHoveredValueCard('empowering')}
-                onHoverEnd={() => setHoveredValueCard(null)}
-                className="relative"
-                interactive={false}
-              />
-            </div>
+            <motion.div 
+              className="space-y-6"
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ staggerChildren: 0.08 }}
+            >
+              <div className="flex items-start space-x-4">
+                <div className="flex-shrink-0 pt-1">
+                  <Plug className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2 text-2xl">Connectivity</h3>
+                  <p className="text-muted-foreground text-lg">Linking ideas with tailored services that matter</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-4">
+                <div className="flex-shrink-0 pt-1">
+                  <TrendingUp className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2 text-2xl">Up-Skilling</h3>
+                  <p className="text-muted-foreground text-lg">Sharpening entrepreneurial talent for lasting growth</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-4">
+                <div className="flex-shrink-0 pt-1">
+                  <Zap className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-2 text-2xl">Empowering</h3>
+                  <p className="text-muted-foreground text-lg">Converting access and skills into thriving ventures</p>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
