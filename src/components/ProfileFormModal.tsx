@@ -17,11 +17,21 @@ const profileSchema = z.object({
   full_name: z.string().min(1, "Full name is required").max(100, "Full name must be less than 100 characters"),
   age: z.number().min(14, "Age must be at least 14").max(120, "Age must be less than 120"),
   country: z.string().min(1, "Country is required"),
+  country_other: z.string().optional(),
   email: z.string().email("Invalid email address"),
   phone: z.string().min(1, "Phone number is required"),
   industry: z.string().min(1, "Industry is required"),
-  startup_name: z.string().min(1, "Startup name is required"),
+  startup_name: z.string().optional(),
   brief: z.string().min(100, "Brief must be at least 100 characters").max(250, "Brief must be 250 characters or less"),
+}).refine((data) => {
+  // If country is "Other", country_other must be provided
+  if (data.country === "Other") {
+    return !!data.country_other && data.country_other.trim().length > 0;
+  }
+  return true;
+}, {
+  message: "Please specify your country",
+  path: ["country_other"],
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -35,8 +45,31 @@ interface ProfileFormModalProps {
 }
 
 const COUNTRIES = [
-  'Lebanon', 'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 
-  'Japan', 'Singapore', 'United Arab Emirates', 'Netherlands', 'Sweden', 'Other'
+  "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda",
+  "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+  "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan",
+  "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
+  "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China",
+  "Colombia", "Comoros", "Congo (Congo-Brazzaville)", "Costa Rica", "Côte d'Ivoire", "Croatia", "Cuba", "Cyprus", "Czechia",
+  "Democratic Republic of the Congo", "Denmark", "Djibouti", "Dominica", "Dominican Republic",
+  "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia",
+  "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana",
+  "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy",
+  "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan",
+  "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
+  "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico",
+  "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar",
+  "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway",
+  "Oman", "Pakistan", "Palau", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
+  "Qatar",
+  "Romania", "Russia", "Rwanda",
+  "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria",
+  "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu",
+  "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States of America", "Uruguay", "Uzbekistan",
+  "Vanuatu", "Venezuela", "Vietnam",
+  "Yemen",
+  "Zambia", "Zimbabwe",
+  "Other"
 ];
 
 const INDUSTRIES = [
@@ -54,6 +87,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
       full_name: "",
       age: 18,
       country: "",
+      country_other: "",
       email: user?.email || "",
       phone: "",
       industry: "",
@@ -70,6 +104,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
           full_name: currentData.full_name || "",
           age: currentData.age || 18,
           country: currentData.country || "",
+          country_other: currentData.country_other || "",
           email: currentData.email || user?.email || "",
           phone: currentData.phone || "",
           industry: currentData.industry || "",
@@ -81,6 +116,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
           full_name: "",
           age: 18,
           country: "",
+          country_other: "",
           email: user?.email || "",
           phone: "",
           industry: "",
@@ -93,6 +129,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
 
   const briefValue = form.watch("brief");
   const briefLength = briefValue?.length || 0;
+  const selectedCountry = form.watch("country");
 
   const onSubmit = async (data: ProfileFormData) => {
     if (!user?.id) return;
@@ -104,10 +141,11 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
         full_name: data.full_name,
         age: data.age,
         country: data.country,
+        country_other: data.country === "Other" ? data.country_other : null,
         email: data.email,
         phone: data.phone,
         industry: data.industry,
-        startup_name: data.startup_name,
+        startup_name: data.startup_name || null,
         brief: data.brief,
       };
 
@@ -207,13 +245,22 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Country *</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select 
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      // Clear country_other when changing away from "Other"
+                      if (value !== "Other") {
+                        form.setValue("country_other", "");
+                      }
+                    }} 
+                    value={field.value}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select your country" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent className="max-h-[300px]">
                       {COUNTRIES.map((country) => (
                         <SelectItem key={country} value={country}>
                           {country}
@@ -225,6 +272,23 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                 </FormItem>
               )}
             />
+
+            {/* Country Other - shown only when "Other" is selected */}
+            {selectedCountry === "Other" && (
+              <FormField
+                control={form.control}
+                name="country_other"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Custom Country *</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Enter your country name" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             {/* Email */}
             <FormField
@@ -291,9 +355,9 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                 name="startup_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Startup Name *</FormLabel>
+                    <FormLabel>Startup Name</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Your startup name" />
+                      <Input {...field} placeholder="Your startup name (optional)" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

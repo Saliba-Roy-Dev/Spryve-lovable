@@ -8,6 +8,7 @@ interface SignupInfo {
   full_name: string;
   age: number;
   country: string;
+  country_other?: string;
   email: string;
   phone?: string;
   industry?: string;
