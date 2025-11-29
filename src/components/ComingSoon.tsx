@@ -179,11 +179,6 @@ const ComingSoon = () => {
                     onClick={() => handleCardClick(feature.id)}
                     onHoverStart={() => setHoveredCard(feature.id)}
                     onHoverEnd={() => setHoveredCard(null)}
-                    interactive={true}
-                    maxTiltDegrees={4}
-                    highlightIntensity={0.15}
-                    parallaxEnabled={true}
-                    className="w-full max-w-[340px]"
                   />
                 );
               })
