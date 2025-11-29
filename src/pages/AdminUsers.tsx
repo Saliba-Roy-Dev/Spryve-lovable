@@ -285,13 +285,30 @@ const AdminUsers = () => {
 
   async function handleDeleteUser(userId: string) {
     try {
-      const { error } = await supabase.auth.admin.deleteUser(userId);
+      const { data: { session } } = await supabase.auth.getSession();
       
-      if (error) throw error;
+      if (!session) {
+        toast.error("Not authenticated");
+        return;
+      }
 
-      await logAdminAction("content_deleted", "user", userId, {
-        action: "delete_user_account",
-      });
+      const response = await fetch(
+        'https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/admin-delete-user',
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ userId }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to delete user');
+      }
 
       toast.success("User account deleted successfully");
       setDeleteUserTarget(null);
