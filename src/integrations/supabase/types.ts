@@ -1049,6 +1049,30 @@ export type Database = {
         }
         Relationships: []
       }
+      unsubscribe_tokens: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          token?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1146,6 +1170,7 @@ export type Database = {
       can_edit_content: { Args: { user_id: string }; Returns: boolean }
       can_manage_admins: { Args: { user_id: string }; Returns: boolean }
       can_view_admin: { Args: { user_id: string }; Returns: boolean }
+      clean_expired_unsubscribe_tokens: { Args: never; Returns: undefined }
       get_all_programs_admin: {
         Args: never
         Returns: {
