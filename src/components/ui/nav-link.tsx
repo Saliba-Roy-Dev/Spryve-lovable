@@ -31,7 +31,11 @@ export function NavLink({
   const isActive = isDirect || isGroup;
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    handleSmoothScroll(e, href);
+    // Only use smooth scroll for hash links (in-page anchors)
+    // Let React Router handle regular route navigation
+    if (href.startsWith('/#')) {
+      handleSmoothScroll(e, href);
+    }
     onClick?.();
   };
 
