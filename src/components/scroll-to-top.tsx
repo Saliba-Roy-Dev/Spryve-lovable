@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { smoothScrollTo } from "@/lib/smooth-scroll";
 
 export default function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -9,13 +10,8 @@ export default function ScrollToTop() {
     if (hash) {
       // Allow DOM to paint first
       requestAnimationFrame(() => {
-        const el = document.querySelector(hash);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          // Fallback to top if anchor not found
-          window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-        }
+        const targetId = hash.substring(1); // Remove '#'
+        smoothScrollTo(targetId);
       });
       return;
     }

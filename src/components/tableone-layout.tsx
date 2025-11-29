@@ -9,6 +9,7 @@ import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
 import { motion } from "framer-motion";
 import FeatureCard from "@/components/FeatureCard";
+import { AnimatedSection } from "@/components/AnimatedSection";
 
 const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
 
@@ -139,14 +140,13 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 We believe every great idea deserves the right platform to flourish and grow into something extraordinary.
               </p>
             </div>
-            <motion.div 
-              className="space-y-6"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ staggerChildren: 0.08 }}
-            >
-              <div className="flex items-start space-x-4">
+            <div className="space-y-6">
+              <motion.div
+                className="flex items-start space-x-4"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 0.61, 0.36, 1] }}
+              >
                 <div className="flex-shrink-0 pt-1">
                   <Plug className="h-6 w-6 text-primary" />
                 </div>
@@ -154,8 +154,13 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   <h3 className="font-semibold mb-2 text-2xl">Connectivity</h3>
                   <p className="text-muted-foreground text-lg">Linking ideas with tailored services that matter</p>
                 </div>
-              </div>
-              <div className="flex items-start space-x-4">
+              </motion.div>
+              <motion.div
+                className="flex items-start space-x-4"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
+              >
                 <div className="flex-shrink-0 pt-1">
                   <TrendingUp className="h-6 w-6 text-primary" />
                 </div>
@@ -163,8 +168,13 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   <h3 className="font-semibold mb-2 text-2xl">Up-Skilling</h3>
                   <p className="text-muted-foreground text-lg">Sharpening entrepreneurial talent for lasting growth</p>
                 </div>
-              </div>
-              <div className="flex items-start space-x-4">
+              </motion.div>
+              <motion.div
+                className="flex items-start space-x-4"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
+              >
                 <div className="flex-shrink-0 pt-1">
                   <Zap className="h-6 w-6 text-primary" />
                 </div>
@@ -172,17 +182,20 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   <h3 className="font-semibold mb-2 text-2xl">Empowering</h3>
                   <p className="text-muted-foreground text-lg">Converting access and skills into thriving ventures</p>
                 </div>
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Programs Available for Free Banner */}
-      <ProgramsFreeBanner />
+      <AnimatedSection>
+        <ProgramsFreeBanner />
+      </AnimatedSection>
 
       {/* How We Help | Our Mission Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
+      <AnimatedSection>
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12">
             <div>
@@ -238,12 +251,16 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           </div>
         </div>
       </section>
+      </AnimatedSection>
 
       {/* Trusted Partners Banner */}
-      <TrustedPartnersBanner />
+      <AnimatedSection>
+        <TrustedPartnersBanner />
+      </AnimatedSection>
 
       {/* Resources Hub Section */}
-      <section id="what-we-offer" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8">
+      <AnimatedSection>
+        <section id="what-we-offer" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">What We Offer</h2>
@@ -340,10 +357,12 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           </div>
         </div>
       </section>
+      </AnimatedSection>
 
 
       {/* Call to Action for Non-Authenticated Users */}
-      {!user && <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
+      {!user && <AnimatedSection>
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Save Your Favorites?</h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">Sign Up For Free</p>
@@ -356,7 +375,8 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
               </Button>
             </div>
           </div>
-        </section>}
+        </section>
+      </AnimatedSection>}
 
     </div>;
 };

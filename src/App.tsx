@@ -12,6 +12,7 @@ import ScrollToTop from "@/components/scroll-to-top";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { PresenceTracker } from "@/components/PresenceTracker";
 import ParticleBackground from "@/components/ParticleBackground";
+import { PageTransition } from "@/components/PageTransition";
 import AdminGuard from "./routes/AdminGuard";
 import OrgAdmin from "./pages/OrgAdmin";
 import AdminPaymentSettings from "./pages/AdminPaymentSettings";
@@ -113,13 +114,7 @@ function AnimatedRoutes() {
   
   return (
     <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -4 }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
-      >
+      <PageTransition key={location.pathname}>
         <main>
           <AnalyticsTracker>
             <PresenceTracker />
@@ -297,7 +292,7 @@ function AnimatedRoutes() {
           </Routes>
           </AnalyticsTracker>
         </main>
-      </motion.div>
+      </PageTransition>
     </AnimatePresence>
   );
 }

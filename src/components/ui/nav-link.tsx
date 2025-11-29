@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { handleSmoothScroll } from "@/lib/smooth-scroll";
 
 interface NavLinkProps {
   href: string;
@@ -29,10 +30,15 @@ export function NavLink({
 
   const isActive = isDirect || isGroup;
 
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    handleSmoothScroll(e, href);
+    onClick?.();
+  };
+
   return (
     <Link
       to={href}
-      onClick={onClick}
+      onClick={handleClick}
       aria-current={isActive ? "page" : undefined}
       className={cn(
         "group relative inline-flex items-center h-10 px-0 text-[15px] font-medium transition-colors",
