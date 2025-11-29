@@ -1,0 +1,370 @@
+import { useEffect, useState, useMemo } from "react";
+import { useSearchParams, Link } from "react-router-dom";
+import Navigation from "@/components/ui/navigation";
+import Footer from "@/components/ui/footer";
+import { Button } from "@/components/ui/button";
+import { Lock } from "lucide-react";
+import ProgramCard, { Program } from "@/components/program-card";
+import { MultiSelect } from "@/components/multi-select";
+import { supabase } from "@/integrations/supabase/client";
+import { toggleFavorite, getLocalFavorites, getUserFavorites } from "@/lib/unified-favorites";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "@/hooks/use-toast";
+import { useIsPaid } from "@/hooks/useIsPaid";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useVisibilityGate } from "@/hooks/useVisibilityGate";
+import { cn } from "@/lib/utils";
+import StickyOnScroll from "@/components/sticky-on-scroll";
+import ContactCallTab from "@/components/contact-call-tab";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
+const ProgramAccelerators = () => {
+  const { user } = useAuth();
+  const { isPaid, checking } = useIsPaid();
+  const { isAdmin } = useIsAdmin();
+  const { canViewContent } = useVisibilityGate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [allPrograms, setAllPrograms] = useState<Program[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const PAGE_SIZE = 6;
+  const PREVIEW_SIZE = 3;
+
+  const mapLocationToCountry = (location: string): string => {
+    const loc = location.toLowerCase();
+    if (loc.includes('lebanon') || loc.includes('beirut')) return 'lebanon';
+    if (loc.includes('france') || loc.includes('paris')) return 'france';
+    if (loc.includes('uk') || loc.includes('london') || loc.includes('united kingdom')) return 'uk';
+    if (loc.includes('saudi') || loc.includes('riyadh')) return 'saudi-arabia';
+    if (loc.includes('usa') || loc.includes('united states') || loc.includes('america')) return 'usa';
+    if (loc.includes('germany') || loc.includes('berlin')) return 'germany';
+    if (loc.includes('uae') || loc.includes('dubai') || loc.includes('emirates')) return 'uae';
+    return 'lebanon';
+  };
+
+  const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
+  const countryFilter = (searchParams.get("country") || "").split(",").filter(Boolean);
+  const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  useEffect(() => {
+    const loadFavorites = async () => {
+      if (user) {
+        try {
+          const userFavorites = await getUserFavorites();
+          setFavoriteIds(userFavorites);
+        } catch (error) {
+          console.error('Failed to load favorites:', error);
+        }
+      } else {
+        setFavoriteIds(getLocalFavorites());
+      }
+    };
+    loadFavorites();
+  }, [user]);
+
+  useEffect(() => {
+    const loadPrograms = async () => {
+      setLoading(true);
+      try {
+        const rpcName = isAdmin ? 'get_all_programs_admin' : 'get_programs_for_current_user';
+        const { data, error } = await supabase.rpc(rpcName);
+        if (error) throw error;
+
+        const rows = (data || [])
+          .filter((r: any) => String(r.category || "").toLowerCase() === "accelerator")
+          .map((r: any) => ({
+            ...r,
+            title: r.title ?? r.name,
+            subIndustry: r.sub_industry,
+            country: mapLocationToCountry(r.location || ""),
+          })) as Program[];
+
+        setAllPrograms(rows);
+      } catch (error) {
+        console.error('Failed to load programs:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load accelerators. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadPrograms();
+  }, [isAdmin]);
+
+  useEffect(() => {
+    document.title = "Accelerators - Ignitia";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute('content', 'Join top accelerators to rapidly scale your startup with intensive mentorship and funding.');
+    }
+  }, []);
+
+  const countryOptions = [
+    { label: "Lebanon", value: "lebanon" },
+    { label: "France", value: "france" },
+    { label: "United Kingdom", value: "uk" },
+    { label: "Saudi Arabia", value: "saudi-arabia" },
+    { label: "United States", value: "usa" },
+    { label: "Germany", value: "germany" },
+    { label: "United Arab Emirates", value: "uae" },
+  ];
+
+  const industryOptions = useMemo(() => {
+    const set = new Set<string>();
+    allPrograms.forEach((p) => p.industry && set.add(String(p.industry)));
+    return Array.from(set).sort().map((industry) => ({
+      label: industry.charAt(0).toUpperCase() + industry.slice(1),
+      value: industry.toLowerCase().replace(/\s+/g, '-')
+    }));
+  }, [allPrograms]);
+
+  const { filteredPrograms, totalPages } = useMemo(() => {
+    let filtered = allPrograms.filter((p: any) => canViewContent(p.tier));
+
+    filtered = filtered.filter((program) => {
+      const matchesIndustry = industryFilter.length === 0 || 
+        industryFilter.includes(String(program.industry || "").toLowerCase().replace(/\s+/g, '-'));
+      const matchesCountry = countryFilter.length === 0 || 
+        countryFilter.includes(program.country || "");
+      return matchesIndustry && matchesCountry;
+    });
+
+    const total = filtered.length;
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    
+    const from = (currentPage - 1) * PAGE_SIZE;
+    const to = from + PAGE_SIZE;
+    const paginated = filtered.slice(from, to);
+
+    return { 
+      filteredPrograms: paginated, 
+      totalPages: pages,
+    };
+  }, [allPrograms, canViewContent, industryFilter, countryFilter, currentPage]);
+
+  const handleIndustryChange = (selected: string[]) => {
+    const next = new URLSearchParams(searchParams);
+    if (selected.length === 0) {
+      next.delete("industry");
+    } else {
+      next.set("industry", selected.join(","));
+    }
+    next.delete('page');
+    setSearchParams(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCountryChange = (selected: string[]) => {
+    const next = new URLSearchParams(searchParams);
+    if (selected.length === 0) {
+      next.delete("country");
+    } else {
+      next.set("country", selected.join(","));
+    }
+    next.delete('page');
+    setSearchParams(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePageChange = (page: number) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (page === 1) {
+      newParams.delete('page');
+    } else {
+      newParams.set('page', String(page));
+    }
+    setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const clearAllFilters = () => {
+    setSearchParams(new URLSearchParams());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleFavorite = async (program: Program) => {
+    await toggleFavorite(program.id, 'program', program.title || program.name || "Program", favoriteIds, setFavoriteIds);
+  };
+
+  const showPreview = !checking && !isPaid && !isAdmin;
+  const previewPrograms = showPreview ? filteredPrograms.slice(0, PREVIEW_SIZE) : filteredPrograms;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="bg-gradient-subtle pt-16">
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <StickyOnScroll offset={8} className="mb-8">
+            <div className="px-1">
+              <ContactCallTab />
+            </div>
+          </StickyOnScroll>
+
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
+              <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              <span className="text-sm font-medium text-foreground">Accelerators</span>
+            </div>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent">
+              Accelerators
+              <span className="block">Fast-Track Your Growth</span>
+            </h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12">
+              Access intensive programs designed to rapidly scale your startup through mentorship, funding, and strategic connections.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-8">
+              <MultiSelect
+                options={industryOptions}
+                selected={industryFilter}
+                onSelectionChange={handleIndustryChange}
+                placeholder="Select Industries..."
+                emptyText="No industries found."
+                ariaLabel="Filter by industry"
+                className="h-12 text-base rounded-xl"
+              />
+              <MultiSelect
+                options={countryOptions}
+                selected={countryFilter}
+                onSelectionChange={handleCountryChange}
+                placeholder="Select Countries..."
+                emptyText="No countries found."
+                ariaLabel="Filter by country"
+                className="h-12 text-base rounded-xl"
+              />
+            </div>
+
+            {(industryFilter.length > 0 || countryFilter.length > 0) && (
+              <div className="flex justify-center">
+                <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
+                  Clear All Filters
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {showPreview && (
+            <StickyOnScroll offset={8} className="mb-12">
+              <div className="rounded-2xl border border-border/40 bg-card/60 backdrop-blur p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl border border-border/30 bg-background/70 flex items-center justify-center flex-shrink-0">
+                    <Lock className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-base sm:text-lg font-semibold">
+                      Unlock Full Access
+                    </div>
+                    <div className="text-xs sm:text-sm text-muted-foreground">
+                      Subscribe to view all accelerators and exclusive opportunities
+                    </div>
+                  </div>
+                </div>
+                <Button asChild className="w-full sm:w-auto">
+                  <Link to="/subscription">Upgrade Now</Link>
+                </Button>
+              </div>
+            </StickyOnScroll>
+          )}
+
+          {loading ? (
+            <div className="flex justify-center items-center py-20">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            </div>
+          ) : previewPrograms.length > 0 ? (
+            <>
+              <div className={cn("grid grid-cols-1 md:grid-cols-2 gap-8", showPreview && "relative")}>
+                {previewPrograms.map((program) => (
+                  <ProgramCard
+                    key={program.id}
+                    program={program}
+                    isFavorite={favoriteIds.includes(program.id)}
+                    onToggleFavorite={() => handleToggleFavorite(program)}
+                  />
+                ))}
+                {showPreview && filteredPrograms.length > PREVIEW_SIZE && (
+                  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background pointer-events-none" />
+                )}
+              </div>
+
+              {!showPreview && totalPages > 1 && (
+                <div className="mt-12">
+                  <Pagination>
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          onClick={() => handlePageChange(currentPage - 1)}
+                          aria-disabled={currentPage === 1}
+                          className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        />
+                      </PaginationItem>
+                      
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                        const showPage = page === 1 || 
+                                        page === totalPages || 
+                                        (page >= currentPage - 1 && page <= currentPage + 1);
+
+                        if (!showPage) return null;
+
+                        return (
+                          <PaginationItem key={page}>
+                            <PaginationLink
+                              onClick={() => handlePageChange(page)}
+                              isActive={currentPage === page}
+                              className="cursor-pointer"
+                            >
+                              {page}
+                            </PaginationLink>
+                          </PaginationItem>
+                        );
+                      })}
+
+                      <PaginationItem>
+                        <PaginationNext
+                          onClick={() => handlePageChange(currentPage + 1)}
+                          aria-disabled={currentPage === totalPages}
+                          className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
+
+              {showPreview && filteredPrograms.length > PREVIEW_SIZE && (
+                <div className="mt-12 text-center">
+                  <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
+                    <Lock className="h-5 w-5 text-primary" />
+                    <span className="text-sm text-foreground">
+                      {filteredPrograms.length - PREVIEW_SIZE} more {filteredPrograms.length - PREVIEW_SIZE === 1 ? 'accelerator' : 'accelerators'} available with Premium
+                    </span>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-20">
+              <p className="text-muted-foreground text-lg">No accelerators found matching your criteria.</p>
+            </div>
+          )}
+        </main>
+        <Footer />
+      </div>
+    </div>
+  );
+};
+
+export default ProgramAccelerators;
