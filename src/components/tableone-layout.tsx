@@ -191,9 +191,18 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           </div>
           <div className="flex flex-wrap justify-center gap-6">
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
               onClick={() => handleCardClick('competitions')}
-              whileHover={{ scale: 1.02 }}
+              animate={{
+                scale: expandedCard === 'competitions' ? 1.05 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'competitions' ? 0.65 : 1,
+              }}
+              whileHover={{ scale: expandedCard === 'competitions' ? 1.05 : 1.02 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              style={{
+                boxShadow: expandedCard === 'competitions' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
+                borderColor: expandedCard === 'competitions' ? 'hsl(var(--primary) / 0.6)' : undefined,
+              }}
             >
               <div className="flex items-center gap-4 mb-3">
                 <Trophy className="h-8 w-8 text-primary" aria-hidden="true" />
@@ -218,9 +227,18 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </motion.div>
             
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
               onClick={() => handleCardClick('incubators')}
-              whileHover={{ scale: 1.02 }}
+              animate={{
+                scale: expandedCard === 'incubators' ? 1.05 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'incubators' ? 0.65 : 1,
+              }}
+              whileHover={{ scale: expandedCard === 'incubators' ? 1.05 : 1.02 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              style={{
+                boxShadow: expandedCard === 'incubators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
+                borderColor: expandedCard === 'incubators' ? 'hsl(var(--primary) / 0.6)' : undefined,
+              }}
             >
               <div className="flex items-center gap-4 mb-3">
                 <Sprout className="h-8 w-8 text-primary" aria-hidden="true" />
@@ -245,9 +263,18 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </motion.div>
             
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
               onClick={() => handleCardClick('accelerators')}
-              whileHover={{ scale: 1.02 }}
+              animate={{
+                scale: expandedCard === 'accelerators' ? 1.05 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'accelerators' ? 0.65 : 1,
+              }}
+              whileHover={{ scale: expandedCard === 'accelerators' ? 1.05 : 1.02 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              style={{
+                boxShadow: expandedCard === 'accelerators' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
+                borderColor: expandedCard === 'accelerators' ? 'hsl(var(--primary) / 0.6)' : undefined,
+              }}
             >
               <div className="flex items-center gap-4 mb-3">
                 <Rocket className="h-8 w-8 text-primary" aria-hidden="true" />
@@ -272,9 +299,18 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </motion.div>
             
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
               onClick={() => handleCardClick('resources')}
-              whileHover={{ scale: 1.02 }}
+              animate={{
+                scale: expandedCard === 'resources' ? 1.05 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'resources' ? 0.65 : 1,
+              }}
+              whileHover={{ scale: expandedCard === 'resources' ? 1.05 : 1.02 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              style={{
+                boxShadow: expandedCard === 'resources' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
+                borderColor: expandedCard === 'resources' ? 'hsl(var(--primary) / 0.6)' : undefined,
+              }}
             >
               <div className="flex items-center gap-4 mb-3">
                 <Brain className="h-8 w-8 text-primary" aria-hidden="true" />
@@ -299,9 +335,18 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
             </motion.div>
             
             <motion.div 
-              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border hover:shadow-lg transition-all duration-200 ease-out cursor-pointer"
+              className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] p-6 rounded-xl bg-card border border-border cursor-pointer"
               onClick={() => handleCardClick('podcasts')}
-              whileHover={{ scale: 1.02 }}
+              animate={{
+                scale: expandedCard === 'podcasts' ? 1.05 : expandedCard ? 0.96 : 1,
+                opacity: expandedCard && expandedCard !== 'podcasts' ? 0.65 : 1,
+              }}
+              whileHover={{ scale: expandedCard === 'podcasts' ? 1.05 : 1.02 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              style={{
+                boxShadow: expandedCard === 'podcasts' ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
+                borderColor: expandedCard === 'podcasts' ? 'hsl(var(--primary) / 0.6)' : undefined,
+              }}
             >
               <div className="flex items-center gap-4 mb-3">
                 <Mic className="h-8 w-8 text-primary" aria-hidden="true" />
