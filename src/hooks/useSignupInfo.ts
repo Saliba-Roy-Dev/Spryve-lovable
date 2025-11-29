@@ -12,6 +12,7 @@ interface SignupInfo {
   email: string;
   phone?: string;
   industry?: string;
+  industry_other?: string;
   startup_name?: string;
   brief?: string;
   created_at: string;
