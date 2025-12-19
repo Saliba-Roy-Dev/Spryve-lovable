@@ -1226,13 +1226,13 @@ export type Database = {
         Insert: {
           created_at?: string | null
           order_id?: string | null
-          plan_key?: never
+          plan_key?: string | null
           user_id?: string | null
         }
         Update: {
           created_at?: string | null
           order_id?: string | null
-          plan_key?: never
+          plan_key?: string | null
           user_id?: string | null
         }
         Relationships: []
