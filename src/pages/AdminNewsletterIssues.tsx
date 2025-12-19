@@ -17,6 +17,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { Badge } from "@/components/ui/badge";
+import DOMPurify from "dompurify";
 
 // Predefined categories for newsletters
 const NEWSLETTER_CATEGORIES = [
@@ -741,7 +742,13 @@ const AdminNewsletterIssues = () => {
             {/* Content */}
             <div 
               className="prose prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: content || "<p>No content yet...</p>" }}
+              dangerouslySetInnerHTML={{ 
+                __html: DOMPurify.sanitize(content || "<p>No content yet...</p>", {
+                  ALLOWED_TAGS: ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'a', 'strong', 'em', 'br', 'blockquote', 'code', 'pre', 'img', 'div', 'span'],
+                  ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'class', 'style'],
+                  ALLOW_DATA_ATTR: false
+                })
+              }}
             />
 
             {categories.length > 0 && (
