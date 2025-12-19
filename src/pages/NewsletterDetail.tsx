@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import DOMPurify from "dompurify";
 
 interface NewsletterIssue {
   id: string;
@@ -159,7 +160,13 @@ const NewsletterDetail = () => {
           {/* Content */}
           <div 
             className="prose prose-invert max-w-none"
-            dangerouslySetInnerHTML={{ __html: issue.content }}
+            dangerouslySetInnerHTML={{ 
+              __html: DOMPurify.sanitize(issue.content, {
+                ALLOWED_TAGS: ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'a', 'strong', 'em', 'br', 'blockquote', 'code', 'pre', 'img', 'div', 'span'],
+                ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'class', 'style'],
+                ALLOW_DATA_ATTR: false
+              })
+            }}
           />
 
           {/* Back Button at Bottom */}
