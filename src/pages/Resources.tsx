@@ -25,6 +25,8 @@ import { useScrollToFilters } from "@/hooks/useScrollToFilters";
 import { ResourceCardSkeleton } from "@/components/ui/skeletons";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AnimatedSection, AnimatedChild } from "@/components/AnimatedSection";
+import { motion } from "framer-motion";
 
 type SortOption = 'newest' | 'oldest' | 'alphabetical';
 
@@ -319,21 +321,41 @@ const Resources = () => {
             </StickyOnScroll>
 
             {/* Hero Section */}
-            <div className="text-center mb-16">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
+            <motion.div 
+              className="text-center mb-16"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
+            >
+              <motion.div 
+                className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4, delay: 0.1 }}
+              >
                 <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
                 <span className="text-sm font-medium text-foreground">Startup Resources</span>
-              </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent">
+              </motion.div>
+              <motion.h1 
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.15 }}
+              >
                 Essential Tools & Resources
                 <span className="block">For Your Startup</span>
-              </h1>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              </motion.h1>
+              <motion.p 
+                className="text-lg text-muted-foreground max-w-2xl mx-auto"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
                 Discover curated tools, guides, and resources to help you build, grow, and scale your startup effectively.
-              </p>
-            </div>
+              </motion.p>
+            </motion.div>
 
             {/* Filter Anchor - scroll target */}
             <div ref={anchorRef} id="filters-anchor" className="scroll-mt-20" />
@@ -421,17 +443,36 @@ const Resources = () => {
               </div>
             ) : resources.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <motion.div 
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                  initial="hidden"
+                  animate="visible"
+                  variants={{
+                    hidden: { opacity: 0 },
+                    visible: {
+                      opacity: 1,
+                      transition: { staggerChildren: 0.08 }
+                    }
+                  }}
+                >
                   {resources.map((resource) => (
-                    <ResourceCard
+                    <motion.div
                       key={resource.id}
-                      resource={resource}
-                      isFavorite={favoriteIds.includes(resource.id)}
-                      onToggleFavorite={() => handleToggleFavorite(resource)}
-                      onLearnMore={() => handleLearnMore(resource)}
-                    />
+                      variants={{
+                        hidden: { opacity: 0, y: 20 },
+                        visible: { opacity: 1, y: 0 }
+                      }}
+                      transition={{ duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
+                    >
+                      <ResourceCard
+                        resource={resource}
+                        isFavorite={favoriteIds.includes(resource.id)}
+                        onToggleFavorite={() => handleToggleFavorite(resource)}
+                        onLearnMore={() => handleLearnMore(resource)}
+                      />
+                    </motion.div>
                   ))}
-                </div>
+                </motion.div>
                 
                 {/* Pagination */}
                 {totalPages > 1 && (
