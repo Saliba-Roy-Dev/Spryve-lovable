@@ -125,12 +125,12 @@ const StartupPrograms = () => {
     loadPrograms();
   }, [isAdmin]);
 
-  // Set page meta (same pattern as Resources)
+  // Set page meta
   useEffect(() => {
-    document.title = "Startup Programs - Ignitia";
+    document.title = "Launch Paths - Spryve";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', 'Discover competitions, incubators, and accelerators that match your startup vision and help you scale.');
+      metaDescription.setAttribute('content', 'Explore accelerators, incubators, competitions, and funding opportunities designed to move your startup forward.');
     }
   }, []);
 

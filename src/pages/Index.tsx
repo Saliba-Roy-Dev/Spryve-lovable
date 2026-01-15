@@ -4,7 +4,6 @@ import TableOneLayout from "@/components/tableone-layout";
 import Footer from "@/components/ui/footer";
 import ProfileFormModal from "@/components/ProfileFormModal";
 import ProfileBanner from "@/components/ProfileBanner";
-import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import ComingSoon from "@/components/ComingSoon";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,17 +16,17 @@ const Index = () => {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    document.title = "Ignitia - Find Your Perfect Startup Journey";
+    document.title = "Spryve - Build Faster. Scale Smarter.";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', 'Discover competitions, incubators, and accelerators that match your startup\'s vision. Connect with the right opportunities to fuel your entrepreneurial success.');
+      metaDescription.setAttribute('content', 'Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities — all in one place.');
     }
   }, []);
 
   // Handle questionnaire modal visibility
   useEffect(() => {
     if (user && isFirstTimeUser && !signupInfo) {
-      const dismissed = localStorage.getItem('ignitia.questionnaire.dismissed');
+      const dismissed = localStorage.getItem('spryve.questionnaire.dismissed');
       if (!dismissed) {
         setShowQuestionnaire(true);
       } else {
@@ -39,8 +38,8 @@ const Index = () => {
   // Show banner if user skipped questionnaire and is logged in without signup info
   useEffect(() => {
     if (user && !signupInfo && !isFirstTimeUser) {
-      const dismissed = localStorage.getItem('ignitia.questionnaire.dismissed');
-      const permanentlyDismissed = localStorage.getItem('ignitia.questionnaire.permanent');
+      const dismissed = localStorage.getItem('spryve.questionnaire.dismissed');
+      const permanentlyDismissed = localStorage.getItem('spryve.questionnaire.permanent');
       if (dismissed && !permanentlyDismissed) {
         setShowBanner(true);
       }
@@ -51,7 +50,7 @@ const Index = () => {
     updateSignupInfo(data);
     clearFirstTimeUserFlag();
     setShowQuestionnaire(false);
-    localStorage.removeItem('ignitia.questionnaire.dismissed');
+    localStorage.removeItem('spryve.questionnaire.dismissed');
   };
 
   const handleQuestionnaireClose = () => {
@@ -66,31 +65,31 @@ const Index = () => {
 
   const handleBannerDismiss = () => {
     setShowBanner(false);
-    localStorage.setItem('ignitia.questionnaire.permanent', 'true');
+    localStorage.setItem('spryve.questionnaire.permanent', 'true');
   };
 
   return (
     <div className="min-h-screen relative">
       <Navigation />
       <div className="container mx-auto px-4 pt-4">
-      {showBanner && (
-        <ProfileBanner
-          onComplete={handleBannerComplete}
-          onDismiss={handleBannerDismiss}
-        />
-      )}
+        {showBanner && (
+          <ProfileBanner
+            onComplete={handleBannerComplete}
+            onDismiss={handleBannerDismiss}
+          />
+        )}
       </div>
-    <TableOneLayout signupInfo={signupInfo} />
-    <ComingSoon />
-    <Footer />
-    <ContactCallTab />
-    
-    <ProfileFormModal
-      isOpen={showQuestionnaire}
-      onClose={handleQuestionnaireClose}
-      onComplete={handleQuestionnaireComplete}
-      allowSkip={true}
-    />
+      <TableOneLayout signupInfo={signupInfo} />
+      <ComingSoon />
+      <Footer />
+      <ContactCallTab />
+      
+      <ProfileFormModal
+        isOpen={showQuestionnaire}
+        onClose={handleQuestionnaireClose}
+        onComplete={handleQuestionnaireComplete}
+        allowSkip={true}
+      />
     </div>
   );
 };

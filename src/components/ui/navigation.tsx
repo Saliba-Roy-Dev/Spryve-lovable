@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Search, ChevronDown, User, Shield, LogOut, Database } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Menu, X, ChevronDown, User, Shield, LogOut, Database } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +10,7 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavLink } from "@/components/ui/nav-link";
+
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -53,14 +53,16 @@ const Navigation = () => {
   };
 
   const closeMenu = () => setIsMenuOpen(false);
-  return <nav id="site-header" className="fixed top-0 w-full h-20 bg-background/60 backdrop-blur-xl border-b border-border/40 z-50 shadow-sm">
+
+  return (
+    <nav id="site-header" className="fixed top-0 w-full h-20 bg-background/80 backdrop-blur-xl border-b border-border/40 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full py-4">
         <div className="flex justify-between items-center h-full">
           {/* Logo and Separator */}
           <div className="flex items-center">
             <Link to="/" className="cursor-pointer">
               <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
-                Ignitia
+                Spryve
               </h1>
             </Link>
             <Separator orientation="vertical" className="h-6 mx-4" />
@@ -68,68 +70,69 @@ const Navigation = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center">
-              <div className="flex items-center space-x-6">
-                <div className="relative group">
-                  <div className="flex items-center">
-                    <NavLink 
-                      href="/programs" 
-                      label="Startup Programs"
-                      activeMatch={/^\/programs/}
-                    />
-                    <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
-                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open startup programs submenu">
-                        <ChevronDown className="h-4 w-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/programs?category=competition" className="w-full">Competition</Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/programs?category=incubator" className="w-full">Incubator</Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/programs?category=accelerator" className="w-full">Accelerator</Link>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
+            <div className="flex items-center space-x-6">
+              <div className="relative group">
+                <div className="flex items-center">
+                  <NavLink 
+                    href="/programs" 
+                    label="Launch Paths"
+                    activeMatch={/^\/programs/}
+                  />
+                  <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
+                    <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open launch paths submenu">
+                      <ChevronDown className="h-4 w-4" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
+                      <DropdownMenuItem className="hover:bg-accent/20">
+                        <Link to="/programs?category=competition" className="w-full">Competition</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="hover:bg-accent/20">
+                        <Link to="/programs?category=incubator" className="w-full">Incubator</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="hover:bg-accent/20">
+                        <Link to="/programs?category=accelerator" className="w-full">Accelerator</Link>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
-                <div className="relative group">
-                  <div className="flex items-center">
-                    <NavLink 
-                      href="/resources" 
-                      label="Resources"
-                      activeMatch={/^\/resources/}
-                    />
-                    <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
-                      <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open resources submenu">
-                        <ChevronDown className="h-4 w-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="bg-background border border-border shadow-lg z-50">
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/resources?type=business-tools" className="w-full">Business Tools</Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/resources?type=ai-tools" className="w-full">AI Tools</Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent">
-                          <Link to="/resources?type=podcasts" className="w-full">Podcasts</Link>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </div>
-                <NavLink href="/subscription" label="Subscription" />
-                <NavLink href="/newsletter" label="Newsletter" />
-                <NavLink href="/about" label="About Us" />
-                <NavLink href="/contact" label="Contact Us" />
               </div>
+              <div className="relative group">
+                <div className="flex items-center">
+                  <NavLink 
+                    href="/resources" 
+                    label="Build Library"
+                    activeMatch={/^\/resources/}
+                  />
+                  <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
+                    <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open build library submenu">
+                      <ChevronDown className="h-4 w-4" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
+                      <DropdownMenuItem className="hover:bg-accent/20">
+                        <Link to="/resources?type=business-tools" className="w-full">Business Tools</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="hover:bg-accent/20">
+                        <Link to="/resources?type=ai-tools" className="w-full">AI Tools</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="hover:bg-accent/20">
+                        <Link to="/resources?type=podcasts" className="w-full">Podcasts</Link>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
+              <NavLink href="/subscription" label="Spryve Pro" />
+              <NavLink href="/newsletter" label="Newsletter" />
+              <NavLink href="/about" label="About" />
+              <NavLink href="/contact" label="Contact" />
+            </div>
           </div>
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center space-x-4">
             <ThemeToggle />
-            {user ? <>
+            {user ? (
+              <>
                 {isAdmin && (
                   <>
                     <Button 
@@ -175,7 +178,7 @@ const Navigation = () => {
                       </Badge>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56 bg-background border border-border z-[100]">
+                  <DropdownMenuContent align="end" className="w-56 bg-card border border-border z-[100]">
                     <div className="px-2 py-1.5">
                       <p className="text-sm font-medium">{profile?.full_name || 'User'}</p>
                       <p className="text-xs text-muted-foreground">{user.email}</p>
@@ -194,15 +197,17 @@ const Navigation = () => {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </> : location.pathname !== '/auth' ? <>
+              </>
+            ) : location.pathname !== '/auth' ? (
+              <>
                 <Button variant="ghost" asChild>
                   <Link to="/auth">Sign In</Link>
                 </Button>
-                <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300" asChild>
-                  <Link to="/auth?tab=signup">Get Started For Free
-              </Link>
+                <Button className="bg-gradient-primary hover:shadow-glow cta-glow transition-all duration-300" asChild>
+                  <Link to="/auth?tab=signup">Get Started</Link>
                 </Button>
-              </> : null}
+              </>
+            ) : null}
           </div>
 
           {/* Mobile menu button and auth */}
@@ -262,12 +267,12 @@ const Navigation = () => {
                 <div className="flex items-center justify-between px-4 py-3 border-b border-border">
                   <Link to="/" onClick={closeMenu}>
                     <h1 className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                      Ignitia
+                      Spryve
                     </h1>
                   </Link>
                   <button
                     onClick={closeMenu}
-                    className="h-11 w-11 grid place-items-center rounded-xl hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring transition-colors"
+                    className="h-11 w-11 grid place-items-center rounded-xl hover:bg-accent/20 focus:outline-none focus:ring-2 focus:ring-ring transition-colors"
                     aria-label="Close menu"
                   >
                     <X className="h-5 w-5" />
@@ -277,11 +282,11 @@ const Navigation = () => {
                 {/* Menu content */}
                 <nav className="px-4 py-4">
                   <div className="space-y-3 text-lg">
-                    {/* Startup Programs Section */}
+                    {/* Launch Paths Section */}
                     <div className="space-y-2">
                       <NavLink 
                         href="/programs"
-                        label="Startup Programs"
+                        label="Launch Paths"
                         activeMatch={/^\/programs/}
                         onClick={closeMenu}
                         className="block py-2"
@@ -313,11 +318,11 @@ const Navigation = () => {
 
                     <Separator className="my-2" />
 
-                    {/* Resources Section */}
+                    {/* Build Library Section */}
                     <div className="space-y-2">
                       <NavLink 
                         href="/resources"
-                        label="Resources"
+                        label="Build Library"
                         activeMatch={/^\/resources/}
                         onClick={closeMenu}
                         className="block py-2"
@@ -352,7 +357,7 @@ const Navigation = () => {
                     {/* Other Links */}
                     <NavLink 
                       href="/subscription"
-                      label="Subscription"
+                      label="Spryve Pro"
                       onClick={closeMenu}
                       className="block py-2"
                     />
@@ -369,7 +374,7 @@ const Navigation = () => {
                     <Separator className="my-2" />
                     <NavLink 
                       href="/about"
-                      label="About Us"
+                      label="About"
                       onClick={closeMenu}
                       className="block py-2"
                     />
@@ -378,7 +383,7 @@ const Navigation = () => {
                     
                     <NavLink 
                       href="/contact"
-                      label="Contact Us"
+                      label="Contact"
                       onClick={closeMenu}
                       className="block py-2"
                     />
@@ -422,22 +427,25 @@ const Navigation = () => {
                             >
                               <Link to="/admin/payment-settings" onClick={closeMenu}>
                                 <Database className="h-4 w-4 mr-2" />
-                                Payment Settings
+                                Settings
                               </Link>
                             </Button>
                           </>
                         )}
                         
                         <Button 
-                          variant="outline" 
-                          className="w-full justify-start text-base h-12 hover:bg-destructive hover:text-destructive-foreground transition-colors"
-                          onClick={handleSignOut}
+                          variant="destructive" 
+                          className="w-full justify-start text-base h-12"
+                          onClick={() => {
+                            handleSignOut();
+                            closeMenu();
+                          }}
                         >
                           <LogOut className="h-4 w-4 mr-2" />
                           Sign Out
                         </Button>
                       </>
-                    ) : location.pathname !== '/auth' ? (
+                    ) : (
                       <>
                         <Button 
                           variant="outline" 
@@ -449,15 +457,15 @@ const Navigation = () => {
                           </Link>
                         </Button>
                         <Button 
-                          className="w-full bg-gradient-primary hover:shadow-glow text-base h-12 transition-all duration-300"
+                          className="w-full text-base h-12 bg-gradient-primary hover:shadow-glow"
                           asChild
                         >
                           <Link to="/auth?tab=signup" onClick={closeMenu}>
-                            Get Started For Free
+                            Get Started
                           </Link>
                         </Button>
                       </>
-                    ) : null}
+                    )}
                   </div>
                 </nav>
               </motion.aside>
@@ -465,6 +473,8 @@ const Navigation = () => {
           )}
         </AnimatePresence>
       </div>
-    </nav>;
+    </nav>
+  );
 };
+
 export default Navigation;
