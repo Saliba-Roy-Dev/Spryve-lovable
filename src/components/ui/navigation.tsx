@@ -57,8 +57,8 @@ const Navigation = () => {
 
   return (
     <nav id="site-header" className="fixed top-0 w-full z-50">
-      {/* Header container with translucent background */}
-      <div className="h-20 bg-[rgba(11,18,32,0.60)] backdrop-blur-xl relative overflow-hidden">
+      {/* Header container with dark translucent background for text contrast */}
+      <div className="h-20 bg-[rgba(11,18,32,0.92)] backdrop-blur-xl relative overflow-hidden">
         {/* Subtle gradient glow effect */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] h-[100px] bg-primary/5 blur-3xl rounded-full" />
@@ -76,11 +76,11 @@ const Navigation = () => {
                   className="h-8 w-8 object-cover"
                 />
               </div>
-              <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent group-hover:opacity-80 transition-opacity">
+              <h1 className="text-2xl font-semibold text-white group-hover:text-white/90 transition-opacity">
                 Spryve
               </h1>
             </Link>
-            <Separator orientation="vertical" className="h-6 mx-4" />
+            <Separator orientation="vertical" className="h-6 mx-4 bg-white/20" />
           </div>
 
           {/* Desktop Navigation */}
@@ -94,7 +94,7 @@ const Navigation = () => {
                     activeMatch={/^\/programs/}
                   />
                   <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
-                    <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open launch paths submenu">
+                    <DropdownMenuTrigger className="ml-1 text-white/70 hover:text-primary transition-colors" aria-label="Open launch paths submenu">
                       <ChevronDown className="h-4 w-4" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
@@ -119,7 +119,7 @@ const Navigation = () => {
                     activeMatch={/^\/resources/}
                   />
                   <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
-                    <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open build library submenu">
+                    <DropdownMenuTrigger className="ml-1 text-white/70 hover:text-primary transition-colors" aria-label="Open build library submenu">
                       <ChevronDown className="h-4 w-4" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
@@ -154,7 +154,7 @@ const Navigation = () => {
                       asChild
                       variant="outline"
                       size="sm"
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 text-white bg-white/[0.06] border-white/10 hover:bg-white/10 hover:text-white"
                     >
                       <Link to="/admin">
                         <Shield className="h-4 w-4" />
@@ -165,7 +165,7 @@ const Navigation = () => {
                       asChild
                       variant="outline"
                       size="sm"
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 text-white bg-white/[0.06] border-white/10 hover:bg-white/10 hover:text-white"
                     >
                       <Link to="/admin/payment-settings">
                         <Database className="h-4 w-4" />
@@ -179,7 +179,7 @@ const Navigation = () => {
                     <Button 
                       variant="outline"
                       size="sm"
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 text-white bg-white/[0.06] border-white/10 hover:bg-white/10 hover:text-white"
                     >
                       <User className="h-4 w-4" />
                       <span className="max-w-24 truncate">
@@ -215,10 +215,10 @@ const Navigation = () => {
               </>
             ) : location.pathname !== '/auth' ? (
               <>
-                <Button variant="ghost" asChild>
+                <Button variant="ghost" asChild className="text-white/85 hover:text-white hover:bg-white/10">
                   <Link to="/auth">Sign In</Link>
                 </Button>
-                <Button className="bg-gradient-primary hover:shadow-glow cta-glow transition-all duration-300" asChild>
+                <Button className="bg-gradient-primary hover:shadow-glow cta-glow transition-all duration-300 text-white" asChild>
                   <Link to="/auth?tab=signup">Get Started</Link>
                 </Button>
               </>
@@ -229,15 +229,15 @@ const Navigation = () => {
           <div className="md:hidden flex items-center gap-2">
             {!user && location.pathname !== '/auth' && (
               <>
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="ghost" size="sm" asChild className="text-white/85 hover:text-white hover:bg-white/10">
                   <Link to="/auth">Sign In</Link>
                 </Button>
-                <Button size="sm" className="bg-gradient-primary hover:shadow-glow" asChild>
+                <Button size="sm" className="bg-gradient-primary hover:shadow-glow text-white" asChild>
                   <Link to="/auth?tab=signup">Sign Up</Link>
                 </Button>
               </>
             )}
-            <Button variant="ghost" size="sm" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+            <Button variant="ghost" size="sm" onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-white hover:bg-white/10">
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
           </div>
