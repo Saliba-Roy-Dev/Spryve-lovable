@@ -10,7 +10,9 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavLink } from "@/components/ui/nav-link";
-import spryveLogo from "@/assets/spryve-logo.png";
+import { useTheme } from "next-themes";
+import spryveLogoDark from "@/assets/spryve-logo.png";
+import spryveLogoLight from "@/assets/spryve-logo-light.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -23,6 +25,9 @@ const Navigation = () => {
   } = useAuth();
   const { isAdmin } = useIsAdmin();
   const location = useLocation();
+  const { resolvedTheme } = useTheme();
+  
+  const currentLogo = resolvedTheme === "dark" ? spryveLogoDark : spryveLogoLight;
   
   // Body scroll lock when menu is open
   useEffect(() => {
@@ -63,9 +68,9 @@ const Navigation = () => {
           <div className="flex items-center">
             <Link to="/" className="cursor-pointer flex items-center gap-2 group">
               <img 
-                src={spryveLogo} 
+                src={currentLogo} 
                 alt="Spryve" 
-                className="h-8 w-8 transition-transform duration-200 group-hover:scale-110"
+                className="h-8 w-8 transition-all duration-300 group-hover:scale-110"
               />
               <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent group-hover:opacity-80 transition-opacity">
                 Spryve
