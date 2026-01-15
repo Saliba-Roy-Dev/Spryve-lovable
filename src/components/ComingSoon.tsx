@@ -6,6 +6,7 @@ import FeatureCard from "@/components/FeatureCard";
 import * as LucideIcons from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { FeatureCardSkeleton } from "@/components/ui/skeletons";
 
 interface ComingSoonFeature {
   id: string;
@@ -112,8 +113,10 @@ const ComingSoon = () => {
             )}
 
             {loading ? (
-              <div className="flex items-center justify-center w-full py-20">
-                <p className="text-muted-foreground">Loading features...</p>
+              <div className="flex flex-wrap justify-center gap-6 w-full">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <FeatureCardSkeleton key={i} />
+                ))}
               </div>
             ) : features.length === 0 ? (
               <div className="flex items-center justify-center w-full py-20">
