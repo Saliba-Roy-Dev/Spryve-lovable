@@ -63,10 +63,18 @@ const Footer = () => {
   const email = settings?.find(s => s.key === 'email')?.value || 'hello@spryve.io';
 
   return (
-    <footer className="bg-card/50 backdrop-blur-sm border-t border-border/50 relative overflow-hidden">
+    <footer className="relative overflow-hidden">
+      {/* Top gradient divider */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div 
+          className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent shadow-[0_0_16px_rgba(34,211,238,0.08)]"
+          aria-hidden="true"
+        />
+      </div>
+      
       {/* Subtle gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-primary/5 pointer-events-none" />
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-14 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 md:pt-10 pb-10 md:pb-14 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
