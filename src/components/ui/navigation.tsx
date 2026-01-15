@@ -56,14 +56,15 @@ const Navigation = () => {
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <nav id="site-header" className="fixed top-0 w-full h-20 bg-background/80 backdrop-blur-xl border-b border-border/40 z-50 relative overflow-hidden">
-      {/* Subtle gradient glow effect */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-1/2 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] h-[100px] bg-primary/5 blur-3xl rounded-full" />
-        <div className="absolute -top-10 left-1/3 w-[300px] h-[60px] bg-accent/5 blur-2xl rounded-full" />
-      </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full py-4 relative z-10">
+    <nav id="site-header" className="fixed top-0 w-full z-50">
+      {/* Header container with translucent background */}
+      <div className="h-20 bg-[rgba(11,18,32,0.60)] backdrop-blur-xl relative overflow-hidden">
+        {/* Subtle gradient glow effect */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] h-[100px] bg-primary/5 blur-3xl rounded-full" />
+          <div className="absolute -top-10 left-1/3 w-[300px] h-[60px] bg-accent/5 blur-2xl rounded-full" />
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full py-4 relative z-10">
         <div className="flex justify-between items-center h-full">
           {/* Logo and Separator */}
           <div className="flex items-center">
@@ -486,6 +487,14 @@ const Navigation = () => {
             </div>
           )}
         </AnimatePresence>
+        </div>
+      </div>
+      {/* Bottom gradient divider */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div 
+          className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent shadow-[0_0_16px_rgba(34,211,238,0.08)]"
+          aria-hidden="true"
+        />
       </div>
     </nav>
   );

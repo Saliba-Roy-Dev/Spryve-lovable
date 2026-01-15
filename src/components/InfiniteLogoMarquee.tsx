@@ -91,11 +91,11 @@ const InfiniteLogoMarquee = ({ logos, clickBehavior = 'none' }: InfiniteLogoMarq
             : (logo.logo_url_light || logo.logo_url);
 
           const img = (
-            <div className="border border-border/20 rounded-lg p-4 flex items-center justify-center w-32 h-20 md:w-36 md:h-24 lg:w-40 lg:h-28 transition-all duration-300 shadow-sm hover:shadow-md hover:border-border/40 hover:scale-105 bg-muted/30 dark:bg-muted/40">
+            <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl px-4 py-3 md:px-5 md:py-4 flex items-center justify-center w-28 h-16 md:w-32 md:h-20 lg:w-36 lg:h-24 transition-all duration-300 hover:bg-white/[0.05] hover:border-white/[0.10] hover:-translate-y-0.5">
               <img
                 src={logoUrl}
                 alt={logo.name || 'logo'}
-                className="max-w-full max-h-full object-contain opacity-90 hover:opacity-100 transition-opacity duration-300"
+                className="max-w-full max-h-full object-contain opacity-80 hover:opacity-100 transition-opacity duration-300"
                 style={{
                   transform: `translateX(${parallaxX}px)`,
                   transition: 'transform 0.3s ease-out'
