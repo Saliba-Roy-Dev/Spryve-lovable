@@ -26,11 +26,8 @@ const getIconComponent = (iconName: string) => {
 const ComingSoon = () => {
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [focusedCardIndex, setFocusedCardIndex] = useState<number>(0);
   const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
   const [loading, setLoading] = useState(true);
-  
-  const cardIds = features.map(f => f.id);
 
   useEffect(() => {
     fetchFeatures();
@@ -76,40 +73,18 @@ const ComingSoon = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [expandedCard]);
 
-  // Handle keyboard navigation
+  // Handle keyboard navigation (Escape to close expanded card)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && expandedCard) {
         setExpandedCard(null);
         window.history.back();
-        return;
-      }
-
-      if (expandedCard) {
-        if (e.key === 'Enter') {
-          setExpandedCard(null);
-          window.history.back();
-        }
-        return;
-      }
-
-      if (cardIds.length === 0) return;
-
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        setFocusedCardIndex((prev) => (prev + 1) % cardIds.length);
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        setFocusedCardIndex((prev) => (prev - 1 + cardIds.length) % cardIds.length);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        handleCardClick(cardIds[focusedCardIndex]);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [expandedCard, focusedCardIndex, cardIds]);
+  }, [expandedCard]);
 
   return (
     <AnimatedSection>
@@ -145,7 +120,7 @@ const ComingSoon = () => {
                 <p className="text-muted-foreground">No upcoming features at this time.</p>
               </div>
             ) : (
-              features.map((feature, index) => (
+              features.map((feature) => (
                 <FeatureCard
                   key={feature.id}
                   id={feature.id}
@@ -155,7 +130,6 @@ const ComingSoon = () => {
                   detailedDescription={feature.detailed_description || undefined}
                   isExpanded={expandedCard === feature.id}
                   isHovered={hoveredCard === feature.id}
-                  isFocused={focusedCardIndex === index}
                   hasExpandedSibling={!!expandedCard}
                   onClick={() => handleCardClick(feature.id)}
                   onHoverStart={() => setHoveredCard(feature.id)}
