@@ -113,7 +113,7 @@ export default function FeatureCard({
         isExpanded 
           ? 'absolute inset-0 z-20' 
           : 'w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]'
-      } p-6 rounded-xl bg-card border cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary overflow-hidden ${className}`}
+      } p-6 rounded-xl bg-card/50 backdrop-blur-md border border-border/50 cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-primary overflow-hidden shadow-lg shadow-primary/5 ${className}`}
       onClick={onClick}
       onHoverStart={onHoverStart}
       onHoverEnd={onHoverEnd}
@@ -125,21 +125,25 @@ export default function FeatureCard({
       aria-label={`${title} card. Press Enter to expand`}
       whileHover={!hasExpandedSibling ? (interactive ? {
         scale: 1.03,
-        boxShadow: '0 8px 24px -6px hsl(var(--primary) / 0.3)',
+        y: -4,
+        boxShadow: '0 16px 32px -8px hsl(var(--primary) / 0.25)',
       } : {
         scale: 1.01,
-        boxShadow: '0 4px 12px -4px hsl(var(--primary) / 0.15)',
+        y: -2,
+        boxShadow: '0 8px 16px -4px hsl(var(--primary) / 0.15)',
       }) : {}}
       animate={{
         scale: isExpanded ? 1 : hasExpandedSibling ? 0.96 : 1,
         opacity: hasExpandedSibling && !isExpanded ? 0 : 1,
       }}
-      transition={{ duration: 0.2, ease: 'easeInOut' }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
       style={{
-        boxShadow: isExpanded ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
+        boxShadow: isExpanded ? '0 24px 48px -12px hsl(var(--primary) / 0.35)' : undefined,
         borderColor: isExpanded 
-          ? 'hsl(var(--primary) / 0.6)' 
-          : 'hsl(var(--border))',
+          ? 'hsl(var(--primary) / 0.5)' 
+          : isHovered 
+            ? 'hsl(var(--primary) / 0.3)'
+            : 'hsl(var(--border) / 0.5)',
         pointerEvents: hasExpandedSibling && !isExpanded ? 'none' : 'auto',
         ...getTiltStyle(),
       }}

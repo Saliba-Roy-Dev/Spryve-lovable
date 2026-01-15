@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { GlassCard, GlassCardContent, GlassCardHeader, GlassCardTitle, GlassCardDescription } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, ExternalLink, MapPin } from "lucide-react";
@@ -41,8 +41,8 @@ export default function ProgramCard({
     : "TBA";
 
   return (
-    <Card className="bg-card/50 border-border/50 hover:shadow-lg transition-all duration-300 hover:border-primary/30">
-      <CardHeader>
+    <GlassCard glassIntensity="medium" hoverLift hoverGlow className="group">
+      <GlassCardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 rounded-lg overflow-hidden bg-primary/10 flex items-center justify-center">
@@ -59,11 +59,11 @@ export default function ProgramCard({
               )}
             </div>
             <div>
-              <CardTitle className="text-xl">{title}</CardTitle>
+              <GlassCardTitle className="group-hover:text-primary">{title}</GlassCardTitle>
               {program.category && (
-                <CardDescription className="text-sm text-muted-foreground">
+                <GlassCardDescription>
                   {program.category}
-                </CardDescription>
+                </GlassCardDescription>
               )}
             </div>
           </div>
@@ -91,9 +91,9 @@ export default function ProgramCard({
             </svg>
           </Button>
         </div>
-      </CardHeader>
+      </GlassCardHeader>
 
-      <CardContent className="space-y-4">
+      <GlassCardContent className="space-y-4">
         {(program.short_desc || program.description) && (
           <p className="text-muted-foreground">
             {program.short_desc ?? program.description}
@@ -149,13 +149,13 @@ export default function ProgramCard({
             <ExternalLink className="h-4 w-4 ml-2" />
           </Button>
         </div>
-      </CardContent>
+      </GlassCardContent>
 
       <ProgramDetailDialog
         program={program}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
       />
-    </Card>
+    </GlassCard>
   );
 }

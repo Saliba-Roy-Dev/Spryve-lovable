@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { GlassCard, GlassCardContent, GlassCardHeader } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
 import { Bookmark, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -25,8 +25,8 @@ const FavoriteCard = ({ favorite, onToggleFavorite }: FavoriteCardProps) => {
   };
 
   return (
-    <Card className="group relative overflow-hidden border border-border/50 bg-card/50 hover:shadow-elegant transition-all duration-300 hover:scale-[1.02]">
-      <CardHeader className="pb-4">
+    <GlassCard glassIntensity="medium" hoverLift hoverGlow className="group relative overflow-hidden">
+      <GlassCardHeader className="pb-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded bg-background/50 p-1 flex items-center justify-center">
@@ -69,9 +69,9 @@ const FavoriteCard = ({ favorite, onToggleFavorite }: FavoriteCardProps) => {
             <Bookmark className="h-4 w-4 fill-primary text-primary" />
           </Button>
         </div>
-      </CardHeader>
+      </GlassCardHeader>
       
-      <CardContent className="space-y-4">
+      <GlassCardContent className="space-y-4">
         <p className="text-sm text-muted-foreground leading-relaxed">
           {favorite.shortDesc}
         </p>
@@ -93,8 +93,8 @@ const FavoriteCard = ({ favorite, onToggleFavorite }: FavoriteCardProps) => {
             <ExternalLink className="h-4 w-4 ml-2" />
           </Button>
         )}
-      </CardContent>
-    </Card>
+      </GlassCardContent>
+    </GlassCard>
   );
 };
 
