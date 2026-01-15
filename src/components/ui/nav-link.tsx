@@ -47,8 +47,8 @@ export function NavLink({
       className={cn(
         "group relative inline-flex items-center h-10 px-0 text-[15px] font-medium transition-colors",
         isActive 
-          ? "text-primary" 
-          : "text-muted-foreground hover:text-foreground",
+          ? "text-[#22D3EE] font-semibold" 
+          : "text-[rgba(255,255,255,0.85)] hover:text-white",
         className
       )}
     >
@@ -56,8 +56,8 @@ export function NavLink({
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute -bottom-[6px] left-0 h-[3px] rounded-full bg-primary/95 transition-all duration-250 ease-out will-change-[width]",
-          "shadow-[0_0_10px_hsl(var(--primary)/0.75),0_0_20px_hsl(var(--primary)/0.45)]",
+          "pointer-events-none absolute -bottom-[6px] left-0 h-[3px] rounded-full bg-[#22D3EE] transition-all duration-250 ease-out will-change-[width]",
+          "shadow-[0_0_10px_rgba(34,211,238,0.75),0_0_20px_rgba(34,211,238,0.45)]",
           isActive ? "w-full" : "w-0 group-hover:w-3/5"
         )}
       />
