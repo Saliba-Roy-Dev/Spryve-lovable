@@ -163,10 +163,10 @@ const Resources = () => {
 
   // Set page meta
   useEffect(() => {
-    document.title = "Resources - Ignitia";
+    document.title = "Build Library - Spryve";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', 'Explore business tools, AI tools, podcasts and more resources to help your startup succeed.');
+      metaDescription.setAttribute('content', 'Curated tools, templates, frameworks, and insights — only what actually works for founders.');
     }
   }, []);
 

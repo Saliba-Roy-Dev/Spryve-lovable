@@ -107,10 +107,10 @@ const Subscription = () => {
   }, [searchParams, plans, selectedPlan, toast]);
 
   useEffect(() => {
-    document.title = "Choose Your Subscription Plan - Ignitia";
+    document.title = "Spryve Pro - Unlock Premium Access";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute("content", "Choose the perfect subscription plan for your startup journey. Access premium mentorship and exclusive networking opportunities.");
+      metaDescription.setAttribute("content", "Go further with Spryve Pro. Unlock premium access to 200+ startup programs, 500+ curated resources, and early access to opportunities.");
     }
   }, []);
 
