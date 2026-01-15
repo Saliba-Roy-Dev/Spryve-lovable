@@ -63,8 +63,10 @@ const Footer = () => {
   const email = settings?.find(s => s.key === 'email')?.value || 'hello@spryve.io';
 
   return (
-    <footer className="bg-card border-t border-border">
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-14">
+    <footer className="bg-card/50 backdrop-blur-sm border-t border-border/50 relative overflow-hidden">
+      {/* Subtle gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-primary/5 pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-14 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
