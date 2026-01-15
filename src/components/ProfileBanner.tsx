@@ -9,9 +9,9 @@ interface ProfileBannerProps {
 
 const ProfileBanner: React.FC<ProfileBannerProps> = ({ onComplete, onDismiss }) => {
   return (
-    <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mt-20 mb-6 flex items-center justify-between">
+    <div className="bg-card/80 backdrop-blur-sm border border-border/50 rounded-xl p-4 mt-20 mb-6 flex items-center justify-between shadow-lg shadow-primary/5">
       <div className="flex-1">
-        <p className="text-sm font-medium text-primary">
+        <p className="text-sm font-medium text-foreground">
           Complete your profile to personalize recommendations
         </p>
         <p className="text-xs text-muted-foreground mt-2">
@@ -22,7 +22,7 @@ const ProfileBanner: React.FC<ProfileBannerProps> = ({ onComplete, onDismiss }) 
         <Button
           onClick={onComplete}
           size="sm"
-          className="bg-primary hover:bg-primary/90"
+          className="bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25"
         >
           Finish now
         </Button>
@@ -31,6 +31,7 @@ const ProfileBanner: React.FC<ProfileBannerProps> = ({ onComplete, onDismiss }) 
           size="sm"
           variant="ghost"
           aria-label="Dismiss banner"
+          className="text-muted-foreground hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </Button>
