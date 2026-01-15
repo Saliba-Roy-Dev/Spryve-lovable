@@ -5,7 +5,7 @@ import Footer from "@/components/ui/footer";
 import { ComingSoonGate } from "@/components/coming-soon-gate";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, Award, TrendingUp, Target, Heart } from "lucide-react";
+import { Calendar, MapPin, Award, TrendingUp, Target, Heart, Search, ArrowUpDown } from "lucide-react";
 import ProgramCard, { Program } from "@/components/program-card";
 import ProgramDetailDialog from "@/components/program-detail-dialog";
 import ProgramFilters from "@/components/program-filters";
@@ -26,6 +26,10 @@ import { Lock } from "lucide-react";
 import { WindowedPagination } from "@/components/ui/windowed-pagination";
 import { useScrollToFilters } from "@/hooks/useScrollToFilters";
 import { ProgramCardSkeleton } from "@/components/ui/skeletons";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+type SortOption = 'newest' | 'oldest' | 'alphabetical';
 
 const StartupPrograms = () => {
   const { user } = useAuth();
@@ -64,7 +68,34 @@ const StartupPrograms = () => {
   const categoryFilter = searchParams.get("category") || "";
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
   const countryFilter = (searchParams.get("country") || "").split(",").filter(Boolean);
+  const searchQuery = searchParams.get("search") || "";
+  const sortBy = (searchParams.get("sort") as SortOption) || "newest";
   const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  // Local state for search input (debounced)
+  const [searchInput, setSearchInput] = useState(searchQuery);
+
+  // Debounce search input to URL
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchInput !== searchQuery) {
+        const next = new URLSearchParams(searchParams);
+        if (!searchInput) {
+          next.delete("search");
+        } else {
+          next.set("search", searchInput);
+        }
+        next.delete('page');
+        setSearchParams(next);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Sync search input with URL on mount
+  useEffect(() => {
+    setSearchInput(searchQuery);
+  }, [searchQuery]);
 
   // Load favorites on mount (same pattern as Resources)
   useEffect(() => {
@@ -160,10 +191,20 @@ const StartupPrograms = () => {
     }));
   }, [allPrograms]);
 
-  // Filter and paginate programs
+  // Filter, sort, and paginate programs
   const { filteredPrograms, totalPages, totalCount } = useMemo(() => {
     // First apply visibility filter based on preview mode (for admins) or payment status
     let filtered = allPrograms.filter((p: any) => canViewContent(p.tier));
+
+    // Apply search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter((program) => {
+        const title = (program.title || program.name || "").toLowerCase();
+        const description = (program.description || "").toLowerCase();
+        return title.includes(query) || description.includes(query);
+      });
+    }
 
     // Then apply user filters
     filtered = filtered.filter((program) => {
@@ -174,6 +215,19 @@ const StartupPrograms = () => {
       const matchesCountry = countryFilter.length === 0 || 
         countryFilter.includes(program.country || "");
       return matchesCategory && matchesIndustry && matchesCountry;
+    });
+
+    // Sort
+    filtered = [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case 'oldest':
+          return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
+        case 'alphabetical':
+          return (a.title || a.name || "").localeCompare(b.title || b.name || "");
+        case 'newest':
+        default:
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+      }
     });
 
     const total = filtered.length;
@@ -189,7 +243,7 @@ const StartupPrograms = () => {
       totalPages: pages,
       totalCount: total 
     };
-  }, [allPrograms, canViewContent, categoryFilter, industryFilter, countryFilter, previewMode, currentPage]);
+  }, [allPrograms, canViewContent, categoryFilter, industryFilter, countryFilter, searchQuery, sortBy, previewMode, currentPage]);
 
   // Clamp currentPage if filters reduce results
   useEffect(() => {
@@ -252,11 +306,26 @@ const StartupPrograms = () => {
     scrollToFilters();
   };
 
+  const handleSortChange = (value: SortOption) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === 'newest') {
+      next.delete('sort');
+    } else {
+      next.set('sort', value);
+    }
+    next.delete('page');
+    setSearchParams(next);
+    scrollToFilters();
+  };
+
   const clearAllFilters = () => {
     const newParams = new URLSearchParams();
     setSearchParams(newParams);
+    setSearchInput("");
     scrollToFilters();
   };
+
+  const hasActiveFilters = categoryFilter || industryFilter.length > 0 || countryFilter.length > 0 || searchQuery || sortBy !== 'newest';
 
   const handleToggleFavorite = async (program: Program) => {
     await toggleFavorite(program.id, 'program', program.title || program.name || "Program", favoriteIds, setFavoriteIds);
@@ -293,6 +362,32 @@ const StartupPrograms = () => {
 
               {/* Filter Anchor - scroll target */}
               <div ref={anchorRef} id="filters-anchor" className="scroll-mt-20" />
+
+              {/* Search and Sort Row */}
+              <div className="flex flex-col sm:flex-row gap-4 max-w-4xl mx-auto mb-8">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="text"
+                    placeholder="Search programs by title or description..."
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    className="pl-10 h-12 text-base rounded-xl"
+                    aria-label="Search programs"
+                  />
+                </div>
+                <Select value={sortBy} onValueChange={(v) => handleSortChange(v as SortOption)}>
+                  <SelectTrigger className="w-full sm:w-48 h-12 rounded-xl">
+                    <ArrowUpDown className="h-4 w-4 mr-2" />
+                    <SelectValue placeholder="Sort by..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="newest">Newest First</SelectItem>
+                    <SelectItem value="oldest">Oldest First</SelectItem>
+                    <SelectItem value="alphabetical">A-Z</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
               {/* Category Pills */}
               <div className="flex flex-wrap justify-center gap-2 mb-8">
@@ -336,7 +431,7 @@ const StartupPrograms = () => {
               </div>
 
               {/* Clear Filters Button */}
-              {(categoryFilter || industryFilter.length > 0 || countryFilter.length > 0) && (
+              {hasActiveFilters && (
                 <div className="flex justify-center">
                   <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
                     Clear All Filters

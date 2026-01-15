@@ -19,10 +19,14 @@ import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
-import { Lock } from "lucide-react";
+import { Lock, Search, ArrowUpDown } from "lucide-react";
 import { WindowedPagination } from "@/components/ui/windowed-pagination";
 import { useScrollToFilters } from "@/hooks/useScrollToFilters";
 import { ResourceCardSkeleton } from "@/components/ui/skeletons";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+type SortOption = 'newest' | 'oldest' | 'alphabetical';
 
 const Resources = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,7 +48,34 @@ const Resources = () => {
   // Get filters from URL
   const currentType = searchParams.get('type') || 'all';
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
+  const searchQuery = searchParams.get("search") || "";
+  const sortBy = (searchParams.get("sort") as SortOption) || "newest";
   const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  // Local state for search input (debounced)
+  const [searchInput, setSearchInput] = useState(searchQuery);
+
+  // Debounce search input to URL
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchInput !== searchQuery) {
+        const next = new URLSearchParams(searchParams);
+        if (!searchInput) {
+          next.delete("search");
+        } else {
+          next.set("search", searchInput);
+        }
+        next.delete('page');
+        setSearchParams(next);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Sync search input with URL on mount
+  useEffect(() => {
+    setSearchInput(searchQuery);
+  }, [searchQuery]);
 
   const tabs = [
     { label: 'All Resources', value: 'all' },
@@ -128,15 +159,40 @@ const Resources = () => {
     loadResources();
   }, [isAdmin, industryFilter.join(',')]);
 
-  // Filter and paginate resources in memory (no flickering)
+  // Filter, sort, and paginate resources in memory (no flickering)
   const { resources, totalPages, totalCount: displayCount } = useMemo(() => {
     // Apply visibility filter
     let filtered = allResources.filter((r: any) => canViewContent(r.tier));
     
+    // Apply search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter((r: Resource) => {
+        const title = (r.title || "").toLowerCase();
+        const description = (r.description || "").toLowerCase();
+        return title.includes(query) || description.includes(query);
+      });
+    }
+
     // Apply type filter
     if (currentType && currentType !== 'all') {
       filtered = filtered.filter((r: Resource) => r.kind === currentType);
     }
+
+    // Sort
+    filtered = [...filtered].sort((a, b) => {
+      const aDate = (a as any).created_at || 0;
+      const bDate = (b as any).created_at || 0;
+      switch (sortBy) {
+        case 'oldest':
+          return new Date(aDate).getTime() - new Date(bDate).getTime();
+        case 'alphabetical':
+          return (a.title || "").localeCompare(b.title || "");
+        case 'newest':
+        default:
+          return new Date(bDate).getTime() - new Date(aDate).getTime();
+      }
+    });
 
     const total = filtered.length;
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -151,7 +207,7 @@ const Resources = () => {
       totalPages: pages,
       totalCount: total 
     };
-  }, [allResources, canViewContent, currentType, currentPage, previewMode]);
+  }, [allResources, canViewContent, currentType, searchQuery, sortBy, currentPage, previewMode]);
 
   // Set page meta
   useEffect(() => {
@@ -229,10 +285,25 @@ const Resources = () => {
     setDialogOpen(true);
   };
 
-  const clearAllFilters = () => {
-    setSearchParams(new URLSearchParams());
+  const handleSortChange = (value: SortOption) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === 'newest') {
+      next.delete('sort');
+    } else {
+      next.set('sort', value);
+    }
+    next.delete('page');
+    setSearchParams(next);
     scrollToFilters();
   };
+
+  const clearAllFilters = () => {
+    setSearchParams(new URLSearchParams());
+    setSearchInput("");
+    scrollToFilters();
+  };
+
+  const hasActiveFilters = currentType !== "all" || industryFilter.length > 0 || searchQuery || sortBy !== 'newest';
 
   return (
     <ComingSoonGate section="resources">
@@ -267,6 +338,32 @@ const Resources = () => {
             {/* Filter Anchor - scroll target */}
             <div ref={anchorRef} id="filters-anchor" className="scroll-mt-20" />
 
+            {/* Search and Sort Row */}
+            <div className="flex flex-col sm:flex-row gap-4 max-w-4xl mx-auto mb-8">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Search resources by title or description..."
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  className="pl-10 h-12 text-base rounded-xl"
+                  aria-label="Search resources"
+                />
+              </div>
+              <Select value={sortBy} onValueChange={(v) => handleSortChange(v as SortOption)}>
+                <SelectTrigger className="w-full sm:w-48 h-12 rounded-xl">
+                  <ArrowUpDown className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Sort by..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">Newest First</SelectItem>
+                  <SelectItem value="oldest">Oldest First</SelectItem>
+                  <SelectItem value="alphabetical">A-Z</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             {/* Filter Tabs */}
             <div className="flex flex-wrap justify-center gap-2 mb-8">
               {tabs.map((tab) => (
@@ -300,7 +397,7 @@ const Resources = () => {
             </div>
 
             {/* Clear filters button */}
-            {(currentType !== "all" || industryFilter.length > 0) && (
+            {hasActiveFilters && (
               <div className="flex justify-center mb-12">
                 <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
                   Clear All Filters
