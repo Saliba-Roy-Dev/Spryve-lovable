@@ -10,6 +10,7 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavLink } from "@/components/ui/nav-link";
+import spryveLogo from "@/assets/spryve-logo.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -60,8 +61,13 @@ const Navigation = () => {
         <div className="flex justify-between items-center h-full">
           {/* Logo and Separator */}
           <div className="flex items-center">
-            <Link to="/" className="cursor-pointer">
-              <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
+            <Link to="/" className="cursor-pointer flex items-center gap-2 group">
+              <img 
+                src={spryveLogo} 
+                alt="Spryve" 
+                className="h-8 w-8 transition-transform duration-200 group-hover:scale-110"
+              />
+              <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent group-hover:opacity-80 transition-opacity">
                 Spryve
               </h1>
             </Link>

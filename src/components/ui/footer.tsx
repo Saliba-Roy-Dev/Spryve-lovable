@@ -2,6 +2,7 @@ import { Mail, Phone, MapPin, Settings, Layers, BookOpen, Info, HelpCircle, File
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useContactSettings } from "@/hooks/useContactSettings";
+import spryveLogo from "@/assets/spryve-logo.png";
 
 // Icon map for dynamic lookup
 const iconMap: Record<string, LucideIcon> = {
@@ -67,7 +68,10 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold bg-gradient-primary bg-clip-text text-transparent">Spryve</h3>
+            <div className="flex items-center gap-2">
+              <img src={spryveLogo} alt="Spryve" className="h-8 w-8" />
+              <h3 className="text-lg font-semibold bg-gradient-primary bg-clip-text text-transparent">Spryve</h3>
+            </div>
             <p className="text-sm text-muted-foreground">
               Build Faster. Scale Smarter. Connecting founders to programs, resources, and opportunities worldwide.
             </p>
