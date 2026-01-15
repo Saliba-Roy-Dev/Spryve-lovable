@@ -23,16 +23,8 @@ import UpsellPremium from "@/components/upsell-premium";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { Lock } from "lucide-react";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-  PaginationEllipsis,
-} from "@/components/ui/pagination";
-import { Input } from "@/components/ui/input";
+import { WindowedPagination } from "@/components/ui/windowed-pagination";
+import { useScrollToFilters } from "@/hooks/useScrollToFilters";
 import { ProgramCardSkeleton } from "@/components/ui/skeletons";
 
 const StartupPrograms = () => {
@@ -42,12 +34,11 @@ const StartupPrograms = () => {
   const { canViewContent } = useVisibilityGate();
   const { previewMode } = useAdminPreview();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { anchorRef, scrollToFilters } = useScrollToFilters();
 
   const [allPrograms, setAllPrograms] = useState<Program[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [jumpToPage, setJumpToPage] = useState<string>("");
-  const [showJumpInput, setShowJumpInput] = useState(false);
 
   const PAGE_SIZE = 6;
 
@@ -200,6 +191,20 @@ const StartupPrograms = () => {
     };
   }, [allPrograms, canViewContent, categoryFilter, industryFilter, countryFilter, previewMode, currentPage]);
 
+  // Clamp currentPage if filters reduce results
+  useEffect(() => {
+    if (!loading && currentPage > totalPages && totalPages > 0) {
+      const newParams = new URLSearchParams(searchParams);
+      if (totalPages === 1) {
+        newParams.delete('page');
+      } else {
+        newParams.set('page', String(totalPages));
+      }
+      setSearchParams(newParams);
+      scrollToFilters();
+    }
+  }, [totalPages, currentPage, loading, searchParams, setSearchParams, scrollToFilters]);
+
   const handleCategoryChange = (category: string) => {
     const next = new URLSearchParams(searchParams);
     if (!category) {
@@ -209,7 +214,7 @@ const StartupPrograms = () => {
     }
     next.delete('page'); // Reset to page 1
     setSearchParams(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToFilters();
   };
 
   const handleIndustryChange = (selected: string[]) => {
@@ -221,7 +226,7 @@ const StartupPrograms = () => {
     }
     next.delete('page'); // Reset to page 1
     setSearchParams(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToFilters();
   };
 
   const handleCountryChange = (selected: string[]) => {
@@ -233,7 +238,7 @@ const StartupPrograms = () => {
     }
     next.delete('page'); // Reset to page 1
     setSearchParams(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToFilters();
   };
 
   const handlePageChange = (page: number) => {
@@ -244,37 +249,13 @@ const StartupPrograms = () => {
       newParams.set('page', String(page));
     }
     setSearchParams(newParams);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleJumpToPage = () => {
-    const pageNum = parseInt(jumpToPage, 10);
-    if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
-      handlePageChange(pageNum);
-      setJumpToPage("");
-      setShowJumpInput(false);
-    } else {
-      toast({
-        title: "Invalid page number",
-        description: `Please enter a number between 1 and ${totalPages}`,
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleJumpInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleJumpToPage();
-    } else if (e.key === 'Escape') {
-      setShowJumpInput(false);
-      setJumpToPage("");
-    }
+    scrollToFilters();
   };
 
   const clearAllFilters = () => {
     const newParams = new URLSearchParams();
     setSearchParams(newParams);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToFilters();
   };
 
   const handleToggleFavorite = async (program: Program) => {
@@ -309,6 +290,9 @@ const StartupPrograms = () => {
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12">
                 Discover competitions, incubators, and accelerators that match your startup's vision and help you scale.
               </p>
+
+              {/* Filter Anchor - scroll target */}
+              <div ref={anchorRef} id="filters-anchor" className="scroll-mt-20" />
 
               {/* Category Pills */}
               <div className="flex flex-wrap justify-center gap-2 mb-8">
@@ -391,87 +375,11 @@ const StartupPrograms = () => {
                 {/* Pagination */}
                 {totalPages > 1 && (
                   <div className="mt-12">
-                    <Pagination>
-                      <PaginationContent>
-                        <PaginationItem>
-                          <PaginationPrevious
-                            onClick={() => handlePageChange(currentPage - 1)}
-                            aria-disabled={currentPage === 1}
-                            className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                          />
-                        </PaginationItem>
-                        
-                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
-                          // Show first page, last page, current page, and pages around current
-                          const showPage = page === 1 || 
-                                          page === totalPages || 
-                                          (page >= currentPage - 1 && page <= currentPage + 1);
-                          
-                          const showEllipsisBefore = page === currentPage - 2 && currentPage > 3;
-                          const showEllipsisAfter = page === currentPage + 2 && currentPage < totalPages - 2;
-
-                          if (showEllipsisBefore || showEllipsisAfter) {
-                            return (
-                              <PaginationItem key={page}>
-                                {showJumpInput ? (
-                                  <div className="flex items-center gap-2 px-2">
-                                    <Input
-                                      type="number"
-                                      min="1"
-                                      max={totalPages}
-                                      value={jumpToPage}
-                                      onChange={(e) => setJumpToPage(e.target.value)}
-                                      onKeyDown={handleJumpInputKeyDown}
-                                      onBlur={() => {
-                                        setTimeout(() => {
-                                          setShowJumpInput(false);
-                                          setJumpToPage("");
-                                        }, 200);
-                                      }}
-                                      placeholder="Page"
-                                      className="w-16 h-9 text-center"
-                                      autoFocus
-                                    />
-                                  </div>
-                                ) : (
-                                  <button
-                                    onClick={() => setShowJumpInput(true)}
-                                    className="flex h-9 w-9 items-center justify-center hover:bg-accent rounded-md transition-colors"
-                                    aria-label="Jump to page"
-                                  >
-                                    <PaginationEllipsis />
-                                  </button>
-                                )}
-                              </PaginationItem>
-                            );
-                          }
-
-                          if (!showPage) return null;
-
-                          return (
-                            <PaginationItem key={page}>
-                              <PaginationLink
-                                onClick={() => handlePageChange(page)}
-                                isActive={currentPage === page}
-                                aria-label={`Go to page ${page}`}
-                                aria-current={currentPage === page ? "page" : undefined}
-                                className="cursor-pointer"
-                              >
-                                {page}
-                              </PaginationLink>
-                            </PaginationItem>
-                          );
-                        })}
-
-                        <PaginationItem>
-                          <PaginationNext
-                            onClick={() => handlePageChange(currentPage + 1)}
-                            aria-disabled={currentPage === totalPages}
-                            className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                          />
-                        </PaginationItem>
-                      </PaginationContent>
-                    </Pagination>
+                    <WindowedPagination
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      onPageChange={handlePageChange}
+                    />
                   </div>
                 )}
 
