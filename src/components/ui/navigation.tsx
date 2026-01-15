@@ -226,7 +226,7 @@ const Navigation = () => {
           </div>
 
           {/* Mobile menu button and auth */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="md:hidden flex items-center gap-2 relative z-[60]">
             {!user && location.pathname !== '/auth' && (
               <>
                 <Button variant="ghost" size="sm" asChild className="text-white/85 hover:text-white hover:bg-white/10">
@@ -237,9 +237,19 @@ const Navigation = () => {
                 </Button>
               </>
             )}
-            <Button variant="ghost" size="sm" onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-white hover:bg-white/10">
-              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
+            {/* Hamburger menu button - high visibility */}
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="relative z-[60] flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.08] border border-white/[0.12] text-[rgba(255,255,255,0.95)] hover:bg-white/[0.15] hover:text-white active:bg-white/20 transition-colors"
+              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? (
+                <X className="h-5 w-5" strokeWidth={2.5} stroke="currentColor" />
+              ) : (
+                <Menu className="h-5 w-5" strokeWidth={2.5} stroke="currentColor" />
+              )}
+            </button>
           </div>
         </div>
 
