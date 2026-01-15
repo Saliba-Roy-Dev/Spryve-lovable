@@ -23,8 +23,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
   // State for "What We Offer" section cards
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [focusedCardIndex, setFocusedCardIndex] = useState<number>(0);
-  const cardIds = ['competitions', 'incubators', 'accelerators', 'resources', 'podcasts'];
 
   const handleCardClick = (cardId: string) => {
     const newExpandedState = expandedCard === cardId ? null : cardId;
@@ -286,7 +284,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
                 detailedDescription="These intensive bootcamp-style competitions provide founders with structured frameworks to validate their ideas, build prototypes, and pitch to investors. Participants gain access to mentorship, workshops, and networking opportunities that help transform early-stage concepts into market-ready solutions. Many competitions offer prize money, in-kind services, and direct connections to accelerator programs."
                 isExpanded={expandedCard === 'competitions'}
                 isHovered={hoveredCard === 'competitions'}
-                isFocused={focusedCardIndex === 0}
                 hasExpandedSibling={!!expandedCard}
                 onClick={() => handleCardClick('competitions')}
                 onHoverStart={() => setHoveredCard('competitions')}
@@ -301,7 +298,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
                 detailedDescription="Incubators provide a supportive environment for very early-stage startups to develop their business models and products. With flexible timelines and hands-on mentorship, incubators help founders navigate the crucial first steps of building a company. Programs typically include office space, advisory support, small grants or non-dilutive funding, and access to a community of fellow entrepreneurs and industry experts."
                 isExpanded={expandedCard === 'incubators'}
                 isHovered={hoveredCard === 'incubators'}
-                isFocused={focusedCardIndex === 1}
                 hasExpandedSibling={!!expandedCard}
                 onClick={() => handleCardClick('incubators')}
                 onHoverStart={() => setHoveredCard('incubators')}
@@ -316,7 +312,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
                 detailedDescription="Accelerators are intensive, time-bound programs designed to rapidly scale startups that have already achieved product-market fit. In exchange for equity, accelerators provide seed funding, strategic guidance, and direct access to investor networks. These programs culminate in demo days where founders pitch to rooms full of venture capitalists and angel investors, significantly increasing their chances of securing follow-on funding."
                 isExpanded={expandedCard === 'accelerators'}
                 isHovered={hoveredCard === 'accelerators'}
-                isFocused={focusedCardIndex === 2}
                 hasExpandedSibling={!!expandedCard}
                 onClick={() => handleCardClick('accelerators')}
                 onHoverStart={() => setHoveredCard('accelerators')}
@@ -331,7 +326,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
                 detailedDescription="Our curated library of business resources includes AI-powered tools, templates, frameworks, and software platforms that streamline critical startup operations. From financial modeling and pitch deck creation to market research and customer discovery, these resources help founders work more efficiently and make data-driven decisions. Many tools offer startup-friendly pricing or free tiers to support early-stage companies."
                 isExpanded={expandedCard === 'resources'}
                 isHovered={hoveredCard === 'resources'}
-                isFocused={focusedCardIndex === 3}
                 hasExpandedSibling={!!expandedCard}
                 onClick={() => handleCardClick('resources')}
                 onHoverStart={() => setHoveredCard('resources')}
@@ -346,7 +340,6 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({ signupInfo }) => {
                 detailedDescription="Learn from the journeys of successful entrepreneurs and industry leaders through carefully selected podcast series. These conversations cover fundraising strategies, scaling challenges, pivoting decisions, and lessons learned from both successes and failures. Whether you're commuting, working out, or taking a break, these audio resources provide inspiration and practical insights that you can apply to your own entrepreneurial journey."
                 isExpanded={expandedCard === 'podcasts'}
                 isHovered={hoveredCard === 'podcasts'}
-                isFocused={focusedCardIndex === 4}
                 hasExpandedSibling={!!expandedCard}
                 onClick={() => handleCardClick('podcasts')}
                 onHoverStart={() => setHoveredCard('podcasts')}

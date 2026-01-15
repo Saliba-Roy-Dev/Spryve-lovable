@@ -11,7 +11,6 @@ interface FeatureCardProps {
   detailedDescription?: string;
   isExpanded: boolean;
   isHovered: boolean;
-  isFocused: boolean;
   hasExpandedSibling: boolean;
   onClick: () => void;
   onHoverStart: () => void;
@@ -33,7 +32,6 @@ export default function FeatureCard({
   detailedDescription,
   isExpanded,
   isHovered,
-  isFocused,
   hasExpandedSibling,
   onClick,
   onHoverStart,
@@ -96,15 +94,7 @@ export default function FeatureCard({
   // Calculate highlight position
   const getHighlightStyle = () => {
     if (!interactive) return { opacity: 0 };
-    if (!isHovered && !isFocused) return { opacity: 0 };
-
-    // For keyboard focus, show centered static highlight
-    if (isFocused && !isHovered) {
-      return {
-        background: `radial-gradient(circle at 50% 50%, hsl(var(--primary) / ${highlightIntensity}) 0%, transparent 50%)`,
-        opacity: 1,
-      };
-    }
+    if (!isHovered) return { opacity: 0 };
 
     // For mouse hover, follow cursor
     const x = mousePosition.x * 100;
@@ -147,11 +137,9 @@ export default function FeatureCard({
       transition={{ duration: 0.2, ease: 'easeInOut' }}
       style={{
         boxShadow: isExpanded ? '0 20px 40px -10px hsl(var(--primary) / 0.4)' : undefined,
-        borderColor: isFocused && !hasExpandedSibling 
-          ? 'hsl(var(--primary) / 0.5)' 
-          : isExpanded 
-            ? 'hsl(var(--primary) / 0.6)' 
-            : 'hsl(var(--border))',
+        borderColor: isExpanded 
+          ? 'hsl(var(--primary) / 0.6)' 
+          : 'hsl(var(--border))',
         pointerEvents: hasExpandedSibling && !isExpanded ? 'none' : 'auto',
         ...getTiltStyle(),
       }}
