@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { GlassCard, GlassCardContent, GlassCardHeader } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
 import { Bookmark, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -30,8 +30,8 @@ const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: R
   };
 
   return (
-    <Card className="group relative overflow-hidden border border-border/50 bg-card/50 hover:shadow-elegant transition-all duration-300 hover:scale-[1.02]">
-      <CardHeader className="pb-4">
+    <GlassCard glassIntensity="medium" hoverLift hoverGlow className="group relative overflow-hidden">
+      <GlassCardHeader className="pb-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded bg-background/50 p-1 flex items-center justify-center">
@@ -77,9 +77,9 @@ const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: R
             />
           </Button>
         </div>
-      </CardHeader>
+      </GlassCardHeader>
       
-      <CardContent className="space-y-4">
+      <GlassCardContent className="space-y-4">
         <p className="text-sm text-muted-foreground leading-relaxed">
           {resource.short_desc}
         </p>
@@ -108,8 +108,8 @@ const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: R
             Learn More
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </GlassCardContent>
+    </GlassCard>
   );
 };
 
