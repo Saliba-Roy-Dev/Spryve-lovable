@@ -33,6 +33,7 @@ import {
   PaginationEllipsis,
 } from "@/components/ui/pagination";
 import { Input } from "@/components/ui/input";
+import { ProgramCardSkeleton } from "@/components/ui/skeletons";
 
 const StartupPrograms = () => {
   const { user } = useAuth();
@@ -369,8 +370,10 @@ const StartupPrograms = () => {
 
             {/* Programs Grid */}
             {loading ? (
-              <div className="flex justify-center items-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <ProgramCardSkeleton key={i} />
+                ))}
               </div>
             ) : filteredPrograms.length > 0 ? (
               <>
