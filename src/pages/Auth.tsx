@@ -134,9 +134,9 @@ const Auth = () => {
         </Button>
         
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">
+        <CardTitle className="text-2xl font-bold">
             <Link to="/" className="bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
-              Ignitia
+              Spryve
             </Link>
           </CardTitle>
           <CardDescription>
