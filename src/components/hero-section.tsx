@@ -7,10 +7,10 @@ const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
 const HeroSection = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-gradient-subtle overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[size:60px_60px]" />
-      <div className="absolute top-20 right-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-20 left-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
+      {/* Background Elements - z-index 0 and pointer-events-none to not block mobile menu */}
+      <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[size:60px_60px] pointer-events-none z-0" />
+      <div className="absolute top-20 right-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none z-0" />
+      <div className="absolute bottom-20 left-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none z-0" />
       
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pb-4">
         {/* Badge */}
