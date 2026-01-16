@@ -60,10 +60,6 @@ export default {
 					DEFAULT: 'hsl(var(--surface))',
 					foreground: 'hsl(var(--surface-foreground))'
 				},
-				drawer: {
-					DEFAULT: 'hsl(var(--drawer))',
-					foreground: 'hsl(var(--drawer-foreground))'
-				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',

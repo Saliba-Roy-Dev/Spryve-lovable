@@ -287,126 +287,244 @@ const Navigation = () => {
           </div>
         </div>
 
-        {/* Mobile Drawer Menu */}
+        {/* Mobile Full-Screen Menu */}
         <AnimatePresence>
           {isMenuOpen && (
-            <div className="fixed inset-0 z-[9999] md:hidden">
-              {/* Overlay (click to close) */}
+            <div className="fixed inset-0 z-[110] w-screen h-screen md:hidden">
+              {/* Backdrop */}
               <motion.button
                 aria-hidden="true"
-                className="fixed inset-0 z-[9998] bg-black/55"
+                className="absolute inset-0 bg-black/50"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.25 }}
                 onClick={closeMenu}
               />
-
-              {/* Sliding Drawer */}
+              
+              {/* Full-Screen Sliding Panel */}
               <motion.aside
                 role="dialog"
                 aria-modal="true"
                 aria-label="Main menu"
-                className="fixed top-0 right-0 z-[9999] h-[100dvh] w-[min(86vw,380px)] bg-drawer text-drawer-foreground border-l border-drawer-foreground/15 shadow-[-20px_0_60px_hsl(0_0%_0%/0.55)] overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+                className="relative h-full w-full bg-background text-foreground shadow-2xl overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
                 initial={{ x: "100%" }}
-                animate={{
+                animate={{ 
                   x: 0,
-                  transition: {
-                    type: "tween",
-                    duration: 0.22,
-                    ease: [0.22, 0.61, 0.36, 1],
-                  },
+                  transition: { 
+                    type: "tween", 
+                    duration: 0.28, 
+                    ease: [0.22, 0.61, 0.36, 1] 
+                  }
                 }}
-                exit={{ x: "100%", transition: { duration: 0.2 } }}
+                exit={{ 
+                  x: "100%",
+                  transition: { duration: 0.22 } 
+                }}
               >
-                {/* Title row */}
-                <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-4 bg-drawer border-b border-drawer-foreground/10">
-                  <p className="text-lg font-semibold tracking-tight">Menu</p>
+                {/* Header with close button */}
+                <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                  <Link to="/" onClick={closeMenu}>
+                    <h1 className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+                      Spryve
+                    </h1>
+                  </Link>
                   <button
                     onClick={closeMenu}
-                    className="h-11 w-11 grid place-items-center rounded-xl bg-drawer-foreground/5 border border-drawer-foreground/10 hover:bg-drawer-foreground/10 transition-colors"
+                    className="h-11 w-11 grid place-items-center rounded-xl hover:bg-accent/20 focus:outline-none focus:ring-2 focus:ring-ring transition-colors"
                     aria-label="Close menu"
                   >
-                    <X className="h-5 w-5" strokeWidth={2.5} stroke="currentColor" />
+                    <X className="h-5 w-5" />
                   </button>
                 </div>
 
                 {/* Menu content */}
-                <nav className="px-3 py-4">
-                  <div className="flex flex-col gap-1">
-                    <Link
-                      to="/"
-                      onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      Home
-                    </Link>
-                    <Link
-                      to="/programs"
-                      onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      Launch Paths
-                    </Link>
-                    <Link
-                      to="/resources"
-                      onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      Build Library
-                    </Link>
-                    <Link
-                      to="/items"
-                      onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      Skill Tracks
-                    </Link>
-                    <Link
-                      to="/org-admin"
-                      onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      Founder Network
-                    </Link>
+                <nav className="px-4 py-4">
+                  <div className="space-y-3 text-lg">
+                    {/* Launch Paths Section */}
+                    <div className="space-y-2">
+                      <NavLink 
+                        href="/programs"
+                        label="Launch Paths"
+                        activeMatch={/^\/programs/}
+                        onClick={closeMenu}
+                        className="block py-2"
+                      />
+                      <div className="ml-4 space-y-1">
+                        <Link 
+                          to="/programs?category=competition" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Competition
+                        </Link>
+                        <Link 
+                          to="/programs?category=incubator" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Incubator
+                        </Link>
+                        <Link 
+                          to="/programs?category=accelerator" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Accelerator
+                        </Link>
+                      </div>
+                    </div>
 
-                    <div className="my-3 h-px bg-drawer-foreground/10" aria-hidden="true" />
+                    <Separator className="my-2" />
 
-                    <Link
-                      to="/subscription"
+                    {/* Build Library Section */}
+                    <div className="space-y-2">
+                      <NavLink 
+                        href="/resources"
+                        label="Build Library"
+                        activeMatch={/^\/resources/}
+                        onClick={closeMenu}
+                        className="block py-2"
+                      />
+                      <div className="ml-4 space-y-1">
+                        <Link 
+                          to="/resources?type=business-tools" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Business Tools
+                        </Link>
+                        <Link 
+                          to="/resources?type=ai-tools" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          AI Tools
+                        </Link>
+                        <Link 
+                          to="/resources?type=podcasts" 
+                          onClick={closeMenu}
+                          className="block py-2 text-base text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          Podcasts
+                        </Link>
+                      </div>
+                    </div>
+
+                    <Separator className="my-2" />
+
+                    {/* Other Links */}
+                    <NavLink 
+                      href="/subscription"
+                      label="Spryve Pro"
                       onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      Spryve Pro
-                    </Link>
-                    <Link
-                      to="/newsletter"
+                      className="block py-2"
+                    />
+                    
+                    <Separator className="my-2" />
+                    
+                    <NavLink 
+                      href="/newsletter"
+                      label="Newsletter"
                       onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      Newsletter
-                    </Link>
-                    <Link
-                      to="/about"
+                      className="block py-2"
+                    />
+                    
+                    <Separator className="my-2" />
+                    <NavLink 
+                      href="/about"
+                      label="About"
                       onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      About
-                    </Link>
-                    <Link
-                      to="/contact"
+                      className="block py-2"
+                    />
+                    
+                    <Separator className="my-2" />
+                    
+                    <NavLink 
+                      href="/contact"
+                      label="Contact"
                       onClick={closeMenu}
-                      className="rounded-lg px-3 py-3 text-[17px] text-drawer-foreground/90 hover:text-accent hover:bg-drawer-foreground/5 transition-colors"
-                    >
-                      Contact
-                    </Link>
+                      className="block py-2"
+                    />
                   </div>
 
-                  <div className="mt-6 px-1">
-                    <div className="h-px bg-drawer-foreground/10" aria-hidden="true" />
-                    <div className="pt-4 flex justify-center">
+                  {/* Action Buttons */}
+                  <div className="mt-6 space-y-3 border-t border-border pt-4">
+                    <div className="flex justify-center pb-2">
                       <ThemeToggle />
                     </div>
+                    
+                    {user ? (
+                      <>
+                        <Button 
+                          variant="outline" 
+                          className="w-full justify-start text-base h-12"
+                          asChild
+                        >
+                          <Link to="/dashboard" onClick={closeMenu}>
+                            <Database className="h-4 w-4 mr-2" />
+                            Dashboard
+                          </Link>
+                        </Button>
+                        
+                        {isAdmin && (
+                          <>
+                            <Button 
+                              variant="outline" 
+                              className="w-full justify-start text-base h-12"
+                              asChild
+                            >
+                              <Link to="/admin" onClick={closeMenu}>
+                                <Shield className="h-4 w-4 mr-2" />
+                                Admin Panel
+                              </Link>
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              className="w-full justify-start text-base h-12"
+                              asChild
+                            >
+                              <Link to="/admin/payment-settings" onClick={closeMenu}>
+                                <Database className="h-4 w-4 mr-2" />
+                                Settings
+                              </Link>
+                            </Button>
+                          </>
+                        )}
+                        
+                        <Button 
+                          variant="destructive" 
+                          className="w-full justify-start text-base h-12"
+                          onClick={() => {
+                            handleSignOut();
+                            closeMenu();
+                          }}
+                        >
+                          <LogOut className="h-4 w-4 mr-2" />
+                          Sign Out
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button 
+                          variant="outline" 
+                          className="w-full text-base h-12"
+                          asChild
+                        >
+                          <Link to="/auth" onClick={closeMenu}>
+                            Sign In
+                          </Link>
+                        </Button>
+                        <Button 
+                          className="w-full text-base h-12 bg-gradient-primary hover:shadow-glow"
+                          asChild
+                        >
+                          <Link to="/auth?tab=signup" onClick={closeMenu}>
+                            Get Started
+                          </Link>
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </nav>
               </motion.aside>

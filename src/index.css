@@ -44,10 +44,6 @@ html {
     --surface: 220 20% 97%;
     --surface-foreground: 216 45% 8%;
 
-    /* Mobile drawer: always premium dark (independent of theme) */
-    --drawer: 216 45% 8%;
-    --drawer-foreground: 0 0% 100%;
-
     --primary: 217 91% 53%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 188 94% 53%;
@@ -101,12 +97,9 @@ html {
     --surface: 221 39% 13%;
     --surface-foreground: 0 0% 100%;
 
-    /* Mobile drawer: always premium dark (independent of theme) */
-    --drawer: 216 45% 8%;
-    --drawer-foreground: 0 0% 100%;
-
     --primary: 217 91% 53%;
     --primary-foreground: 0 0% 100%;
+    --primary-glow: 188 94% 53%;
 
     --secondary: 221 39% 15%;
     --secondary-foreground: 0 0% 100%;
