@@ -47,8 +47,8 @@ export function NavLink({
       className={cn(
         "group relative inline-flex items-center h-10 px-0 text-[15px] font-medium transition-colors",
         isActive 
-          ? "text-[#22D3EE] font-semibold" 
-          : "text-[rgba(255,255,255,0.85)] hover:text-white",
+          ? "text-primary dark:text-accent font-semibold" 
+          : "text-foreground/85 hover:text-foreground dark:text-white/85 dark:hover:text-white",
         className
       )}
     >
