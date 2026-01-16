@@ -15,6 +15,7 @@ import spryveLogo from "@/assets/spryve-logo.png";
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const {
     user,
     signOut,
@@ -23,6 +24,16 @@ const Navigation = () => {
   } = useAuth();
   const { isAdmin } = useIsAdmin();
   const location = useLocation();
+
+  // Scroll detection for header shadow
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // Check initial state
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
   
   // Body scroll lock when menu is open
   useEffect(() => {
@@ -56,9 +67,20 @@ const Navigation = () => {
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <nav id="site-header" className="fixed top-0 w-full z-50">
+    <nav 
+      id="site-header" 
+      className={`fixed top-0 w-full z-50 transition-shadow duration-300 ${
+        isScrolled 
+          ? 'shadow-lg shadow-black/[0.08] dark:shadow-black/30' 
+          : ''
+      }`}
+    >
       {/* Header container - light mode: white bg, dark mode: dark translucent bg */}
-      <div className="h-20 bg-white/95 dark:bg-[rgba(11,18,32,0.92)] backdrop-blur-xl border-b border-border dark:border-white/10 relative overflow-hidden">
+      <div className={`h-20 backdrop-blur-xl border-b relative overflow-hidden transition-all duration-300 ${
+        isScrolled 
+          ? 'bg-white dark:bg-[rgba(11,18,32,0.98)] border-border/80 dark:border-white/15' 
+          : 'bg-white/95 dark:bg-[rgba(11,18,32,0.92)] border-border dark:border-white/10'
+      }`}>
         {/* Subtle gradient glow effect - only in dark mode */}
         <div className="absolute inset-0 pointer-events-none hidden dark:block">
           <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] h-[100px] bg-primary/5 blur-3xl rounded-full" />
