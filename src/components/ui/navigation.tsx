@@ -16,6 +16,7 @@ const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const {
     user,
     signOut,
@@ -25,10 +26,15 @@ const Navigation = () => {
   const { isAdmin } = useIsAdmin();
   const location = useLocation();
 
-  // Scroll detection for header shadow
+  // Scroll detection for header shadow and progress bar
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
+      
+      // Calculate scroll progress
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollHeight > 0 ? (window.scrollY / scrollHeight) * 100 : 0;
+      setScrollProgress(Math.min(100, Math.max(0, progress)));
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll(); // Check initial state
@@ -81,6 +87,12 @@ const Navigation = () => {
           ? 'bg-white dark:bg-[rgba(11,18,32,0.98)] border-border/80 dark:border-white/15' 
           : 'bg-white/95 dark:bg-[rgba(11,18,32,0.92)] border-border dark:border-white/10'
       }`}>
+        {/* Scroll progress bar */}
+        <div 
+          className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-primary to-accent transition-all duration-75"
+          style={{ width: `${scrollProgress}%` }}
+          aria-hidden="true"
+        />
         {/* Subtle gradient glow effect - only in dark mode */}
         <div className="absolute inset-0 pointer-events-none hidden dark:block">
           <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] h-[100px] bg-primary/5 blur-3xl rounded-full" />
