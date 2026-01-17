@@ -27,39 +27,42 @@ serve(async (req) => {
 
     const rawBody = await req.text();
     
-    if (signature) {
-      // Verify HMAC signature
-      const encoder = new TextEncoder();
-      const key = await crypto.subtle.importKey(
-        'raw',
-        encoder.encode(webhookSecret),
-        { name: 'HMAC', hash: 'SHA-256' },
-        false,
-        ['sign']
+    // SECURITY: Signature verification is MANDATORY - reject requests without valid signatures
+    if (!signature) {
+      console.error("Missing webhook signature - rejecting request");
+      return new Response(
+        JSON.stringify({ error: "Missing signature" }), 
+        { status: 401, headers: { "Content-Type": "application/json" } }
       );
-      
-      const expectedSignatureBuffer = await crypto.subtle.sign(
-        'HMAC',
-        key,
-        encoder.encode(rawBody)
-      );
-      
-      const expectedSignature = btoa(String.fromCharCode(...new Uint8Array(expectedSignatureBuffer)));
-      
-      if (signature !== expectedSignature) {
-        console.error("Invalid webhook signature");
-        return new Response(
-          JSON.stringify({ error: "Invalid signature" }), 
-          { status: 401, headers: { "Content-Type": "application/json" } }
-        );
-      }
-      
-      console.log("Webhook signature verified successfully");
-    } else {
-      console.warn("No signature provided in webhook request");
-      // For backwards compatibility during migration, allow requests without signature
-      // Remove this else block after Purpl is configured to send signatures
     }
+
+    // Verify HMAC signature
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(webhookSecret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    
+    const expectedSignatureBuffer = await crypto.subtle.sign(
+      'HMAC',
+      key,
+      encoder.encode(rawBody)
+    );
+    
+    const expectedSignature = btoa(String.fromCharCode(...new Uint8Array(expectedSignatureBuffer)));
+    
+    if (signature !== expectedSignature) {
+      console.error("Invalid webhook signature");
+      return new Response(
+        JSON.stringify({ error: "Invalid signature" }), 
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    
+    console.log("Webhook signature verified successfully");
 
     const webhookData = JSON.parse(rawBody);
     console.log("Purpl webhook received:", JSON.stringify(webhookData, null, 2));
