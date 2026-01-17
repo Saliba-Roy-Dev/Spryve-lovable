@@ -9,8 +9,8 @@ import {
   Section,
   Text,
   Hr,
-} from 'npm:@react-email/components@0.0.22';
-import * as React from 'npm:react@18.3.1';
+} from 'https://esm.sh/@react-email/components@0.0.22';
+import * as React from 'https://esm.sh/react@18.3.1';
 
 interface ExpiryReminderEmailProps {
   userName: string;
@@ -29,7 +29,7 @@ export const ExpiryReminderEmail = ({
 }: ExpiryReminderEmailProps) => (
   <Html>
     <Head />
-    <Preview>Your Ignitia subscription expires in {daysRemaining} days</Preview>
+    <Preview>{`Your Ignitia subscription expires in ${daysRemaining} days`}</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>Subscription Expiring Soon ⏰</Heading>

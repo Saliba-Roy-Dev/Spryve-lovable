@@ -130,7 +130,7 @@ serve(async (req) => {
               html: htmlContent,
             });
 
-            results.push({ email, success: true, id: emailResponse.id });
+            results.push({ email, success: true, id: (emailResponse as any).id });
             console.log(`✓ Sent to ${email}`);
           } catch (emailError: any) {
             console.error(`✗ Failed to send to ${email}:`, emailError.message);

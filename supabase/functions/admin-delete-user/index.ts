@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
       JSON.stringify({ success: true }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in admin-delete-user function:', error);
     return new Response(
       JSON.stringify({ error: error.message }),
