@@ -1,1 +1,76 @@
 project_id = "jkiwobwsygxsgsywwcuf"
+
+[functions.purpl-create-order]
+verify_jwt = true
+
+[functions.purpl-confirm]
+verify_jwt = false
+
+[functions.purpl-webhook]
+verify_jwt = false
+
+[functions.create-receipt]
+verify_jwt = true
+
+[functions.contact-messages]
+verify_jwt = true
+
+[functions.contact]
+verify_jwt = false
+
+[functions.favorites-api]
+verify_jwt = true
+
+[functions.items-api]
+verify_jwt = true
+
+[functions.receipts-api]
+verify_jwt = false
+
+[functions.resources-api]
+verify_jwt = false
+
+[functions.verify-password]
+verify_jwt = true
+
+[functions.verify-payment]
+verify_jwt = true
+
+[functions.waitlist]
+verify_jwt = false
+
+[functions.payment-settings]
+verify_jwt = true
+
+[functions.update-purpl-payment-status]
+verify_jwt = true
+
+[functions.send-subscription-email]
+verify_jwt = true
+
+[functions.profile-status]
+verify_jwt = true
+
+[functions.verify-payment-event]
+verify_jwt = true
+
+[functions.admin-payment-links]
+verify_jwt = true
+
+[functions.admin-delete-user]
+verify_jwt = true
+
+[functions.check-expiring-subscriptions]
+verify_jwt = false
+
+[functions.check-old-pending-payments]
+verify_jwt = false
+
+[functions.import-banner-image]
+verify_jwt = true
+
+[functions.send-newsletter]
+verify_jwt = true
+
+[functions.send-unsubscribe-confirmation]
+verify_jwt = false

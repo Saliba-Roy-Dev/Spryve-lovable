@@ -268,7 +268,7 @@ serve(async (req) => {
         plan_id: payment.plan_id,
         plan_name: planData?.name || planKey,
         interval: planKey,
-        amount: (payment.metadata as any)?.amount || payment.amount,
+        amount: (payment.metadata as any)?.amount || 0,
         status: 'active',
         payment_method: 'purpl',
         payment_reference: payment.reference,
