@@ -168,9 +168,6 @@ const Navigation = () => {
                             <Link to="/resources?type=business-tools" className="w-full">Business Tools</Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem className="hover:bg-accent/20">
-                            <Link to="/resources?type=ai-tools" className="w-full">AI Tools</Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="hover:bg-accent/20">
                             <Link to="/resources?type=podcasts" className="w-full">Podcasts</Link>
                           </DropdownMenuItem>
                         </DropdownMenuContent>
