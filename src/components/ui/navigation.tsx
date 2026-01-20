@@ -147,18 +147,18 @@ const Navigation = () => {
                       activeMatch={/^\/programs/}
                     />
                     <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
-                      <DropdownMenuTrigger className="flex items-center justify-center h-10 w-5 text-muted-foreground hover:text-primary transition-colors" aria-label="Open launch paths submenu">
+                      <DropdownMenuTrigger className="flex items-center justify-center h-10 w-5 text-foreground/60 dark:text-white/60 hover:text-primary dark:hover:text-accent transition-colors" aria-label="Open launch paths submenu">
                         <ChevronDown className="h-3.5 w-3.5" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
-                        <DropdownMenuItem className="hover:bg-accent/20">
-                          <Link to="/programs?category=competition" className="w-full">Competition</Link>
+                        <DropdownMenuItem className="hover:bg-accent/20 focus:bg-accent/20">
+                          <Link to="/programs?category=competition" className="w-full text-foreground">Competition</Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent/20">
-                          <Link to="/programs?category=incubator" className="w-full">Incubator</Link>
+                        <DropdownMenuItem className="hover:bg-accent/20 focus:bg-accent/20">
+                          <Link to="/programs?category=incubator" className="w-full text-foreground">Incubator</Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent/20">
-                          <Link to="/programs?category=accelerator" className="w-full">Accelerator</Link>
+                        <DropdownMenuItem className="hover:bg-accent/20 focus:bg-accent/20">
+                          <Link to="/programs?category=accelerator" className="w-full text-foreground">Accelerator</Link>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -171,15 +171,15 @@ const Navigation = () => {
                       activeMatch={/^\/resources/}
                     />
                     <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
-                      <DropdownMenuTrigger className="flex items-center justify-center h-10 w-5 text-muted-foreground hover:text-primary transition-colors" aria-label="Open build library submenu">
+                      <DropdownMenuTrigger className="flex items-center justify-center h-10 w-5 text-foreground/60 dark:text-white/60 hover:text-primary dark:hover:text-accent transition-colors" aria-label="Open build library submenu">
                         <ChevronDown className="h-3.5 w-3.5" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
-                        <DropdownMenuItem className="hover:bg-accent/20">
-                          <Link to="/resources?type=business-tools" className="w-full">Business Tools</Link>
+                        <DropdownMenuItem className="hover:bg-accent/20 focus:bg-accent/20">
+                          <Link to="/resources?type=business-tools" className="w-full text-foreground">Business Tools</Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-accent/20">
-                          <Link to="/resources?type=podcasts" className="w-full">Podcasts</Link>
+                        <DropdownMenuItem className="hover:bg-accent/20 focus:bg-accent/20">
+                          <Link to="/resources?type=podcasts" className="w-full text-foreground">Podcasts</Link>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
