@@ -59,14 +59,14 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Check if user is admin
-    const { data: roleData, error: roleError } = await supabase
-      .from("user_roles")
-      .select("role")
+    // Check if user is admin using the canonical admin_users table
+    const { data: adminData, error: adminError } = await supabase
+      .from("admin_users")
+      .select("user_id")
       .eq("user_id", user.id)
-      .single();
+      .maybeSingle();
 
-    if (roleError || roleData?.role !== "admin") {
+    if (adminError || !adminData) {
       return new Response(
         JSON.stringify({ ok: false, error: "Forbidden - Admin access required" }),
         {
