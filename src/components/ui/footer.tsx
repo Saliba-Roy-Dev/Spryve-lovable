@@ -2,6 +2,7 @@ import { Mail, Phone, MapPin, Settings, Layers, BookOpen, Info, HelpCircle, File
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useContactSettings } from "@/hooks/useContactSettings";
+import { useIsPaid } from "@/hooks/useIsPaid";
 import spryveLogo from "@/assets/spryve-logo.png";
 
 // Icon map for dynamic lookup
@@ -58,6 +59,7 @@ function FooterLink({
 
 const Footer = () => {
   const { user } = useAuth();
+  const { isPaid } = useIsPaid();
   const { data: settings } = useContactSettings();
   const phone = settings?.find(s => s.key === 'phone')?.value || '+961 76 530 993';
   const email = settings?.find(s => s.key === 'email')?.value || 'hello@spryve.io';
@@ -95,14 +97,14 @@ const Footer = () => {
                 >
                   Get Started
                 </Link>
-              ) : (
+              ) : !isPaid ? (
                 <Link 
                   to="/subscription" 
                   className="px-4 py-2 rounded-xl bg-gradient-primary text-primary-foreground hover:shadow-glow transition text-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                 >
                   Upgrade to Pro
                 </Link>
-              )}
+              ) : null}
               <Link 
                 to="/about" 
                 className="px-4 py-2 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80 ring-1 ring-border transition text-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
