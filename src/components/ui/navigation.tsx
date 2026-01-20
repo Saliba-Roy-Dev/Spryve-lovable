@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useIsPaid } from "@/hooks/useIsPaid";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { NavLink } from "@/components/ui/nav-link";
 import spryveLogo from "@/assets/spryve-logo.png";
@@ -23,6 +24,7 @@ const Navigation = () => {
     userRole
   } = useAuth();
   const { isAdmin } = useIsAdmin();
+  const { isPaid } = useIsPaid();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -110,14 +112,24 @@ const Navigation = () => {
               {/* Logo and Separator */}
               <div className="flex items-center">
                 <Link to="/" className="cursor-pointer flex items-center gap-2 group">
-                  <div className="h-8 w-8 rounded-lg overflow-hidden bg-[#0B1220] flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                  <div 
+                    className={`h-8 w-8 rounded-lg overflow-hidden bg-[#0B1220] flex items-center justify-center transition-all duration-200 group-hover:scale-110 ${
+                      isPaid ? 'shadow-[0_0_12px_rgba(34,211,238,0.35)]' : ''
+                    }`}
+                  >
                     <img 
                       src={spryveLogo} 
                       alt="Spryve" 
                       className="h-8 w-8 object-cover"
                     />
                   </div>
-                  <h1 className="text-2xl font-semibold text-foreground group-hover:opacity-80 transition-opacity">
+                  <h1 
+                    className={`text-2xl font-semibold transition-opacity group-hover:opacity-80 ${
+                      isPaid 
+                        ? 'bg-gradient-to-r from-[#2563EB] to-[#22D3EE] bg-clip-text text-transparent' 
+                        : 'text-foreground'
+                    }`}
+                  >
                     Spryve
                   </h1>
                 </Link>
