@@ -12,16 +12,16 @@ export function getSessionId(): string {
   return sessionId;
 }
 
-// Track page view
+// Track page view - user_id is automatically determined from authenticated session
 export async function trackPageView(
   pagePath: string,
-  userId?: string,
   referrer?: string,
   durationMs?: number
 ) {
   try {
+    const { data: { user } } = await supabase.auth.getUser();
     await supabase.from("analytics_events").insert({
-      user_id: userId || null,
+      user_id: user?.id || null,
       session_id: getSessionId(),
       event_type: "page_view",
       page_path: pagePath,
@@ -33,15 +33,15 @@ export async function trackPageView(
   }
 }
 
-// Track click event
+// Track click event - user_id is automatically determined from authenticated session
 export async function trackClick(
   elementId: string,
-  pagePath: string,
-  userId?: string
+  pagePath: string
 ) {
   try {
+    const { data: { user } } = await supabase.auth.getUser();
     await supabase.from("analytics_events").insert({
-      user_id: userId || null,
+      user_id: user?.id || null,
       session_id: getSessionId(),
       event_type: "click",
       page_path: pagePath,
