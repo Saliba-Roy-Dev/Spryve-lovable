@@ -107,7 +107,7 @@ const Footer = () => {
               ) : null}
               <Link 
                 to="/about" 
-                className="px-4 py-2 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80 ring-1 ring-border transition text-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                className="spryve-hover px-4 py-2 rounded-full text-center"
               >
                 About Us
               </Link>
@@ -117,7 +117,7 @@ const Footer = () => {
                 href="https://www.linkedin.com/company/spryve/" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="p-2 rounded-lg bg-secondary text-muted-foreground hover:bg-primary hover:text-primary-foreground transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" 
+                className="spryve-hover p-2 rounded-full" 
                 aria-label="LinkedIn"
               >
                 <Linkedin className="w-5 h-5" />
@@ -126,7 +126,7 @@ const Footer = () => {
                 href="https://x.com/spryve_io/" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="p-2 rounded-lg bg-secondary text-muted-foreground hover:bg-primary hover:text-primary-foreground transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" 
+                className="spryve-hover p-2 rounded-full" 
                 aria-label="X (Twitter)"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -137,7 +137,7 @@ const Footer = () => {
                 href="https://www.instagram.com/spryve_io/" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="p-2 rounded-lg bg-secondary text-muted-foreground hover:bg-primary hover:text-primary-foreground transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" 
+                className="spryve-hover p-2 rounded-full" 
                 aria-label="Instagram"
               >
                 <Instagram className="w-5 h-5" />
