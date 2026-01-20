@@ -197,16 +197,6 @@ const Navigation = () => {
                   <div className="flex items-center h-10">
                     <NavLink href="/contact" label="Contact" />
                   </div>
-                  {isAdmin && (
-                    <>
-                      <div className="flex items-center h-10">
-                        <NavLink href="/items" label="Skill Tracks" />
-                      </div>
-                      <div className="flex items-center h-10">
-                        <NavLink href="/dashboard" label="Founder Network" />
-                      </div>
-                    </>
-                  )}
                   <div className="flex items-center h-10">
                     <ThemeToggle />
                   </div>
@@ -390,26 +380,6 @@ const Navigation = () => {
                     Build Library
                   </button>
                 </li>
-                {isAdmin && (
-                  <>
-                    <li>
-                      <button
-                        onClick={() => handleMobileNav('/items')}
-                        className="w-full text-left py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors"
-                      >
-                        Skill Tracks
-                      </button>
-                    </li>
-                    <li>
-                      <button
-                        onClick={() => handleMobileNav('/dashboard')}
-                        className="w-full text-left py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors"
-                      >
-                        Founder Network
-                      </button>
-                    </li>
-                  </>
-                )}
                 <li>
                   <button
                     onClick={() => handleMobileNav('/subscription')}
