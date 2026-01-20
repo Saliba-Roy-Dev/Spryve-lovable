@@ -197,6 +197,16 @@ const Navigation = () => {
                   <div className="flex items-center h-10">
                     <NavLink href="/contact" label="Contact" />
                   </div>
+                  {isAdmin && (
+                    <>
+                      <div className="flex items-center h-10">
+                        <NavLink href="/items" label="Skill Tracks" />
+                      </div>
+                      <div className="flex items-center h-10">
+                        <NavLink href="/dashboard" label="Founder Network" />
+                      </div>
+                    </>
+                  )}
                   <div className="flex items-center h-10">
                     <ThemeToggle />
                   </div>
