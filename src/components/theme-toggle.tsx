@@ -12,7 +12,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="relative w-10 h-10 overflow-hidden"
+      className="relative w-10 h-10 overflow-hidden text-foreground hover:text-primary"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -25,7 +25,7 @@ export function ThemeToggle() {
             transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
             className="absolute inset-0 flex items-center justify-center"
           >
-            <Moon className="h-5 w-5 text-primary" />
+            <Moon className="h-5 w-5" />
           </motion.div>
         ) : (
           <motion.div
