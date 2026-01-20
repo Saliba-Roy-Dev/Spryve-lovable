@@ -132,13 +132,6 @@ const Navigation = () => {
                   >
                     Spryve
                   </h1>
-                  {isPaid && (
-                    <Badge 
-                      className="ml-1 text-[10px] px-1.5 py-0 h-4 bg-gradient-to-r from-[#2563EB] to-[#22D3EE] text-white border-0 font-medium"
-                    >
-                      PRO
-                    </Badge>
-                  )}
                 </Link>
                 <Separator orientation="vertical" className="h-6 mx-4 bg-border dark:bg-white/20" />
               </div>
@@ -344,28 +337,13 @@ const Navigation = () => {
               <Link 
                 to="/" 
                 onClick={closeMenu}
-                className="flex items-center gap-2"
+                className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent"
               >
-                <span 
-                  className={`text-xl font-bold ${
-                    isPaid 
-                      ? 'bg-gradient-to-r from-[#2563EB] to-[#22D3EE] bg-clip-text text-transparent' 
-                      : 'text-white'
-                  }`}
-                >
-                  Spryve
-                </span>
-                {isPaid && (
-                  <Badge 
-                    className="text-[10px] px-1.5 py-0 h-4 bg-gradient-to-r from-[#2563EB] to-[#22D3EE] text-white border-0 font-medium"
-                  >
-                    PRO
-                  </Badge>
-                )}
+                Spryve
               </Link>
               <button
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center w-10 h-10 rounded-lg text-white hover:text-accent hover:bg-white/10 transition-colors"
+                className="flex items-center justify-center w-10 h-10 rounded-lg text-white hover:text-cyan-300 hover:bg-white/10 transition-colors"
                 aria-label="Close menu"
               >
                 <X className="h-6 w-6" strokeWidth={2} />
