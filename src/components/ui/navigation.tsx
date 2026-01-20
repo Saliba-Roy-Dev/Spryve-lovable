@@ -138,64 +138,73 @@ const Navigation = () => {
 
               {/* Desktop Navigation */}
               <div className="hidden md:flex items-center">
-                <div className="flex items-center space-x-6">
-                  <div className="relative group">
-                    <div className="flex items-center">
-                      <NavLink 
-                        href="/programs" 
-                        label="Launch Paths"
-                        activeMatch={/^\/programs/}
-                      />
-                      <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
-                        <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open launch paths submenu">
-                          <ChevronDown className="h-4 w-4" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
-                          <DropdownMenuItem className="hover:bg-accent/20">
-                            <Link to="/programs?category=competition" className="w-full">Competition</Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="hover:bg-accent/20">
-                            <Link to="/programs?category=incubator" className="w-full">Incubator</Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="hover:bg-accent/20">
-                            <Link to="/programs?category=accelerator" className="w-full">Accelerator</Link>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+                <div className="flex items-center space-x-6 h-10">
+                  {/* Launch Paths with dropdown */}
+                  <div className="flex items-center h-10">
+                    <NavLink 
+                      href="/programs" 
+                      label="Launch Paths"
+                      activeMatch={/^\/programs/}
+                    />
+                    <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
+                      <DropdownMenuTrigger className="flex items-center justify-center h-10 w-5 text-muted-foreground hover:text-primary transition-colors" aria-label="Open launch paths submenu">
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
+                        <DropdownMenuItem className="hover:bg-accent/20">
+                          <Link to="/programs?category=competition" className="w-full">Competition</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent/20">
+                          <Link to="/programs?category=incubator" className="w-full">Incubator</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent/20">
+                          <Link to="/programs?category=accelerator" className="w-full">Accelerator</Link>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
-                  <div className="relative group">
-                    <div className="flex items-center">
-                      <NavLink 
-                        href="/resources" 
-                        label="Build Library"
-                        activeMatch={/^\/resources/}
-                      />
-                      <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
-                        <DropdownMenuTrigger className="ml-1 text-muted-foreground hover:text-primary transition-colors" aria-label="Open build library submenu">
-                          <ChevronDown className="h-4 w-4" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
-                          <DropdownMenuItem className="hover:bg-accent/20">
-                            <Link to="/resources?type=business-tools" className="w-full">Business Tools</Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="hover:bg-accent/20">
-                            <Link to="/resources?type=podcasts" className="w-full">Podcasts</Link>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+                  {/* Build Library with dropdown */}
+                  <div className="flex items-center h-10">
+                    <NavLink 
+                      href="/resources" 
+                      label="Build Library"
+                      activeMatch={/^\/resources/}
+                    />
+                    <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
+                      <DropdownMenuTrigger className="flex items-center justify-center h-10 w-5 text-muted-foreground hover:text-primary transition-colors" aria-label="Open build library submenu">
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
+                        <DropdownMenuItem className="hover:bg-accent/20">
+                          <Link to="/resources?type=business-tools" className="w-full">Business Tools</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent/20">
+                          <Link to="/resources?type=podcasts" className="w-full">Podcasts</Link>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
-                  <NavLink href="/subscription" label="Spryve Pro" />
-                  <NavLink href="/newsletter" label="Newsletter" />
-                  <NavLink href="/about" label="About" />
-                  <NavLink href="/contact" label="Contact" />
-                  <ThemeToggle />
+                  {/* Standard nav items */}
+                  <div className="flex items-center h-10">
+                    <NavLink href="/subscription" label="Spryve Pro" />
+                  </div>
+                  <div className="flex items-center h-10">
+                    <NavLink href="/newsletter" label="Newsletter" />
+                  </div>
+                  <div className="flex items-center h-10">
+                    <NavLink href="/about" label="About" />
+                  </div>
+                  <div className="flex items-center h-10">
+                    <NavLink href="/contact" label="Contact" />
+                  </div>
+                  <div className="flex items-center h-10">
+                    <ThemeToggle />
+                  </div>
                 </div>
               </div>
 
               {/* Desktop CTA */}
-              <div className="hidden md:flex items-center space-x-4">
+              <div className="hidden md:flex items-center h-10 space-x-3">
                 {user ? (
                   <>
                     {isAdmin && (
@@ -204,22 +213,22 @@ const Navigation = () => {
                           asChild
                           variant="outline"
                           size="sm"
-                          className="flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
+                          className="h-10 flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
                         >
                           <Link to="/admin">
-                            <Shield className="h-4 w-4" />
-                            Admin
+                            <Shield className="h-4 w-4 flex-shrink-0" />
+                            <span className="leading-none">Admin</span>
                           </Link>
                         </Button>
                         <Button 
                           asChild
                           variant="outline"
                           size="sm"
-                          className="flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
+                          className="h-10 flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
                         >
                           <Link to="/admin/payment-settings">
-                            <Database className="h-4 w-4" />
-                            Settings
+                            <Database className="h-4 w-4 flex-shrink-0" />
+                            <span className="leading-none">Settings</span>
                           </Link>
                         </Button>
                       </>
@@ -229,15 +238,15 @@ const Navigation = () => {
                         <Button 
                           variant="outline"
                           size="sm"
-                          className="flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
+                          className="h-10 flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
                         >
-                          <User className="h-4 w-4" />
-                          <span className="max-w-24 truncate">
+                          <User className="h-4 w-4 flex-shrink-0" />
+                          <span className="max-w-24 truncate leading-none">
                             {profile?.full_name || user.email?.split('@')[0]}
                           </span>
                           <Badge 
                             variant={isAdmin ? "default" : "secondary"}
-                            className="text-xs"
+                            className="text-xs leading-none"
                           >
                             {userRole}
                           </Badge>
