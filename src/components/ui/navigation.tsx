@@ -337,7 +337,11 @@ const Navigation = () => {
               <Link 
                 to="/" 
                 onClick={closeMenu}
-                className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent"
+                className={`text-xl font-bold transition-all duration-300 ${
+                  isPaid 
+                    ? 'bg-gradient-to-r from-[#2563EB] to-[#22D3EE] bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(34,211,238,0.35)]' 
+                    : 'text-white'
+                }`}
               >
                 Spryve
               </Link>
