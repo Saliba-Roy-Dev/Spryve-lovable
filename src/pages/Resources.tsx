@@ -27,9 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AnimatedSection, AnimatedChild } from "@/components/AnimatedSection";
 import { motion } from "framer-motion";
-
 type SortOption = 'newest' | 'oldest' | 'alphabetical';
-
 const Resources = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [allResources, setAllResources] = useState<Resource[]>([]);
@@ -38,20 +36,33 @@ const Resources = () => {
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [allIndustries, setAllIndustries] = useState<string[]>([]);
-  const { user } = useAuth();
-  const { isPaid, checking } = useIsPaid();
-  const { isAdmin } = useIsAdmin();
-  const { canViewContent } = useVisibilityGate();
-  const { previewMode } = useAdminPreview();
-  const { anchorRef, scrollToFilters } = useScrollToFilters();
-
+  const {
+    user
+  } = useAuth();
+  const {
+    isPaid,
+    checking
+  } = useIsPaid();
+  const {
+    isAdmin
+  } = useIsAdmin();
+  const {
+    canViewContent
+  } = useVisibilityGate();
+  const {
+    previewMode
+  } = useAdminPreview();
+  const {
+    anchorRef,
+    scrollToFilters
+  } = useScrollToFilters();
   const PAGE_SIZE = 9;
 
   // Get filters from URL
   const currentType = searchParams.get('type') || 'all';
   const industryFilter = (searchParams.get("industry") || "").split(",").filter(Boolean);
   const searchQuery = searchParams.get("search") || "";
-  const sortBy = (searchParams.get("sort") as SortOption) || "newest";
+  const sortBy = searchParams.get("sort") as SortOption || "newest";
   const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
 
   // Local state for search input (debounced)
@@ -78,24 +89,26 @@ const Resources = () => {
   useEffect(() => {
     setSearchInput(searchQuery);
   }, [searchQuery]);
-
-  const tabs = [
-    { label: 'All Resources', value: 'all' },
-    { label: 'Business Tools', value: 'business-tools' },
-    { label: 'Podcasts', value: 'podcasts' },
-  ];
+  const tabs = [{
+    label: 'All Resources',
+    value: 'all'
+  }, {
+    label: 'Business Tools',
+    value: 'business-tools'
+  }, {
+    label: 'Podcasts',
+    value: 'podcasts'
+  }];
 
   // Load all distinct industries on mount (independent of filters)
   useEffect(() => {
     const loadAllIndustries = async () => {
       try {
-        const { data, error } = await supabase
-          .from('resources')
-          .select('industries')
-          .not('industries', 'is', null);
-        
+        const {
+          data,
+          error
+        } = await supabase.from('resources').select('industries').not('industries', 'is', null);
         if (error) throw error;
-
         const industriesSet = new Set<string>();
         (data || []).forEach((row: any) => {
           if (row.industries && Array.isArray(row.industries)) {
@@ -106,13 +119,11 @@ const Resources = () => {
             });
           }
         });
-
         setAllIndustries(Array.from(industriesSet).sort());
       } catch (error) {
         console.error('Failed to load industries:', error);
       }
     };
-
     loadAllIndustries();
   }, []);
 
@@ -130,7 +141,6 @@ const Resources = () => {
         setFavoriteIds(getLocalFavorites());
       }
     };
-
     loadFavorites();
   }, [user]);
 
@@ -140,32 +150,37 @@ const Resources = () => {
       setLoading(true);
       try {
         const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
-        const { data, error } = await supabase.rpc(rpcName, {
-          p_industries: industryFilter.length > 0 ? industryFilter : null,
+        const {
+          data,
+          error
+        } = await supabase.rpc(rpcName, {
+          p_industries: industryFilter.length > 0 ? industryFilter : null
         });
         if (error) throw error;
-
         setAllResources((data || []) as Resource[]);
       } catch (error) {
         console.error('Failed to load resources:', error);
         toast({
           title: "Error",
           description: "Failed to load resources. Please try again.",
-          variant: "destructive",
+          variant: "destructive"
         });
       } finally {
         setLoading(false);
       }
     };
-
     loadResources();
   }, [isAdmin, industryFilter.join(',')]);
 
   // Filter, sort, and paginate resources in memory (no flickering)
-  const { resources, totalPages, totalCount: displayCount } = useMemo(() => {
+  const {
+    resources,
+    totalPages,
+    totalCount: displayCount
+  } = useMemo(() => {
     // Apply visibility filter
     let filtered = allResources.filter((r: any) => canViewContent(r.tier));
-    
+
     // Apply search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
@@ -195,19 +210,17 @@ const Resources = () => {
           return new Date(bDate).getTime() - new Date(aDate).getTime();
       }
     });
-
     const total = filtered.length;
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    
+
     // Paginate
     const from = (currentPage - 1) * PAGE_SIZE;
     const to = from + PAGE_SIZE;
     const paginated = filtered.slice(from, to);
-
-    return { 
-      resources: paginated, 
+    return {
+      resources: paginated,
       totalPages: pages,
-      totalCount: total 
+      totalCount: total
     };
   }, [allResources, canViewContent, currentType, searchQuery, sortBy, currentPage, previewMode]);
 
@@ -233,7 +246,6 @@ const Resources = () => {
       scrollToFilters();
     }
   }, [totalPages, currentPage, loading, searchParams, setSearchParams, scrollToFilters]);
-
   const handleTabChange = (type: string) => {
     const newParams = new URLSearchParams(searchParams);
     if (type === 'all') {
@@ -245,7 +257,6 @@ const Resources = () => {
     setSearchParams(newParams);
     scrollToFilters();
   };
-
   const handleIndustryChange = (selected: string[]) => {
     const newParams = new URLSearchParams(searchParams);
     if (selected.length === 0) {
@@ -257,7 +268,6 @@ const Resources = () => {
     setSearchParams(newParams);
     scrollToFilters();
   };
-
   const handlePageChange = (page: number) => {
     const newParams = new URLSearchParams(searchParams);
     if (page === 1) {
@@ -271,22 +281,18 @@ const Resources = () => {
 
   // Build industry options from all distinct industries (not filtered data)
   const industryOptions = useMemo(() => {
-    return allIndustries.map((industry) => ({
+    return allIndustries.map(industry => ({
       label: industry,
       value: industry
     }));
   }, [allIndustries]);
-
-
   const handleToggleFavorite = async (resource: Resource) => {
     await toggleFavorite(resource.id, 'resource', resource.title, favoriteIds, setFavoriteIds);
   };
-
   const handleLearnMore = (resource: Resource) => {
     setSelectedResource(resource);
     setDialogOpen(true);
   };
-
   const handleSortChange = (value: SortOption) => {
     const next = new URLSearchParams(searchParams);
     if (value === 'newest') {
@@ -298,17 +304,13 @@ const Resources = () => {
     setSearchParams(next);
     scrollToFilters();
   };
-
   const clearAllFilters = () => {
     setSearchParams(new URLSearchParams());
     setSearchInput("");
     scrollToFilters();
   };
-
   const hasActiveFilters = currentType !== "all" || industryFilter.length > 0 || searchQuery || sortBy !== 'newest';
-
-  return (
-    <ComingSoonGate section="resources">
+  return <ComingSoonGate section="resources">
       <div className="min-h-screen bg-background">
         <Navigation />
         <div className="bg-gradient-subtle pt-16">
@@ -321,38 +323,54 @@ const Resources = () => {
             </StickyOnScroll>
 
             {/* Hero Section */}
-            <motion.div 
-              className="text-center mb-16"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
-            >
-              <motion.div 
-                className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-              >
+            <motion.div className="text-center mb-16" initial={{
+            opacity: 0,
+            y: 20
+          }} animate={{
+            opacity: 1,
+            y: 0
+          }} transition={{
+            duration: 0.5,
+            ease: [0.22, 0.61, 0.36, 1]
+          }}>
+              <motion.div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 bg-popover" initial={{
+              opacity: 0,
+              scale: 0.9
+            }} animate={{
+              opacity: 1,
+              scale: 1
+            }} transition={{
+              duration: 0.4,
+              delay: 0.1
+            }}>
                 <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
                 <span className="text-sm font-medium text-foreground">Startup Resources</span>
               </motion.div>
-              <motion.h1 
-                className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.15 }}
-              >
+              <motion.h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent" initial={{
+              opacity: 0,
+              y: 20
+            }} animate={{
+              opacity: 1,
+              y: 0
+            }} transition={{
+              duration: 0.5,
+              delay: 0.15
+            }}>
                 Essential Tools & Resources
                 <span className="block">For Your Startup</span>
               </motion.h1>
-              <motion.p 
-                className="text-lg text-muted-foreground max-w-2xl mx-auto"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-              >
+              <motion.p className="text-lg text-muted-foreground max-w-2xl mx-auto" initial={{
+              opacity: 0,
+              y: 20
+            }} animate={{
+              opacity: 1,
+              y: 0
+            }} transition={{
+              duration: 0.5,
+              delay: 0.2
+            }}>
                 Discover curated tools, guides, and resources to help you build, grow, and scale your startup effectively.
               </motion.p>
             </motion.div>
@@ -364,16 +382,9 @@ const Resources = () => {
             <div className="flex flex-col sm:flex-row gap-4 max-w-4xl mx-auto mb-8">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="text"
-                  placeholder="Search resources by title or description..."
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  className="pl-10 h-12 text-base rounded-xl"
-                  aria-label="Search resources"
-                />
+                <Input type="text" placeholder="Search resources by title or description..." value={searchInput} onChange={e => setSearchInput(e.target.value)} className="pl-10 h-12 text-base rounded-xl" aria-label="Search resources" />
               </div>
-              <Select value={sortBy} onValueChange={(v) => handleSortChange(v as SortOption)}>
+              <Select value={sortBy} onValueChange={v => handleSortChange(v as SortOption)}>
                 <SelectTrigger className="w-full sm:w-48 h-12 rounded-xl">
                   <ArrowUpDown className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Sort by..." />
@@ -388,106 +399,69 @@ const Resources = () => {
 
             {/* Filter Tabs */}
             <div className="flex flex-wrap justify-center gap-2 mb-8">
-              {tabs.map((tab) => (
-                <Button
-                  key={tab.value}
-                  variant={currentType === tab.value ? "default" : "outline"}
-                  onClick={() => handleTabChange(tab.value)}
-                  className={cn(
-                    "transition-all duration-300",
-                    currentType === tab.value
-                      ? "bg-primary text-primary-foreground shadow-lg"
-                      : "hover:bg-accent/50"
-                  )}
-                >
+              {tabs.map(tab => <Button key={tab.value} variant={currentType === tab.value ? "default" : "outline"} onClick={() => handleTabChange(tab.value)} className={cn("transition-all duration-300", currentType === tab.value ? "bg-primary text-primary-foreground shadow-lg" : "hover:bg-accent/50")}>
                   {tab.label}
-                </Button>
-              ))}
+                </Button>)}
             </div>
 
             {/* Multi-Select Filter Controls */}
             <div className="max-w-2xl mx-auto mb-8">
-              <MultiSelect
-                options={industryOptions}
-                selected={industryFilter}
-                onSelectionChange={handleIndustryChange}
-                placeholder="Select Industries..."
-                emptyText="No industries found."
-                ariaLabel="Filter by industry"
-                className="h-12 text-base rounded-xl"
-              />
+              <MultiSelect options={industryOptions} selected={industryFilter} onSelectionChange={handleIndustryChange} placeholder="Select Industries..." emptyText="No industries found." ariaLabel="Filter by industry" className="h-12 text-base rounded-xl" />
             </div>
 
             {/* Clear filters button */}
-            {hasActiveFilters && (
-              <div className="flex justify-center mb-12">
+            {hasActiveFilters && <div className="flex justify-center mb-12">
                 <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
                   Clear All Filters
                 </Button>
-              </div>
-            )}
+              </div>}
 
             {/* Upsell Banner for non-premium users (hide for admins and while checking) */}
-            {!checking && !isPaid && !isAdmin && (
-              <StickyOnScroll offset={8} className="mb-12">
+            {!checking && !isPaid && !isAdmin && <StickyOnScroll offset={8} className="mb-12">
                 <UpsellPremium />
-              </StickyOnScroll>
-            )}
+              </StickyOnScroll>}
 
             {/* Resources Grid */}
-            {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Array.from({ length: 9 }).map((_, i) => (
-                  <ResourceCardSkeleton key={i} />
-                ))}
-              </div>
-            ) : resources.length > 0 ? (
-              <>
-                <motion.div 
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-                  initial="hidden"
-                  animate="visible"
-                  variants={{
-                    hidden: { opacity: 0 },
-                    visible: {
-                      opacity: 1,
-                      transition: { staggerChildren: 0.08 }
-                    }
-                  }}
-                >
-                  {resources.map((resource) => (
-                    <motion.div
-                      key={resource.id}
-                      variants={{
-                        hidden: { opacity: 0, y: 20 },
-                        visible: { opacity: 1, y: 0 }
-                      }}
-                      transition={{ duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
-                    >
-                      <ResourceCard
-                        resource={resource}
-                        isFavorite={favoriteIds.includes(resource.id)}
-                        onToggleFavorite={() => handleToggleFavorite(resource)}
-                        onLearnMore={() => handleLearnMore(resource)}
-                      />
-                    </motion.div>
-                  ))}
+            {loading ? <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Array.from({
+              length: 9
+            }).map((_, i) => <ResourceCardSkeleton key={i} />)}
+              </div> : resources.length > 0 ? <>
+                <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" initial="hidden" animate="visible" variants={{
+              hidden: {
+                opacity: 0
+              },
+              visible: {
+                opacity: 1,
+                transition: {
+                  staggerChildren: 0.08
+                }
+              }
+            }}>
+                  {resources.map(resource => <motion.div key={resource.id} variants={{
+                hidden: {
+                  opacity: 0,
+                  y: 20
+                },
+                visible: {
+                  opacity: 1,
+                  y: 0
+                }
+              }} transition={{
+                duration: 0.4,
+                ease: [0.22, 0.61, 0.36, 1]
+              }}>
+                      <ResourceCard resource={resource} isFavorite={favoriteIds.includes(resource.id)} onToggleFavorite={() => handleToggleFavorite(resource)} onLearnMore={() => handleLearnMore(resource)} />
+                    </motion.div>)}
                 </motion.div>
                 
                 {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="mt-12">
-                    <WindowedPagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      onPageChange={handlePageChange}
-                    />
-                  </div>
-                )}
+                {totalPages > 1 && <div className="mt-12">
+                    <WindowedPagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+                  </div>}
 
                 {/* Unlock CTA for free users (hide for admins and while checking) */}
-                {!checking && !isPaid && !isAdmin && (
-                  <div className="mt-16 text-center">
+                {!checking && !isPaid && !isAdmin && <div className="mt-16 text-center">
                     <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
                       <Lock className="h-5 w-5 text-primary" />
                       <div className="text-left">
@@ -498,11 +472,8 @@ const Resources = () => {
                         <Link to="/subscription">Upgrade Now</Link>
                       </Button>
                     </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="text-center py-20">
+                  </div>}
+              </> : <div className="text-center py-20">
                 <div className="mb-6">
                   <svg className="w-16 h-16 text-muted-foreground mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -515,23 +486,14 @@ const Resources = () => {
                     Show all resources
                   </Button>
                 </div>
-              </div>
-            )}
+              </div>}
           </main>
         </div>
         <Footer />
         
         {/* Resource Details Modal */}
-        {selectedResource && (
-          <ResourceDetailsDialog
-            resource={selectedResource}
-            open={dialogOpen}
-            onOpenChange={setDialogOpen}
-          />
-        )}
+        {selectedResource && <ResourceDetailsDialog resource={selectedResource} open={dialogOpen} onOpenChange={setDialogOpen} />}
       </div>
-    </ComingSoonGate>
-  );
+    </ComingSoonGate>;
 };
-
 export default Resources;

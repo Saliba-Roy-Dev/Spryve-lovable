@@ -7,24 +7,20 @@ import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { ContactForm } from "@/components/ContactForm";
 import { useContactSettings } from "@/hooks/useContactSettings";
-
 const Contact = () => {
-  const { data: settings, isLoading } = useContactSettings();
-  
+  const {
+    data: settings,
+    isLoading
+  } = useContactSettings();
   const phone = settings?.find(s => s.key === 'phone')?.value || '+961 76 530 993';
   const email = settings?.find(s => s.key === 'email')?.value || 'info@ignitiaglobal.com';
   const schedulerUrl = settings?.find(s => s.key === 'scheduler_url')?.value || 'https://calendly.com/ignitiaglobal-info/meet-with-ignitia-team';
-
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+    return <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+      </div>;
   }
-
-  return (
-    <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
       <Navigation />
       <div className="bg-gradient-subtle pt-16">
         <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -37,7 +33,7 @@ const Contact = () => {
 
         {/* Hero Section */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/50 rounded-full mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 bg-popover">
             <Mail className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium">Contact Ignitia</span>
           </div>
@@ -60,35 +56,20 @@ const Contact = () => {
           <div className="space-y-4 max-w-xl mx-auto">
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
               <Mail className="h-5 w-5 text-primary" />
-              <a 
-                href={`mailto:${email}`}
-                className="text-lg font-medium hover:text-primary transition-colors"
-              >
+              <a href={`mailto:${email}`} className="text-lg font-medium hover:text-primary transition-colors">
                 {email}
               </a>
             </div>
 
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
               <Phone className="h-5 w-5 text-primary" />
-              <a 
-                href={`tel:${phone.replace(/\s/g, '')}`}
-                className="text-lg font-medium hover:text-primary transition-colors"
-              >
+              <a href={`tel:${phone.replace(/\s/g, '')}`} className="text-lg font-medium hover:text-primary transition-colors">
                 {phone}
               </a>
             </div>
 
-            <Button
-              size="lg"
-              asChild
-              className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-200"
-            >
-              <a 
-                href={schedulerUrl} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2"
-              >
+            <Button size="lg" asChild className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-200">
+              <a href={schedulerUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2">
                 <Calendar className="h-5 w-5" />
                 Book a Call
               </a>
@@ -104,8 +85,6 @@ const Contact = () => {
       </main>
       </div>
       <Footer />
-    </div>
-  );
+    </div>;
 };
-
 export default Contact;
