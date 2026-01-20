@@ -59,7 +59,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
   }, [expandedCard]);
   return <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 py-[32px]">
         <div className="max-w-4xl mx-auto text-center pb-6">
           <motion.h1 className="text-5xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent md:text-7xl leading-[1.08] md:leading-[1.04] tracking-tight pb-4" initial={{
           opacity: 0,
