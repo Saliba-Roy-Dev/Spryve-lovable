@@ -289,7 +289,7 @@ const Navigation = () => {
                 {/* Hamburger menu button - high visibility */}
                 <button
                   onClick={() => setMobileOpen(true)}
-                  className="relative z-50 flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-foreground/[0.06] border border-border text-foreground hover:bg-foreground/[0.12] active:bg-foreground/[0.18] transition-colors md:hidden"
+                  className="relative z-50 flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-foreground/[0.06] border border-border text-foreground hover:bg-foreground/[0.12] active:scale-90 transition-all duration-150 md:hidden"
                   aria-label="Open menu"
                   aria-expanded={mobileOpen}
                   style={{ color: 'rgba(255,255,255,0.95)' }}
