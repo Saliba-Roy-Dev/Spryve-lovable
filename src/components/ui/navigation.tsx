@@ -209,36 +209,26 @@ const Navigation = () => {
                   <>
                     {isAdmin && (
                       <>
-                        <Button 
-                          asChild
-                          variant="outline"
-                          size="sm"
-                          className="h-10 flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
+                        <Link 
+                          to="/admin"
+                          className="spryve-hover h-10 px-3 rounded-full flex items-center gap-2"
                         >
-                          <Link to="/admin">
-                            <Shield className="h-4 w-4 flex-shrink-0" />
-                            <span className="leading-none">Admin</span>
-                          </Link>
-                        </Button>
-                        <Button 
-                          asChild
-                          variant="outline"
-                          size="sm"
-                          className="h-10 flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
+                          <Shield className="h-4 w-4 flex-shrink-0" />
+                          <span className="leading-none">Admin</span>
+                        </Link>
+                        <Link 
+                          to="/admin/payment-settings"
+                          className="spryve-hover h-10 px-3 rounded-full flex items-center gap-2"
                         >
-                          <Link to="/admin/payment-settings">
-                            <Database className="h-4 w-4 flex-shrink-0" />
-                            <span className="leading-none">Settings</span>
-                          </Link>
-                        </Button>
+                          <Database className="h-4 w-4 flex-shrink-0" />
+                          <span className="leading-none">Settings</span>
+                        </Link>
                       </>
                     )}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button 
-                          variant="outline"
-                          size="sm"
-                          className="h-10 flex items-center gap-2 text-foreground border-border hover:bg-accent/10"
+                        <button 
+                          className="spryve-hover h-10 px-3 rounded-full flex items-center gap-2"
                         >
                           <User className="h-4 w-4 flex-shrink-0" />
                           <span className="max-w-24 truncate leading-none">
@@ -250,7 +240,7 @@ const Navigation = () => {
                           >
                             {userRole}
                           </Badge>
-                        </Button>
+                        </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-56 bg-card border border-border z-[100]">
                         <div className="px-2 py-1.5">

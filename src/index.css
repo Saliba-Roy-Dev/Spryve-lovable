@@ -293,6 +293,52 @@ html {
     box-shadow: 0 0 30px hsl(217 91% 53% / 0.5), 0 0 60px hsl(188 94% 53% / 0.3);
   }
 
+  /* Spryve unified hover effect for interactive elements */
+  .spryve-hover {
+    position: relative;
+    transition: all 180ms ease-out;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.90);
+  }
+
+  .spryve-hover:hover,
+  .spryve-hover:focus-visible {
+    background: linear-gradient(135deg, #2563EB, #22D3EE);
+    border-color: rgba(34, 211, 238, 0.65);
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+    color: #FFFFFF;
+  }
+
+  .spryve-hover:focus-visible {
+    outline: 2px solid hsl(188 94% 53%);
+    outline-offset: 2px;
+  }
+
+  /* Light mode adjustments */
+  :root .spryve-hover {
+    background: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.10);
+    color: rgba(0, 0, 0, 0.80);
+  }
+
+  :root .spryve-hover:hover,
+  :root .spryve-hover:focus-visible {
+    background: linear-gradient(135deg, #2563EB, #22D3EE);
+    border-color: rgba(34, 211, 238, 0.65);
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+    color: #FFFFFF;
+  }
+
+  /* Active/tap state for mobile */
+  .spryve-hover:active {
+    background: linear-gradient(135deg, #2563EB, #22D3EE);
+    border-color: rgba(34, 211, 238, 0.65);
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+    color: #FFFFFF;
+  }
+
   /* Respect reduced motion for marquee specifically */
   @media (prefers-reduced-motion: reduce) {
     .marquee-track {
