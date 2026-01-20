@@ -148,7 +148,7 @@ const Navigation = () => {
                     />
                     <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'programs' : null)}>
                       <DropdownMenuTrigger className="flex items-center justify-center h-10 w-5 text-foreground/60 dark:text-white/60 hover:text-primary dark:hover:text-accent transition-colors" aria-label="Open launch paths submenu">
-                        <ChevronDown className="h-3.5 w-3.5" />
+                        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${activeDropdown === 'programs' ? 'rotate-180' : ''}`} />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
                         <DropdownMenuItem className="hover:bg-accent/20 focus:bg-accent/20">
@@ -172,7 +172,7 @@ const Navigation = () => {
                     />
                     <DropdownMenu onOpenChange={open => setActiveDropdown(open ? 'resources' : null)}>
                       <DropdownMenuTrigger className="flex items-center justify-center h-10 w-5 text-foreground/60 dark:text-white/60 hover:text-primary dark:hover:text-accent transition-colors" aria-label="Open build library submenu">
-                        <ChevronDown className="h-3.5 w-3.5" />
+                        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${activeDropdown === 'resources' ? 'rotate-180' : ''}`} />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="bg-card border border-border shadow-lg z-50">
                         <DropdownMenuItem className="hover:bg-accent/20 focus:bg-accent/20">
