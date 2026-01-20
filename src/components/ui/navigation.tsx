@@ -190,12 +190,12 @@ const Navigation = () => {
                   <NavLink href="/newsletter" label="Newsletter" />
                   <NavLink href="/about" label="About" />
                   <NavLink href="/contact" label="Contact" />
+                  <ThemeToggle />
                 </div>
               </div>
 
               {/* Desktop CTA */}
               <div className="hidden md:flex items-center space-x-4">
-                <ThemeToggle />
                 {user ? (
                   <>
                     {isAdmin && (
