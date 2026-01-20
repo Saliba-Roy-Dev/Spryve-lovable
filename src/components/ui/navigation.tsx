@@ -380,22 +380,26 @@ const Navigation = () => {
                     Build Library
                   </button>
                 </li>
-                <li>
-                  <button
-                    onClick={() => handleMobileNav('/items')}
-                    className="w-full text-left py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors"
-                  >
-                    Skill Tracks
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => handleMobileNav('/dashboard')}
-                    className="w-full text-left py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors"
-                  >
-                    Founder Network
-                  </button>
-                </li>
+                {isAdmin && (
+                  <>
+                    <li>
+                      <button
+                        onClick={() => handleMobileNav('/items')}
+                        className="w-full text-left py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors"
+                      >
+                        Skill Tracks
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        onClick={() => handleMobileNav('/dashboard')}
+                        className="w-full text-left py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors"
+                      >
+                        Founder Network
+                      </button>
+                    </li>
+                  </>
+                )}
                 <li>
                   <button
                     onClick={() => handleMobileNav('/subscription')}
