@@ -1,11 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
 import { trackPageView } from "@/lib/analytics";
 
 export function AnalyticsTracker({ children }: { children: React.ReactNode }) {
   const location = useLocation();
-  const { user } = useAuth();
   const startTimeRef = useRef<number>(Date.now());
   const previousPathRef = useRef<string>(location.pathname);
 
@@ -17,16 +15,16 @@ export function AnalyticsTracker({ children }: { children: React.ReactNode }) {
     // Track duration for previous page if path changed
     if (previousPath !== currentPath && previousPath) {
       const durationMs = Date.now() - startTime;
-      trackPageView(previousPath, user?.id, undefined, durationMs);
+      trackPageView(previousPath, undefined, durationMs);
     }
 
     // Track new page view (only once per navigation, not on unmount)
-    trackPageView(currentPath, user?.id);
+    trackPageView(currentPath);
 
     // Update refs for next navigation
     previousPathRef.current = currentPath;
     startTimeRef.current = Date.now();
-  }, [location.pathname, user?.id]);
+  }, [location.pathname]);
 
   return <>{children}</>;
 }
