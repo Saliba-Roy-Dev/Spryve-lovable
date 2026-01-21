@@ -35,7 +35,8 @@ const Contact = () => {
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 bg-popover">
             <Mail className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium">Contact Ignitia</span>
+            <span className="text-sm font-medium">Contact Spryve
+            </span>
           </div>
           
           <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent leading-[1.1] md:leading-[1.08] tracking-tight pb-2">
