@@ -12,7 +12,6 @@ import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-
 interface NewsletterIssue {
   id: string;
   title: string;
@@ -26,9 +25,10 @@ interface NewsletterIssue {
   created_at: string;
   categories: string[] | null;
 }
-
 const Newsletter = () => {
-  const { user } = useAuth();
+  const {
+    user
+  } = useAuth();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -41,12 +41,10 @@ const Newsletter = () => {
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
   const [unsubscribeEmail, setUnsubscribeEmail] = useState("");
   const [isUnsubscribing, setIsUnsubscribing] = useState(false);
-
   useEffect(() => {
     fetchIssues();
     checkSubscription();
   }, [user]);
-
   useEffect(() => {
     // Filter issues by category
     if (selectedCategory) {
@@ -55,18 +53,14 @@ const Newsletter = () => {
       setFilteredIssues(issues);
     }
   }, [selectedCategory, issues]);
-
   const checkSubscription = async () => {
     if (!user?.email) return;
-    
     setIsCheckingSubscription(true);
     try {
-      const { data, error } = await supabase
-        .from('newsletter_subscribers')
-        .select('id')
-        .or(`email.eq.${user.email},user_id.eq.${user.id}`)
-        .maybeSingle();
-
+      const {
+        data,
+        error
+      } = await supabase.from('newsletter_subscribers').select('id').or(`email.eq.${user.email},user_id.eq.${user.id}`).maybeSingle();
       if (error) throw error;
       setIsSubscribed(!!data);
     } catch (error) {
@@ -75,19 +69,18 @@ const Newsletter = () => {
       setIsCheckingSubscription(false);
     }
   };
-
   const fetchIssues = async () => {
     try {
-      const { data, error } = await supabase
-        .from('newsletter_issues')
-        .select('*')
-        .eq('is_published', true)
-        .order('published_at', { ascending: false });
-
+      const {
+        data,
+        error
+      } = await supabase.from('newsletter_issues').select('*').eq('is_published', true).order('published_at', {
+        ascending: false
+      });
       if (error) throw error;
       setIssues(data || []);
       setFilteredIssues(data || []);
-      
+
       // Extract unique categories
       const categories = new Set<string>();
       data?.forEach(issue => {
@@ -114,16 +107,14 @@ const Newsletter = () => {
       const insertData: any = {
         email: email.trim().toLowerCase()
       };
-      
+
       // Add user_id if user is logged in
       if (user?.id) {
         insertData.user_id = user.id;
       }
-      
-      const { error } = await supabase
-        .from('newsletter_subscribers')
-        .insert(insertData);
-        
+      const {
+        error
+      } = await supabase.from('newsletter_subscribers').insert(insertData);
       if (error) {
         // Check for duplicate email
         if (error.code === '23505') {
@@ -145,7 +136,6 @@ const Newsletter = () => {
       setIsSubmitting(false);
     }
   };
-
   const handleUnsubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -155,15 +145,17 @@ const Newsletter = () => {
       toast.error("Please enter a valid email address");
       return;
     }
-
     setIsUnsubscribing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('send-unsubscribe-confirmation', {
-        body: { email: unsubscribeEmail.trim().toLowerCase() }
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke('send-unsubscribe-confirmation', {
+        body: {
+          email: unsubscribeEmail.trim().toLowerCase()
+        }
       });
-
       if (error) throw error;
-      
       if (data?.error) {
         toast.error(data.error);
       } else {
@@ -177,18 +169,19 @@ const Newsletter = () => {
       setIsUnsubscribing(false);
     }
   };
-
   const handleQuickUnsubscribe = async () => {
     if (!user?.email) return;
-
     setIsUnsubscribing(true);
     try {
-      const { data, error } = await supabase.functions.invoke('send-unsubscribe-confirmation', {
-        body: { email: user.email }
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke('send-unsubscribe-confirmation', {
+        body: {
+          email: user.email
+        }
       });
-
       if (error) throw error;
-      
       if (data?.error) {
         toast.error(data.error);
       } else {
@@ -218,117 +211,77 @@ const Newsletter = () => {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
               <Mail className="h-8 w-8 text-primary" />
             </div>
-            <h1 className="text-4xl font-bold mb-4 bg-gradient-primary bg-clip-text text-transparent md:text-6xl pb-[10px]">
-              Ignitia Newsletter
-            </h1>
+            <h1 className="text-4xl font-bold mb-4 bg-gradient-primary bg-clip-text text-transparent md:text-6xl pb-[10px]">Spryve Newsletter</h1>
             <p className="text-lg text-muted-foreground">
               Subscribe to receive curated startup programs, resources, opportunities, and platform updates.
             </p>
           </div>
 
           {/* Newsletter Issues Section - Moved to Top */}
-          {issues.length > 0 && (
-            <div className="mb-16">
+          {issues.length > 0 && <div className="mb-16">
               <h2 className="text-3xl font-bold mb-4 text-center">Latest Issues</h2>
               
               {/* Category Filter */}
-              {allCategories.length > 0 && (
-                <div className="flex flex-wrap gap-2 justify-center mb-8">
-                  <Button
-                    variant={selectedCategory === null ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedCategory(null)}
-                  >
+              {allCategories.length > 0 && <div className="flex flex-wrap gap-2 justify-center mb-8">
+                  <Button variant={selectedCategory === null ? "default" : "outline"} size="sm" onClick={() => setSelectedCategory(null)}>
                     All
                   </Button>
-                  {allCategories.map((category) => (
-                    <Button
-                      key={category}
-                      variant={selectedCategory === category ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedCategory(category)}
-                    >
+                  {allCategories.map(category => <Button key={category} variant={selectedCategory === category ? "default" : "outline"} size="sm" onClick={() => setSelectedCategory(category)}>
                       {category}
-                    </Button>
-                  ))}
-                </div>
-              )}
+                    </Button>)}
+                </div>}
               
               <div className="grid md:grid-cols-2 gap-6 mb-12">
-                {filteredIssues.map((issue) => (
-                  <motion.div
-                    key={issue.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
+                {filteredIssues.map(issue => <motion.div key={issue.id} initial={{
+              opacity: 0,
+              y: 20
+            }} animate={{
+              opacity: 1,
+              y: 0
+            }} transition={{
+              duration: 0.3
+            }}>
                     <Card className="border-border/50 shadow-lg overflow-hidden hover:shadow-glow transition-shadow">
-                      {issue.header_image_url && (
-                        <div className="w-full h-48 overflow-hidden">
-                          <img 
-                            src={issue.header_image_url} 
-                            alt={issue.title}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      )}
+                      {issue.header_image_url && <div className="w-full h-48 overflow-hidden">
+                          <img src={issue.header_image_url} alt={issue.title} className="w-full h-full object-cover" />
+                        </div>}
                       <CardHeader>
                         <CardTitle className="text-xl">{issue.title}</CardTitle>
                         <CardDescription>{issue.subtitle}</CardDescription>
-                        {issue.published_at && (
-                          <p className="text-xs text-muted-foreground mt-2">
+                        {issue.published_at && <p className="text-xs text-muted-foreground mt-2">
                             {format(new Date(issue.published_at), 'MMMM d, yyyy')}
-                          </p>
-                        )}
-                        {issue.categories && issue.categories.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {issue.categories.map((cat) => (
-                              <Badge key={cat} variant="secondary" className="text-xs">
+                          </p>}
+                        {issue.categories && issue.categories.length > 0 && <div className="flex flex-wrap gap-1 mt-2">
+                            {issue.categories.map(cat => <Badge key={cat} variant="secondary" className="text-xs">
                                 {cat}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
+                              </Badge>)}
+                          </div>}
                       </CardHeader>
                       <CardContent>
-                        {issue.external_url ? (
-                          <a 
-                            href={issue.external_url} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                          >
+                        {issue.external_url ? <a href={issue.external_url} target="_blank" rel="noopener noreferrer">
                             <Button className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300">
                               Read Newsletter
                               <ExternalLink className="ml-2 h-4 w-4" />
                             </Button>
-                          </a>
-                        ) : (
-                          <Link to={`/newsletter/${issue.slug}`}>
+                          </a> : <Link to={`/newsletter/${issue.slug}`}>
                             <Button className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300">
                               Read Newsletter
                               <ArrowRight className="ml-2 h-4 w-4" />
                             </Button>
-                          </Link>
-                        )}
+                          </Link>}
                       </CardContent>
                     </Card>
-                  </motion.div>
-                ))}
+                  </motion.div>)}
               </div>
 
-              {!isLoadingIssues && issues.length > 0 && filteredIssues.length === 0 && (
-                <div className="text-center text-muted-foreground">
+              {!isLoadingIssues && issues.length > 0 && filteredIssues.length === 0 && <div className="text-center text-muted-foreground">
                   No newsletters found in this category.
-                </div>
-              )}
-            </div>
-          )}
+                </div>}
+            </div>}
 
-          {isLoadingIssues && (
-            <div className="mb-16 text-center text-muted-foreground">
+          {isLoadingIssues && <div className="mb-16 text-center text-muted-foreground">
               Loading newsletters...
-            </div>
-          )}
+            </div>}
 
           {/* Subscribe/Unsubscribe Section */}
           <div className="max-w-2xl mx-auto">
@@ -342,36 +295,30 @@ const Newsletter = () => {
             </CardHeader>
             <CardContent>
               {isSuccess ? <motion.div className="text-center py-8" initial={{
-              opacity: 0,
-              scale: 0.9
-            }} animate={{
-              opacity: 1,
-              scale: 1
-            }} transition={{
-              duration: 0.3
-            }}>
+                opacity: 0,
+                scale: 0.9
+              }} animate={{
+                opacity: 1,
+                scale: 1
+              }} transition={{
+                duration: 0.3
+              }}>
                   <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold mb-2">You're Now Subscribed!</h3>
                   <p className="text-muted-foreground">
                     Thank you for subscribing to Ignitia's Newsletter. We'll keep you updated with the best opportunities.
                   </p>
-                </motion.div> : isSubscribed && user ? (
-                <div className="text-center py-8">
+                </motion.div> : isSubscribed && user ? <div className="text-center py-8">
                   <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold mb-2">You're Already Subscribed!</h3>
                   <p className="text-muted-foreground mb-4">
                     You're receiving Ignitia's Newsletter at {user.email}. Click below to send an unsubscribe confirmation email.
                   </p>
-                  <Button
-                    variant="outline"
-                    onClick={handleQuickUnsubscribe}
-                    disabled={isUnsubscribing}
-                  >
+                  <Button variant="outline" onClick={handleQuickUnsubscribe} disabled={isUnsubscribing}>
                     <X className="h-4 w-4 mr-2" />
                     {isUnsubscribing ? "Sending Confirmation..." : "Unsubscribe"}
                   </Button>
-                </div>
-              ) : <form onSubmit={handleSubmit} className="space-y-4">
+                </div> : <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
                     <Input type="email" placeholder="Enter your email address" value={email} onChange={e => setEmail(e.target.value)} className="h-12 text-base" required />
                   </div>
@@ -388,8 +335,7 @@ const Newsletter = () => {
           </Card>
 
           {/* Unsubscribe Section */}
-          {!isSuccess && !isSubscribed && (
-            <Card className="border-border/50 shadow-lg mt-6">
+          {!isSuccess && !isSubscribed && <Card className="border-border/50 shadow-lg mt-6">
               <CardHeader>
                 <CardTitle className="text-xl">Unsubscribe</CardTitle>
                 <CardDescription>
@@ -399,29 +345,16 @@ const Newsletter = () => {
               <CardContent>
                 <form onSubmit={handleUnsubscribe} className="space-y-4">
                   <div className="space-y-2">
-                    <Input
-                      type="email"
-                      placeholder="Enter your email address"
-                      value={unsubscribeEmail}
-                      onChange={(e) => setUnsubscribeEmail(e.target.value)}
-                      className="h-12 text-base"
-                      required
-                    />
+                    <Input type="email" placeholder="Enter your email address" value={unsubscribeEmail} onChange={e => setUnsubscribeEmail(e.target.value)} className="h-12 text-base" required />
                   </div>
                   
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    className="w-full h-12 text-base"
-                    disabled={isUnsubscribing}
-                  >
+                  <Button type="submit" variant="outline" className="w-full h-12 text-base" disabled={isUnsubscribing}>
                     <X className="h-4 w-4 mr-2" />
                     {isUnsubscribing ? "Sending Confirmation..." : "Send Unsubscribe Email"}
                   </Button>
                 </form>
               </CardContent>
-            </Card>
-          )}
+            </Card>}
           </div>
         </motion.div>
       </div>
