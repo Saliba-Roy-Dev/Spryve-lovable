@@ -369,19 +369,17 @@
     "reject": "Reject Non-Essential",
     "customize": "Customize",
     "save": "Save Preferences",
-    "settings": {
-      "title": "Cookie Settings",
-      "description": "Manage your cookie preferences. Essential cookies are always enabled as they're required for the site to function properly.",
-      "essential": "Essential Cookies",
-      "essentialDesc": "Required for authentication, security, and basic site functionality.",
-      "analytics": "Analytics Cookies",
-      "analyticsDesc": "Help us understand how visitors interact with our platform.",
-      "marketing": "Marketing Cookies",
-      "marketingDesc": "Used to deliver personalized content and recommendations.",
-      "saved": "Preferences saved",
-      "savedDesc": "Your cookie preferences have been updated.",
-      "learnMore": "Learn more in our"
-    },
+    "settingsTitle": "Cookie Settings",
+    "settingsDescription": "Manage your cookie preferences. Essential cookies are always enabled as they're required for the site to function properly.",
+    "essential": "Essential Cookies",
+    "essentialDescription": "Required for authentication, security, and basic site functionality.",
+    "analytics": "Analytics Cookies",
+    "analyticsDescription": "Help us understand how visitors interact with our platform.",
+    "marketing": "Marketing Cookies",
+    "marketingDescription": "Used to deliver personalized content and recommendations.",
+    "preferencesSaved": "Preferences saved",
+    "preferencesUpdated": "Your cookie preferences have been updated.",
+    "learnMore": "Learn more in our",
     "seePolicy": "Cookie Policy",
     "seePrivacy": "Privacy Policy",
     "seeTerms": "Terms & Conditions"
@@ -428,7 +426,9 @@
       "alphabetical": "A-Z"
     },
     "favorite": "Add to favorites",
-    "unfavorite": "Remove from favorites"
+    "unfavorite": "Remove from favorites",
+    "backToHome": "Return to Home",
+    "and": "and"
   },
   "footer": {
     "tagline": "Build Faster. Scale Smarter. Connecting founders to programs, resources, and opportunities worldwide.",
@@ -442,7 +442,9 @@
     "aboutUs": "About Us",
     "faq": "FAQ",
     "terms": "Terms & Conditions",
+    "termsAndConditions": "Terms & Conditions",
     "privacy": "Privacy Policy",
+    "privacyPolicy": "Privacy Policy",
     "cookiePolicy": "Cookie Policy",
     "cookieSettings": "Cookie Settings",
     "global": "Global",

@@ -3,27 +3,36 @@ import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Rocket, Globe, Zap, Award, Trophy, Sprout, Brain, Mic, TrendingUp, Plug } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
 import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
 import { motion } from "framer-motion";
 import FeatureCard from "@/components/FeatureCard";
 import { AnimatedSection, AnimatedChild } from "@/components/AnimatedSection";
+
 const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
+
 interface TableOneLayoutProps {
   signupInfo?: any;
 }
+
+// Component to render "Spryve" with proper LTR direction in RTL context
+const SpryveText = ({ className = "" }: { className?: string }) => (
+  <span dir="ltr" className={`inline-block ${className}`}>Spryve</span>
+);
+
 const TableOneLayout: React.FC<TableOneLayoutProps> = ({
   signupInfo
 }) => {
-  const {
-    user
-  } = useAuth();
+  const { user } = useAuth();
+  const { t, dir } = useLanguage();
   const navigate = useNavigate();
 
   // State for "What We Offer" section cards
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+  
   const handleCardClick = (cardId: string) => {
     const newExpandedState = expandedCard === cardId ? null : cardId;
     setExpandedCard(newExpandedState);
@@ -57,65 +66,92 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [expandedCard]);
-  return <div className="min-h-screen">
+
+  // Helper to render hero body with Spryve in LTR
+  const renderHeroBody = () => {
+    const bodyText = t('home.heroBody');
+    // Split on "Spryve" and wrap it in LTR span
+    const parts = bodyText.split('Spryve');
+    if (parts.length === 1) {
+      return bodyText;
+    }
+    return (
+      <>
+        {parts.map((part, index) => (
+          <span key={index}>
+            {part}
+            {index < parts.length - 1 && <SpryveText />}
+          </span>
+        ))}
+      </>
+    );
+  };
+
+  return (
+    <div className="min-h-screen">
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 py-[32px]">
         <div className="max-w-4xl mx-auto text-center pb-6">
-          <motion.h1 className="text-5xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent md:text-7xl leading-[1.08] md:leading-[1.04] tracking-tight pb-4" initial={{
-          opacity: 0,
-          y: 20
-        }} animate={{
-          opacity: 1,
-          y: 0
-        }} transition={{
-          duration: 0.5,
-          ease: [0.22, 0.61, 0.36, 1]
-        }}>
-            Build Faster.
-            <br />
-            Scale Smarter.
+          <motion.h1 
+            className="text-5xl font-bold mb-8 bg-gradient-primary bg-clip-text text-transparent md:text-7xl leading-[1.08] md:leading-[1.04] tracking-tight pb-4"
+            style={{ textAlign: 'center', unicodeBidi: 'plaintext' }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
+          >
+            {t('home.heroTitle')}
           </motion.h1>
           
-          <motion.p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed" initial={{
-          opacity: 0,
-          y: 20
-        }} animate={{
-          opacity: 1,
-          y: 0
-        }} transition={{
-          duration: 0.5,
-          delay: 0.1,
-          ease: [0.22, 0.61, 0.36, 1]
-        }}>Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities all in one place.</motion.p>
+          <motion.p 
+            className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed"
+            style={{ textAlign: 'center', unicodeBidi: 'plaintext' }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 0.61, 0.36, 1] }}
+          >
+            {renderHeroBody()}
+          </motion.p>
           
-          <motion.div className="flex flex-col gap-6 items-center mb-16" initial={{
-          opacity: 0,
-          y: 20
-        }} animate={{
-          opacity: 1,
-          y: 0
-        }} transition={{
-          duration: 0.5,
-          delay: 0.2,
-          ease: [0.22, 0.61, 0.36, 1]
-        }}>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow cta-glow transition-all duration-200 ease-out hover:scale-105 focus:scale-105" asChild>
+          <motion.div 
+            className="flex flex-col gap-6 items-center mb-16"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
+          >
+            <div className={`flex flex-col sm:flex-row gap-4 justify-center ${dir === 'rtl' ? 'sm:flex-row-reverse' : ''}`}>
+              <Button 
+                size="lg" 
+                className={`h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow cta-glow transition-all duration-200 ease-out hover:scale-105 focus:scale-105 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}
+                asChild
+              >
                 <Link to="/auth?tab=signup">
-                  Get Started
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  {t('home.ctaPrimary')}
+                  <ArrowRight className={`h-5 w-5 ${dir === 'rtl' ? 'me-2 rotate-180' : 'ms-2'}`} />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105" onClick={() => goLearnMore(navigate)}>
-                Explore the Ecosystem
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105" 
+                onClick={() => goLearnMore(navigate)}
+              >
+                {t('home.ctaSecondary')}
               </Button>
             </div>
             
-            <Button size="lg" variant="outline" asChild className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105" aria-label="Book a Call (opens Calendly in a new tab)">
-              <a href={SCHEDULER_URL} target="_blank" rel="noopener noreferrer">
-                Book a Call
-              </a>
-            </Button>
+            {SCHEDULER_URL && (
+              <Button 
+                size="lg" 
+                variant="outline" 
+                asChild 
+                className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105 focus:scale-105" 
+                aria-label={t('home.bookACall')}
+              >
+                <a href={SCHEDULER_URL} target="_blank" rel="noopener noreferrer">
+                  {t('home.bookACall')}
+                </a>
+              </Button>
+            )}
           </motion.div>
         </div>
       </section>
@@ -126,43 +162,45 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           <div className="max-w-6xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-12 items-start">
               <AnimatedSection animation="fade-right" delay={0.1}>
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">Everything Your Startup Needs Without the Noise</h2>
-                <p className="text-muted-foreground leading-relaxed text-xl text-justify">
-                  Spryve removes friction by bringing the right opportunities, knowledge, and community into one focused platform. We connect ambitious founders with transformative resources.
+                <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ textAlign: 'start' }}>
+                  {t('home.value.title')}
+                </h2>
+                <p className="text-muted-foreground leading-relaxed text-xl" style={{ textAlign: 'start' }}>
+                  {t('home.value.description')}
                 </p>
               </AnimatedSection>
               <AnimatedSection animation="fade-left" delay={0.2} staggerChildren={0.1}>
                 <div className="space-y-6">
                   <AnimatedChild>
-                    <div className="flex items-start space-x-4">
+                    <div className={`flex items-start gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                       <div className="flex-shrink-0 pt-1">
                         <Rocket className="h-6 w-6 text-primary" />
                       </div>
-                      <div>
-                        <h3 className="font-semibold mb-2 text-2xl">Launch Faster</h3>
-                        <p className="text-muted-foreground text-lg">Access curated accelerators, competitions, and funding programs tailored to your startup stage.</p>
+                      <div style={{ textAlign: 'start' }}>
+                        <h3 className="font-semibold mb-2 text-2xl">{t('home.value.launchFaster')}</h3>
+                        <p className="text-muted-foreground text-lg">{t('home.value.launchFasterDesc')}</p>
                       </div>
                     </div>
                   </AnimatedChild>
                   <AnimatedChild>
-                    <div className="flex items-start space-x-4">
+                    <div className={`flex items-start gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                       <div className="flex-shrink-0 pt-1">
                         <Zap className="h-6 w-6 text-primary" />
                       </div>
-                      <div>
-                        <h3 className="font-semibold mb-2 text-2xl">Build Smarter</h3>
-                        <p className="text-muted-foreground text-lg">Discover tools, playbooks, and insights designed for founders who execute.</p>
+                      <div style={{ textAlign: 'start' }}>
+                        <h3 className="font-semibold mb-2 text-2xl">{t('home.value.buildSmarter')}</h3>
+                        <p className="text-muted-foreground text-lg">{t('home.value.buildSmarterDesc')}</p>
                       </div>
                     </div>
                   </AnimatedChild>
                   <AnimatedChild>
-                    <div className="flex items-start space-x-4">
+                    <div className={`flex items-start gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                       <div className="flex-shrink-0 pt-1">
                         <Globe className="h-6 w-6 text-primary" />
                       </div>
-                      <div>
-                        <h3 className="font-semibold mb-2 text-2xl">Grow Globally</h3>
-                        <p className="text-muted-foreground text-lg">Connect with founders, mentors, and opportunities across regions.</p>
+                      <div style={{ textAlign: 'start' }}>
+                        <h3 className="font-semibold mb-2 text-2xl">{t('home.value.growGlobally')}</h3>
+                        <p className="text-muted-foreground text-lg">{t('home.value.growGloballyDesc')}</p>
                       </div>
                     </div>
                   </AnimatedChild>
@@ -184,53 +222,54 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
           <div className="max-w-6xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-12">
               <AnimatedSection animation="fade-right" delay={0.1} staggerChildren={0.1}>
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">How Spryve Works</h2>
+                <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ textAlign: 'start' }}>
+                  {t('home.howWeWork.title')}
+                </h2>
                 <div className="space-y-6">
                   <AnimatedChild>
-                    <div className="flex items-start space-x-4">
+                    <div className={`flex items-start gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                       <div className="flex-shrink-0 pt-1">
                         <Award className="h-6 w-6 text-primary" />
                       </div>
-                      <div>
-                        <h3 className="text-lg font-semibold mb-2">Tailored Opportunities</h3>
-                        <p className="text-muted-foreground">Hand-picked programs that match your startup's stage and industry.</p>
+                      <div style={{ textAlign: 'start' }}>
+                        <h3 className="text-lg font-semibold mb-2">{t('home.howWeWork.tailoredTitle')}</h3>
+                        <p className="text-muted-foreground">{t('home.howWeWork.tailoredDesc')}</p>
                       </div>
                     </div>
                   </AnimatedChild>
                   <AnimatedChild>
-                    <div className="flex items-start space-x-4">
+                    <div className={`flex items-start gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                       <div className="flex-shrink-0 pt-1">
                         <Rocket className="h-6 w-6 text-primary" />
                       </div>
-                      <div>
-                        <h3 className="text-lg font-semibold mb-2">Accelerated Growth</h3>
-                        <p className="text-muted-foreground">Streamline your journey with proven resources and strategic insights.</p>
+                      <div style={{ textAlign: 'start' }}>
+                        <h3 className="text-lg font-semibold mb-2">{t('home.howWeWork.acceleratedTitle')}</h3>
+                        <p className="text-muted-foreground">{t('home.howWeWork.acceleratedDesc')}</p>
                       </div>
                     </div>
                   </AnimatedChild>
                   <AnimatedChild>
-                    <div className="flex items-start space-x-4">
+                    <div className={`flex items-start gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                       <div className="flex-shrink-0 pt-1">
                         <Globe className="h-6 w-6 text-primary" />
                       </div>
-                      <div>
-                        <h3 className="text-lg font-semibold mb-2">Global Reach</h3>
-                        <p className="text-muted-foreground">Knowledge hub driving innovation and entrepreneurial growth worldwide.</p>
+                      <div style={{ textAlign: 'start' }}>
+                        <h3 className="text-lg font-semibold mb-2">{t('home.howWeWork.globalTitle')}</h3>
+                        <p className="text-muted-foreground">{t('home.howWeWork.globalDesc')}</p>
                       </div>
                     </div>
                   </AnimatedChild>
                 </div>
               </AnimatedSection>
               <AnimatedSection animation="fade-left" delay={0.2}>
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">Our Mission</h2>
-                <p className="text-lg text-muted-foreground leading-relaxed mb-6 text-justify">
-                  To democratize access to entrepreneurial opportunities and create a world where every innovative 
-                  idea has the chance to make a meaningful impact.
+                <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ textAlign: 'start' }}>
+                  {t('home.mission.title')}
+                </h2>
+                <p className="text-lg text-muted-foreground leading-relaxed mb-6" style={{ textAlign: 'start' }}>
+                  {t('home.mission.description1')}
                 </p>
-                <p className="text-muted-foreground leading-relaxed text-justify text-lg">
-                  We envision a future where geographical boundaries don't limit potential, where diversity drives 
-                  innovation, and where the next breakthrough solution can come from anywhere, supported by the 
-                  right ecosystem of resources and relationships.
+                <p className="text-muted-foreground leading-relaxed text-lg" style={{ textAlign: 'start' }}>
+                  {t('home.mission.description2')}
                 </p>
               </AnimatedSection>
             </div>
@@ -248,65 +287,140 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
         <section id="what-we-offer" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">What We Offer</h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">Everything you need to launch, build, and scale organized and accessible.</p>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">{t('home.whatWeOffer.title')}</h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{t('home.whatWeOffer.subtitle')}</p>
             </div>
             <div className="relative flex flex-wrap justify-center gap-6 min-h-[400px]">
               {/* Backdrop overlay when a card is expanded */}
-              {expandedCard && <motion.div initial={{
-              opacity: 0
-            }} animate={{
-              opacity: 1
-            }} exit={{
-              opacity: 0
-            }} className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 rounded-xl" onClick={() => setExpandedCard(null)} />}
+              {expandedCard && (
+                <motion.div 
+                  initial={{ opacity: 0 }} 
+                  animate={{ opacity: 1 }} 
+                  exit={{ opacity: 0 }} 
+                  className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 rounded-xl" 
+                  onClick={() => setExpandedCard(null)} 
+                />
+              )}
 
-              <FeatureCard id="competitions" icon={Trophy} title="Startup Competitions" description="Bootcamp programs transforming raw ideas into startup readiness" detailedDescription="These intensive bootcamp-style competitions provide founders with structured frameworks to validate their ideas, build prototypes, and pitch to investors. Participants gain access to mentorship, workshops, and networking opportunities that help transform early-stage concepts into market-ready solutions. Many competitions offer prize money, in-kind services, and direct connections to accelerator programs." isExpanded={expandedCard === 'competitions'} isHovered={hoveredCard === 'competitions'} hasExpandedSibling={!!expandedCard} onClick={() => handleCardClick('competitions')} onHoverStart={() => setHoveredCard('competitions')} onHoverEnd={() => setHoveredCard(null)} />
+              <FeatureCard 
+                id="competitions" 
+                icon={Trophy} 
+                title={t('home.whatWeOffer.competitions.title')}
+                description={t('home.whatWeOffer.competitions.description')}
+                detailedDescription={t('home.whatWeOffer.competitions.detailed')}
+                isExpanded={expandedCard === 'competitions'} 
+                isHovered={hoveredCard === 'competitions'} 
+                hasExpandedSibling={!!expandedCard} 
+                onClick={() => handleCardClick('competitions')} 
+                onHoverStart={() => setHoveredCard('competitions')} 
+                onHoverEnd={() => setHoveredCard(null)} 
+              />
               
-              <FeatureCard id="incubators" icon={Sprout} title="Startup Incubators" description="Nurturing early stage startups with mentorship and small pre-seed grants" detailedDescription="Incubators provide a supportive environment for very early-stage startups to develop their business models and products. With flexible timelines and hands-on mentorship, incubators help founders navigate the crucial first steps of building a company. Programs typically include office space, advisory support, small grants or non-dilutive funding, and access to a community of fellow entrepreneurs and industry experts." isExpanded={expandedCard === 'incubators'} isHovered={hoveredCard === 'incubators'} hasExpandedSibling={!!expandedCard} onClick={() => handleCardClick('incubators')} onHoverStart={() => setHoveredCard('incubators')} onHoverEnd={() => setHoveredCard(null)} />
+              <FeatureCard 
+                id="incubators" 
+                icon={Sprout} 
+                title={t('home.whatWeOffer.incubators.title')}
+                description={t('home.whatWeOffer.incubators.description')}
+                detailedDescription={t('home.whatWeOffer.incubators.detailed')}
+                isExpanded={expandedCard === 'incubators'} 
+                isHovered={hoveredCard === 'incubators'} 
+                hasExpandedSibling={!!expandedCard} 
+                onClick={() => handleCardClick('incubators')} 
+                onHoverStart={() => setHoveredCard('incubators')} 
+                onHoverEnd={() => setHoveredCard(null)} 
+              />
               
-              <FeatureCard id="accelerators" icon={Rocket} title="Accelerators" description="Fueling founders with equity investment and strategic mentorship" detailedDescription="Accelerators are intensive, time-bound programs designed to rapidly scale startups that have already achieved product-market fit. In exchange for equity, accelerators provide seed funding, strategic guidance, and direct access to investor networks. These programs culminate in demo days where founders pitch to rooms full of venture capitalists and angel investors, significantly increasing their chances of securing follow-on funding." isExpanded={expandedCard === 'accelerators'} isHovered={hoveredCard === 'accelerators'} hasExpandedSibling={!!expandedCard} onClick={() => handleCardClick('accelerators')} onHoverStart={() => setHoveredCard('accelerators')} onHoverEnd={() => setHoveredCard(null)} />
+              <FeatureCard 
+                id="accelerators" 
+                icon={Rocket} 
+                title={t('home.whatWeOffer.accelerators.title')}
+                description={t('home.whatWeOffer.accelerators.description')}
+                detailedDescription={t('home.whatWeOffer.accelerators.detailed')}
+                isExpanded={expandedCard === 'accelerators'} 
+                isHovered={hoveredCard === 'accelerators'} 
+                hasExpandedSibling={!!expandedCard} 
+                onClick={() => handleCardClick('accelerators')} 
+                onHoverStart={() => setHoveredCard('accelerators')} 
+                onHoverEnd={() => setHoveredCard(null)} 
+              />
               
-              <FeatureCard id="resources" icon={Brain} title="Business Resources" description="Smart and AI-Driven tools designed to accelerate startup building" detailedDescription="Our curated library of business resources includes AI-powered tools, templates, frameworks, and software platforms that streamline critical startup operations. From financial modeling and pitch deck creation to market research and customer discovery, these resources help founders work more efficiently and make data-driven decisions. Many tools offer startup-friendly pricing or free tiers to support early-stage companies." isExpanded={expandedCard === 'resources'} isHovered={hoveredCard === 'resources'} hasExpandedSibling={!!expandedCard} onClick={() => handleCardClick('resources')} onHoverStart={() => setHoveredCard('resources')} onHoverEnd={() => setHoveredCard(null)} />
+              <FeatureCard 
+                id="resources" 
+                icon={Brain} 
+                title={t('home.whatWeOffer.resources.title')}
+                description={t('home.whatWeOffer.resources.description')}
+                detailedDescription={t('home.whatWeOffer.resources.detailed')}
+                isExpanded={expandedCard === 'resources'} 
+                isHovered={hoveredCard === 'resources'} 
+                hasExpandedSibling={!!expandedCard} 
+                onClick={() => handleCardClick('resources')} 
+                onHoverStart={() => setHoveredCard('resources')} 
+                onHoverEnd={() => setHoveredCard(null)} 
+              />
               
-              <FeatureCard id="podcasts" icon={Mic} title="Podcasts" description="Conversations with visionary disruptors sparking entrepreneurial impact" detailedDescription="Learn from the journeys of successful entrepreneurs and industry leaders through carefully selected podcast series. These conversations cover fundraising strategies, scaling challenges, pivoting decisions, and lessons learned from both successes and failures. Whether you're commuting, working out, or taking a break, these audio resources provide inspiration and practical insights that you can apply to your own entrepreneurial journey." isExpanded={expandedCard === 'podcasts'} isHovered={hoveredCard === 'podcasts'} hasExpandedSibling={!!expandedCard} onClick={() => handleCardClick('podcasts')} onHoverStart={() => setHoveredCard('podcasts')} onHoverEnd={() => setHoveredCard(null)} />
+              <FeatureCard 
+                id="podcasts" 
+                icon={Mic} 
+                title={t('home.whatWeOffer.podcasts.title')}
+                description={t('home.whatWeOffer.podcasts.description')}
+                detailedDescription={t('home.whatWeOffer.podcasts.detailed')}
+                isExpanded={expandedCard === 'podcasts'} 
+                isHovered={hoveredCard === 'podcasts'} 
+                hasExpandedSibling={!!expandedCard} 
+                onClick={() => handleCardClick('podcasts')} 
+                onHoverStart={() => setHoveredCard('podcasts')} 
+                onHoverEnd={() => setHoveredCard(null)} 
+              />
             </div>
           </div>
         </section>
       </AnimatedSection>
 
       {/* Call to Action for Non-Authenticated Users */}
-      {!user && <AnimatedSection animation="scale">
+      {!user && (
+        <AnimatedSection animation="scale">
           <section className="py-20 px-4 sm:px-6 lg:px-8 bg-card/50">
             <div className="max-w-4xl mx-auto text-center">
               <AnimatedSection animation="fade-up" delay={0.1}>
                 <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                  Your Startup Journey Starts Here
+                  {t('home.cta.title')}
                 </h2>
               </AnimatedSection>
               <AnimatedSection animation="fade-up" delay={0.2}>
                 <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-                  Join Spryve and move forward with clarity and momentum.
+                  {t('home.cta.subtitle')}
                 </p>
               </AnimatedSection>
               <AnimatedSection animation="fade-up" delay={0.3}>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button size="lg" className="h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow cta-glow transition-all duration-200 ease-out hover:scale-105" asChild>
+                <div className={`flex flex-col sm:flex-row gap-4 justify-center ${dir === 'rtl' ? 'sm:flex-row-reverse' : ''}`}>
+                  <Button 
+                    size="lg" 
+                    className={`h-14 px-8 text-lg bg-gradient-primary hover:shadow-glow cta-glow transition-all duration-200 ease-out hover:scale-105 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}
+                    asChild
+                  >
                     <Link to="/auth?tab=signup">
-                      Get Started
-                      <ArrowRight className="ml-2 h-5 w-5" />
+                      {t('home.ctaPrimary')}
+                      <ArrowRight className={`h-5 w-5 ${dir === 'rtl' ? 'me-2 rotate-180' : 'ms-2'}`} />
                     </Link>
                   </Button>
-                  <Button size="lg" variant="outline" className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105" asChild>
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="h-14 px-8 text-lg transition-all duration-200 ease-out hover:scale-105" 
+                    asChild
+                  >
                     <Link to="/programs">
-                      Explore Launch Paths
+                      {t('home.exploreLaunchPaths')}
                     </Link>
                   </Button>
                 </div>
               </AnimatedSection>
             </div>
           </section>
-        </AnimatedSection>}
-    </div>;
+        </AnimatedSection>
+      )}
+    </div>
+  );
 };
+
 export default TableOneLayout;
