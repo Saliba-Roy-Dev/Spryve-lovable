@@ -43,15 +43,14 @@ serve(async (req) => {
       );
     }
 
-    // Check if user is admin
-    const { data: roleData } = await supabase
-      .from('user_roles')
-      .select('role')
+    // Check if user is admin using the canonical admin_users table
+    const { data: adminData, error: adminError } = await supabase
+      .from('admin_users')
+      .select('user_id, role')
       .eq('user_id', user.id)
-      .eq('role', 'admin')
       .maybeSingle();
 
-    if (!roleData) {
+    if (adminError || !adminData) {
       console.error('Non-admin user attempted payment verification:', user.id);
       return new Response(
         JSON.stringify({ error: 'Unauthorized: Admin access required' }),
