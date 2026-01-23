@@ -3,6 +3,7 @@ import { GlassCard, GlassCardContent, GlassCardHeader } from "@/components/ui/gl
 import { Badge } from "@/components/ui/badge";
 import { Bookmark, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface Resource {
   id: string;
@@ -25,6 +26,8 @@ interface ResourceCardProps {
 }
 
 const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: ResourceCardProps) => {
+  const { t } = useLanguage();
+
   const handleExternalClick = () => {
     window.open(resource.external_url, '_blank', 'noopener,noreferrer');
   };
@@ -65,7 +68,7 @@ const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: R
             onClick={onToggleFavorite}
             className="h-8 w-8 p-0 hover:bg-primary/10"
             aria-pressed={isFavorite}
-            aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+            aria-label={isFavorite ? t("common.removeFromFavorites") : t("common.addToFavorites")}
           >
             <Bookmark 
               className={cn(
@@ -97,15 +100,15 @@ const ResourceCard = ({ resource, isFavorite, onToggleFavorite, onLearnMore }: R
             onClick={handleExternalClick}
             className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300"
           >
-            Take me to it
+            {t("resources.takeMeToIt")}
           </Button>
           <Button 
             onClick={onLearnMore}
             variant="outline"
             className="flex-1"
-            aria-label={`Learn more about ${resource.title}`}
+            aria-label={`${t("common.learnMore")} ${resource.title}`}
           >
-            Learn More
+            {t("common.learnMore")}
           </Button>
         </div>
       </GlassCardContent>

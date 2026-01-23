@@ -12,8 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { getCookiePrefs, setCookiePrefs } from "@/lib/cookies/prefs";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function CookieSettingsModal() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
@@ -36,8 +38,8 @@ export default function CookieSettingsModal() {
     setCookiePrefs({ analytics, marketing });
 
     toast({
-      title: "Preferences saved",
-      description: "Your cookie preferences have been updated.",
+      title: t("cookies.preferencesSaved"),
+      description: t("cookies.preferencesUpdated"),
     });
 
     setOpen(false);
@@ -47,20 +49,18 @@ export default function CookieSettingsModal() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Cookie Settings</DialogTitle>
+          <DialogTitle>{t("cookies.settingsTitle")}</DialogTitle>
           <DialogDescription>
-            Manage your cookie preferences. Essential cookies are always enabled
-            as they're required for the site to function properly.
+            {t("cookies.settingsDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           <div className="flex items-center justify-between space-x-4">
             <div className="flex-1 space-y-1">
-              <Label className="text-base font-medium">Essential Cookies</Label>
+              <Label className="text-base font-medium">{t("cookies.essential")}</Label>
               <p className="text-sm text-muted-foreground">
-                Required for authentication, security, and basic site
-                functionality.
+                {t("cookies.essentialDescription")}
               </p>
             </div>
             <Switch checked disabled />
@@ -69,10 +69,10 @@ export default function CookieSettingsModal() {
           <div className="flex items-center justify-between space-x-4">
             <div className="flex-1 space-y-1">
               <Label htmlFor="analytics" className="text-base font-medium">
-                Analytics Cookies
+                {t("cookies.analytics")}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Help us understand how visitors interact with our platform.
+                {t("cookies.analyticsDescription")}
               </p>
             </div>
             <Switch
@@ -85,10 +85,10 @@ export default function CookieSettingsModal() {
           <div className="flex items-center justify-between space-x-4">
             <div className="flex-1 space-y-1">
               <Label htmlFor="marketing" className="text-base font-medium">
-                Marketing Cookies
+                {t("cookies.marketing")}
               </Label>
               <p className="text-sm text-muted-foreground">
-                Used to deliver personalized content and recommendations.
+                {t("cookies.marketingDescription")}
               </p>
             </div>
             <Switch
@@ -101,18 +101,18 @@ export default function CookieSettingsModal() {
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
-          <Button onClick={handleSave}>Save Preferences</Button>
+          <Button onClick={handleSave}>{t("cookies.save")}</Button>
         </DialogFooter>
 
         <p className="text-xs text-muted-foreground text-center pt-2">
-          Learn more in our{" "}
+          {t("cookies.learnMore")}{" "}
           <a
             href="/cookie-policy"
             className="underline text-primary hover:text-primary/80"
           >
-            Cookie Policy
+            {t("footer.cookiePolicy")}
           </a>
           .
         </p>
