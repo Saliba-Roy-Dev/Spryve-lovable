@@ -26,6 +26,7 @@
     "ctaPrimary": "Commencer",
     "ctaSecondary": "Explorer l'écosystème",
     "explorePrograms": "Explorer les Programmes",
+    "exploreLaunchPaths": "Explorer les Parcours",
     "howItWorks": "Comment ça marche",
     "bookACall": "Réserver un appel",
     "badge": "Connecter l'Innovation et l'Opportunité",
@@ -33,24 +34,260 @@
       "programs": "Programmes Listés",
       "startups": "Startups Connectées",
       "successRate": "Taux de Réussite"
+    },
+    "value": {
+      "title": "Tout ce dont votre startup a besoin, sans le bruit",
+      "description": "Spryve élimine les frictions en réunissant les bonnes opportunités, connaissances et communauté en une seule plateforme. Nous connectons les fondateurs ambitieux avec des ressources transformatrices.",
+      "launchFaster": "Lancez plus vite",
+      "launchFasterDesc": "Accédez à des accélérateurs, compétitions et programmes de financement adaptés à votre stade de développement.",
+      "buildSmarter": "Construisez plus intelligemment",
+      "buildSmarterDesc": "Découvrez des outils, des playbooks et des insights conçus pour les fondateurs qui exécutent.",
+      "growGlobally": "Développez-vous mondialement",
+      "growGloballyDesc": "Connectez-vous avec des fondateurs, mentors et opportunités à travers les régions."
+    },
+    "howWeWork": {
+      "title": "Comment fonctionne Spryve",
+      "tailoredTitle": "Opportunités sur mesure",
+      "tailoredDesc": "Des programmes triés sur le volet qui correspondent au stade et à l'industrie de votre startup.",
+      "acceleratedTitle": "Croissance accélérée",
+      "acceleratedDesc": "Rationalisez votre parcours avec des ressources éprouvées et des insights stratégiques.",
+      "globalTitle": "Portée mondiale",
+      "globalDesc": "Un hub de connaissances stimulant l'innovation et la croissance entrepreneuriale dans le monde entier."
+    },
+    "mission": {
+      "title": "Notre Mission",
+      "description1": "Démocratiser l'accès aux opportunités entrepreneuriales et créer un monde où chaque idée innovante a la chance d'avoir un impact significatif.",
+      "description2": "Nous envisageons un avenir où les frontières géographiques ne limitent pas le potentiel, où la diversité stimule l'innovation, et où la prochaine solution révolutionnaire peut venir de n'importe où, soutenue par le bon écosystème de ressources et de relations."
+    },
+    "whatWeOffer": {
+      "title": "Ce que nous offrons",
+      "subtitle": "Tout ce dont vous avez besoin pour lancer, construire et développer, organisé et accessible.",
+      "competitions": {
+        "title": "Compétitions Startup",
+        "description": "Des programmes bootcamp transformant les idées brutes en startups prêtes",
+        "detailed": "Ces compétitions intensives de style bootcamp fournissent aux fondateurs des cadres structurés pour valider leurs idées, construire des prototypes et pitcher aux investisseurs. Les participants ont accès au mentorat, aux ateliers et aux opportunités de networking qui aident à transformer les concepts en phase initiale en solutions prêtes pour le marché."
+      },
+      "incubators": {
+        "title": "Incubateurs Startup",
+        "description": "Accompagnement des startups en phase initiale avec mentorat et petites subventions pré-seed",
+        "detailed": "Les incubateurs fournissent un environnement de soutien pour les startups en phase très initiale afin de développer leurs modèles commerciaux et produits. Avec des délais flexibles et un mentorat pratique, les incubateurs aident les fondateurs à naviguer les premières étapes cruciales de la création d'une entreprise."
+      },
+      "accelerators": {
+        "title": "Accélérateurs",
+        "description": "Alimenter les fondateurs avec investissement en capital et mentorat stratégique",
+        "detailed": "Les accélérateurs sont des programmes intensifs et limités dans le temps, conçus pour développer rapidement les startups qui ont déjà atteint l'adéquation produit-marché. En échange de capital, les accélérateurs fournissent un financement d'amorçage, des conseils stratégiques et un accès direct aux réseaux d'investisseurs."
+      },
+      "resources": {
+        "title": "Ressources Business",
+        "description": "Outils intelligents et pilotés par l'IA conçus pour accélérer la création de startups",
+        "detailed": "Notre bibliothèque de ressources business comprend des outils alimentés par l'IA, des modèles, des frameworks et des plateformes logicielles qui rationalisent les opérations critiques des startups."
+      },
+      "podcasts": {
+        "title": "Podcasts",
+        "description": "Conversations avec des visionnaires disruptifs suscitant un impact entrepreneurial",
+        "detailed": "Apprenez des parcours d'entrepreneurs à succès et de leaders de l'industrie à travers des séries de podcasts soigneusement sélectionnées."
+      }
+    },
+    "cta": {
+      "title": "Votre parcours startup commence ici",
+      "subtitle": "Rejoignez Spryve et avancez avec clarté et élan."
     }
   },
   "programs": {
     "title": "Parcours",
+    "pageTitle": "Programmes & Accélérateurs Startup",
+    "pageSubtitle": "Pour votre croissance",
     "subtitle": "Découvrez des programmes startup adaptés à votre parcours",
+    "description": "Découvrez des compétitions, incubateurs et accélérateurs qui correspondent à la vision de votre startup et vous aident à grandir.",
+    "badge": "Programmes Startup",
+    "searchPlaceholder": "Rechercher des programmes par titre ou description...",
+    "allPrograms": "Tous les programmes",
+    "unlockPremium": "Débloquer les programmes Premium",
     "categories": {
       "competition": "Compétition",
       "incubator": "Incubateur",
       "accelerator": "Accélérateur"
-    }
+    },
+    "filters": {
+      "industry": "Sélectionner les industries...",
+      "country": "Sélectionner les pays...",
+      "clearAll": "Effacer tous les filtres"
+    },
+    "empty": "Aucun programme trouvé correspondant à vos critères.",
+    "tryClearing": "Essayez d'effacer certains filtres"
   },
   "resources": {
     "title": "Bibliothèque",
+    "pageTitle": "Outils & Ressources Essentiels",
+    "pageSubtitle": "Pour votre startup",
     "subtitle": "Outils et ressources essentiels pour les fondateurs",
+    "description": "Découvrez des outils, guides et ressources sélectionnés pour vous aider à construire, développer et faire évoluer votre startup efficacement.",
+    "badge": "Ressources Startup",
+    "searchPlaceholder": "Rechercher des ressources par titre ou description...",
+    "allResources": "Toutes les ressources",
     "types": {
       "businessTools": "Outils Business",
       "podcasts": "Podcasts"
+    },
+    "filters": {
+      "industry": "Sélectionner les industries...",
+      "clearAll": "Effacer tous les filtres"
+    },
+    "empty": "Aucune ressource trouvée correspondant à vos critères.",
+    "tryClearing": "Essayez d'effacer certains filtres",
+    "takeMeToIt": "M'y emmener"
+  },
+  "detail": {
+    "back": "Retour",
+    "apply": "Postuler",
+    "visit": "Visiter le site",
+    "deadline": "Date limite",
+    "location": "Lieu",
+    "stage": "Stade",
+    "price": "Prix",
+    "type": "Type",
+    "featured": "Mis en avant",
+    "premium": "Premium",
+    "learnMore": "En savoir plus",
+    "takeMeToIt": "M'y emmener",
+    "linkComingSoon": "Lien bientôt disponible"
+  },
+  "about": {
+    "badge": "À propos de Spryve",
+    "title": "Construisez plus vite. Développez plus intelligemment.",
+    "subtitle": "Nous croyons que chaque startup mérite les bons conseils, financements, ressources et réseaux pour transformer des idées audacieuses en entreprises qui changent le monde.",
+    "whyExists": {
+      "title": "Pourquoi Spryve existe",
+      "description": "Chaque grand fondateur mérite une chance équitable de grandir. Pourtant, trop d'idées brillantes disparaissent, perdues dans le bruit d'un accès limité et d'opportunités dispersées. Spryve existe pour changer cela — pour rapprocher chaque startup des programmes, outils, personnes et partenaires qui peuvent débloquer leur prochain chapitre.",
+      "stat": "Ressources & Outils Sélectionnés"
+    },
+    "howWeConnect": {
+      "title": "Comment nous connectons",
+      "description": "Spryve crée une plateforme fluide où les startups découvrent et se connectent avec des incubateurs et accélérateurs du monde entier. Notre système de matching intelligent considère l'industrie, le stade, la localisation et les objectifs pour assurer des partenariats parfaits qui stimulent une vraie croissance.",
+      "stat": "Parcours disponibles"
+    },
+    "vision": {
+      "title": "Notre Vision",
+      "description": "Nous envisageons un monde où la curiosité déclenche l'action et où chaque entrepreneur peut transformer des idées en impact. Spryve propulse la prochaine vague d'innovation en connectant les esprits, alimentant la découverte et autonomisant une génération de créateurs audacieux."
+    },
+    "cta": {
+      "join": "Rejoindre Spryve aujourd'hui",
+      "explore": "Explorer les Parcours"
     }
+  },
+  "contact": {
+    "badge": "Contacter Spryve",
+    "title": "Contactez-nous",
+    "subtitle": "Vous avez des questions ou besoin d'aide ? Nous serions ravis de vous entendre.",
+    "alternativeMethods": "Méthodes de contact alternatives",
+    "backToHome": "Retour à l'accueil",
+    "form": {
+      "name": "Nom",
+      "email": "Email",
+      "subject": "Sujet",
+      "message": "Message",
+      "submit": "Envoyer le message",
+      "sending": "Envoi en cours...",
+      "success": "Message envoyé avec succès !",
+      "error": "Échec de l'envoi du message. Veuillez réessayer."
+    }
+  },
+  "newsletter": {
+    "title": "Newsletter Spryve",
+    "subtitle": "Abonnez-vous pour recevoir des programmes startup sélectionnés, des ressources, des opportunités et des mises à jour de la plateforme.",
+    "latestIssues": "Derniers numéros",
+    "readNewsletter": "Lire la newsletter",
+    "all": "Tout",
+    "noCategory": "Aucune newsletter trouvée dans cette catégorie.",
+    "loading": "Chargement des newsletters...",
+    "stayInLoop": "Restez informé",
+    "stayInLoopDesc": "Recevez les dernières opportunités directement dans votre boîte mail",
+    "subscribed": "Vous êtes maintenant abonné !",
+    "subscribedDesc": "Merci de vous être abonné à la Newsletter Spryve. Nous vous tiendrons informé des meilleures opportunités.",
+    "alreadySubscribed": "Vous êtes déjà abonné !",
+    "alreadySubscribedDesc": "Vous recevez la Newsletter Spryve à {email}. Cliquez ci-dessous pour envoyer un email de confirmation de désabonnement.",
+    "subscribe": "S'abonner",
+    "subscribing": "Abonnement en cours...",
+    "unsubscribe": "Se désabonner",
+    "unsubscribeTitle": "Se désabonner",
+    "unsubscribeDesc": "Vous ne souhaitez plus recevoir notre newsletter ? Nous vous enverrons un email de confirmation.",
+    "sendUnsubscribe": "Envoyer l'email de désabonnement",
+    "sendingConfirmation": "Envoi de la confirmation...",
+    "emailPlaceholder": "Entrez votre adresse email",
+    "termsNotice": "En vous abonnant, vous acceptez de recevoir des emails de Spryve. Vous pouvez vous désabonner à tout moment.",
+    "empty": "Aucune newsletter pour le moment."
+  },
+  "subscription": {
+    "title": "Spryve Pro",
+    "subtitle": "Débloquez des fonctionnalités et ressources premium",
+    "tabs": {
+      "choose": "Choisir un plan",
+      "billing": "Paiement & Facturation",
+      "confirm": "Confirmation"
+    },
+    "adminTestMode": "Mode Test Admin",
+    "allTabsUnlocked": "Tous les onglets débloqués pour les tests",
+    "test": "Test",
+    "monthly": "Mensuel",
+    "quarterly": "Trimestriel",
+    "yearly": "Annuel",
+    "perMonth": "/mois",
+    "per3Months": "/3 mois",
+    "perYear": "/an",
+    "choosePlan": "Choisir ce plan",
+    "mostPopular": "Le plus populaire",
+    "discount": "50% DE RÉDUCTION",
+    "features": {
+      "premiumResources": "Bibliothèque de ressources premium",
+      "mentorship": "Session de mentorat 1-on-1",
+      "prioritySupport": "Support prioritaire",
+      "communityAccess": "Accès au forum communautaire",
+      "quarterlyReview": "Revue trimestrielle business",
+      "startupToolkit": "Accès au toolkit startup",
+      "networkingEvents": "Accès aux événements networking",
+      "saveQuarterly": "Économisez 11% vs mensuel",
+      "annualStrategy": "Session stratégie annuelle",
+      "industryReports": "Rapports industrie exclusifs",
+      "vipEvents": "Accès événements VIP",
+      "founderConnections": "Connexions directes avec fondateurs",
+      "saveYearly": "Économisez 17% vs mensuel"
+    }
+  },
+  "cookies": {
+    "title": "Nous utilisons des cookies",
+    "body": "Nous utilisons des cookies pour améliorer votre expérience et analyser l'utilisation.",
+    "accept": "Tout accepter",
+    "reject": "Refuser le non essentiel",
+    "customize": "Personnaliser",
+    "save": "Enregistrer les préférences",
+    "settings": {
+      "title": "Paramètres des cookies",
+      "description": "Gérez vos préférences de cookies. Les cookies essentiels sont toujours activés car ils sont nécessaires au bon fonctionnement du site.",
+      "essential": "Cookies essentiels",
+      "essentialDesc": "Requis pour l'authentification, la sécurité et les fonctionnalités de base du site.",
+      "analytics": "Cookies analytiques",
+      "analyticsDesc": "Nous aident à comprendre comment les visiteurs interagissent avec notre plateforme.",
+      "marketing": "Cookies marketing",
+      "marketingDesc": "Utilisés pour fournir du contenu personnalisé et des recommandations.",
+      "saved": "Préférences enregistrées",
+      "savedDesc": "Vos préférences de cookies ont été mises à jour.",
+      "learnMore": "En savoir plus dans notre"
+    },
+    "seePolicy": "Politique des cookies",
+    "seePrivacy": "Politique de confidentialité",
+    "seeTerms": "Conditions générales"
+  },
+  "error": {
+    "404": {
+      "title": "Page introuvable",
+      "body": "La page que vous recherchez n'existe pas.",
+      "code": "404"
+    },
+    "500": {
+      "title": "Une erreur est survenue",
+      "body": "Veuillez réessayer plus tard."
+    },
+    "backHome": "Retour à l'accueil"
   },
   "common": {
     "search": "Rechercher",
@@ -69,7 +306,18 @@
     "submit": "Soumettre",
     "back": "Retour",
     "next": "Suivant",
-    "previous": "Précédent"
+    "previous": "Précédent",
+    "showing": "Affichage de",
+    "results": "résultats",
+    "of": "sur",
+    "page": "Page",
+    "sortBy": {
+      "newest": "Plus récents",
+      "oldest": "Plus anciens",
+      "alphabetical": "A-Z"
+    },
+    "favorite": "Ajouter aux favoris",
+    "unfavorite": "Retirer des favoris"
   },
   "footer": {
     "tagline": "Construisez plus vite. Développez plus intelligemment. Connecter les fondateurs aux programmes, ressources et opportunités dans le monde entier.",
@@ -99,18 +347,29 @@
     "noAccount": "Pas encore de compte ?",
     "hasAccount": "Déjà un compte ?"
   },
-  "subscription": {
-    "title": "Spryve Pro",
-    "subtitle": "Débloquez des fonctionnalités et ressources premium"
-  },
   "comingSoon": {
     "title": "Bientôt Disponible",
-    "subtitle": "Des fonctionnalités passionnantes arrivent"
+    "subtitle": "Nous construisons de nouveaux outils et expériences pour soutenir votre parcours startup. Restez à l'écoute pour les fonctionnalités à venir.",
+    "noFeatures": "Aucune fonctionnalité à venir pour le moment.",
+    "stayUpdated": "Restez informé",
+    "wantToKnow": "Vous voulez être le premier informé ?"
   },
   "language": {
     "select": "Langue",
     "en": "English",
     "fr": "Français",
     "ar": "العربية"
+  },
+  "upsell": {
+    "title": "Débloquez l'accès Premium",
+    "description": "Accédez à des programmes, ressources et fonctionnalités exclusifs",
+    "cta": "Passer à Pro"
+  },
+  "banners": {
+    "programsFree": {
+      "title": "Programmes disponibles gratuitement",
+      "description": "Explorez des programmes sélectionnés sans frais"
+    },
+    "trustedPartners": "Partenaires de confiance"
   }
 }
