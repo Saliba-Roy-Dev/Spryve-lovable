@@ -1155,6 +1155,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_preferences: {
+        Row: {
+          anon_id: string | null
+          filters_programs: Json | null
+          filters_resources: Json | null
+          id: string
+          language: string | null
+          theme: string | null
+          updated_at: string
+          user_id: string | null
+          view_mode: string | null
+        }
+        Insert: {
+          anon_id?: string | null
+          filters_programs?: Json | null
+          filters_resources?: Json | null
+          id?: string
+          language?: string | null
+          theme?: string | null
+          updated_at?: string
+          user_id?: string | null
+          view_mode?: string | null
+        }
+        Update: {
+          anon_id?: string | null
+          filters_programs?: Json | null
+          filters_resources?: Json | null
+          id?: string
+          language?: string | null
+          theme?: string | null
+          updated_at?: string
+          user_id?: string | null
+          view_mode?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
