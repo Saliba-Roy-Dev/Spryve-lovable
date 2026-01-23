@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AdminPreviewProvider } from "@/contexts/AdminPreviewContext";
 import { AdminPreviewToggle } from "@/components/AdminPreviewToggle";
 import ScrollToTop from "@/components/scroll-to-top";
@@ -355,12 +356,14 @@ const App: React.FC = () => {
                 <Sonner />
                 <AdminPreviewToggle />
                 <BrowserRouter>
-                  <ParticleBackground particleCount={50} />
-                  <ScrollToTop />
-                  <CookieManager />
-                  <AnimatedRoutes />
-                  <CookieSettingsModal />
-                  <CookieBanner />
+                  <LanguageProvider>
+                    <ParticleBackground particleCount={50} />
+                    <ScrollToTop />
+                    <CookieManager />
+                    <AnimatedRoutes />
+                    <CookieSettingsModal />
+                    <CookieBanner />
+                  </LanguageProvider>
                 </BrowserRouter>
               </TooltipProvider>
             </AdminPreviewProvider>

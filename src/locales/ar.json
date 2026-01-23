@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "launchPaths": "مسارات الانطلاق",
+    "buildLibrary": "مكتبة البناء",
+    "skillTracks": "مسارات التعلّم",
+    "founderNetwork": "شبكة المؤسسين",
+    "spryvePro": "Spryve برو",
+    "newsletter": "النشرة",
+    "about": "من نحن",
+    "contact": "تواصل معنا",
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "getStarted": "ابدأ الآن",
+    "signOut": "تسجيل الخروج",
+    "dashboard": "لوحة التحكم",
+    "admin": "إدارة",
+    "adminPanel": "لوحة الإدارة",
+    "settings": "الإعدادات"
+  },
+  "home": {
+    "heroTitle": "ابنِ أسرع. توسّع بذكاء.",
+    "heroSubtitle": "اعثر على",
+    "heroHighlight": "رحلتك المثالية للشركات الناشئة",
+    "heroBody": "Spryve هو نظام عالمي للشركات الناشئة يربط المؤسسين بالبرامج والموارد والتعلّم والفرص — كل ذلك في مكان واحد.",
+    "ctaPrimary": "ابدأ الآن",
+    "ctaSecondary": "استكشف النظام",
+    "explorePrograms": "استكشف البرامج",
+    "howItWorks": "كيف يعمل",
+    "bookACall": "احجز مكالمة",
+    "badge": "ربط الابتكار بالفرص",
+    "stats": {
+      "programs": "برنامج مدرج",
+      "startups": "شركة ناشئة متصلة",
+      "successRate": "نسبة النجاح"
+    }
+  },
+  "programs": {
+    "title": "مسارات الانطلاق",
+    "subtitle": "اكتشف برامج الشركات الناشئة المناسبة لرحلتك",
+    "categories": {
+      "competition": "مسابقة",
+      "incubator": "حاضنة",
+      "accelerator": "مسرّعة"
+    }
+  },
+  "resources": {
+    "title": "مكتبة البناء",
+    "subtitle": "أدوات وموارد أساسية للمؤسسين",
+    "types": {
+      "businessTools": "أدوات الأعمال",
+      "podcasts": "بودكاست"
+    }
+  },
+  "common": {
+    "search": "بحث",
+    "filter": "تصفية",
+    "sort": "ترتيب",
+    "clear": "مسح",
+    "apply": "تطبيق",
+    "loading": "جارٍ التحميل...",
+    "noResults": "لا توجد نتائج",
+    "viewAll": "عرض الكل",
+    "learnMore": "اعرف المزيد",
+    "readMore": "اقرأ المزيد",
+    "close": "إغلاق",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "submit": "إرسال",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق"
+  },
+  "footer": {
+    "tagline": "ابنِ أسرع. توسّع بذكاء. ربط المؤسسين بالبرامج والموارد والفرص حول العالم.",
+    "newsletter": "النشرة",
+    "newsletterDesc": "ابقَ على اطلاع بأحدث فرص وموارد الشركات الناشئة.",
+    "viewNewsletter": "عرض النشرة",
+    "quickLinks": "روابط سريعة",
+    "contactInfo": "معلومات التواصل",
+    "launchPaths": "مسارات الانطلاق",
+    "buildLibrary": "مكتبة البناء",
+    "aboutUs": "من نحن",
+    "faq": "الأسئلة الشائعة",
+    "terms": "الشروط والأحكام",
+    "privacy": "سياسة الخصوصية",
+    "cookiePolicy": "سياسة ملفات تعريف الارتباط",
+    "cookieSettings": "إعدادات ملفات تعريف الارتباط",
+    "global": "عالمي",
+    "copyright": "© {year} Spryve. جميع الحقوق محفوظة.",
+    "upgradeToGo": "الترقية إلى Pro"
+  },
+  "auth": {
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "noAccount": "ليس لديك حساب؟",
+    "hasAccount": "لديك حساب بالفعل؟"
+  },
+  "subscription": {
+    "title": "Spryve برو",
+    "subtitle": "افتح الميزات والموارد المميزة"
+  },
+  "comingSoon": {
+    "title": "قريباً",
+    "subtitle": "ميزات مثيرة في الطريق"
+  },
+  "language": {
+    "select": "اللغة",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  }
+}
