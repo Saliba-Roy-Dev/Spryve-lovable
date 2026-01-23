@@ -29,8 +29,36 @@ serve(async (req) => {
   try {
     console.log("[notify-admin-pending-payment] Processing request...");
 
+    // Verify authentication - require valid user token
+    const authHeader = req.headers.get("authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      console.error("[notify-admin-pending-payment] Missing authorization header");
+      return new Response(
+        JSON.stringify({ error: "Authentication required" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Create Supabase client with service role for database operations
+    const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
+
+    // Validate the user's JWT token
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+
+    if (claimsError || !claimsData?.claims) {
+      console.error("[notify-admin-pending-payment] Invalid token:", claimsError?.message);
+      return new Response(
+        JSON.stringify({ error: "Invalid authentication token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const userId = claimsData.claims.sub;
+    console.log("[notify-admin-pending-payment] Authenticated user:", userId);
+
     const body: PaymentPendingRequest = await req.json();
-    const { payment_id, user_id, amount, currency, method, plan_name } = body;
+    const { payment_id, amount, currency, method, plan_name } = body;
 
     if (!payment_id) {
       return new Response(
@@ -39,8 +67,36 @@ serve(async (req) => {
       );
     }
 
-    // Create Supabase client with service role
-    const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
+    // Verify the payment belongs to the authenticated user
+    const { data: payment, error: paymentError } = await supabase
+      .from('payments')
+      .select('user_id')
+      .eq('id', payment_id)
+      .maybeSingle();
+
+    if (paymentError) {
+      console.error("[notify-admin-pending-payment] Error fetching payment:", paymentError);
+      return new Response(
+        JSON.stringify({ error: "Failed to verify payment ownership" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!payment) {
+      console.error("[notify-admin-pending-payment] Payment not found:", payment_id);
+      return new Response(
+        JSON.stringify({ error: "Payment not found" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (payment.user_id !== userId) {
+      console.error("[notify-admin-pending-payment] User does not own payment:", { userId, paymentUserId: payment.user_id });
+      return new Response(
+        JSON.stringify({ error: "Access denied - payment does not belong to user" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     // Check if we've already notified for this payment (idempotency)
     const { data: existingNotif } = await supabase
@@ -57,20 +113,18 @@ serve(async (req) => {
       );
     }
 
-    // Get user details if user_id provided
+    // Get user details from profile
     let userEmail = "Unknown user";
     let userName = "Unknown";
-    if (user_id) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('email, full_name')
-        .eq('id', user_id)
-        .maybeSingle();
-      
-      if (profile) {
-        userEmail = profile.email || "Unknown";
-        userName = profile.full_name || "Unknown";
-      }
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('email, full_name')
+      .eq('id', userId)
+      .maybeSingle();
+    
+    if (profile) {
+      userEmail = profile.email || "Unknown";
+      userName = profile.full_name || "Unknown";
     }
 
     // Create notification in database for admin panel
@@ -174,7 +228,7 @@ serve(async (req) => {
   } catch (error) {
     console.error("[notify-admin-pending-payment] Error:", error);
     return new Response(
-      JSON.stringify({ error: (error as Error).message }),
+      JSON.stringify({ error: "Internal server error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

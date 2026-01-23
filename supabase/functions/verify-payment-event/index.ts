@@ -44,16 +44,15 @@ serve(async (req) => {
       );
     }
 
-    // Verify user is admin
-    const { data: roleData, error: roleError } = await supabaseClient
-      .from('user_roles')
-      .select('role')
+    // Verify user is admin using the canonical admin_users table
+    const { data: adminData, error: adminError } = await supabaseClient
+      .from('admin_users')
+      .select('user_id, role')
       .eq('user_id', user.id)
-      .eq('role', 'admin')
       .maybeSingle();
 
-    if (roleError || !roleData) {
-      console.error('Admin verification failed:', roleError);
+    if (adminError || !adminData) {
+      console.error('Admin verification failed:', adminError);
       return new Response(
         JSON.stringify({ error: 'Admin access required' }),
         {
