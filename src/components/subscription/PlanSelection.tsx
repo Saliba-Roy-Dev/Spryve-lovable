@@ -5,34 +5,35 @@ import { Badge } from "@/components/ui/badge";
 import type { SubscriptionPlan } from "@/pages/Subscription";
 import { usePlans } from "@/hooks/usePlans";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
-import { format } from "date-fns";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PlanSelectionProps {
   onPlanSelect: (plan: SubscriptionPlan) => void;
 }
 
-// Feature mapping for each plan type
-const planFeatures: Record<string, string[]> = {
-  monthly: [
-    "Access to all programs",
-    "Access to all resources",
-    "Access to all podcasts and links"
-  ],
-  quarterly: [
-    "Access to all programs",
-    "Access to all resources",
-    "Access to all podcasts and links"
-  ],
-  yearly: [
-    "Access to all programs",
-    "Access to all resources",
-    "Access to all podcasts and links"
-  ]
-};
-
 export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
+  const { t } = useLanguage();
   const { plans, loading, error } = usePlans();
   const { requireAuth } = useRequireAuth();
+
+  // Feature mapping for each plan type
+  const planFeatures: Record<string, string[]> = {
+    monthly: [
+      t("subscription.planFeatures.allPrograms"),
+      t("subscription.planFeatures.allResources"),
+      t("subscription.planFeatures.allPodcasts")
+    ],
+    quarterly: [
+      t("subscription.planFeatures.allPrograms"),
+      t("subscription.planFeatures.allResources"),
+      t("subscription.planFeatures.allPodcasts")
+    ],
+    yearly: [
+      t("subscription.planFeatures.allPrograms"),
+      t("subscription.planFeatures.allResources"),
+      t("subscription.planFeatures.allPodcasts")
+    ]
+  };
 
   const handlePlanSelect = (plan: SubscriptionPlan) => {
     const isAuth = requireAuth({ next: `/subscription?plan=${plan.id}` });
@@ -45,7 +46,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
       <div className="max-w-7xl mx-auto">
         <div className="text-center py-16">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
-          <p className="mt-4 text-muted-foreground">Loading plans...</p>
+          <p className="mt-4 text-muted-foreground">{t("subscription.loadingPlans")}</p>
         </div>
       </div>
     );
@@ -55,7 +56,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
     return (
       <div className="max-w-7xl mx-auto">
         <div className="text-center py-16">
-          <p className="text-destructive">Failed to load plans: {error}</p>
+          <p className="text-destructive">{t("subscription.loadError")}: {error}</p>
         </div>
       </div>
     );
@@ -65,11 +66,11 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
     // Override descriptions to show 50% discount for all plans
     let description = plan.description || '';
     if (plan.slug === 'monthly') {
-      description = 'Full access - billed monthly (50% launch discount)';
+      description = t("subscription.planDescriptions.monthly");
     } else if (plan.slug === 'quarterly') {
-      description = 'Full access - billed quarterly (50% launch discount)';
+      description = t("subscription.planDescriptions.quarterly");
     } else if (plan.slug === 'yearly') {
-      description = 'Full access - billed yearly (50% launch discount)';
+      description = t("subscription.planDescriptions.yearly");
     }
 
     return {
@@ -77,7 +78,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
       slug: plan.slug,
       title: plan.name,
       price: plan.amount_minor / 100, // Convert to major units
-      period: plan.slug === 'monthly' ? '/month' : plan.slug === 'quarterly' ? '/3 months' : '/year',
+      period: plan.slug === 'monthly' ? t("subscription.perMonth") : plan.slug === 'quarterly' ? t("subscription.perQuarter") : t("subscription.perYear"),
       interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
       description,
       features: planFeatures[plan.slug] || [],
@@ -85,15 +86,16 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
       currency: plan.currency,
     };
   });
+
   return (
     <div className="max-w-7xl mx-auto">
       {/* Header */}
       <div className="text-center mb-12 pb-2">
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 leading-[1.15] sm:leading-[1.1] lg:leading-[1.08] tracking-tight pb-2">
-          Choose Your Plan
+          {t("subscription.choosePlan")}
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Accelerate your startup journey with premium mentorship and exclusive networking opportunities.
+          {t("subscription.choosePlanDesc")}
         </p>
       </div>
 
@@ -116,15 +118,15 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
               {isPopular && (
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                   <div className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-sm font-semibold">
-                    Most Popular
+                    {t("subscription.mostPopular")}
                   </div>
                 </div>
               )}
               
               {/* Discount Badge */}
-              <div className="absolute top-3 right-3">
+              <div className="absolute top-3 end-3">
                 <div className="bg-destructive text-destructive-foreground px-3 py-1 rounded-full text-xs font-bold shadow-sm animate-pulse">
-                  50% OFF
+                  {t("subscription.discount")}
                 </div>
               </div>
               
@@ -136,10 +138,10 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                   </div>
                   <div>
                     <span className="text-4xl font-bold">${plan.price}</span>
-                    <span className="text-muted-foreground ml-1">{plan.period}</span>
+                    <span className="text-muted-foreground ms-1">{plan.period}</span>
                   </div>
                   <div className="mt-2 text-sm font-medium text-green-600 dark:text-green-400">
-                    Save ${plan.price.toFixed(1)}
+                    {t("subscription.save")} ${plan.price.toFixed(1)}
                   </div>
                 </div>
                 <CardDescription className="mt-4 min-h-[3rem] text-base">
@@ -160,7 +162,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                 {/* What You Get benefit highlight */}
                 <div className="mt-4 pt-4 border-t border-border/50">
                   <p className="text-sm font-medium text-primary/90 leading-relaxed">
-                    Access to 200+ programs, 500+ resources, and 5+ learning materials
+                    {t("subscription.accessHighlight")}
                   </p>
                 </div>
               </CardContent>
@@ -176,9 +178,9 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                       : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
                     }
                   `}
-                  aria-label={`Choose ${plan.title} subscription plan`}
+                  aria-label={t("subscription.chooseAriaLabel", { plan: plan.title })}
                 >
-                  Choose {plan.title}
+                  {t("subscription.choose")} {plan.title}
                 </Button>
               </CardFooter>
             </Card>
@@ -189,7 +191,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
       {/* Additional Info */}
       <div className="text-center mt-12 max-w-2xl mx-auto">
         <p className="text-sm text-muted-foreground">
-          Need help choosing? <a href="/contact" className="text-primary hover:underline">Contact our team</a> for personalized recommendations.
+          {t("subscription.needHelp")} <a href="/contact" className="text-primary hover:underline">{t("subscription.contactTeam")}</a> {t("subscription.forRecommendations")}
         </p>
       </div>
     </div>

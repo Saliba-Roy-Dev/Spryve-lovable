@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,14 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Loader2, AlertCircle, CheckCircle2, Eye, EyeOff, Home } from 'lucide-react';
 import { z } from 'zod';
 
-const passwordSchema = z.string()
-  .min(8, "Password must be at least 8 characters")
-  .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-  .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-  .regex(/[0-9]/, "Password must contain at least one number")
-  .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character");
-
 const Auth = () => {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -47,11 +42,11 @@ const Auth = () => {
     const errors: string[] = [];
     let strength: 'weak' | 'medium' | 'strong' = 'weak';
     
-    if (password.length < 8) errors.push("At least 8 characters");
-    if (!/[A-Z]/.test(password)) errors.push("One uppercase letter");
-    if (!/[a-z]/.test(password)) errors.push("One lowercase letter");
-    if (!/[0-9]/.test(password)) errors.push("One number");
-    if (!/[^A-Za-z0-9]/.test(password)) errors.push("One special character");
+    if (password.length < 8) errors.push(t("auth.password.min8"));
+    if (!/[A-Z]/.test(password)) errors.push(t("auth.password.uppercase"));
+    if (!/[a-z]/.test(password)) errors.push(t("auth.password.lowercase"));
+    if (!/[0-9]/.test(password)) errors.push(t("auth.password.number"));
+    if (!/[^A-Za-z0-9]/.test(password)) errors.push(t("auth.password.special"));
     
     if (errors.length === 0) strength = 'strong';
     else if (errors.length <= 2) strength = 'medium';
@@ -125,10 +120,10 @@ const Auth = () => {
         <Button
           variant="ghost"
           size="icon"
-          className="absolute top-3 right-3 z-10 rounded-full bg-black/20 backdrop-blur-sm hover:bg-accent transition-colors shadow-md"
+          className="absolute top-3 end-3 z-10 rounded-full bg-black/20 backdrop-blur-sm hover:bg-accent transition-colors shadow-md"
           asChild
         >
-          <Link to="/" aria-label="Back to home">
+          <Link to="/" aria-label={t("auth.backToHome")}>
             <Home className="h-4 w-4" />
           </Link>
         </Button>
@@ -140,46 +135,46 @@ const Auth = () => {
             </Link>
           </CardTitle>
           <CardDescription>
-            Access your account or create a new one
+            {t("auth.description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">Sign In</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsTrigger value="signin">{t("auth.signIn")}</TabsTrigger>
+              <TabsTrigger value="signup">{t("auth.signUp")}</TabsTrigger>
             </TabsList>
             
             <TabsContent value="signin">
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signin-email">Email</Label>
+                  <Label htmlFor="signin-email">{t("auth.email")}</Label>
                   <Input
                     id="signin-email"
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder={t("auth.emailPlaceholder")}
                     value={signInData.email}
                     onChange={(e) => setSignInData({ ...signInData, email: e.target.value })}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signin-password">Password</Label>
+                  <Label htmlFor="signin-password">{t("auth.password.label")}</Label>
                   <div className="relative">
                     <Input
                       id="signin-password"
                       type={showSignInPassword ? "text" : "password"}
-                      placeholder="Enter your password"
+                      placeholder={t("auth.password.placeholder")}
                       value={signInData.password}
                       onChange={(e) => setSignInData({ ...signInData, password: e.target.value })}
                       required
-                      className="pr-10"
+                      className="pe-10"
                     />
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                      className="absolute end-0 top-0 h-full px-3 hover:bg-transparent"
                       onClick={() => setShowSignInPassword(!showSignInPassword)}
                     >
                       {showSignInPassword ? (
@@ -197,11 +192,11 @@ const Auth = () => {
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Signing in...
+                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                      {t("auth.signingIn")}
                     </>
                   ) : (
-                    'Sign In'
+                    t("auth.signIn")
                   )}
                 </Button>
               </form>
@@ -210,33 +205,33 @@ const Auth = () => {
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signup-name">Full Name</Label>
+                  <Label htmlFor="signup-name">{t("auth.fullName")}</Label>
                   <Input
                     id="signup-name"
                     type="text"
-                    placeholder="Enter your full name"
+                    placeholder={t("auth.fullNamePlaceholder")}
                     value={signUpData.fullName}
                     onChange={(e) => setSignUpData({ ...signUpData, fullName: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
+                  <Label htmlFor="signup-email">{t("auth.email")}</Label>
                   <Input
                     id="signup-email"
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder={t("auth.emailPlaceholder")}
                     value={signUpData.email}
                     onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">Password</Label>
+                  <Label htmlFor="signup-password">{t("auth.password.label")}</Label>
                   <div className="relative">
                     <Input
                       id="signup-password"
                       type={showSignUpPassword ? "text" : "password"}
-                      placeholder="Create a password"
+                      placeholder={t("auth.password.createPlaceholder")}
                       value={signUpData.password}
                       onChange={(e) => {
                         const newPassword = e.target.value;
@@ -244,13 +239,13 @@ const Auth = () => {
                         if (newPassword) validatePassword(newPassword);
                       }}
                       required
-                      className={`pr-10 ${passwordErrors.length > 0 && signUpData.password ? 'border-destructive' : ''}`}
+                      className={`pe-10 ${passwordErrors.length > 0 && signUpData.password ? 'border-destructive' : ''}`}
                     />
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                      className="absolute end-0 top-0 h-full px-3 hover:bg-transparent"
                       onClick={() => setShowSignUpPassword(!showSignUpPassword)}
                     >
                       {showSignUpPassword ? (
@@ -270,14 +265,14 @@ const Auth = () => {
                           <div className={`h-1 flex-1 rounded ${passwordStrength === 'strong' ? 'bg-green-500' : 'bg-muted'}`} />
                         </div>
                         <p className={`text-xs ${passwordStrength === 'weak' ? 'text-destructive' : passwordStrength === 'medium' ? 'text-yellow-600' : 'text-green-600'}`}>
-                          Password strength: {passwordStrength}
+                          {t("auth.password.strength")}: {t(`auth.password.${passwordStrength}`)}
                         </p>
                       </div>
                       
                       {/* Password requirements */}
                       {passwordErrors.length > 0 ? (
                         <div className="space-y-1 text-xs text-muted-foreground">
-                          <p className="font-medium">Password must include:</p>
+                          <p className="font-medium">{t("auth.password.requirements")}</p>
                           <ul className="space-y-0.5">
                             {passwordErrors.map((error, idx) => (
                               <li key={idx} className="flex items-center gap-1 text-destructive">
@@ -290,7 +285,7 @@ const Auth = () => {
                       ) : (
                         <div className="flex items-center gap-1 text-xs text-green-600">
                           <CheckCircle2 className="h-3 w-3" />
-                          Strong password!
+                          {t("auth.password.strongPassword")}
                         </div>
                       )}
                     </>
@@ -303,11 +298,11 @@ const Auth = () => {
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Creating account...
+                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                      {t("auth.creatingAccount")}
                     </>
                   ) : (
-                    'Sign Up'
+                    t("auth.signUp")
                   )}
                 </Button>
               </form>

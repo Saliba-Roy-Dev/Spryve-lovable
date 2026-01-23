@@ -10,24 +10,26 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { Copy, Mail } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email address"),
-  phone: z.string().optional(),
-  topic: z.string().optional(),
-  message: z.string()
-    .min(10, "Message must be at least 10 characters")
-    .max(2000, "Message must be less than 2000 characters"),
-  company: z.string().optional(), // honeypot field
-});
-
-type ContactFormData = z.infer<typeof contactSchema>;
-
-const IGNITIA_EMAIL = "info@ignitiaglobal.com";
+const SPRYVE_EMAIL = "info@ignitiaglobal.com";
 
 export const ContactForm = () => {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
+
+  const contactSchema = z.object({
+    name: z.string().min(2, t("contact.form.validation.nameMin")),
+    email: z.string().email(t("contact.form.validation.emailInvalid")),
+    phone: z.string().optional(),
+    topic: z.string().optional(),
+    message: z.string()
+      .min(10, t("contact.form.validation.messageMin"))
+      .max(2000, t("contact.form.validation.messageMax")),
+    company: z.string().optional(), // honeypot field
+  });
+
+  type ContactFormData = z.infer<typeof contactSchema>;
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
@@ -47,30 +49,30 @@ export const ContactForm = () => {
       return;
     }
 
-    const subject = `[Ignitia] ${data.topic || "General Inquiry"} — ${data.name}`;
+    const subject = `[Spryve] ${data.topic || t("contact.form.topics.general")} — ${data.name}`;
     const nl = "%0D%0A";
     const body =
-      `Hello Ignitia Team,${nl}${nl}` +
+      `${t("contact.form.emailGreeting")},${nl}${nl}` +
       `${data.message.trim()}${nl}${nl}` +
       `—${nl}` +
-      `Name: ${data.name}${nl}` +
-      `Email: ${data.email}${nl}` +
-      (data.phone ? `Phone: ${data.phone}${nl}` : "") +
-      (data.topic ? `Topic: ${data.topic}${nl}` : "") +
-      `Sent from Ignitia Contact page`;
+      `${t("contact.form.name")}: ${data.name}${nl}` +
+      `${t("contact.form.email")}: ${data.email}${nl}` +
+      (data.phone ? `${t("contact.form.phone")}: ${data.phone}${nl}` : "") +
+      (data.topic ? `${t("contact.form.topic")}: ${data.topic}${nl}` : "") +
+      t("contact.form.sentFrom");
 
-    const mailto = `mailto:${IGNITIA_EMAIL}?subject=${encodeURIComponent(subject)}&body=${body}`;
+    const mailto = `mailto:${SPRYVE_EMAIL}?subject=${encodeURIComponent(subject)}&body=${body}`;
 
     try {
       window.location.href = mailto;
       toast({
-        title: "Opening your email app",
-        description: "If it doesn't open, use the 'Copy email' button below.",
+        title: t("contact.form.toast.opening"),
+        description: t("contact.form.toast.openingDesc"),
       });
     } catch {
       toast({
-        title: "Couldn't open email app",
-        description: "Please copy our email address and contact us manually.",
+        title: t("contact.form.toast.failed"),
+        description: t("contact.form.toast.failedDesc"),
         variant: "destructive",
       });
     }
@@ -78,17 +80,17 @@ export const ContactForm = () => {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(IGNITIA_EMAIL);
+      await navigator.clipboard.writeText(SPRYVE_EMAIL);
       setCopied(true);
       toast({
-        title: "Email copied!",
-        description: `${IGNITIA_EMAIL} copied to clipboard`,
+        title: t("contact.form.toast.copied"),
+        description: t("contact.form.toast.copiedDesc", { email: SPRYVE_EMAIL }),
       });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast({
-        title: "Copy failed",
-        description: "Please manually copy: " + IGNITIA_EMAIL,
+        title: t("contact.form.toast.copyFailed"),
+        description: t("contact.form.toast.copyFailedDesc", { email: SPRYVE_EMAIL }),
         variant: "destructive",
       });
     }
@@ -97,9 +99,9 @@ export const ContactForm = () => {
   return (
     <Card className="w-full max-w-2xl mx-auto rounded-2xl border bg-card/60 backdrop-blur">
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl font-bold">Contact Us</CardTitle>
+        <CardTitle className="text-2xl font-bold">{t("contact.form.title")}</CardTitle>
         <CardDescription>
-          Fill out the form to open your email app with a pre-filled message
+          {t("contact.form.description")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -121,10 +123,10 @@ export const ContactForm = () => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name *</FormLabel>
+                    <FormLabel>{t("contact.form.name")} *</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Your full name"
+                        placeholder={t("contact.form.namePlaceholder")}
                         autoComplete="name"
                         {...field}
                       />
@@ -139,11 +141,11 @@ export const ContactForm = () => {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email *</FormLabel>
+                    <FormLabel>{t("contact.form.email")} *</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
-                        placeholder="your.email@example.com"
+                        placeholder={t("contact.form.emailPlaceholder")}
                         autoComplete="email"
                         {...field}
                       />
@@ -160,11 +162,11 @@ export const ContactForm = () => {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone (optional)</FormLabel>
+                    <FormLabel>{t("contact.form.phoneOptional")}</FormLabel>
                     <FormControl>
                       <Input
                         type="tel"
-                        placeholder="+1 (555) 123-4567"
+                        placeholder={t("contact.form.phonePlaceholder")}
                         autoComplete="tel"
                         {...field}
                       />
@@ -179,18 +181,18 @@ export const ContactForm = () => {
                 name="topic"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Topic (optional)</FormLabel>
+                    <FormLabel>{t("contact.form.topicOptional")}</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a topic" />
+                          <SelectValue placeholder={t("contact.form.selectTopic")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Partnership">Partnership</SelectItem>
-                        <SelectItem value="Support">Support</SelectItem>
-                        <SelectItem value="Billing">Billing</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
+                        <SelectItem value="Partnership">{t("contact.form.topics.partnership")}</SelectItem>
+                        <SelectItem value="Support">{t("contact.form.topics.support")}</SelectItem>
+                        <SelectItem value="Billing">{t("contact.form.topics.billing")}</SelectItem>
+                        <SelectItem value="Other">{t("contact.form.topics.other")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -204,10 +206,10 @@ export const ContactForm = () => {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your Message *</FormLabel>
+                  <FormLabel>{t("contact.form.message")} *</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Please describe your inquiry or issue in detail..."
+                      placeholder={t("contact.form.messagePlaceholder")}
                       rows={6}
                       {...field}
                     />
@@ -222,8 +224,8 @@ export const ContactForm = () => {
                 type="submit"
                 className="w-full bg-gradient-primary hover:shadow-glow"
               >
-                <Mail className="mr-2 h-4 w-4" />
-                Send (opens email app)
+                <Mail className="me-2 h-4 w-4" />
+                {t("contact.form.send")}
               </Button>
 
               <div className="flex gap-2">
@@ -231,10 +233,10 @@ export const ContactForm = () => {
                   type="button"
                   variant="outline"
                   className="flex-1"
-                  onClick={() => window.location.href = `mailto:${IGNITIA_EMAIL}`}
+                  onClick={() => window.location.href = `mailto:${SPRYVE_EMAIL}`}
                 >
-                  <Mail className="mr-2 h-4 w-4" />
-                  Direct Email
+                  <Mail className="me-2 h-4 w-4" />
+                  {t("contact.form.directEmail")}
                 </Button>
                 <Button
                   type="button"
@@ -242,19 +244,19 @@ export const ContactForm = () => {
                   className="flex-1"
                   onClick={copyEmail}
                 >
-                  <Copy className="mr-2 h-4 w-4" />
-                  {copied ? "Copied!" : "Copy Email"}
+                  <Copy className="me-2 h-4 w-4" />
+                  {copied ? t("contact.form.copied") : t("contact.form.copyEmail")}
                 </Button>
               </div>
 
               <p className="text-xs text-muted-foreground text-center">
-                By contacting us you agree to our{" "}
+                {t("contact.form.agreement")}{" "}
                 <a href="/terms-and-conditions" className="underline hover:text-primary transition-colors">
-                  Terms & Conditions
+                  {t("contact.form.termsLink")}
                 </a>{" "}
-                and{" "}
+                {t("contact.form.and")}{" "}
                 <a href="/privacy-policy" className="underline hover:text-primary transition-colors">
-                  Privacy Policy
+                  {t("contact.form.privacyLink")}
                 </a>
               </p>
             </div>
