@@ -447,7 +447,12 @@ const StartupPrograms = () => {
                     key={option.value} 
                     variant={categoryFilter === option.value ? "default" : "outline"} 
                     onClick={() => handleCategoryChange(option.value)} 
-                    className={cn("transition-all duration-300", categoryFilter === option.value ? "bg-primary text-primary-foreground shadow-lg" : "hover:bg-accent/50")}
+                    className={cn(
+                      "transition-all duration-300",
+                      categoryFilter === option.value 
+                        ? "bg-primary text-primary-foreground shadow-lg" 
+                        : "text-foreground hover:bg-accent/50"
+                    )}
                   >
                     {option.label}
                   </Button>
