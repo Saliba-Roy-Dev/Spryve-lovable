@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
@@ -31,6 +31,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AnimatedSection, AnimatedChild } from "@/components/AnimatedSection";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { trackFilterUsed, trackCTAClick, trackSortChange, trackPagination, trackFavoriteAction } from "@/lib/analytics";
+import { usePreferences } from "@/hooks/usePreferences";
 
 type SortOption = 'newest' | 'oldest' | 'alphabetical';
 
@@ -43,9 +45,11 @@ const StartupPrograms = () => {
   const { previewMode } = useAdminPreview();
   const [searchParams, setSearchParams] = useSearchParams();
   const { anchorRef, scrollToFilters } = useScrollToFilters();
+  const { saveProgramFilters, getProgramFilters } = usePreferences();
   const [allPrograms, setAllPrograms] = useState<Program[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
   const PAGE_SIZE = 6;
 
   // Helper function to map location to country (temporary until DB has country field)
@@ -262,6 +266,7 @@ const StartupPrograms = () => {
     next.delete('page'); // Reset to page 1
     setSearchParams(next);
     scrollToFilters();
+    trackFilterUsed("/programs", "category", category || "all");
   };
 
   const handleIndustryChange = (selected: string[]) => {
@@ -274,6 +279,7 @@ const StartupPrograms = () => {
     next.delete('page'); // Reset to page 1
     setSearchParams(next);
     scrollToFilters();
+    trackFilterUsed("/programs", "industry", selected.join(",") || "none");
   };
 
   const handleCountryChange = (selected: string[]) => {
@@ -286,6 +292,7 @@ const StartupPrograms = () => {
     next.delete('page'); // Reset to page 1
     setSearchParams(next);
     scrollToFilters();
+    trackFilterUsed("/programs", "country", selected.join(",") || "none");
   };
 
   const handlePageChange = (page: number) => {
@@ -297,6 +304,7 @@ const StartupPrograms = () => {
     }
     setSearchParams(newParams);
     scrollToFilters();
+    trackPagination("/programs", page);
   };
 
   const handleSortChange = (value: SortOption) => {
@@ -309,6 +317,7 @@ const StartupPrograms = () => {
     next.delete('page');
     setSearchParams(next);
     scrollToFilters();
+    trackSortChange("/programs", value);
   };
 
   const clearAllFilters = () => {
@@ -322,6 +331,7 @@ const StartupPrograms = () => {
 
   const handleToggleFavorite = async (program: Program) => {
     await toggleFavorite(program.id, 'program', program.title || program.name || "Program", favoriteIds, setFavoriteIds);
+    trackFavoriteAction("/programs", favoriteIds.includes(program.id) ? "remove" : "add", "program", program.id);
   };
 
   return (
@@ -493,7 +503,7 @@ const StartupPrograms = () => {
                 </div>
                 <h3 className="text-2xl font-bold mb-2">{t("programs.unlockTitle")}</h3>
                 <p className="text-muted-foreground mb-6 max-w-md mx-auto">{t("programs.unlockDescription")}</p>
-                <Button asChild className="bg-gradient-primary hover:shadow-glow">
+                <Button asChild className="bg-gradient-primary hover:shadow-glow" onClick={() => trackCTAClick("/programs", "upgrade_premium")}>
                   <Link to="/subscription">{t("common.upgradeNow")}</Link>
                 </Button>
               </div>

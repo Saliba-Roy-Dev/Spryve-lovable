@@ -4,26 +4,16 @@ import { trackPageView } from "@/lib/analytics";
 
 export function AnalyticsTracker({ children }: { children: React.ReactNode }) {
   const location = useLocation();
-  const startTimeRef = useRef<number>(Date.now());
-  const previousPathRef = useRef<string>(location.pathname);
+  const previousPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     const currentPath = location.pathname;
-    const previousPath = previousPathRef.current;
-    const startTime = startTimeRef.current;
-
-    // Track duration for previous page if path changed
-    if (previousPath !== currentPath && previousPath) {
-      const durationMs = Date.now() - startTime;
-      trackPageView(previousPath, undefined, durationMs);
+    
+    // Only track if path actually changed
+    if (previousPathRef.current !== currentPath) {
+      trackPageView(currentPath);
+      previousPathRef.current = currentPath;
     }
-
-    // Track new page view (only once per navigation, not on unmount)
-    trackPageView(currentPath);
-
-    // Update refs for next navigation
-    previousPathRef.current = currentPath;
-    startTimeRef.current = Date.now();
   }, [location.pathname]);
 
   return <>{children}</>;

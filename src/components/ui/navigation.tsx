@@ -418,6 +418,14 @@ const Navigation = () => {
                     {t('nav.contact')}
                   </button>
                 </li>
+                <li>
+                  <button
+                    onClick={() => handleMobileNav('/settings')}
+                    className={`w-full py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
+                  >
+                    {t('nav.settings')}
+                  </button>
+                </li>
               </ul>
 
               {/* Language Switcher for Mobile */}
