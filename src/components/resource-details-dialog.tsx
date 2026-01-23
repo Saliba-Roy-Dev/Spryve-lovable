@@ -38,12 +38,6 @@ export default function ResourceDetailsDialog({
 }: ResourceDetailsDialogProps) {
   const { t } = useLanguage();
   
-  const handleTakeMeToIt = () => {
-    if (resource.external_url) {
-      window.open(resource.external_url, '_blank', 'noopener,noreferrer');
-    }
-  };
-
   const closeModal = () => onOpenChange(false);
 
   useEffect(() => {
@@ -61,6 +55,17 @@ export default function ResourceDetailsDialog({
       document.body.style.removeProperty("overflow");
     };
   }, [open]);
+
+  // Don't render if resource is null
+  if (!resource) {
+    return null;
+  }
+  
+  const handleTakeMeToIt = () => {
+    if (resource.external_url) {
+      window.open(resource.external_url, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   const fullDescription = resource.description || resource.short_desc;
 
