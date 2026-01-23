@@ -1,1 +1,4 @@
 project_id = "jkiwobwsygxsgsywwcuf"
+
+[functions.notify-admin-pending-payment]
+verify_jwt = false

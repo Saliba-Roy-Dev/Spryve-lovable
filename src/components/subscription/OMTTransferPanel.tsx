@@ -109,7 +109,7 @@ export function OMTTransferPanel({ subscriptionId, amount, currency }: OMTTransf
       }
 
       // Create payment event
-      const { error: insertError } = await supabase
+      const { data: paymentEvent, error: insertError } = await supabase
         .from('payment_events')
         .insert({
           subscription_id: subscriptionId,
@@ -119,9 +119,28 @@ export function OMTTransferPanel({ subscriptionId, amount, currency }: OMTTransf
           evidence_url: signedData.signedUrl,
           payer_name: senderName.trim(),
           notes: `Reference: ${reference.trim()}`,
-        });
+        })
+        .select('id')
+        .single();
 
       if (insertError) throw insertError;
+
+      // Notify admins about the pending payment
+      try {
+        await supabase.functions.invoke('notify-admin-pending-payment', {
+          body: {
+            payment_id: paymentEvent.id,
+            user_id: user.id,
+            amount,
+            currency,
+            method: 'OMT',
+            plan_name: 'Subscription Plan',
+          }
+        });
+      } catch (notifyError) {
+        // Log but don't fail the payment submission
+        console.error('Failed to notify admin:', notifyError);
+      }
 
       toast({
         title: "Payment Submitted",
