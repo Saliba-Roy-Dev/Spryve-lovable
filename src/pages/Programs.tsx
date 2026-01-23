@@ -45,7 +45,7 @@ const StartupPrograms = () => {
   const { previewMode } = useAdminPreview();
   const [searchParams, setSearchParams] = useSearchParams();
   const { anchorRef, scrollToFilters } = useScrollToFilters();
-  const { saveProgramFilters, getProgramFilters } = usePreferences();
+  const { preferences, setPreference, hasPreferencesConsent } = usePreferences();
   const [allPrograms, setAllPrograms] = useState<Program[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -102,6 +102,54 @@ const StartupPrograms = () => {
   useEffect(() => {
     setSearchInput(searchQuery);
   }, [searchQuery]);
+
+  // Hydrate filters from preferences on mount (if no URL params)
+  useEffect(() => {
+    if (filtersHydrated) return;
+    
+    const savedFilters = preferences.filtersPrograms || {};
+    const hasUrlParams = searchParams.has("category") || searchParams.has("industry") || 
+                         searchParams.has("country") || searchParams.has("search") || 
+                         searchParams.has("sort") || searchParams.has("page");
+    
+    // Only hydrate from preferences if URL has no filter params
+    if (!hasUrlParams && Object.keys(savedFilters).length > 0) {
+      const next = new URLSearchParams();
+      if (savedFilters.category) next.set("category", savedFilters.category);
+      if (savedFilters.industry) next.set("industry", savedFilters.industry);
+      if (savedFilters.country) next.set("country", savedFilters.country);
+      if (savedFilters.search) {
+        next.set("search", savedFilters.search);
+        setSearchInput(savedFilters.search);
+      }
+      if (savedFilters.sort && savedFilters.sort !== "newest") next.set("sort", savedFilters.sort);
+      if (savedFilters.page && savedFilters.page > 1) next.set("page", String(savedFilters.page));
+      
+      if (next.toString()) {
+        setSearchParams(next, { replace: true });
+      }
+    }
+    setFiltersHydrated(true);
+  }, [preferences.filtersPrograms, filtersHydrated, searchParams, setSearchParams]);
+
+  // Save filters to preferences when they change (debounced)
+  useEffect(() => {
+    if (!filtersHydrated || !hasPreferencesConsent) return;
+    
+    const timer = setTimeout(() => {
+      const currentFilters: Record<string, any> = {};
+      if (categoryFilter) currentFilters.category = categoryFilter;
+      if (industryFilter.length > 0) currentFilters.industry = industryFilter.join(",");
+      if (countryFilter.length > 0) currentFilters.country = countryFilter.join(",");
+      if (searchQuery) currentFilters.search = searchQuery;
+      if (sortBy !== "newest") currentFilters.sort = sortBy;
+      if (currentPage > 1) currentFilters.page = currentPage;
+      
+      setPreference("filtersPrograms", currentFilters);
+    }, 500);
+    
+    return () => clearTimeout(timer);
+  }, [categoryFilter, industryFilter.join(","), countryFilter.join(","), searchQuery, sortBy, currentPage, filtersHydrated, hasPreferencesConsent, setPreference]);
 
   // Load favorites on mount (same pattern as Resources)
   useEffect(() => {

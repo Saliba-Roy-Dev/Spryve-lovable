@@ -29,6 +29,7 @@ import { AnimatedSection, AnimatedChild } from "@/components/AnimatedSection";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trackFilterUsed, trackCTAClick, trackSortChange, trackPagination, trackFavoriteAction, trackItemView } from "@/lib/analytics";
+import { usePreferences } from "@/hooks/usePreferences";
 
 type SortOption = 'newest' | 'oldest' | 'alphabetical';
 
@@ -47,6 +48,8 @@ const Resources = () => {
   const { canViewContent } = useVisibilityGate();
   const { previewMode } = useAdminPreview();
   const { anchorRef, scrollToFilters } = useScrollToFilters();
+  const { preferences, setPreference, hasPreferencesConsent } = usePreferences();
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
   const PAGE_SIZE = 9;
 
   // Get filters from URL
@@ -80,6 +83,52 @@ const Resources = () => {
   useEffect(() => {
     setSearchInput(searchQuery);
   }, [searchQuery]);
+
+  // Hydrate filters from preferences on mount (if no URL params)
+  useEffect(() => {
+    if (filtersHydrated) return;
+    
+    const savedFilters = preferences.filtersResources || {};
+    const hasUrlParams = searchParams.has("type") || searchParams.has("industry") || 
+                         searchParams.has("search") || searchParams.has("sort") || 
+                         searchParams.has("page");
+    
+    // Only hydrate from preferences if URL has no filter params
+    if (!hasUrlParams && Object.keys(savedFilters).length > 0) {
+      const next = new URLSearchParams();
+      if (savedFilters.type && savedFilters.type !== "all") next.set("type", savedFilters.type);
+      if (savedFilters.industry) next.set("industry", savedFilters.industry);
+      if (savedFilters.search) {
+        next.set("search", savedFilters.search);
+        setSearchInput(savedFilters.search);
+      }
+      if (savedFilters.sort && savedFilters.sort !== "newest") next.set("sort", savedFilters.sort);
+      if (savedFilters.page && savedFilters.page > 1) next.set("page", String(savedFilters.page));
+      
+      if (next.toString()) {
+        setSearchParams(next, { replace: true });
+      }
+    }
+    setFiltersHydrated(true);
+  }, [preferences.filtersResources, filtersHydrated, searchParams, setSearchParams]);
+
+  // Save filters to preferences when they change (debounced)
+  useEffect(() => {
+    if (!filtersHydrated || !hasPreferencesConsent) return;
+    
+    const timer = setTimeout(() => {
+      const currentFilters: Record<string, any> = {};
+      if (currentType !== "all") currentFilters.type = currentType;
+      if (industryFilter.length > 0) currentFilters.industry = industryFilter.join(",");
+      if (searchQuery) currentFilters.search = searchQuery;
+      if (sortBy !== "newest") currentFilters.sort = sortBy;
+      if (currentPage > 1) currentFilters.page = currentPage;
+      
+      setPreference("filtersResources", currentFilters);
+    }, 500);
+    
+    return () => clearTimeout(timer);
+  }, [currentType, industryFilter.join(","), searchQuery, sortBy, currentPage, filtersHydrated, hasPreferencesConsent, setPreference]);
 
   const tabs = [
     { label: t("resources.allResources"), value: 'all' },
