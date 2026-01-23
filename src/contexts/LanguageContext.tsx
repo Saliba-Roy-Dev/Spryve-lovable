@@ -9,7 +9,8 @@ import arTranslations from '@/locales/ar.json';
 export type Language = 'en' | 'fr' | 'ar';
 export type Direction = 'ltr' | 'rtl';
 
-const translations: Record<Language, typeof enTranslations> = {
+// Use Record<string, any> to allow for flexible translations that may differ between locales
+const translations: Record<Language, Record<string, any>> = {
   en: enTranslations,
   fr: frTranslations,
   ar: arTranslations,
@@ -120,19 +121,20 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
     setLangState(newLang);
   }, []);
   
-  // Translation function with parameter interpolation
+  // Translation function with parameter interpolation and safe fallback
   const t = useCallback((key: string, params?: Record<string, string | number>): string => {
     let value = getNestedValue(translations[lang], key);
     
-    // Fallback to English if not found
+    // Fallback to English if not found in current language
     if (value === undefined) {
       value = getNestedValue(translations.en, key);
     }
     
-    // Return key if still not found
+    // NEVER return raw key - return empty string and log warning
     if (value === undefined) {
-      console.warn(`Translation missing for key: ${key}`);
-      return key;
+      console.warn(`[i18n] Missing translation for key: "${key}" in lang: ${lang}`);
+      // Return empty string to avoid showing raw keys in UI
+      return '';
     }
     
     // Interpolate parameters
