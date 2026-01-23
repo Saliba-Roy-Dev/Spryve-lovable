@@ -7,6 +7,7 @@ import * as LucideIcons from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { FeatureCardSkeleton } from "@/components/ui/skeletons";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ComingSoonFeature {
   id: string;
@@ -18,13 +19,13 @@ interface ComingSoonFeature {
   priority: number;
 }
 
-// Helper to get icon component from icon name string
 const getIconComponent = (iconName: string) => {
   const Icons = LucideIcons as any;
   return Icons[iconName] || LucideIcons.Sparkles;
 };
 
 const ComingSoon = () => {
+  const { t } = useLanguage();
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
@@ -46,7 +47,7 @@ const ComingSoon = () => {
       setFeatures(data || []);
     } catch (error: any) {
       console.error("Failed to fetch coming soon features:", error);
-      toast.error("Failed to load features");
+      toast.error(t("comingSoon.loadError"));
     } finally {
       setLoading(false);
     }
@@ -61,7 +62,6 @@ const ComingSoon = () => {
     }
   };
 
-  // Handle browser back button
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
       if (expandedCard) {
@@ -74,7 +74,6 @@ const ComingSoon = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [expandedCard]);
 
-  // Handle keyboard navigation (Escape to close expanded card)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && expandedCard) {
@@ -93,15 +92,14 @@ const ComingSoon = () => {
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">Coming Soon</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">{t("comingSoon.title")}</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              We're building new tools and experiences to support your startup journey. Stay tuned for upcoming features.
+              {t("comingSoon.subtitle")}
             </p>
           </div>
 
           {/* Feature Cards */}
           <div className="relative flex flex-wrap justify-center gap-6 min-h-[400px]">
-            {/* Backdrop overlay when a card is expanded */}
             {expandedCard && (
               <motion.div
                 initial={{ opacity: 0 }}
@@ -120,7 +118,7 @@ const ComingSoon = () => {
               </div>
             ) : features.length === 0 ? (
               <div className="flex items-center justify-center w-full py-20">
-                <p className="text-muted-foreground">No upcoming features at this time.</p>
+                <p className="text-muted-foreground">{t("comingSoon.noFeatures")}</p>
               </div>
             ) : (
               features.map((feature) => (
@@ -144,14 +142,14 @@ const ComingSoon = () => {
 
           {/* CTA */}
           <div className="flex flex-col items-center gap-4 text-center mt-16">
-            <p className="text-lg text-foreground">Want to be the first to know?</p>
+            <p className="text-lg text-foreground">{t("comingSoon.ctaQuestion")}</p>
             <Button 
               size="lg" 
               className="bg-gradient-primary hover:shadow-glow transition-all duration-200 hover:scale-105"
               asChild
             >
               <a href="#newsletter">
-                Stay Updated
+                {t("comingSoon.stayUpdated")}
               </a>
             </Button>
           </div>

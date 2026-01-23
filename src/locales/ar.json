@@ -148,9 +148,14 @@
     "type": "النوع",
     "featured": "مميز",
     "premium": "بريميوم",
-    "learnMore": "اعرف المزيد",
-    "takeMeToIt": "خذني إليه",
-    "linkComingSoon": "الرابط قريبًا"
+    "learnMore": "اقرأ المزيد",
+    "takeMeToIt": "اذهب إليه",
+    "linkComingSoon": "الرابط قريباً",
+    "linkComingSoonDesc": "سيتوفر الرابط الخارجي قريباً",
+    "aboutProgram": "عن هذا البرنامج",
+    "aboutResource": "عن هذا المورد",
+    "program": "برنامج",
+    "tba": "سيُحدد لاحقاً"
   },
   "about": {
     "badge": "عن Spryve",
