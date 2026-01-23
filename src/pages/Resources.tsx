@@ -28,6 +28,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AnimatedSection, AnimatedChild } from "@/components/AnimatedSection";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { trackFilterUsed, trackCTAClick, trackSortChange, trackPagination, trackFavoriteAction, trackItemView } from "@/lib/analytics";
 
 type SortOption = 'newest' | 'oldest' | 'alphabetical';
 
@@ -233,6 +234,7 @@ const Resources = () => {
     newParams.delete('page'); // Reset to page 1
     setSearchParams(newParams);
     scrollToFilters();
+    trackFilterUsed("/resources", "type", type);
   };
 
   const handleIndustryChange = (selected: string[]) => {
@@ -245,6 +247,7 @@ const Resources = () => {
     newParams.delete('page'); // Reset to page 1
     setSearchParams(newParams);
     scrollToFilters();
+    trackFilterUsed("/resources", "industry", selected.join(",") || "none");
   };
 
   const handlePageChange = (page: number) => {
@@ -256,6 +259,7 @@ const Resources = () => {
     }
     setSearchParams(newParams);
     scrollToFilters();
+    trackPagination("/resources", page);
   };
 
   // Build industry options from all distinct industries (not filtered data)
@@ -268,11 +272,13 @@ const Resources = () => {
 
   const handleToggleFavorite = async (resource: Resource) => {
     await toggleFavorite(resource.id, 'resource', resource.title, favoriteIds, setFavoriteIds);
+    trackFavoriteAction("/resources", favoriteIds.includes(resource.id) ? "remove" : "add", "resource", resource.id);
   };
 
   const handleLearnMore = (resource: Resource) => {
     setSelectedResource(resource);
     setDialogOpen(true);
+    trackItemView("/resources", "resource", resource.id);
   };
 
   const handleSortChange = (value: SortOption) => {
@@ -285,6 +291,7 @@ const Resources = () => {
     next.delete('page');
     setSearchParams(next);
     scrollToFilters();
+    trackSortChange("/resources", value);
   };
 
   const clearAllFilters = () => {
