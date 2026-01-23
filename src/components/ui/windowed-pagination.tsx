@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface WindowedPaginationProps {
   currentPage: number;
@@ -80,10 +81,13 @@ export function WindowedPagination({
   onPageChange,
   className,
 }: WindowedPaginationProps) {
+  const { t, dir } = useLanguage();
   const [jumpValue, setJumpValue] = React.useState("");
   const [showJumpStart, setShowJumpStart] = React.useState(false);
   const [showJumpEnd, setShowJumpEnd] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
+
+  const isRTL = dir === 'rtl';
 
   // Detect mobile
   React.useEffect(() => {
@@ -118,6 +122,10 @@ export function WindowedPagination({
 
   if (totalPages <= 1) return null;
 
+  // In RTL, we swap the visual direction of prev/next icons
+  const PrevIcon = isRTL ? ChevronRight : ChevronLeft;
+  const NextIcon = isRTL ? ChevronLeft : ChevronRight;
+
   return (
     <nav
       role="navigation"
@@ -132,11 +140,11 @@ export function WindowedPagination({
             size="sm"
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            aria-label="Go to previous page"
+            aria-label={t("pagination.previous")}
             className="gap-1 px-2 sm:px-3"
           >
-            <ChevronLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Previous</span>
+            <PrevIcon className="h-4 w-4" />
+            <span className="hidden sm:inline">{t("pagination.previous")}</span>
           </Button>
         </li>
 
@@ -163,7 +171,7 @@ export function WindowedPagination({
                       placeholder="#"
                       className="w-12 h-9 text-center text-sm"
                       autoFocus
-                      aria-label="Jump to page number"
+                      aria-label={t("pagination.goToPage")}
                     />
                   </div>
                 ) : (
@@ -171,7 +179,7 @@ export function WindowedPagination({
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowJumpStart(true)}
-                    aria-label="Jump to page"
+                    aria-label={t("pagination.goToPage")}
                     className="h-9 w-9"
                   >
                     <span className="text-muted-foreground">…</span>
@@ -202,7 +210,7 @@ export function WindowedPagination({
                       placeholder="#"
                       className="w-12 h-9 text-center text-sm"
                       autoFocus
-                      aria-label="Jump to page number"
+                      aria-label={t("pagination.goToPage")}
                     />
                   </div>
                 ) : (
@@ -210,7 +218,7 @@ export function WindowedPagination({
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowJumpEnd(true)}
-                    aria-label="Jump to page"
+                    aria-label={t("pagination.goToPage")}
                     className="h-9 w-9"
                   >
                     <span className="text-muted-foreground">…</span>
@@ -227,7 +235,7 @@ export function WindowedPagination({
                 variant={isActive ? "default" : "ghost"}
                 size="icon"
                 onClick={() => onPageChange(page)}
-                aria-label={`Go to page ${page}`}
+                aria-label={`${t("pagination.page")} ${page}`}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "h-9 w-9",
@@ -247,11 +255,11 @@ export function WindowedPagination({
             size="sm"
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            aria-label="Go to next page"
+            aria-label={t("pagination.next")}
             className="gap-1 px-2 sm:px-3"
           >
-            <span className="hidden sm:inline">Next</span>
-            <ChevronRight className="h-4 w-4" />
+            <span className="hidden sm:inline">{t("pagination.next")}</span>
+            <NextIcon className="h-4 w-4" />
           </Button>
         </li>
       </ul>
