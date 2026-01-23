@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AdminGuard from '@/routes/AdminGuard';
 import { supabase } from '@/integrations/supabase/client';
 import { PaymentNotifications } from '@/components/admin/PaymentNotifications';
+import { AdminHealthCheck } from '@/components/admin/AdminHealthCheck';
 
 export default function OrgAdminPage() {
   const [resourceCount, setResourceCount] = useState<number | null>(null);
@@ -449,6 +450,9 @@ export default function OrgAdminPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Health Check Panel */}
+        <AdminHealthCheck />
       </div>
     </AdminGuard>
   );
