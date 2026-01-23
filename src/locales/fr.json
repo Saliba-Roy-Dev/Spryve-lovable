@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "launchPaths": "Parcours",
+    "buildLibrary": "Bibliothèque",
+    "skillTracks": "Parcours d'apprentissage",
+    "founderNetwork": "Réseau",
+    "spryvePro": "Spryve Pro",
+    "newsletter": "Newsletter",
+    "about": "À propos",
+    "contact": "Contact",
+    "signIn": "Connexion",
+    "signUp": "S'inscrire",
+    "getStarted": "Commencer",
+    "signOut": "Déconnexion",
+    "dashboard": "Tableau de bord",
+    "admin": "Admin",
+    "adminPanel": "Panneau Admin",
+    "settings": "Paramètres"
+  },
+  "home": {
+    "heroTitle": "Construisez plus vite. Développez plus intelligemment.",
+    "heroSubtitle": "Trouvez votre",
+    "heroHighlight": "Parcours Startup Idéal",
+    "heroBody": "Spryve est un écosystème mondial de startups reliant les fondateurs à des programmes, des ressources, de l'apprentissage et des opportunités — en un seul endroit.",
+    "ctaPrimary": "Commencer",
+    "ctaSecondary": "Explorer l'écosystème",
+    "explorePrograms": "Explorer les Programmes",
+    "howItWorks": "Comment ça marche",
+    "bookACall": "Réserver un appel",
+    "badge": "Connecter l'Innovation et l'Opportunité",
+    "stats": {
+      "programs": "Programmes Listés",
+      "startups": "Startups Connectées",
+      "successRate": "Taux de Réussite"
+    }
+  },
+  "programs": {
+    "title": "Parcours",
+    "subtitle": "Découvrez des programmes startup adaptés à votre parcours",
+    "categories": {
+      "competition": "Compétition",
+      "incubator": "Incubateur",
+      "accelerator": "Accélérateur"
+    }
+  },
+  "resources": {
+    "title": "Bibliothèque",
+    "subtitle": "Outils et ressources essentiels pour les fondateurs",
+    "types": {
+      "businessTools": "Outils Business",
+      "podcasts": "Podcasts"
+    }
+  },
+  "common": {
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "sort": "Trier",
+    "clear": "Effacer",
+    "apply": "Appliquer",
+    "loading": "Chargement...",
+    "noResults": "Aucun résultat",
+    "viewAll": "Voir tout",
+    "learnMore": "En savoir plus",
+    "readMore": "Lire la suite",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "submit": "Soumettre",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent"
+  },
+  "footer": {
+    "tagline": "Construisez plus vite. Développez plus intelligemment. Connecter les fondateurs aux programmes, ressources et opportunités dans le monde entier.",
+    "newsletter": "Newsletter",
+    "newsletterDesc": "Restez informé des dernières opportunités et ressources startup.",
+    "viewNewsletter": "Voir la Newsletter",
+    "quickLinks": "Liens Rapides",
+    "contactInfo": "Coordonnées",
+    "launchPaths": "Parcours",
+    "buildLibrary": "Bibliothèque",
+    "aboutUs": "À propos",
+    "faq": "FAQ",
+    "terms": "Conditions Générales",
+    "privacy": "Politique de Confidentialité",
+    "cookiePolicy": "Politique des Cookies",
+    "cookieSettings": "Paramètres des Cookies",
+    "global": "Mondial",
+    "copyright": "© {year} Spryve. Tous droits réservés.",
+    "upgradeToGo": "Passer à Pro"
+  },
+  "auth": {
+    "signIn": "Connexion",
+    "signUp": "Inscription",
+    "email": "Email",
+    "password": "Mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "hasAccount": "Déjà un compte ?"
+  },
+  "subscription": {
+    "title": "Spryve Pro",
+    "subtitle": "Débloquez des fonctionnalités et ressources premium"
+  },
+  "comingSoon": {
+    "title": "Bientôt Disponible",
+    "subtitle": "Des fonctionnalités passionnantes arrivent"
+  },
+  "language": {
+    "select": "Langue",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  }
+}

@@ -1,6 +1,7 @@
 import { Mail, Phone, MapPin, Settings, Layers, BookOpen, Info, HelpCircle, FileText, Shield, Cookie, Linkedin, Twitter, Instagram, LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useContactSettings } from "@/hooks/useContactSettings";
 import { useIsPaid } from "@/hooks/useIsPaid";
 import spryveLogo from "@/assets/spryve-logo.png";
@@ -40,16 +41,18 @@ function Icon({
 function FooterLink({
   href,
   icon,
-  children
+  children,
+  dir
 }: {
   href: string;
   icon: string;
   children: React.ReactNode;
+  dir?: 'ltr' | 'rtl';
 }) {
   return (
     <Link 
       to={href} 
-      className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded"
+      className={`group flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}
     >
       <Icon name={icon} className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition" />
       {children}
@@ -60,6 +63,7 @@ function FooterLink({
 const Footer = () => {
   const { user } = useAuth();
   const { isPaid } = useIsPaid();
+  const { t, dir } = useLanguage();
   const { data: settings } = useContactSettings();
   const phone = settings?.find(s => s.key === 'phone')?.value || '+961 76 530 993';
   const email = settings?.find(s => s.key === 'email')?.value || 'hello@spryve.io';
@@ -80,39 +84,39 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
+            <div className={`flex items-center gap-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
               <div className="h-8 w-8 rounded-lg overflow-hidden bg-[#0B1220] flex items-center justify-center">
                 <img src={spryveLogo} alt="Spryve" className="h-8 w-8 object-cover" />
               </div>
               <h3 className="text-lg font-semibold bg-gradient-primary bg-clip-text text-transparent">Spryve</h3>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Build Faster. Scale Smarter. Connecting founders to programs, resources, and opportunities worldwide.
+            <p className={`text-sm text-muted-foreground ${dir === 'rtl' ? 'text-right' : ''}`}>
+              {t('footer.tagline')}
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className={`flex flex-col sm:flex-row gap-3 pt-2 ${dir === 'rtl' ? 'sm:flex-row-reverse' : ''}`}>
               {!user ? (
                 <Link 
                   to="/auth" 
                   className="px-4 py-2 rounded-xl bg-gradient-primary text-primary-foreground hover:shadow-glow transition text-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                 >
-                  Get Started
+                  {t('nav.getStarted')}
                 </Link>
               ) : !isPaid ? (
                 <Link 
                   to="/subscription" 
                   className="px-4 py-2 rounded-xl bg-gradient-primary text-primary-foreground hover:shadow-glow transition text-center focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                 >
-                  Upgrade to Pro
+                  {t('footer.upgradeToGo')}
                 </Link>
               ) : null}
               <Link 
                 to="/about" 
                 className="spryve-hover px-4 py-2 rounded-full text-center"
               >
-                About Us
+                {t('footer.aboutUs')}
               </Link>
             </div>
-            <div className="flex items-center gap-3 pt-2">
+            <div className={`flex items-center gap-3 pt-2 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
               <a 
                 href="https://www.linkedin.com/company/spryve/" 
                 target="_blank" 
@@ -147,60 +151,60 @@ const Footer = () => {
 
           {/* Newsletter */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-foreground">Newsletter</h3>
-            <p className="text-sm text-muted-foreground pb-[17px]">
-              Stay updated with the latest startup opportunities and resources.
+            <h3 className={`text-lg font-semibold text-foreground ${dir === 'rtl' ? 'text-right' : ''}`}>{t('footer.newsletter')}</h3>
+            <p className={`text-sm text-muted-foreground pb-[17px] ${dir === 'rtl' ? 'text-right' : ''}`}>
+              {t('footer.newsletterDesc')}
             </p>
             <Link to="/newsletter">
               <button 
                 className="w-full rounded-xl px-4 py-3 bg-gradient-primary hover:shadow-glow text-primary-foreground font-medium ring-1 ring-border transition-all duration-300 text-sm" 
-                aria-label="View Newsletter"
+                aria-label={t('footer.viewNewsletter')}
               >
-                View Newsletter
+                {t('footer.viewNewsletter')}
               </button>
             </Link>
           </div>
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-foreground">Quick Links</h3>
+            <h3 className={`text-lg font-semibold text-foreground ${dir === 'rtl' ? 'text-right' : ''}`}>{t('footer.quickLinks')}</h3>
             <nav className="grid grid-cols-1 gap-2">
-              <FooterLink href="/programs" icon="Layers">
-                Launch Paths
+              <FooterLink href="/programs" icon="Layers" dir={dir}>
+                {t('footer.launchPaths')}
               </FooterLink>
-              <FooterLink href="/resources" icon="BookOpen">
-                Build Library
+              <FooterLink href="/resources" icon="BookOpen" dir={dir}>
+                {t('footer.buildLibrary')}
               </FooterLink>
-              <FooterLink href="/about" icon="Info">
-                About Us
+              <FooterLink href="/about" icon="Info" dir={dir}>
+                {t('footer.aboutUs')}
               </FooterLink>
-              <FooterLink href="#" icon="HelpCircle">
-                FAQ
+              <FooterLink href="#" icon="HelpCircle" dir={dir}>
+                {t('footer.faq')}
               </FooterLink>
-              <FooterLink href="/terms-and-conditions" icon="FileText">
-                Terms &amp; Conditions
+              <FooterLink href="/terms-and-conditions" icon="FileText" dir={dir}>
+                {t('footer.terms')}
               </FooterLink>
-              <FooterLink href="/privacy-policy" icon="Shield">
-                Privacy Policy
+              <FooterLink href="/privacy-policy" icon="Shield" dir={dir}>
+                {t('footer.privacy')}
               </FooterLink>
-              <FooterLink href="/cookie-policy" icon="Cookie">
-                Cookie Policy
+              <FooterLink href="/cookie-policy" icon="Cookie" dir={dir}>
+                {t('footer.cookiePolicy')}
               </FooterLink>
               <button 
                 onClick={() => import("@/lib/cookies/events").then(m => m.openCookieSettings())} 
-                className="group flex items-center gap-2 text-left text-sm text-muted-foreground hover:text-primary transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded"
+                className={`group flex items-center gap-2 text-left text-sm text-muted-foreground hover:text-primary transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded ${dir === 'rtl' ? 'flex-row-reverse text-right' : ''}`}
               >
                 <Icon name="Settings" className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary transition" />
-                Cookie Settings
+                {t('footer.cookieSettings')}
               </button>
             </nav>
           </div>
 
           {/* Contact */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-foreground">Contact Info</h3>
+            <h3 className={`text-lg font-semibold text-foreground ${dir === 'rtl' ? 'text-right' : ''}`}>{t('footer.contactInfo')}</h3>
             <ul className="space-y-2 text-sm">
-              <li className="flex items-center gap-2 text-muted-foreground">
+              <li className={`flex items-center gap-2 text-muted-foreground ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                 <Icon name="Mail" className="w-4 h-4 text-primary" />
                 <a 
                   href={`mailto:${email}`} 
@@ -209,7 +213,7 @@ const Footer = () => {
                   {email}
                 </a>
               </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
+              <li className={`flex items-center gap-2 text-muted-foreground ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                 <Icon name="Phone" className="w-4 h-4 text-primary" />
                 <a 
                   href={`tel:${phone.replace(/\s/g, '')}`} 
@@ -218,23 +222,23 @@ const Footer = () => {
                   {phone}
                 </a>
               </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
+              <li className={`flex items-center gap-2 text-muted-foreground ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                 <Icon name="MapPin" className="w-4 h-4 text-primary" />
-                <span>Global</span>
+                <span>{t('footer.global')}</span>
               </li>
             </ul>
           </div>
         </div>
 
         {/* Bottom row */}
-        <div className="mt-10 border-t border-border pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span>&copy; {new Date().getFullYear()} Spryve. All rights reserved.</span>
-          <div className="flex items-center gap-4">
+        <div className={`mt-10 border-t border-border pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-muted-foreground ${dir === 'rtl' ? 'md:flex-row-reverse' : ''}`}>
+          <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
+          <div className={`flex items-center gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
             <Link to="/terms-and-conditions" className="hover:text-foreground transition focus:outline-none focus:underline">
-              Terms
+              {t('footer.terms')}
             </Link>
             <Link to="/privacy-policy" className="hover:text-foreground transition focus:outline-none focus:underline">
-              Privacy
+              {t('footer.privacy')}
             </Link>
           </div>
         </div>

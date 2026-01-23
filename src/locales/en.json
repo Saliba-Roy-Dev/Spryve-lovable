@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "home": "Home",
+    "launchPaths": "Launch Paths",
+    "buildLibrary": "Build Library",
+    "skillTracks": "Skill Tracks",
+    "founderNetwork": "Founder Network",
+    "spryvePro": "Spryve Pro",
+    "newsletter": "Newsletter",
+    "about": "About",
+    "contact": "Contact",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "getStarted": "Get Started",
+    "signOut": "Sign Out",
+    "dashboard": "Dashboard",
+    "admin": "Admin",
+    "adminPanel": "Admin Panel",
+    "settings": "Settings"
+  },
+  "home": {
+    "heroTitle": "Build Faster. Scale Smarter.",
+    "heroSubtitle": "Find Your Perfect",
+    "heroHighlight": "Startup Journey",
+    "heroBody": "Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities — all in one place.",
+    "ctaPrimary": "Get Started",
+    "ctaSecondary": "Explore the Ecosystem",
+    "explorePrograms": "Explore Programs",
+    "howItWorks": "How It Works",
+    "bookACall": "Book a Call",
+    "badge": "Connecting Innovation & Opportunity",
+    "stats": {
+      "programs": "Programs Listed",
+      "startups": "Startups Connected",
+      "successRate": "Success Rate"
+    }
+  },
+  "programs": {
+    "title": "Launch Paths",
+    "subtitle": "Discover startup programs tailored to your journey",
+    "categories": {
+      "competition": "Competition",
+      "incubator": "Incubator",
+      "accelerator": "Accelerator"
+    }
+  },
+  "resources": {
+    "title": "Build Library",
+    "subtitle": "Essential tools and resources for founders",
+    "types": {
+      "businessTools": "Business Tools",
+      "podcasts": "Podcasts"
+    }
+  },
+  "common": {
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "clear": "Clear",
+    "apply": "Apply",
+    "loading": "Loading...",
+    "noResults": "No results found",
+    "viewAll": "View All",
+    "learnMore": "Learn More",
+    "readMore": "Read More",
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous"
+  },
+  "footer": {
+    "tagline": "Build Faster. Scale Smarter. Connecting founders to programs, resources, and opportunities worldwide.",
+    "newsletter": "Newsletter",
+    "newsletterDesc": "Stay updated with the latest startup opportunities and resources.",
+    "viewNewsletter": "View Newsletter",
+    "quickLinks": "Quick Links",
+    "contactInfo": "Contact Info",
+    "launchPaths": "Launch Paths",
+    "buildLibrary": "Build Library",
+    "aboutUs": "About Us",
+    "faq": "FAQ",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "cookiePolicy": "Cookie Policy",
+    "cookieSettings": "Cookie Settings",
+    "global": "Global",
+    "copyright": "© {year} Spryve. All rights reserved.",
+    "upgradeToGo": "Upgrade to Pro"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?"
+  },
+  "subscription": {
+    "title": "Spryve Pro",
+    "subtitle": "Unlock premium features and resources"
+  },
+  "comingSoon": {
+    "title": "Coming Soon",
+    "subtitle": "Exciting features on the way"
+  },
+  "language": {
+    "select": "Language",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  }
+}
