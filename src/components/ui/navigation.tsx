@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User, Shield, LogOut, Database } from "lucide-react";
+import { Menu, X, ChevronDown, User, Shield, LogOut, Database, Settings } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -258,6 +258,12 @@ const Navigation = () => {
                           <Link to="/dashboard" className={`flex items-center gap-2 cursor-pointer ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
                             <Database className="h-4 w-4" />
                             {t('nav.dashboard')}
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <Link to="/settings" className={`flex items-center gap-2 cursor-pointer ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+                            <Settings className="h-4 w-4" />
+                            {t('settings.title')}
                           </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
