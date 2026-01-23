@@ -226,9 +226,9 @@ const StartupPrograms = () => {
   // Category options for pills
   const categoryOptions = [
     { label: t("programs.allPrograms"), value: "" },
-    { label: t("programs.competition"), value: "competition" },
-    { label: t("programs.incubator"), value: "incubator" },
-    { label: t("programs.accelerator"), value: "accelerator" }
+    { label: t("programs.categories.competition") || "Competition", value: "competition" },
+    { label: t("programs.categories.incubator") || "Incubator", value: "incubator" },
+    { label: t("programs.categories.accelerator") || "Accelerator", value: "accelerator" }
   ];
 
   // Build industry options from loaded programs
