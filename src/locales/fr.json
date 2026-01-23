@@ -149,8 +149,13 @@
     "featured": "Mis en avant",
     "premium": "Premium",
     "learnMore": "En savoir plus",
-    "takeMeToIt": "M'y emmener",
-    "linkComingSoon": "Lien bientôt disponible"
+    "takeMeToIt": "Accéder",
+    "linkComingSoon": "Lien bientôt disponible",
+    "linkComingSoonDesc": "Le lien externe sera bientôt disponible",
+    "aboutProgram": "À propos de ce programme",
+    "aboutResource": "À propos de cette ressource",
+    "program": "Programme",
+    "tba": "À déterminer"
   },
   "about": {
     "badge": "À propos de Spryve",

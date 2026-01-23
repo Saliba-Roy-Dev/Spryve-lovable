@@ -4,6 +4,7 @@ import { ExternalLink, X } from "lucide-react";
 import { Resource } from "./resource-card";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ResourceDetailsDialogProps {
   resource: Resource & { description?: string };
@@ -35,6 +36,8 @@ export default function ResourceDetailsDialog({
   open,
   onOpenChange,
 }: ResourceDetailsDialogProps) {
+  const { t } = useLanguage();
+  
   const handleTakeMeToIt = () => {
     if (resource.external_url) {
       window.open(resource.external_url, '_blank', 'noopener,noreferrer');
@@ -94,11 +97,11 @@ export default function ResourceDetailsDialog({
             >
               <motion.button
                 onClick={closeModal}
-                aria-label="Close"
+                aria-label={t("common.close")}
                 whileHover={{ rotate: 90, scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                className="absolute top-3 right-3 z-10 rounded-full bg-black/20 backdrop-blur-sm p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors shadow-md hover:shadow-glow group"
+                className="absolute top-3 end-3 z-10 rounded-full bg-black/20 backdrop-blur-sm p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors shadow-md hover:shadow-glow group"
               >
                 <X size={18} strokeWidth={2.2} className="group-hover:drop-shadow-[0_0_6px_hsl(var(--primary)/0.5)]" />
               </motion.button>
@@ -131,9 +134,9 @@ export default function ResourceDetailsDialog({
                   </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto pr-2 space-y-4 max-h-[50vh]">
+                <div className="flex-1 overflow-y-auto pe-2 space-y-4 max-h-[50vh]">
                   <div>
-                    <h3 className="text-lg font-semibold mb-3">About This Resource</h3>
+                    <h3 className="text-lg font-semibold mb-3">{t("detail.aboutResource")}</h3>
                     <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
                       {fullDescription}
                     </p>
@@ -145,22 +148,22 @@ export default function ResourceDetailsDialog({
                     <Button
                       className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300"
                       onClick={handleTakeMeToIt}
-                      aria-label={`Visit ${resource.title} website`}
+                      aria-label={`${t("detail.visit")} ${resource.title}`}
                     >
-                      Take me to it
-                      <ExternalLink className="h-4 w-4 ml-2" />
+                      {t("detail.takeMeToIt")}
+                      <ExternalLink className="h-4 w-4 ms-2" />
                     </Button>
                   ) : (
                     <div className="text-center">
                       <Button
                         className="w-full"
                         disabled
-                        aria-label="Link coming soon"
+                        aria-label={t("detail.linkComingSoon")}
                       >
-                        Link Coming Soon
+                        {t("detail.linkComingSoon")}
                       </Button>
                       <p className="text-xs text-muted-foreground mt-2">
-                        External link will be available soon
+                        {t("detail.linkComingSoonDesc")}
                       </p>
                     </div>
                   )}

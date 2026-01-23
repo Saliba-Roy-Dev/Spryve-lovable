@@ -4,6 +4,7 @@ import { Calendar, MapPin, ExternalLink, X } from "lucide-react";
 import { Program } from "./program-card";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ProgramDetailDialogProps {
   program: Program;
@@ -35,10 +36,11 @@ export default function ProgramDetailDialog({
   open,
   onOpenChange,
 }: ProgramDetailDialogProps) {
-  const title = program.title ?? program.name ?? "Program";
+  const { t } = useLanguage();
+  const title = program.title ?? program.name ?? t("detail.program");
   const deadlineText = program.deadline
     ? new Date(program.deadline).toLocaleDateString()
-    : "TBA";
+    : t("detail.tba");
 
   const closeModal = () => onOpenChange(false);
 
@@ -91,11 +93,11 @@ export default function ProgramDetailDialog({
             >
               <motion.button
                 onClick={closeModal}
-                aria-label="Close"
+                aria-label={t("common.close")}
                 whileHover={{ rotate: 90, scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                className="absolute top-3 right-3 z-10 rounded-full bg-black/20 backdrop-blur-sm p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors shadow-md hover:shadow-glow group"
+                className="absolute top-3 end-3 z-10 rounded-full bg-black/20 backdrop-blur-sm p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors shadow-md hover:shadow-glow group"
               >
                 <X size={18} strokeWidth={2.2} className="group-hover:drop-shadow-[0_0_6px_hsl(var(--primary)/0.5)]" />
               </motion.button>
@@ -125,15 +127,15 @@ export default function ProgramDetailDialog({
                   {/* Key Info */}
                   <div className="space-y-3">
                     <div className="flex items-center text-muted-foreground">
-                      <Calendar className="h-5 w-5 mr-3" />
-                      <span className="font-medium">Deadline:</span>
-                      <span className="ml-2">{deadlineText}</span>
+                      <Calendar className="h-5 w-5 me-3" />
+                      <span className="font-medium">{t("detail.deadline")}:</span>
+                      <span className="ms-2">{deadlineText}</span>
                     </div>
                     {program.location && (
                       <div className="flex items-center text-muted-foreground">
-                        <MapPin className="h-5 w-5 mr-3" />
-                        <span className="font-medium">Location:</span>
-                        <span className="ml-2">{program.location}</span>
+                        <MapPin className="h-5 w-5 me-3" />
+                        <span className="font-medium">{t("detail.location")}:</span>
+                        <span className="ms-2">{program.location}</span>
                       </div>
                     )}
                   </div>
@@ -153,7 +155,7 @@ export default function ProgramDetailDialog({
                   {/* Description */}
                   {program.description && (
                     <div>
-                      <h3 className="text-lg font-semibold mb-3">About This Program</h3>
+                      <h3 className="text-lg font-semibold mb-3">{t("detail.aboutProgram")}</h3>
                       <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
                         {program.description}
                       </p>
@@ -162,7 +164,7 @@ export default function ProgramDetailDialog({
 
                   {!program.description && program.short_desc && (
                     <div>
-                      <h3 className="text-lg font-semibold mb-3">About This Program</h3>
+                      <h3 className="text-lg font-semibold mb-3">{t("detail.aboutProgram")}</h3>
                       <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
                         {program.short_desc}
                       </p>
@@ -181,8 +183,8 @@ export default function ProgramDetailDialog({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Apply Now
-                          <ExternalLink className="h-4 w-4 ml-2" />
+                          {t("detail.apply")}
+                          <ExternalLink className="h-4 w-4 ms-2" />
                         </a>
                       </Button>
                     ) : (
@@ -190,7 +192,7 @@ export default function ProgramDetailDialog({
                         className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300"
                         onClick={closeModal}
                       >
-                        Close
+                        {t("common.close")}
                       </Button>
                     )}
                   </div>

@@ -12,9 +12,10 @@ import ContactCallTab from "@/components/contact-call-tab";
 import { Eye } from "lucide-react";
 import { usePlans } from "@/hooks/usePlans";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface SubscriptionPlan {
-  id: string; // UUID from plans table
+  id: string;
   slug: string;
   title: string;
   price: number;
@@ -22,7 +23,7 @@ export interface SubscriptionPlan {
   interval: string;
   description: string;
   features: string[];
-  amount_minor: number; // Minor units (cents)
+  amount_minor: number;
   currency: string;
 }
 
@@ -41,6 +42,7 @@ export interface BillingInfo {
 type TabType = 'choose' | 'billing' | 'confirm';
 
 const Subscription = () => {
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabType>('choose');
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
@@ -50,34 +52,32 @@ const Subscription = () => {
   const { plans } = usePlans();
   const { toast } = useToast();
 
-  // Handle plan pre-selection from query params
   useEffect(() => {
     const planParam = searchParams.get('plan');
     if (planParam && plans.length > 0 && !selectedPlan) {
       const plan = plans.find(p => p.id === planParam);
       if (plan) {
-        // Convert plan from DB to SubscriptionPlan format
         const planFeatures: Record<string, string[]> = {
           monthly: [
-            "Premium resource library",
-            "1-on-1 mentorship session",
-            "Priority support",
-            "Community forum access"
+            t("subscription.features.premiumLibrary"),
+            t("subscription.features.mentorship"),
+            t("subscription.features.prioritySupport"),
+            t("subscription.features.communityAccess")
           ],
           quarterly: [
-            "All monthly features",
-            "Quarterly business review",
-            "Startup toolkit access",
-            "Networking events access",
-            "Save 11% vs monthly"
+            t("subscription.features.allMonthly"),
+            t("subscription.features.quarterlyReview"),
+            t("subscription.features.startupToolkit"),
+            t("subscription.features.networkingEvents"),
+            t("subscription.features.saveQuarterly")
           ],
           yearly: [
-            "All quarterly features",
-            "Annual strategy session",
-            "Exclusive industry reports",
-            "VIP event access",
-            "Direct founder connections",
-            "Save 17% vs monthly"
+            t("subscription.features.allQuarterly"),
+            t("subscription.features.annualStrategy"),
+            t("subscription.features.industryReports"),
+            t("subscription.features.vipEvents"),
+            t("subscription.features.founderConnections"),
+            t("subscription.features.saveYearly")
           ]
         };
 
@@ -86,7 +86,7 @@ const Subscription = () => {
           slug: plan.slug,
           title: plan.name,
           price: plan.amount_minor / 100,
-          period: plan.slug === 'monthly' ? '/month' : plan.slug === 'quarterly' ? '/3 months' : '/year',
+          period: plan.slug === 'monthly' ? t("subscription.perMonth") : plan.slug === 'quarterly' ? t("subscription.perQuarter") : t("subscription.perYear"),
           interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
           description: plan.description || '',
           features: planFeatures[plan.slug] || [],
@@ -98,23 +98,22 @@ const Subscription = () => {
         setActiveTab('billing');
       } else if (!plan.is_active) {
         toast({
-          title: "Plan unavailable",
-          description: "The selected plan is no longer available. Please choose another plan.",
+          title: t("subscription.planUnavailable"),
+          description: t("subscription.planUnavailableDesc"),
           variant: "destructive",
         });
       }
     }
-  }, [searchParams, plans, selectedPlan, toast]);
+  }, [searchParams, plans, selectedPlan, toast, t]);
 
   useEffect(() => {
-    document.title = "Spryve Pro - Unlock Premium Access";
+    document.title = t("subscription.pageTitle");
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute("content", "Go further with Spryve Pro. Unlock premium access to 200+ startup programs, 500+ curated resources, and early access to opportunities.");
+      metaDescription.setAttribute("content", t("subscription.metaDescription"));
     }
-  }, []);
+  }, [t]);
 
-  // Scroll to top when subscription step changes
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeTab]);
@@ -131,9 +130,9 @@ const Subscription = () => {
   };
 
   const tabLabels: Record<TabType, string> = {
-    choose: 'Choose Plan',
-    billing: 'Payment & Billing',
-    confirm: 'Confirmation'
+    choose: t("subscription.tabs.choosePlan"),
+    billing: t("subscription.tabs.billing"),
+    confirm: t("subscription.tabs.confirmation")
   };
 
   const tabOrder: TabType[] = ['choose', 'billing', 'confirm'];
@@ -149,9 +148,9 @@ const Subscription = () => {
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-2">
             <div className="flex items-center justify-center gap-2 text-sm">
               <Eye className="h-4 w-4 text-primary" />
-              <span className="font-medium text-primary">Admin Test Mode</span>
+              <span className="font-medium text-primary">{t("subscription.adminTestMode")}</span>
               <span className="text-muted-foreground">•</span>
-              <span className="text-muted-foreground">All tabs unlocked for testing</span>
+              <span className="text-muted-foreground">{t("subscription.adminTestModeDesc")}</span>
             </div>
           </div>
         </div>
@@ -160,11 +159,11 @@ const Subscription = () => {
       {/* Tab Navigation */}
       <div className="border-b bg-card/50 sticky top-[var(--header-h)] z-40 backdrop-blur-sm">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex gap-1 overflow-x-auto" aria-label="Subscription steps">
+          <nav className="flex gap-1 overflow-x-auto" aria-label={t("subscription.stepsLabel")}>
             {tabOrder.map((tab, index) => {
               const isActive = tab === activeTab;
               const isCompleted = index < currentIndex;
-              const isDisabled = !isAdmin && index > currentIndex; // Admins can access all tabs
+              const isDisabled = !isAdmin && index > currentIndex;
               
               return (
                 <button
@@ -192,7 +191,7 @@ const Subscription = () => {
                     )}
                     {tabLabels[tab]}
                     {isAdmin && index > currentIndex && (
-                      <span className="ml-1 text-xs opacity-50">(Test)</span>
+                      <span className="ms-1 text-xs opacity-50">({t("subscription.test")})</span>
                     )}
                   </span>
                 </button>
@@ -212,9 +211,7 @@ const Subscription = () => {
         </StickyOnScroll>
 
         {activeTab === 'choose' && (
-          <PlanSelection 
-            onPlanSelect={handlePlanSelect}
-          />
+          <PlanSelection onPlanSelect={handlePlanSelect} />
         )}
         
         {activeTab === 'billing' && selectedPlan && (

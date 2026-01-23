@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, Filter, X } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface FilterState {
   search: string;
@@ -18,6 +19,7 @@ interface ProgramFiltersProps {
 }
 
 const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
+  const { t } = useLanguage();
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     country: "",
@@ -35,7 +37,11 @@ const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
     "E-commerce", "SaaS", "Biotech", "AgriTech", "PropTech"
   ];
 
-  const types = ["Competition", "Incubator", "Accelerator"];
+  const types = [
+    { value: "Competition", label: t("programs.types.competition") },
+    { value: "Incubator", label: t("programs.types.incubator") },
+    { value: "Accelerator", label: t("programs.types.accelerator") }
+  ];
 
   const updateFilter = (key: keyof FilterState, value: string) => {
     const newFilters = { ...filters, [key]: value };
@@ -56,12 +62,12 @@ const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <Filter className="w-5 h-5 text-primary" />
-          <h3 className="text-lg font-semibold">Filter Programs</h3>
+          <h3 className="text-lg font-semibold">{t("programs.filterTitle")}</h3>
         </div>
         {hasActiveFilters && (
           <Button variant="outline" size="sm" onClick={clearFilters}>
-            <X className="w-4 h-4 mr-2" />
-            Clear All
+            <X className="w-4 h-4 me-2" />
+            {t("common.clearAll")}
           </Button>
         )}
       </div>
@@ -69,24 +75,24 @@ const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search programs..."
+            placeholder={t("programs.searchPlaceholder")}
             value={filters.search}
             onChange={(e) => updateFilter("search", e.target.value)}
-            className="pl-10"
+            className="ps-10"
           />
         </div>
 
         {/* Country Filter */}
         <Select value={filters.country} onValueChange={(value) => updateFilter("country", value)}>
           <SelectTrigger>
-            <SelectValue placeholder="Select Country" />
+            <SelectValue placeholder={t("programs.selectCountry")} />
           </SelectTrigger>
           <SelectContent>
             {countries.map((country) => (
               <SelectItem key={country} value={country}>
-                {country}
+                {t(`programs.countries.${country.toLowerCase().replace(/\s+/g, '')}`) || country}
               </SelectItem>
             ))}
           </SelectContent>
@@ -95,12 +101,12 @@ const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
         {/* Industry Filter */}
         <Select value={filters.industry} onValueChange={(value) => updateFilter("industry", value)}>
           <SelectTrigger>
-            <SelectValue placeholder="Select Industry" />
+            <SelectValue placeholder={t("programs.selectIndustry")} />
           </SelectTrigger>
           <SelectContent>
             {industries.map((industry) => (
               <SelectItem key={industry} value={industry}>
-                {industry}
+                {t(`programs.industries.${industry.toLowerCase().replace(/[\/\-]/g, '')}`) || industry}
               </SelectItem>
             ))}
           </SelectContent>
@@ -109,12 +115,12 @@ const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
         {/* Type Filter */}
         <Select value={filters.type} onValueChange={(value) => updateFilter("type", value)}>
           <SelectTrigger>
-            <SelectValue placeholder="Program Type" />
+            <SelectValue placeholder={t("programs.programType")} />
           </SelectTrigger>
           <SelectContent>
             {types.map((type) => (
-              <SelectItem key={type} value={type}>
-                {type}
+              <SelectItem key={type.value} value={type.value}>
+                {type.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -126,7 +132,7 @@ const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
         <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-border">
           {filters.search && (
             <Badge variant="secondary" className="flex items-center gap-1">
-              Search: {filters.search}
+              {t("common.search")}: {filters.search}
               <X 
                 className="w-3 h-3 cursor-pointer" 
                 onClick={() => updateFilter("search", "")}
@@ -153,7 +159,7 @@ const ProgramFilters = ({ onFilterChange }: ProgramFiltersProps) => {
           )}
           {filters.type && (
             <Badge variant="secondary" className="flex items-center gap-1">
-              {filters.type}
+              {types.find(t => t.value === filters.type)?.label || filters.type}
               <X 
                 className="w-3 h-3 cursor-pointer" 
                 onClick={() => updateFilter("type", "")}
