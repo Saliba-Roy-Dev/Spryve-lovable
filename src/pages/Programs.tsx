@@ -451,7 +451,7 @@ const StartupPrograms = () => {
                       "transition-all duration-300",
                       categoryFilter === option.value 
                         ? "bg-primary text-primary-foreground shadow-lg" 
-                        : "text-foreground hover:bg-accent/50"
+                        : "!text-foreground dark:!text-white hover:bg-accent/50"
                     )}
                   >
                     {option.label}
