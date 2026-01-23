@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, ExternalLink, MapPin } from "lucide-react";
 import ProgramDetailDialog from "./program-detail-dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatDate } from "@/lib/formatters";
 
 export type Program = {
   id: string;
@@ -35,12 +36,10 @@ export default function ProgramCard({
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [dialogOpen, setDialogOpen] = useState(false);
   const title = program.title ?? program.name ?? "Program";
-  const deadlineText = program.deadline
-    ? new Date(program.deadline).toLocaleDateString()
-    : t("common.tba");
+  const deadlineText = formatDate(program.deadline, lang, undefined, t("common.tba"));
 
   return (
     <GlassCard glassIntensity="medium" hoverLift hoverGlow className="group">

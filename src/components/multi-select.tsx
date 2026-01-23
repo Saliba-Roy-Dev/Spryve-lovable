@@ -74,7 +74,7 @@ export function MultiSelect({
                 </span>
               )}
             </div>
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-full p-0 z-50 bg-popover border border-border shadow-md">
@@ -92,7 +92,7 @@ export function MultiSelect({
                   >
                     <Check
                       className={cn(
-                        "mr-2 h-4 w-4",
+                        "me-2 h-4 w-4",
                         selected.includes(option.value) ? "opacity-100" : "opacity-0"
                       )}
                     />
@@ -120,7 +120,7 @@ export function MultiSelect({
                 <button
                   type="button"
                   onClick={() => handleRemove(value)}
-                  className="ml-1 hover:bg-secondary-foreground/20 rounded-sm p-0.5"
+                  className="ms-1 hover:bg-secondary-foreground/20 rounded-sm p-0.5"
                   aria-label={`Remove ${label}`}
                 >
                   <X className="h-3 w-3" />

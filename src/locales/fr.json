@@ -458,7 +458,30 @@
     "favorite": "Ajouter aux favoris",
     "unfavorite": "Retirer des favoris",
     "backToHome": "Retour à l'accueil",
-    "and": "et"
+    "and": "et",
+    "notAvailable": "N/D",
+    "tba": "À déterminer"
+  },
+  "pagination": {
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page",
+    "of": "sur",
+    "goToPage": "Aller à la page"
+  },
+  "countries": {
+    "lebanon": "Liban",
+    "france": "France",
+    "uk": "Royaume-Uni",
+    "saudiArabia": "Arabie Saoudite",
+    "usa": "États-Unis",
+    "germany": "Allemagne",
+    "uae": "Émirats Arabes Unis",
+    "qatar": "Qatar",
+    "egypt": "Égypte",
+    "canada": "Canada",
+    "singapore": "Singapour",
+    "japan": "Japon"
   },
   "footer": {
     "tagline": "Construisez plus vite. Développez plus intelligemment. Connecter les fondateurs aux programmes, ressources et opportunités dans le monde entier.",

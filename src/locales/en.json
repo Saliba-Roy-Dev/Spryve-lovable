@@ -461,7 +461,30 @@
     "favorite": "Add to favorites",
     "unfavorite": "Remove from favorites",
     "backToHome": "Return to Home",
-    "and": "and"
+    "and": "and",
+    "notAvailable": "N/A",
+    "tba": "TBA"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page",
+    "of": "of",
+    "goToPage": "Go to page"
+  },
+  "countries": {
+    "lebanon": "Lebanon",
+    "france": "France",
+    "uk": "United Kingdom",
+    "saudiArabia": "Saudi Arabia",
+    "usa": "United States",
+    "germany": "Germany",
+    "uae": "UAE",
+    "qatar": "Qatar",
+    "egypt": "Egypt",
+    "canada": "Canada",
+    "singapore": "Singapore",
+    "japan": "Japan"
   },
   "footer": {
     "tagline": "Build Faster. Scale Smarter. Connecting founders to programs, resources, and opportunities worldwide.",

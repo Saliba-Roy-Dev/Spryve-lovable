@@ -5,6 +5,7 @@ import { Program } from "./program-card";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatDate } from "@/lib/formatters";
 
 interface ProgramDetailDialogProps {
   program: Program;
@@ -36,11 +37,9 @@ export default function ProgramDetailDialog({
   open,
   onOpenChange,
 }: ProgramDetailDialogProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const title = program.title ?? program.name ?? t("detail.program");
-  const deadlineText = program.deadline
-    ? new Date(program.deadline).toLocaleDateString()
-    : t("detail.tba");
+  const deadlineText = formatDate(program.deadline, lang, undefined, t("detail.tba"));
 
   const closeModal = () => onOpenChange(false);
 
