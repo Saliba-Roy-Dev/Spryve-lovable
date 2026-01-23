@@ -1,27 +1,33 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { X, Cookie, Shield, BarChart3 } from "lucide-react";
 import { openCookieSettings } from "@/lib/cookies/events";
-import { setCookiePrefs, hasSetPreferences } from "@/lib/cookies/prefs";
+import { useConsent } from "@/contexts/ConsentContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function CookieBanner() {
-  const { t } = useLanguage();
+  const { t, dir } = useLanguage();
+  const { hasConsented, isLoading, acceptAll, rejectNonEssential } = useConsent();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    // Show banner only if preferences haven't been set
-    if (!hasSetPreferences()) {
-      setShow(true);
+    // Show banner only if user hasn't consented yet and loading is done
+    if (!isLoading && !hasConsented) {
+      // Small delay to avoid flash on page load
+      const timer = setTimeout(() => setShow(true), 500);
+      return () => clearTimeout(timer);
+    } else {
+      setShow(false);
     }
-  }, []);
+  }, [hasConsented, isLoading]);
 
-  const handleAcceptAll = () => {
-    setCookiePrefs({ analytics: true, marketing: true });
+  const handleAcceptAll = async () => {
+    await acceptAll();
     setShow(false);
   };
 
-  const handleRejectNonEssential = () => {
-    setCookiePrefs({ analytics: false, marketing: false });
+  const handleRejectNonEssential = async () => {
+    await rejectNonEssential();
     setShow(false);
   };
 
@@ -30,69 +36,100 @@ export default function CookieBanner() {
     setShow(false);
   };
 
-  if (!show) return null;
-
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[9999] w-full bg-card/95 backdrop-blur-xl border-t border-border/50 px-4 sm:px-6 md:px-10 py-5 pb-12 shadow-2xl shadow-primary/10">
-      <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative md:me-36">
-        
-        {/* Text */}
-        <p className="text-sm text-muted-foreground leading-relaxed md:max-w-[65%]">
-          {t("cookies.body")}{" "}
-          <a
-            href="/cookie-policy"
-            className="underline text-primary hover:text-primary/80 transition"
-          >
-            {t("footer.cookiePolicy")}
-          </a>
-          ,{" "}
-          <a
-            href="/privacy-policy"
-            className="underline text-primary hover:text-primary/80 transition"
-          >
-            {t("footer.privacyPolicy")}
-          </a>
-          , {t("common.and")}{" "}
-          <a
-            href="/terms-and-conditions"
-            className="underline text-primary hover:text-primary/80 transition"
-          >
-            {t("footer.termsAndConditions")}
-          </a>
-          .
-        </p>
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 100, opacity: 0 }}
+          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+          dir={dir}
+          className="fixed bottom-0 left-0 right-0 z-[9999] w-full"
+        >
+          <div className="bg-card/98 backdrop-blur-2xl border-t border-border/50 shadow-2xl shadow-primary/5">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+              {/* Header with icon */}
+              <div className="flex items-start gap-4 mb-4">
+                <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
+                  <Cookie className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-base font-semibold text-foreground mb-1">
+                    {t("cookies.bannerTitle")}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {t("cookies.body")}{" "}
+                    <a
+                      href="/cookie-policy"
+                      className="underline text-primary hover:text-primary/80 transition"
+                    >
+                      {t("footer.cookiePolicy")}
+                    </a>
+                    .
+                  </p>
+                </div>
+              </div>
 
-        {/* Buttons + X */}
-        <div className="flex flex-wrap items-center justify-end gap-2 md:gap-3 md:ms-auto">
-          <button
-            onClick={handleRejectNonEssential}
-            className="bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-xl px-3.5 py-2 text-sm transition border border-border/50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-          >
-            {t("cookies.reject")}
-          </button>
-          <button
-            onClick={handleCustomize}
-            className="bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-xl px-3.5 py-2 text-sm transition border border-border/50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-          >
-            {t("cookies.customize")}
-          </button>
-          <button
-            onClick={handleAcceptAll}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-4 py-2 text-sm font-medium transition shadow-lg shadow-primary/25 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-          >
-            {t("cookies.accept")}
-          </button>
+              {/* Cookie types info */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/50 border border-border/30">
+                  <Shield className="w-4 h-4 text-green-500 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-foreground">{t("cookies.essential")}</p>
+                    <p className="text-xs text-muted-foreground truncate">{t("cookies.alwaysOn")}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/50 border border-border/30">
+                  <Cookie className="w-4 h-4 text-amber-500 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-foreground">{t("cookies.preferences")}</p>
+                    <p className="text-xs text-muted-foreground truncate">{t("cookies.optional")}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/50 border border-border/30">
+                  <BarChart3 className="w-4 h-4 text-blue-500 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-foreground">{t("cookies.analytics")}</p>
+                    <p className="text-xs text-muted-foreground truncate">{t("cookies.optional")}</p>
+                  </div>
+                </div>
+              </div>
 
-          {/* X button */}
-          <button
-            onClick={handleRejectNonEssential}
-            aria-label={t("cookies.reject")}
-            className="ms-2 p-2.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background min-w-[44px] min-h-[44px] flex items-center justify-center"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-      </div>
-    </div>
+              {/* Actions */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
+                <button
+                  onClick={handleRejectNonEssential}
+                  className="order-3 sm:order-1 bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-xl px-4 py-2.5 text-sm font-medium transition border border-border/50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                >
+                  {t("cookies.reject")}
+                </button>
+                <button
+                  onClick={handleCustomize}
+                  className="order-2 bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-xl px-4 py-2.5 text-sm font-medium transition border border-border/50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                >
+                  {t("cookies.customize")}
+                </button>
+                <button
+                  onClick={handleAcceptAll}
+                  className="order-1 sm:order-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-5 py-2.5 text-sm font-semibold transition shadow-lg shadow-primary/25 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                >
+                  {t("cookies.accept")}
+                </button>
+
+                {/* Close button */}
+                <button
+                  onClick={handleRejectNonEssential}
+                  aria-label={t("cookies.reject")}
+                  className="absolute top-4 end-4 sm:relative sm:top-auto sm:end-auto p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

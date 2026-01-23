@@ -1089,6 +1089,72 @@ export type Database = {
         }
         Relationships: []
       }
+      user_analytics_events: {
+        Row: {
+          anon_id: string | null
+          created_at: string
+          event_name: string
+          id: string
+          meta: Json | null
+          path: string | null
+          user_id: string | null
+        }
+        Insert: {
+          anon_id?: string | null
+          created_at?: string
+          event_name: string
+          id?: string
+          meta?: Json | null
+          path?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          anon_id?: string | null
+          created_at?: string
+          event_name?: string
+          id?: string
+          meta?: Json | null
+          path?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_cookie_consents: {
+        Row: {
+          analytics: boolean
+          anon_id: string | null
+          consent_version: string
+          consented_at: string
+          id: string
+          necessary: boolean
+          preferences: boolean
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          analytics?: boolean
+          anon_id?: string | null
+          consent_version?: string
+          consented_at?: string
+          id?: string
+          necessary?: boolean
+          preferences?: boolean
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          analytics?: boolean
+          anon_id?: string | null
+          consent_version?: string
+          consented_at?: string
+          id?: string
+          necessary?: boolean
+          preferences?: boolean
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

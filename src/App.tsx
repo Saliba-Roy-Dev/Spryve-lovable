@@ -8,6 +8,7 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AdminPreviewProvider } from "@/contexts/AdminPreviewContext";
+import { ConsentProvider } from "@/contexts/ConsentContext";
 import { AdminPreviewToggle } from "@/components/AdminPreviewToggle";
 import ScrollToTop from "@/components/scroll-to-top";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
@@ -61,7 +62,6 @@ import PaymentFailed from "./pages/PaymentFailed";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CookieBanner from "./components/legal/CookieBanner";
 import CookieSettingsModal from "./components/legal/CookieSettingsModal";
-import CookieManager from "./components/legal/CookieManager";
 import { initHeaderHeightObserver } from "@/lib/header-height";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -357,12 +357,13 @@ const App: React.FC = () => {
                 <AdminPreviewToggle />
                 <BrowserRouter>
                   <LanguageProvider>
-                    <ParticleBackground particleCount={50} />
-                    <ScrollToTop />
-                    <CookieManager />
-                    <AnimatedRoutes />
-                    <CookieSettingsModal />
-                    <CookieBanner />
+                    <ConsentProvider>
+                      <ParticleBackground particleCount={50} />
+                      <ScrollToTop />
+                      <AnimatedRoutes />
+                      <CookieSettingsModal />
+                      <CookieBanner />
+                    </ConsentProvider>
                   </LanguageProvider>
                 </BrowserRouter>
               </TooltipProvider>
