@@ -85,9 +85,34 @@ const Settings = () => {
     }
   };
 
-  const hasFilters = 
-    Object.keys(preferences.filtersPrograms || {}).length > 0 ||
-    Object.keys(preferences.filtersResources || {}).length > 0;
+  // Helper to count non-empty filter values
+  const countFilters = (filters: Record<string, any> | null | undefined): number => {
+    if (!filters || typeof filters !== 'object') return 0;
+    return Object.values(filters).filter(v => v !== null && v !== undefined && v !== '' && v !== 'newest').length;
+  };
+
+  // Helper to summarize filters
+  const summarizeFilters = (filters: Record<string, any> | null | undefined): string[] => {
+    if (!filters || typeof filters !== 'object') return [];
+    const summary: string[] = [];
+    
+    if (filters.search) summary.push(`${t("common.search")}: "${filters.search}"`);
+    if (filters.category) summary.push(`Category: ${filters.category}`);
+    if (filters.type && filters.type !== 'all') summary.push(`Type: ${filters.type}`);
+    if (filters.industry) summary.push(`Industry: ${filters.industry}`);
+    if (filters.country) summary.push(`Country: ${filters.country}`);
+    if (filters.sort && filters.sort !== 'newest') summary.push(`${t("common.sort")}: ${filters.sort}`);
+    if (filters.page && filters.page > 1) summary.push(`${t("common.page")}: ${filters.page}`);
+    
+    return summary;
+  };
+
+  const programFilterCount = countFilters(preferences.filtersPrograms);
+  const resourceFilterCount = countFilters(preferences.filtersResources);
+  const programFilterSummary = summarizeFilters(preferences.filtersPrograms);
+  const resourceFilterSummary = summarizeFilters(preferences.filtersResources);
+
+  const hasFilters = programFilterCount > 0 || resourceFilterCount > 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -204,21 +229,32 @@ const Settings = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
-                    <div className={`flex items-center justify-between gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-                      <div>
+                <div className="space-y-4">
+                    <div className={`flex items-start justify-between gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+                      <div className="flex-1">
                         <p className="font-medium">{t("settings.programFilters")}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {Object.keys(preferences.filtersPrograms || {}).length > 0 
-                            ? t("settings.hasFilters", { count: Object.keys(preferences.filtersPrograms || {}).length })
-                            : t("settings.noFilters")}
-                        </p>
+                        {programFilterCount > 0 ? (
+                          <div className="mt-1 space-y-1">
+                            <p className="text-sm text-muted-foreground">
+                              {t("settings.hasFilters", { count: programFilterCount })}
+                            </p>
+                            <div className="flex flex-wrap gap-1">
+                              {programFilterSummary.map((item, i) => (
+                                <span key={i} className="text-xs bg-muted px-2 py-0.5 rounded">
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">{t("settings.noFilters")}</p>
+                        )}
                       </div>
                       <Button 
                         variant="outline" 
                         size="sm"
                         onClick={handleClearProgramFilters}
-                        disabled={clearingPrograms || Object.keys(preferences.filtersPrograms || {}).length === 0}
+                        disabled={clearingPrograms || programFilterCount === 0}
                       >
                         {clearingPrograms ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -231,20 +267,31 @@ const Settings = () => {
 
                     <Separator />
 
-                    <div className={`flex items-center justify-between gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
-                      <div>
+                    <div className={`flex items-start justify-between gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+                      <div className="flex-1">
                         <p className="font-medium">{t("settings.resourceFilters")}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {Object.keys(preferences.filtersResources || {}).length > 0 
-                            ? t("settings.hasFilters", { count: Object.keys(preferences.filtersResources || {}).length })
-                            : t("settings.noFilters")}
-                        </p>
+                        {resourceFilterCount > 0 ? (
+                          <div className="mt-1 space-y-1">
+                            <p className="text-sm text-muted-foreground">
+                              {t("settings.hasFilters", { count: resourceFilterCount })}
+                            </p>
+                            <div className="flex flex-wrap gap-1">
+                              {resourceFilterSummary.map((item, i) => (
+                                <span key={i} className="text-xs bg-muted px-2 py-0.5 rounded">
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">{t("settings.noFilters")}</p>
+                        )}
                       </div>
                       <Button 
                         variant="outline" 
                         size="sm"
                         onClick={handleClearResourceFilters}
-                        disabled={clearingResources || Object.keys(preferences.filtersResources || {}).length === 0}
+                        disabled={clearingResources || resourceFilterCount === 0}
                       >
                         {clearingResources ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
