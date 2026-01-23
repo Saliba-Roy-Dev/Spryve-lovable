@@ -2,8 +2,11 @@ import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function UpsellPremium({ className }: { className?: string }) {
+  const { t } = useLanguage();
+
   return (
     <div
       className={cn(
@@ -17,15 +20,15 @@ export default function UpsellPremium({ className }: { className?: string }) {
         </div>
         <div>
           <div className="text-base sm:text-lg font-semibold">
-            Unlock Premium Content
+            {t("upsell.title")}
           </div>
           <div className="text-xs sm:text-sm text-muted-foreground">
-            Get access to exclusive resources and tools
+            {t("upsell.description")}
           </div>
         </div>
       </div>
       <Button asChild className="w-full sm:w-auto">
-        <Link to="/subscription">Upgrade Now</Link>
+        <Link to="/subscription">{t("common.upgradeNow")}</Link>
       </Button>
     </div>
   );

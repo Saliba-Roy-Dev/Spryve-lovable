@@ -30,29 +30,19 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AnimatedSection, AnimatedChild } from "@/components/AnimatedSection";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
+
 type SortOption = 'newest' | 'oldest' | 'alphabetical';
+
 const StartupPrograms = () => {
-  const {
-    user
-  } = useAuth();
-  const {
-    isPaid,
-    checking
-  } = useIsPaid();
-  const {
-    isAdmin
-  } = useIsAdmin();
-  const {
-    canViewContent
-  } = useVisibilityGate();
-  const {
-    previewMode
-  } = useAdminPreview();
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  const { isPaid, checking } = useIsPaid();
+  const { isAdmin } = useIsAdmin();
+  const { canViewContent } = useVisibilityGate();
+  const { previewMode } = useAdminPreview();
   const [searchParams, setSearchParams] = useSearchParams();
-  const {
-    anchorRef,
-    scrollToFilters
-  } = useScrollToFilters();
+  const { anchorRef, scrollToFilters } = useScrollToFilters();
   const [allPrograms, setAllPrograms] = useState<Program[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -133,10 +123,7 @@ const StartupPrograms = () => {
       try {
         // Admins fetch ALL programs, regular users get filtered by tier
         const rpcName = isAdmin ? 'get_all_programs_admin' : 'get_programs_for_current_user';
-        const {
-          data,
-          error
-        } = await supabase.rpc(rpcName);
+        const { data, error } = await supabase.rpc(rpcName);
         if (error) throw error;
         const rows = (data || []).map((r: any) => ({
           ...r,
@@ -148,8 +135,8 @@ const StartupPrograms = () => {
       } catch (error) {
         console.error('Failed to load programs:', error);
         toast({
-          title: "Error",
-          description: "Failed to load programs. Please try again.",
+          title: t("common.error"),
+          description: t("programs.loadError"),
           variant: "destructive"
         });
       } finally {
@@ -157,70 +144,40 @@ const StartupPrograms = () => {
       }
     };
     loadPrograms();
-  }, [isAdmin]);
+  }, [isAdmin, t]);
 
   // Set page meta
   useEffect(() => {
-    document.title = "Launch Paths - Spryve";
+    document.title = `${t("programs.title")} - Spryve`;
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', 'Explore accelerators, incubators, competitions, and funding opportunities designed to move your startup forward.');
+      metaDescription.setAttribute('content', t("programs.subtitle"));
     }
-  }, []);
+  }, [t]);
 
   // Fixed country options
-  const countryOptions = [{
-    label: "Lebanon",
-    value: "lebanon"
-  }, {
-    label: "France",
-    value: "france"
-  }, {
-    label: "United Kingdom",
-    value: "uk"
-  }, {
-    label: "Saudi Arabia",
-    value: "saudi-arabia"
-  }, {
-    label: "United States",
-    value: "usa"
-  }, {
-    label: "Germany",
-    value: "germany"
-  }, {
-    label: "United Arab Emirates",
-    value: "uae"
-  }, {
-    label: "Qatar",
-    value: "qatar"
-  }, {
-    label: "Egypt",
-    value: "egypt"
-  }, {
-    label: "Canada",
-    value: "canada"
-  }, {
-    label: "Singapore",
-    value: "singapore"
-  }, {
-    label: "Japan",
-    value: "japan"
-  }];
+  const countryOptions = [
+    { label: t("countries.lebanon"), value: "lebanon" },
+    { label: t("countries.france"), value: "france" },
+    { label: t("countries.uk"), value: "uk" },
+    { label: t("countries.saudiArabia"), value: "saudi-arabia" },
+    { label: t("countries.usa"), value: "usa" },
+    { label: t("countries.germany"), value: "germany" },
+    { label: t("countries.uae"), value: "uae" },
+    { label: t("countries.qatar"), value: "qatar" },
+    { label: t("countries.egypt"), value: "egypt" },
+    { label: t("countries.canada"), value: "canada" },
+    { label: t("countries.singapore"), value: "singapore" },
+    { label: t("countries.japan"), value: "japan" }
+  ];
 
   // Category options for pills
-  const categoryOptions = [{
-    label: "All Programs",
-    value: ""
-  }, {
-    label: "Competition",
-    value: "competition"
-  }, {
-    label: "Incubator",
-    value: "incubator"
-  }, {
-    label: "Accelerator",
-    value: "accelerator"
-  }];
+  const categoryOptions = [
+    { label: t("programs.allPrograms"), value: "" },
+    { label: t("programs.competition"), value: "competition" },
+    { label: t("programs.incubator"), value: "incubator" },
+    { label: t("programs.accelerator"), value: "accelerator" }
+  ];
 
   // Build industry options from loaded programs
   const industryOptions = useMemo(() => {
@@ -233,11 +190,7 @@ const StartupPrograms = () => {
   }, [allPrograms]);
 
   // Filter, sort, and paginate programs
-  const {
-    filteredPrograms,
-    totalPages,
-    totalCount
-  } = useMemo(() => {
+  const { filteredPrograms, totalPages, totalCount } = useMemo(() => {
     // First apply visibility filter based on preview mode (for admins) or payment status
     let filtered = allPrograms.filter((p: any) => canViewContent(p.tier));
 
@@ -298,6 +251,7 @@ const StartupPrograms = () => {
       scrollToFilters();
     }
   }, [totalPages, currentPage, loading, searchParams, setSearchParams, scrollToFilters]);
+
   const handleCategoryChange = (category: string) => {
     const next = new URLSearchParams(searchParams);
     if (!category) {
@@ -309,6 +263,7 @@ const StartupPrograms = () => {
     setSearchParams(next);
     scrollToFilters();
   };
+
   const handleIndustryChange = (selected: string[]) => {
     const next = new URLSearchParams(searchParams);
     if (selected.length === 0) {
@@ -320,6 +275,7 @@ const StartupPrograms = () => {
     setSearchParams(next);
     scrollToFilters();
   };
+
   const handleCountryChange = (selected: string[]) => {
     const next = new URLSearchParams(searchParams);
     if (selected.length === 0) {
@@ -331,6 +287,7 @@ const StartupPrograms = () => {
     setSearchParams(next);
     scrollToFilters();
   };
+
   const handlePageChange = (page: number) => {
     const newParams = new URLSearchParams(searchParams);
     if (page === 1) {
@@ -341,6 +298,7 @@ const StartupPrograms = () => {
     setSearchParams(newParams);
     scrollToFilters();
   };
+
   const handleSortChange = (value: SortOption) => {
     const next = new URLSearchParams(searchParams);
     if (value === 'newest') {
@@ -352,17 +310,22 @@ const StartupPrograms = () => {
     setSearchParams(next);
     scrollToFilters();
   };
+
   const clearAllFilters = () => {
     const newParams = new URLSearchParams();
     setSearchParams(newParams);
     setSearchInput("");
     scrollToFilters();
   };
+
   const hasActiveFilters = categoryFilter || industryFilter.length > 0 || countryFilter.length > 0 || searchQuery || sortBy !== 'newest';
+
   const handleToggleFavorite = async (program: Program) => {
     await toggleFavorite(program.id, 'program', program.title || program.name || "Program", favoriteIds, setFavoriteIds);
   };
-  return <ComingSoonGate section="programs">
+
+  return (
+    <ComingSoonGate section="programs">
       <div className="min-h-screen bg-background">
         <Navigation />
         <div className="bg-gradient-subtle pt-16">
@@ -375,55 +338,19 @@ const StartupPrograms = () => {
             </StickyOnScroll>
 
             {/* Hero Section */}
-            <motion.div className="text-center mb-16" initial={{
-            opacity: 0,
-            y: 20
-          }} animate={{
-            opacity: 1,
-            y: 0
-          }} transition={{
-            duration: 0.5,
-            ease: [0.22, 0.61, 0.36, 1]
-          }}>
-              <motion.div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 bg-popover" initial={{
-              opacity: 0,
-              scale: 0.9
-            }} animate={{
-              opacity: 1,
-              scale: 1
-            }} transition={{
-              duration: 0.4,
-              delay: 0.1
-            }}>
+            <motion.div className="text-center mb-16" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}>
+              <motion.div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 bg-popover" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.1 }}>
                 <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
-                <span className="text-sm font-medium text-foreground">Startup Programs</span>
+                <span className="text-sm font-medium text-foreground">{t("programs.badge")}</span>
               </motion.div>
-              <motion.h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent" initial={{
-              opacity: 0,
-              y: 20
-            }} animate={{
-              opacity: 1,
-              y: 0
-            }} transition={{
-              duration: 0.5,
-              delay: 0.15
-            }}>
-                Startup Programs & Accelerators
-                <span className="block">For Your Growth</span>
+              <motion.h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] sm:leading-[1.08] lg:leading-[1.06] tracking-tight pb-2 bg-gradient-primary bg-clip-text text-transparent" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
+                {t("programs.heroTitle")}
+                <span className="block">{t("programs.heroTitleLine2")}</span>
               </motion.h1>
-              <motion.p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12" initial={{
-              opacity: 0,
-              y: 20
-            }} animate={{
-              opacity: 1,
-              y: 0
-            }} transition={{
-              duration: 0.5,
-              delay: 0.2
-            }}>
-                Discover competitions, incubators, and accelerators that match your startup's vision and help you scale.
+              <motion.p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
+                {t("programs.subtitle")}
               </motion.p>
 
               {/* Filter Anchor - scroll target */}
@@ -432,118 +359,151 @@ const StartupPrograms = () => {
               {/* Search and Sort Row */}
               <div className="flex flex-col sm:flex-row gap-4 max-w-4xl mx-auto mb-8">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input type="text" placeholder="Search programs by title or description..." value={searchInput} onChange={e => setSearchInput(e.target.value)} className="pl-10 h-12 text-base rounded-xl" aria-label="Search programs" />
+                  <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    type="text" 
+                    placeholder={t("programs.searchPlaceholder")} 
+                    value={searchInput} 
+                    onChange={e => setSearchInput(e.target.value)} 
+                    className="ps-10 h-12 text-base rounded-xl" 
+                    aria-label={t("common.search")} 
+                  />
                 </div>
                 <Select value={sortBy} onValueChange={v => handleSortChange(v as SortOption)}>
                   <SelectTrigger className="w-full sm:w-48 h-12 rounded-xl">
-                    <ArrowUpDown className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="Sort by..." />
+                    <ArrowUpDown className="h-4 w-4 me-2" />
+                    <SelectValue placeholder={t("common.sortBy")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="newest">Newest First</SelectItem>
-                    <SelectItem value="oldest">Oldest First</SelectItem>
-                    <SelectItem value="alphabetical">A-Z</SelectItem>
+                    <SelectItem value="newest">{t("common.newest")}</SelectItem>
+                    <SelectItem value="oldest">{t("common.oldest")}</SelectItem>
+                    <SelectItem value="alphabetical">{t("common.alphabetical")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {/* Category Pills */}
               <div className="flex flex-wrap justify-center gap-2 mb-8">
-                {categoryOptions.map(option => <Button key={option.value} variant={categoryFilter === option.value ? "default" : "outline"} onClick={() => handleCategoryChange(option.value)} className={cn("transition-all duration-300", categoryFilter === option.value ? "bg-primary text-primary-foreground shadow-lg" : "hover:bg-accent/50")}>
+                {categoryOptions.map(option => (
+                  <Button 
+                    key={option.value} 
+                    variant={categoryFilter === option.value ? "default" : "outline"} 
+                    onClick={() => handleCategoryChange(option.value)} 
+                    className={cn("transition-all duration-300", categoryFilter === option.value ? "bg-primary text-primary-foreground shadow-lg" : "hover:bg-accent/50")}
+                  >
                     {option.label}
-                  </Button>)}
+                  </Button>
+                ))}
               </div>
 
               {/* Filter Controls */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-8">
-                <MultiSelect options={industryOptions} selected={industryFilter} onSelectionChange={handleIndustryChange} placeholder="Select Industries..." emptyText="No industries found." ariaLabel="Filter by industry" className="h-12 text-base rounded-xl" />
-                <MultiSelect options={countryOptions} selected={countryFilter} onSelectionChange={handleCountryChange} placeholder="Select Countries..." emptyText="No countries found." ariaLabel="Filter by country" className="h-12 text-base rounded-xl" />
+                <MultiSelect 
+                  options={industryOptions} 
+                  selected={industryFilter} 
+                  onSelectionChange={handleIndustryChange} 
+                  placeholder={t("programs.selectIndustries")}
+                  emptyText={t("programs.noIndustries")}
+                  ariaLabel={t("programs.filterByIndustry")}
+                  className="h-12 text-base rounded-xl" 
+                />
+                <MultiSelect 
+                  options={countryOptions} 
+                  selected={countryFilter} 
+                  onSelectionChange={handleCountryChange} 
+                  placeholder={t("programs.selectCountries")}
+                  emptyText={t("programs.noCountries")}
+                  ariaLabel={t("programs.filterByCountry")}
+                  className="h-12 text-base rounded-xl" 
+                />
               </div>
 
-              {/* Clear Filters Button */}
-              {hasActiveFilters && <div className="flex justify-center">
+              {/* Clear filters button */}
+              {hasActiveFilters && (
+                <div className="flex justify-center mb-12">
                   <Button onClick={clearAllFilters} variant="outline" className="transition-all duration-300 hover:bg-accent/50">
-                    Clear All Filters
+                    {t("common.clearFilters")}
                   </Button>
-                </div>}
+                </div>
+              )}
             </motion.div>
 
             {/* Upsell Banner for non-premium users (hide for admins and while checking) */}
-            {!checking && !isPaid && !isAdmin && <StickyOnScroll offset={8} className="mb-12">
+            {!checking && !isPaid && !isAdmin && (
+              <StickyOnScroll offset={8} className="mb-12">
                 <UpsellPremium />
-              </StickyOnScroll>}
+              </StickyOnScroll>
+            )}
 
             {/* Programs Grid */}
-            {loading ? <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {Array.from({
-              length: 6
-            }).map((_, i) => <ProgramCardSkeleton key={i} />)}
-              </div> : filteredPrograms.length > 0 ? <>
-                <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-8" initial="hidden" animate="visible" variants={{
-              hidden: {
-                opacity: 0
-              },
-              visible: {
-                opacity: 1,
-                transition: {
-                  staggerChildren: 0.1
-                }
-              }
-            }}>
-                  {filteredPrograms.map((program, index) => <motion.div key={program.id} variants={{
-                hidden: {
-                  opacity: 0,
-                  y: 20
-                },
-                visible: {
-                  opacity: 1,
-                  y: 0
-                }
-              }} transition={{
-                duration: 0.4,
-                ease: [0.22, 0.61, 0.36, 1]
-              }}>
-                      <ProgramCard program={program} isFavorite={favoriteIds.includes(program.id)} onToggleFavorite={() => handleToggleFavorite(program)} />
-                    </motion.div>)}
+            {loading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Array.from({ length: 6 }).map((_, i) => <ProgramCardSkeleton key={i} />)}
+              </div>
+            ) : filteredPrograms.length > 0 ? (
+              <>
+                <motion.div 
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" 
+                  initial="hidden" 
+                  animate="visible" 
+                  variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } }}
+                >
+                  {filteredPrograms.map(program => (
+                    <motion.div 
+                      key={program.id} 
+                      variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} 
+                      transition={{ duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
+                    >
+                      <ProgramCard 
+                        program={program} 
+                        isFavorite={favoriteIds.includes(program.id)} 
+                        onToggleFavorite={() => handleToggleFavorite(program)} 
+                      />
+                    </motion.div>
+                  ))}
                 </motion.div>
                 
                 {/* Pagination */}
-                {totalPages > 1 && <div className="mt-12">
+                {totalPages > 1 && (
+                  <div className="mt-12">
                     <WindowedPagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
-                  </div>}
-
-                {/* Unlock CTA for free users (hide for admins and while checking) */}
-                {!checking && !isPaid && !isAdmin && <div className="mt-16 text-center">
-                    <div className="inline-flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl">
-                      <Lock className="h-5 w-5 text-primary" />
-                      <div className="text-left">
-                        <p className="text-sm font-medium text-foreground">Unlock Premium Programs</p>
-                        <p className="text-xs text-muted-foreground">Get access to exclusive accelerators and competitions</p>
-                      </div>
-                      <Button asChild size="sm" className="ml-4">
-                        <Link to="/subscription">Upgrade Now</Link>
-                      </Button>
-                    </div>
-                  </div>}
-              </> : <div className="text-center py-20">
-                <div className="mb-6">
-                  <svg className="w-16 h-16 text-muted-foreground mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                  </svg>
-                  <h3 className="text-xl font-semibold text-foreground mb-2">No programs found</h3>
-                  <p className="text-muted-foreground mb-6">
-                    We couldn't find any programs matching your current filters.
-                  </p>
+                    <p className="text-center text-sm text-muted-foreground mt-4">
+                      {t("common.showingResults", { from: ((currentPage - 1) * PAGE_SIZE) + 1, to: Math.min(currentPage * PAGE_SIZE, totalCount), total: totalCount })}
+                    </p>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="text-center py-20">
+                <p className="text-xl text-muted-foreground mb-4">{t("common.noResults")}</p>
+                {hasActiveFilters && (
                   <Button onClick={clearAllFilters} variant="outline">
-                    Show all programs
+                    {t("common.clearFilters")}
                   </Button>
+                )}
+              </div>
+            )}
+
+            {/* Unlock Premium CTA for free users */}
+            {!checking && !isPaid && !isAdmin && filteredPrograms.length > 0 && (
+              <div className="mt-16 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 bg-primary/10">
+                  <Lock className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-medium text-primary">{t("programs.premiumContent")}</span>
                 </div>
-              </div>}
+                <h3 className="text-2xl font-bold mb-2">{t("programs.unlockTitle")}</h3>
+                <p className="text-muted-foreground mb-6 max-w-md mx-auto">{t("programs.unlockDescription")}</p>
+                <Button asChild className="bg-gradient-primary hover:shadow-glow">
+                  <Link to="/subscription">{t("common.upgradeNow")}</Link>
+                </Button>
+              </div>
+            )}
           </main>
         </div>
         <Footer />
       </div>
-    </ComingSoonGate>;
+    </ComingSoonGate>
+  );
 };
+
 export default StartupPrograms;

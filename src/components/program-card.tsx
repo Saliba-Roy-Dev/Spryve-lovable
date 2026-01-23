@@ -5,12 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, ExternalLink, MapPin } from "lucide-react";
 import ProgramDetailDialog from "./program-detail-dialog";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export type Program = {
   id: string;
   slug: string;
-  title?: string;         // fallback if name is used in DB
-  name?: string;          // some rows may use "name"
+  title?: string;
+  name?: string;
   short_desc?: string;
   description?: string;
   category?: string;
@@ -18,11 +19,11 @@ export type Program = {
   industry?: string;
   subIndustry?: string;
   logo_url?: string | null;
-  deadline?: string | null;     // ISO
+  deadline?: string | null;
   created_at?: string;
   tags?: string[] | null;
-  country?: string;      // country field for filtering
-  "Link to apply"?: string | null;  // external URL
+  country?: string;
+  "Link to apply"?: string | null;
 };
 
 export default function ProgramCard({
@@ -34,11 +35,12 @@ export default function ProgramCard({
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }) {
+  const { t } = useLanguage();
   const [dialogOpen, setDialogOpen] = useState(false);
   const title = program.title ?? program.name ?? "Program";
   const deadlineText = program.deadline
     ? new Date(program.deadline).toLocaleDateString()
-    : "TBA";
+    : t("common.tba");
 
   return (
     <GlassCard glassIntensity="medium" hoverLift hoverGlow className="group">
@@ -74,7 +76,7 @@ export default function ProgramCard({
             onClick={onToggleFavorite}
             className="h-8 w-8 p-0 hover:bg-primary/10"
             aria-pressed={isFavorite}
-            aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+            aria-label={isFavorite ? t("common.removeFromFavorites") : t("common.addToFavorites")}
           >
             <svg
               className={`h-4 w-4 transition-colors ${
@@ -102,16 +104,16 @@ export default function ProgramCard({
 
         <div className="space-y-2 text-sm">
           <div className="flex items-center text-muted-foreground">
-            <Calendar className="h-4 w-4 mr-2" />
-            <span className="font-medium">Deadline:</span>
-            <span className="ml-1">{deadlineText}</span>
+            <Calendar className="h-4 w-4 me-2" />
+            <span className="font-medium">{t("detail.deadline")}:</span>
+            <span className="ms-1">{deadlineText}</span>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {program.location && (
             <Badge variant="outline" className="text-xs">
-              <MapPin className="h-3 w-3 mr-1" />
+              <MapPin className="h-3 w-3 me-1" />
               {program.location}
             </Badge>
           )}
@@ -127,17 +129,17 @@ export default function ProgramCard({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Apply Now
-                <ExternalLink className="h-4 w-4 ml-2" />
+                {t("detail.apply")}
+                <ExternalLink className="h-4 w-4 ms-2" />
               </a>
             </Button>
           ) : (
             <Button 
               className="flex-1 bg-gradient-primary hover:shadow-glow transition-all duration-300" 
               disabled
-              title="Application link not available"
+              title={t("programs.applicationNotAvailable")}
             >
-              Apply Now
+              {t("detail.apply")}
             </Button>
           )}
           <Button 
@@ -145,8 +147,8 @@ export default function ProgramCard({
             className="flex-1"
             onClick={() => setDialogOpen(true)}
           >
-            Learn More
-            <ExternalLink className="h-4 w-4 ml-2" />
+            {t("common.learnMore")}
+            <ExternalLink className="h-4 w-4 ms-2" />
           </Button>
         </div>
       </GlassCardContent>
