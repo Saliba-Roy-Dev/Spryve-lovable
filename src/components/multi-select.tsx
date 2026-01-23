@@ -63,7 +63,7 @@ export function MultiSelect({
             role="combobox"
             aria-expanded={open}
             aria-label={ariaLabel}
-            className="w-full justify-between text-left font-normal"
+            className="w-full justify-between text-left font-normal text-foreground"
           >
             <div className="flex flex-wrap gap-1">
               {selected.length === 0 ? (
