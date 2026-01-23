@@ -63,9 +63,15 @@ export default function AdminPurplPayments() {
     loadData();
     
     // Subscribe to real-time updates
+    // NOTE: Using 'payments' table with filter instead of non-existent 'payments_purpl'
     const paymentsChannel = supabase
       .channel('purpl-payments-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'payments_purpl' }, loadData)
+      .on('postgres_changes', { 
+        event: '*', 
+        schema: 'public', 
+        table: 'payments',
+        filter: 'provider=eq.purpl'
+      }, loadData)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'payment_links' }, loadData)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'webhook_events' }, loadData)
       .subscribe();

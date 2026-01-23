@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, X, CreditCard, AlertCircle } from 'lucide-react';
+import { Bell, X, CreditCard, AlertCircle, RefreshCw, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,6 +25,8 @@ export function PaymentNotifications() {
   const [notifications, setNotifications] = useState<PaymentNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -32,6 +34,7 @@ export function PaymentNotifications() {
     loadInitialNotifications();
 
     // Subscribe to real-time payment events
+    // NOTE: Using 'payments' table with provider='purpl' filter instead of non-existent 'payments_purpl'
     const channel = supabase
       .channel('payment-notifications')
       .on(
@@ -39,7 +42,8 @@ export function PaymentNotifications() {
         {
           event: 'INSERT',
           schema: 'public',
-          table: 'payments_purpl'
+          table: 'payments',
+          filter: 'provider=eq.purpl'
         },
         (payload) => {
           handleNewPurplPayment(payload.new);
@@ -56,7 +60,13 @@ export function PaymentNotifications() {
           handleNewPaymentEvent(payload.new);
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('[PaymentNotifications] Real-time subscription active');
+        } else if (status === 'CHANNEL_ERROR') {
+          console.error('[PaymentNotifications] Real-time subscription error');
+        }
+      });
 
     return () => {
       supabase.removeChannel(channel);
@@ -68,17 +78,25 @@ export function PaymentNotifications() {
   }, [notifications]);
 
   async function loadInitialNotifications() {
+    setLoading(true);
+    setError(null);
+    
     try {
       // Get recent pending payment events (last 24 hours)
       const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       
-      const { data: paymentEvents } = await supabase
+      const { data: paymentEvents, error: eventsError } = await supabase
         .from('payment_events')
         .select('*')
         .eq('status', 'pending_review')
         .gte('created_at', oneDayAgo)
         .order('created_at', { ascending: false })
         .limit(10);
+
+      if (eventsError) {
+        console.error('[PaymentNotifications] Error loading payment_events:', eventsError);
+        throw eventsError;
+      }
 
       if (paymentEvents && paymentEvents.length > 0) {
         const newNotifications: PaymentNotification[] = paymentEvents.map(event => ({
@@ -93,20 +111,59 @@ export function PaymentNotifications() {
 
         setNotifications(prev => [...newNotifications, ...prev]);
       }
-    } catch (error) {
-      console.error('Error loading notifications:', error);
+      
+      // Also load recent Purpl payments from the payments table
+      const { data: purplPayments, error: purplError } = await supabase
+        .from('payments')
+        .select('*')
+        .eq('provider', 'purpl')
+        .gte('created_at', oneDayAgo)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (purplError) {
+        console.error('[PaymentNotifications] Error loading purpl payments:', purplError);
+        // Don't throw - just log and continue
+      } else if (purplPayments && purplPayments.length > 0) {
+        const purplNotifications: PaymentNotification[] = purplPayments.map(payment => ({
+          id: `purpl-${payment.id}`,
+          type: 'new_payment',
+          title: payment.status === 'pending' ? 'Payment Pending' : 'Payment Received',
+          description: `${(payment.metadata as any)?.plan_key || 'Premium'} plan - ${payment.currency} ${payment.amount}`,
+          timestamp: payment.created_at,
+          read: payment.status !== 'pending',
+          order_id: payment.provider_payment_id || undefined
+        }));
+
+        setNotifications(prev => {
+          // Avoid duplicates
+          const existingIds = new Set(prev.map(n => n.id));
+          const newOnes = purplNotifications.filter(n => !existingIds.has(n.id));
+          return [...newOnes, ...prev];
+        });
+      }
+    } catch (err: any) {
+      console.error('[PaymentNotifications] Error loading notifications:', err);
+      setError(err.message || 'Failed to load notifications');
+    } finally {
+      setLoading(false);
     }
   }
 
   function handleNewPurplPayment(payment: any) {
+    // Handle payments from the unified 'payments' table (provider=purpl)
+    const metadata = payment.metadata || {};
+    const amount = payment.amount || 0;
+    const currency = payment.currency || 'USD';
+    
     const notification: PaymentNotification = {
       id: `purpl-${payment.id}`,
       type: 'new_payment',
       title: 'New Purpl Payment',
-      description: `${payment.plan_key} plan - $${(payment.amount_cents / 100).toFixed(2)}`,
+      description: `${metadata.plan_key || 'Premium'} plan - ${currency} ${amount}`,
       timestamp: payment.created_at,
       read: false,
-      order_id: payment.order_id
+      order_id: payment.provider_payment_id || payment.purpl_order_id
     };
 
     setNotifications(prev => [notification, ...prev.slice(0, 49)]);
@@ -203,7 +260,21 @@ export function PaymentNotifications() {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            {notifications.length === 0 ? (
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-4" />
+                <p className="text-sm text-muted-foreground">Loading notifications...</p>
+              </div>
+            ) : error ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center px-4">
+                <AlertCircle className="h-12 w-12 text-destructive mb-4" />
+                <p className="text-sm text-muted-foreground mb-4">{error}</p>
+                <Button variant="outline" size="sm" onClick={loadInitialNotifications}>
+                  <RefreshCw className="h-4 w-4 me-2" />
+                  Retry
+                </Button>
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Bell className="h-12 w-12 text-muted-foreground mb-4" />
                 <p className="text-sm text-muted-foreground">No notifications</p>
