@@ -13,8 +13,8 @@ const Contact = () => {
   const { t } = useLanguage();
   const { data: settings, isLoading } = useContactSettings();
   const phone = settings?.find(s => s.key === 'phone')?.value || '+961 76 530 993';
-  const email = settings?.find(s => s.key === 'email')?.value || 'info@ignitiaglobal.com';
-  const schedulerUrl = settings?.find(s => s.key === 'scheduler_url')?.value || 'https://calendly.com/ignitiaglobal-info/meet-with-ignitia-team';
+  const email = settings?.find(s => s.key === 'email')?.value || 'info@spryve.com';
+  const schedulerUrl = settings?.find(s => s.key === 'scheduler_url')?.value || 'https://calendly.com/spryve-info/meet-with-spryve-team';
 
   if (isLoading) {
     return (
@@ -57,7 +57,7 @@ const Contact = () => {
 
           {/* Alternative Contact Information */}
           <div className="mt-16 text-center">
-            <h2 className="text-xl font-semibold mb-6">{t("contact.alternativeTitle")}</h2>
+            <h2 className="text-xl font-semibold mb-6">{t("contact.alternativeMethods")}</h2>
             <div className="space-y-4 max-w-xl mx-auto">
               <div className="flex items-center justify-center gap-3 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border">
                 <Mail className="h-5 w-5 text-primary" />
@@ -76,7 +76,7 @@ const Contact = () => {
               <Button size="lg" asChild className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-200">
                 <a href={schedulerUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2">
                   <Calendar className="h-5 w-5" />
-                  {t("contact.bookCall")}
+                  {t("home.bookACall")}
                 </a>
               </Button>
             </div>
