@@ -108,22 +108,23 @@ export function WishTransferPanel({ subscriptionId, amount, currency }: WishTran
         throw new Error('Failed to generate secure receipt URL');
       }
 
-      // Create payment event
-      const { data: paymentEvent, error: insertError } = await supabase
-        .from('payment_events')
-        .insert({
+      // Create payment event via secure server-side function
+      const { data: paymentResult, error: funcError } = await supabase.functions.invoke('create-payment-event', {
+        body: {
           subscription_id: subscriptionId,
-          user_id: user.id,
           method: 'WISH',
-          status: 'pending_review',
           evidence_url: signedData.signedUrl,
           payer_name: senderName.trim(),
           notes: `Reference: ${reference.trim()}`,
-        })
-        .select('id')
-        .single();
+        }
+      });
 
-      if (insertError) throw insertError;
+      if (funcError) throw funcError;
+      if (!paymentResult?.success) {
+        throw new Error(paymentResult?.error || 'Failed to create payment event');
+      }
+
+      const paymentEvent = { id: paymentResult.id };
 
       // Notify admins about the pending payment
       try {
