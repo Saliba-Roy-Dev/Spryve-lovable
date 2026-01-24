@@ -11,7 +11,7 @@ const PaymentSuccess = () => {
   const paymentId = searchParams.get('paymentId');
 
   useEffect(() => {
-    document.title = "Payment Successful - Ignitia";
+    document.title = "Payment Successful - Spryve";
   }, []);
 
   return (

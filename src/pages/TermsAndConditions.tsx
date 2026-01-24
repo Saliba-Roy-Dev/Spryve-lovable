@@ -3,15 +3,21 @@ import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { SEOHead } from "@/components/SEOHead";
 
 const TermsAndConditions = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Terms and Conditions"
+        description="Read Spryve's terms and conditions governing your use of our platform, services, and data."
+        path="/terms"
+      />
       <Navigation />
       <main className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
         <article className="max-w-4xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-4">Ignitia Terms and Conditions of Use</h1>
+            <h1 className="text-4xl font-bold mb-4">Spryve Terms and Conditions of Use</h1>
             <p className="text-sm text-muted-foreground">
               Effective Date: 1 November 2025
             </p>

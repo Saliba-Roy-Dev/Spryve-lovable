@@ -3,8 +3,15 @@ import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Mail } from "lucide-react";
+import { SEOHead } from "@/components/SEOHead";
+
 const PrivacyPolicy = () => {
   return <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Privacy Policy"
+        description="Read Spryve's privacy policy to understand how we collect, use, and protect your personal information."
+        path="/privacy"
+      />
       <Navigation />
       <main className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
         <article className="max-w-4xl mx-auto">

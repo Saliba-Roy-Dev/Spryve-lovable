@@ -10,6 +10,8 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import DOMPurify from "dompurify";
+import { SEOHead } from "@/components/SEOHead";
+import { StructuredData, createArticleSchema } from "@/components/StructuredData";
 
 interface NewsletterIssue {
   id: string;
@@ -105,6 +107,24 @@ const NewsletterDetail = () => {
 
   return (
     <div className="min-h-screen relative">
+      <SEOHead
+        title={issue.title}
+        description={issue.subtitle}
+        path={`/newsletter/${issue.slug}`}
+        type="article"
+        publishedTime={issue.published_at || undefined}
+        image={issue.header_image_url || undefined}
+      />
+      <StructuredData schemas={[
+        createArticleSchema(
+          issue.title,
+          issue.subtitle,
+          `/newsletter/${issue.slug}`,
+          issue.published_at || undefined,
+          undefined,
+          issue.header_image_url || undefined
+        )
+      ]} />
       <Navigation />
       
       <div className="container mx-auto px-4 pt-32 pb-20">
