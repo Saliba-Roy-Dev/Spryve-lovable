@@ -847,6 +847,36 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          action_count: number
+          action_type: string
+          created_at: string
+          id: string
+          ip_address: unknown
+          user_id: string | null
+          window_start: string
+        }
+        Insert: {
+          action_count?: number
+          action_type: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          user_id?: string | null
+          window_start?: string
+        }
+        Update: {
+          action_count?: number
+          action_type?: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          user_id?: string | null
+          window_start?: string
+        }
+        Relationships: []
+      }
       receipts: {
         Row: {
           amount_cents: number
@@ -989,6 +1019,36 @@ export type Database = {
           tags?: string[] | null
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      security_audit_log: {
+        Row: {
+          accessed_at: string
+          action: string
+          actor_id: string
+          id: string
+          ip_address: unknown
+          metadata: Json | null
+          table_name: string
+        }
+        Insert: {
+          accessed_at?: string
+          action: string
+          actor_id: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          table_name: string
+        }
+        Update: {
+          accessed_at?: string
+          action?: string
+          actor_id?: string
+          id?: string
+          ip_address?: unknown
+          metadata?: Json | null
+          table_name?: string
         }
         Relationships: []
       }
@@ -1327,6 +1387,48 @@ export type Database = {
       }
     }
     Views: {
+      contact_messages_admin: {
+        Row: {
+          created_at: string | null
+          email: string | null
+          handled: boolean | null
+          id: string | null
+          ip: unknown
+          message: string | null
+          name: string | null
+          source: string | null
+          subject: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email?: string | null
+          handled?: boolean | null
+          id?: string | null
+          ip?: never
+          message?: string | null
+          name?: string | null
+          source?: string | null
+          subject?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string | null
+          handled?: boolean | null
+          id?: string | null
+          ip?: never
+          message?: string | null
+          name?: string | null
+          source?: string | null
+          subject?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       payment_links_view: {
         Row: {
           created_at: string | null
@@ -1348,12 +1450,71 @@ export type Database = {
         }
         Relationships: []
       }
+      signup_info_safe: {
+        Row: {
+          age: number | null
+          brief: string | null
+          country: string | null
+          country_other: string | null
+          created_at: string | null
+          email: string | null
+          full_name: string | null
+          id: string | null
+          industry: string | null
+          industry_other: string | null
+          phone: string | null
+          startup_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          age?: number | null
+          brief?: string | null
+          country?: string | null
+          country_other?: string | null
+          created_at?: string | null
+          email?: never
+          full_name?: string | null
+          id?: string | null
+          industry?: string | null
+          industry_other?: string | null
+          phone?: never
+          startup_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          age?: number | null
+          brief?: string | null
+          country?: string | null
+          country_other?: string | null
+          created_at?: string | null
+          email?: never
+          full_name?: string | null
+          id?: string | null
+          industry?: string | null
+          industry_other?: string | null
+          phone?: never
+          startup_name?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       can_edit_content: { Args: { user_id: string }; Returns: boolean }
       can_manage_admins: { Args: { user_id: string }; Returns: boolean }
       can_view_admin: { Args: { user_id: string }; Returns: boolean }
+      check_rate_limit: {
+        Args: {
+          p_action_type: string
+          p_ip_address: unknown
+          p_max_actions?: number
+          p_user_id: string
+          p_window_minutes?: number
+        }
+        Returns: boolean
+      }
       clean_expired_unsubscribe_tokens: { Args: never; Returns: undefined }
+      clean_old_activity_logs: { Args: never; Returns: undefined }
       get_all_programs_admin: {
         Args: never
         Returns: {
