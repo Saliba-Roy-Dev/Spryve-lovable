@@ -8,6 +8,8 @@ import ContactCallTab from "@/components/contact-call-tab";
 import ComingSoon from "@/components/ComingSoon";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSignupInfo } from "@/hooks/useSignupInfo";
+import { SEOHead } from "@/components/SEOHead";
+import { StructuredData, createOrganizationSchema, createWebPageSchema } from "@/components/StructuredData";
 
 const Index = () => {
   const { user, isFirstTimeUser, clearFirstTimeUserFlag } = useAuth();
@@ -15,13 +17,14 @@ const Index = () => {
   const [showQuestionnaire, setShowQuestionnaire] = useState(false);
   const [showBanner, setShowBanner] = useState(false);
 
-  useEffect(() => {
-    document.title = "Spryve - Build Faster. Scale Smarter.";
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute('content', 'Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities — all in one place.');
-    }
-  }, []);
+  const schemas = [
+    createOrganizationSchema(),
+    createWebPageSchema(
+      'Spryve - Build Faster. Scale Smarter.',
+      'Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities — all in one place.',
+      '/'
+    )
+  ];
 
   // Handle questionnaire modal visibility
   useEffect(() => {
@@ -70,6 +73,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen relative">
+      <SEOHead
+        title="Spryve - Build Faster. Scale Smarter."
+        description="Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities — all in one place."
+        path="/"
+      />
+      <StructuredData schemas={schemas} />
       <Navigation />
       <div className="container mx-auto px-4 pt-4">
         {showBanner && (

@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { CalendarDays, CreditCard, AlertCircle, Crown, ArrowRight, Check, FolderOpen, Podcast } from "lucide-react";
 import { format } from "date-fns";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { SEOHead } from "@/components/SEOHead";
 
 interface SubscriptionData {
   is_premium: boolean;
@@ -25,7 +26,7 @@ const SubscriptionManagement = () => {
   const [subscription, setSubscription] = useState<SubscriptionData | null>(null);
 
   useEffect(() => {
-    document.title = "Manage Subscription - Ignitia";
+    document.title = "Manage Subscription - Spryve";
   }, []);
 
   useEffect(() => {
@@ -112,7 +113,7 @@ const SubscriptionManagement = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Subscription Management</h1>
           <p className="text-muted-foreground">
-            Manage your Ignitia subscription and billing
+            Manage your Spryve subscription and billing
           </p>
         </div>
 

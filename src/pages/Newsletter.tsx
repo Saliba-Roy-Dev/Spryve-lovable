@@ -13,6 +13,8 @@ import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { SEOHead } from "@/components/SEOHead";
+import { StructuredData, createWebPageSchema } from "@/components/StructuredData";
 
 interface NewsletterIssue {
   id: string;
@@ -183,6 +185,20 @@ const Newsletter = () => {
 
   return (
     <div className="min-h-screen relative">
+      <SEOHead
+        title="Newsletter"
+        description="Subscribe to Spryve's newsletter for curated startup programs, resources, and platform updates delivered to your inbox."
+        path="/newsletter"
+      />
+      <StructuredData schemas={[
+        createWebPageSchema(
+          'Spryve Newsletter',
+          'Stay updated with the latest startup opportunities.',
+          '/newsletter',
+          'WebPage',
+          [{ name: 'Home', path: '/' }, { name: 'Newsletter' }]
+        )
+      ]} />
       <Navigation />
       
       <div className="container mx-auto px-4 pt-32 pb-20">

@@ -27,7 +27,7 @@ export const Confirmation = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    document.title = "Payment Confirmation - Ignitia";
+    document.title = "Payment Confirmation - Spryve";
   }, []);
 
   // Check Purpl status and upgrade subscription

@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Loader2, AlertCircle, CheckCircle2, Eye, EyeOff, Home } from 'lucide-react';
 import { z } from 'zod';
-
+import { SEOHead } from '@/components/SEOHead';
 const Auth = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -116,6 +116,12 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-subtle p-4">
+      <SEOHead
+        title="Sign In"
+        description="Sign in or create an account to access Spryve's startup programs, resources, and exclusive opportunities."
+        path="/auth"
+        noindex={true}
+      />
       <Card className="w-full max-w-md relative">
         <Button
           variant="ghost"

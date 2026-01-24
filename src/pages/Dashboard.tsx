@@ -15,6 +15,7 @@ import ProfileFormModal from "@/components/ProfileFormModal";
 import ChangePasswordModal from "@/components/ChangePasswordModal";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { SEOHead } from "@/components/SEOHead";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ const Dashboard = () => {
   const [isNewsletterLoading, setIsNewsletterLoading] = useState(false);
 
   useEffect(() => {
-    document.title = "Dashboard - Ignitia";
+    document.title = "Dashboard - Spryve";
     checkNewsletterSubscription();
   }, [user]);
 
@@ -140,7 +141,7 @@ const Dashboard = () => {
         setIsNewsletterSubscribed(true);
         toast({
           title: "Subscribed!",
-          description: "You're now subscribed to Ignitia's Newsletter.",
+          description: "You're now subscribed to Spryve's Newsletter.",
         });
       }
     } catch (error) {

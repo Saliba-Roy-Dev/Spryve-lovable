@@ -3,8 +3,15 @@ import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
+import { SEOHead } from "@/components/SEOHead";
+
 const CookiePolicy = () => {
   return <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="Cookie Policy"
+        description="Learn how Spryve uses cookies and similar technologies to improve your experience on our platform."
+        path="/cookies"
+      />
       <Navigation />
       <main className="flex-1 container mx-auto px-4 py-12 max-w-4xl" style={{
       paddingTop: 'calc(5rem + 3rem)'

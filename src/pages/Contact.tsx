@@ -8,6 +8,8 @@ import ContactCallTab from "@/components/contact-call-tab";
 import { ContactForm } from "@/components/ContactForm";
 import { useContactSettings } from "@/hooks/useContactSettings";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { SEOHead } from "@/components/SEOHead";
+import { StructuredData, createWebPageSchema } from "@/components/StructuredData";
 
 const Contact = () => {
   const { t } = useLanguage();
@@ -26,6 +28,20 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Contact Us"
+        description="Get in touch with the Spryve team. We're here to help you find the right programs, resources, and opportunities for your startup journey."
+        path="/contact"
+      />
+      <StructuredData schemas={[
+        createWebPageSchema(
+          'Contact Spryve',
+          'Get in touch with the Spryve team.',
+          '/contact',
+          'ContactPage',
+          [{ name: 'Home', path: '/' }, { name: 'Contact' }]
+        )
+      ]} />
       <Navigation />
       <div className="bg-gradient-subtle pt-16">
         <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

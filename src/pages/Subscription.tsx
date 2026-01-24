@@ -13,6 +13,8 @@ import { Eye } from "lucide-react";
 import { usePlans } from "@/hooks/usePlans";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { SEOHead } from "@/components/SEOHead";
+import { StructuredData, createWebPageSchema } from "@/components/StructuredData";
 
 export interface SubscriptionPlan {
   id: string;
@@ -140,6 +142,20 @@ const Subscription = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Spryve Pro - Pricing"
+        description="Choose the right Spryve subscription plan for your startup journey. Access premium programs, resources, and mentorship."
+        path="/subscription"
+      />
+      <StructuredData schemas={[
+        createWebPageSchema(
+          'Spryve Pro - Pricing',
+          'Choose the right subscription plan for your startup.',
+          '/subscription',
+          'WebPage',
+          [{ name: 'Home', path: '/' }, { name: 'Subscription' }]
+        )
+      ]} />
       <Navigation />
       
       {/* Admin Test Mode Banner */}

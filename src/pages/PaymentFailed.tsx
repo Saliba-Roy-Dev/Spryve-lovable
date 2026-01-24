@@ -13,7 +13,7 @@ const PaymentFailed = () => {
   const error = searchParams.get('error');
 
   useEffect(() => {
-    document.title = "Payment Failed - Ignitia";
+    document.title = "Payment Failed - Spryve";
   }, []);
 
   const getErrorMessage = () => {

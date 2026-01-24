@@ -1,3 +1,6 @@
+# Spryve Robots.txt
+# https://spryve.io
+
 User-agent: Googlebot
 Allow: /
 
@@ -12,3 +15,13 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+# Disallow admin and protected routes
+Disallow: /admin*
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /receipt/*
+Disallow: /payment-*
+
+# Sitemap location
+Sitemap: https://spryve.io/sitemap.xml

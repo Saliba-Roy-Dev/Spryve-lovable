@@ -37,7 +37,7 @@ const SubscriptionAnalytics = () => {
   const [monthlyData, setMonthlyData] = useState<MonthlyData[]>([]);
 
   useEffect(() => {
-    document.title = "Subscription Analytics - Ignitia";
+    document.title = "Subscription Analytics - Spryve";
   }, []);
 
   useEffect(() => {

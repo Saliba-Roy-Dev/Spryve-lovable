@@ -6,12 +6,28 @@ import Footer from "@/components/ui/footer";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { SEOHead } from "@/components/SEOHead";
+import { StructuredData, createWebPageSchema } from "@/components/StructuredData";
 
 const About = () => {
   const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="About Us"
+        description="Learn about Spryve's mission to connect founders worldwide with startup programs, resources, and opportunities to build faster and scale smarter."
+        path="/about"
+      />
+      <StructuredData schemas={[
+        createWebPageSchema(
+          'About Spryve',
+          'Learn about Spryve\'s mission to connect founders worldwide.',
+          '/about',
+          'AboutPage',
+          [{ name: 'Home', path: '/' }, { name: 'About' }]
+        )
+      ]} />
       <Navigation />
       <div className="bg-gradient-subtle pt-16">
         <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
