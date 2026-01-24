@@ -8,7 +8,7 @@ export function getConsent(): CookieConsent | null {
   try {
     const cookie = document.cookie
       .split("; ")
-      .find((x) => x.startsWith("ignitia_cookie_consent="));
+      .find((x) => x.startsWith("spryve_cookie_consent=") || x.startsWith("ignitia_cookie_consent="));
     
     if (!cookie) return null;
     

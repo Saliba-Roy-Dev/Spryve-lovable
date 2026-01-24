@@ -54,10 +54,10 @@ const Signup = () => {
   const [errors, setErrors] = useState<Partial<Record<keyof SignupFormData, string>>>({});
 
   useEffect(() => {
-    document.title = "Sign Up - Ignitia";
+    document.title = "Sign Up - Spryve";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', 'Join Ignitia to access curated startup resources and connect with the entrepreneurial community.');
+      metaDescription.setAttribute('content', 'Join Spryve to access curated startup resources and connect with the entrepreneurial community.');
     }
   }, []);
 
@@ -151,7 +151,7 @@ const Signup = () => {
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-8 pb-2">
             <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-primary bg-clip-text text-transparent leading-[1.1] md:leading-[1.08] tracking-tight pb-2">
-              Join Ignitia
+              Join Spryve
             </h1>
             <p className="text-xl text-muted-foreground">
               Tell us about yourself to get personalized startup resources
@@ -292,7 +292,7 @@ const Signup = () => {
                   className="w-full bg-gradient-primary hover:shadow-glow transition-all duration-300"
                   disabled={loading}
                 >
-                  {loading ? "Submitting..." : "Join Ignitia"}
+                  {loading ? "Submitting..." : "Join Spryve"}
                 </Button>
               </form>
             </CardContent>

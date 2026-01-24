@@ -10,7 +10,7 @@ interface AdminPreviewContextType {
 
 const AdminPreviewContext = createContext<AdminPreviewContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'ignitia.previewMode';
+const STORAGE_KEY = 'spryve.previewMode';
 
 export function AdminPreviewProvider({ children }: { children: ReactNode }) {
   const [previewMode, setPreviewModeState] = useState<PreviewMode>(() => {
@@ -34,7 +34,7 @@ export function AdminPreviewProvider({ children }: { children: ReactNode }) {
     setPreviewModeState(mode);
     localStorage.setItem(STORAGE_KEY, mode);
     // Trigger a custom event for components that need to react to changes
-    window.dispatchEvent(new CustomEvent('ignitia:preview-changed', { detail: { mode } }));
+    window.dispatchEvent(new CustomEvent('spryve:preview-changed', { detail: { mode } }));
   };
 
   useEffect(() => {

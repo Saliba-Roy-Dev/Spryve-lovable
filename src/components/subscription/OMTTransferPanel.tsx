@@ -188,7 +188,7 @@ export function OMTTransferPanel({ subscriptionId, amount, currency }: OMTTransf
         <div className="space-y-3 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Receiver Name:</span>
-            <span className="font-medium">Ignitia Platform</span>
+            <span className="font-medium">Spryve Platform</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">OMT Location:</span>

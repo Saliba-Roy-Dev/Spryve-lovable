@@ -7,7 +7,7 @@ export type CookiePrefs = {
 
 export type CookiePrefsPartial = Partial<Omit<CookiePrefs, "updatedAt">>;
 
-export const COOKIE_PREFS_KEY = "ignitia.cookiePrefs.v1";
+export const COOKIE_PREFS_KEY = "spryve.cookiePrefs.v1";
 
 // --- In-memory cache ---
 let _cookiePrefs: CookiePrefs | null = null;
@@ -17,7 +17,7 @@ let _readyResolvers: Array<(prefs: CookiePrefs) => void> = [];
 function migrateOldPrefs(): CookiePrefs | null {
   if (typeof window === "undefined") return null;
   
-  const oldKeys = ["ignitia_cookie_consent", "ignitia.cookies", "cookiePrefs", "cookie_consent"];
+  const oldKeys = ["spryve_cookie_consent", "spryve.cookies", "ignitia_cookie_consent", "ignitia.cookies", "cookiePrefs", "cookie_consent"];
   for (const key of oldKeys) {
     const val = localStorage.getItem(key);
     if (val) {

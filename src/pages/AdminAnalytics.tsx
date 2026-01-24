@@ -132,7 +132,7 @@ const AdminAnalytics = () => {
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   useEffect(() => {
-    document.title = "Analytics - Ignitia";
+    document.title = "Analytics - Spryve";
   }, []);
 
   useEffect(() => {
@@ -558,7 +558,7 @@ const AdminAnalytics = () => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `ignitia-analytics-${type}-${format(new Date(), "yyyy-MM-dd")}.csv`;
+      link.download = `spryve-analytics-${type}-${format(new Date(), "yyyy-MM-dd")}.csv`;
       link.click();
       URL.revokeObjectURL(url);
       

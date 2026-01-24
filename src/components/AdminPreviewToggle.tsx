@@ -4,7 +4,7 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 
-const STORAGE_KEY = 'ignitia.adminPreviewExpanded';
+const STORAGE_KEY = 'spryve.adminPreviewExpanded';
 
 export function AdminPreviewToggle() {
   const { isAdmin, checking } = useIsAdmin();

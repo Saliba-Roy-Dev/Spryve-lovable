@@ -175,7 +175,7 @@ const NewsletterUnsubscribe = () => {
               <CardDescription>
                 {status === "loading" && "Please wait while we verify your request..."}
                 {status === "confirm" && `Tell us why you're leaving (optional but helps us improve)`}
-                {status === "success" && `You have been unsubscribed from Ignitia's Newsletter`}
+                {status === "success" && `You have been unsubscribed from Spryve's Newsletter`}
                 {status === "error" && "We couldn't process your unsubscribe request"}
                 {status === "expired" && "This unsubscribe link has expired"}
               </CardDescription>
@@ -258,7 +258,7 @@ const NewsletterUnsubscribe = () => {
                     {!email && "Your email address has been removed from our mailing list."}
                   </p>
                   <p className="text-sm text-muted-foreground mb-4">
-                    You will no longer receive newsletters from Ignitia. If you change your mind, you can always subscribe again from our newsletter page.
+                    You will no longer receive newsletters from Spryve. If you change your mind, you can always subscribe again from our newsletter page.
                   </p>
                   <div className="flex gap-4 justify-center">
                     <Button

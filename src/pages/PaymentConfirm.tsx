@@ -17,7 +17,7 @@ const PaymentConfirm = () => {
   const paymentId = searchParams.get('paymentId');
 
   useEffect(() => {
-    document.title = "Confirming Payment - Ignitia";
+    document.title = "Confirming Payment - Spryve";
   }, []);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ const PaymentConfirm = () => {
         if (data.success) {
           setSuccess(true);
           setMessage("Payment successful! Your subscription is now active.");
-          toast.success("Welcome to Ignitia Premium!");
+          toast.success("Welcome to Spryve Premium!");
         } else {
           setSuccess(false);
           setMessage(data.message || "Payment verification failed. Please contact support if you were charged.");
