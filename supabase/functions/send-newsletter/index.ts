@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
@@ -29,21 +30,139 @@ serve(async (req) => {
   }
 
   try {
-    const { subject, content, subscribers }: NewsletterRequest = await req.json();
-
-    // Validate input
-    if (!subject || !content || !subscribers || subscribers.length === 0) {
+    // ========== AUTHENTICATION CHECK ==========
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      console.error('Missing or invalid authorization header');
       return new Response(
-        JSON.stringify({ error: 'Missing required fields: subject, content, and subscribers' }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+
+    // Create client with user's token for auth validation
+    const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    // Verify the token and get user
+    const { data: { user }, error: userError } = await supabaseAuth.auth.getUser();
+    
+    if (userError || !user) {
+      console.error('Invalid or expired token:', userError?.message);
+      return new Response(
+        JSON.stringify({ error: 'Invalid or expired token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const userId = user.id;
+
+    // ========== ADMIN AUTHORIZATION CHECK ==========
+    // Use service role client for admin check to bypass RLS
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+    
+    const { data: adminData, error: adminError } = await supabaseAdmin
+      .from('admin_users')
+      .select('role')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (adminError) {
+      console.error('Error checking admin status:', adminError.message);
+      return new Response(
+        JSON.stringify({ error: 'Authorization check failed' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Only super_admin and editor can send newsletters
+    if (!adminData || !['super_admin', 'editor'].includes(adminData.role)) {
+      console.error('User is not authorized to send newsletters:', userId);
+      return new Response(
+        JSON.stringify({ error: 'Admin access required' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log(`Newsletter send authorized for user ${userId} with role ${adminData.role}`);
+
+    // ========== RATE LIMITING ==========
+    const { data: rateLimitOk, error: rateLimitError } = await supabaseAdmin.rpc(
+      'check_rate_limit',
+      { 
+        p_key: `newsletter_send:${userId}`,
+        p_max_requests: 10,  // Max 10 newsletter sends
+        p_window_seconds: 3600  // Per hour
+      }
+    );
+
+    if (rateLimitError) {
+      console.error('Rate limit check error:', rateLimitError.message);
+      // Continue anyway if rate limit check fails, but log it
+    } else if (!rateLimitOk) {
+      console.error('Rate limit exceeded for user:', userId);
+      return new Response(
+        JSON.stringify({ error: 'Rate limit exceeded. Please try again later.' }),
+        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // ========== INPUT VALIDATION ==========
+    const { subject, content, subscribers }: NewsletterRequest = await req.json();
+
+    // Validate input
+    if (!subject || typeof subject !== 'string' || subject.trim().length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid subject: must be a non-empty string' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!content || typeof content !== 'string' || content.trim().length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid content: must be a non-empty string' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!subscribers || !Array.isArray(subscribers) || subscribers.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid subscribers: must be a non-empty array' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Validate email format for all subscribers
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const invalidEmails = subscribers.filter(email => 
+      typeof email !== 'string' || !emailRegex.test(email)
+    );
+    
+    if (invalidEmails.length > 0) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid email addresses in subscribers list' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Limit subscriber count per request
+    if (subscribers.length > 1000) {
+      return new Response(
+        JSON.stringify({ error: 'Too many subscribers. Maximum 1000 per request.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Sanitize subject (prevent header injection)
+    const sanitizedSubject = subject.replace(/[\r\n]/g, '').substring(0, 200);
+
     console.log(`Sending newsletter to ${subscribers.length} subscriber(s)`);
-    console.log(`Subject: ${subject}`);
+    console.log(`Subject: ${sanitizedSubject}`);
 
     // Send emails in batches to avoid rate limits
     const batchSize = 50;
@@ -61,7 +180,7 @@ serve(async (req) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
+  <title>${sanitizedSubject}</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -126,7 +245,7 @@ serve(async (req) => {
             const emailResponse = await resend.emails.send({
               from: FROM_EMAIL,
               to: [email],
-              subject: subject,
+              subject: sanitizedSubject,
               html: htmlContent,
             });
 
@@ -166,7 +285,7 @@ serve(async (req) => {
   } catch (error: any) {
     console.error('Newsletter function error:', error);
     return new Response(
-      JSON.stringify({ error: error.message || 'Internal server error' }),
+      JSON.stringify({ error: 'Internal server error' }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
