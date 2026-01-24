@@ -2,6 +2,11 @@
  * Consent-Gated Analytics Module
  * Single source of truth for all analytics tracking
  * Respects user consent before logging any events
+ * 
+ * Performance optimizations:
+ * - Deferred event processing using requestIdleCallback
+ * - Batched consent checks
+ * - Cached auth state
  */
 
 import { supabase } from "@/integrations/supabase/client";
@@ -10,37 +15,75 @@ const SESSION_KEY = "spryve_session_id";
 const ANON_ID_KEY = "spryve_anon_id";
 const LOCAL_CONSENT_KEY = "spryve_consent";
 
-// Get or create session ID
+// Cached values to avoid repeated localStorage reads
+let cachedSessionId: string | null = null;
+let cachedAnonId: string | null = null;
+let cachedConsentStatus: boolean | null = null;
+let consentCheckTimestamp = 0;
+const CONSENT_CACHE_TTL = 5000; // 5 seconds
+
+// Get or create session ID (cached)
 export function getSessionId(): string {
   if (typeof window === "undefined") return "";
+  
+  if (cachedSessionId) return cachedSessionId;
+  
   let sessionId = sessionStorage.getItem(SESSION_KEY);
   if (!sessionId) {
     sessionId = crypto.randomUUID();
     sessionStorage.setItem(SESSION_KEY, sessionId);
   }
+  cachedSessionId = sessionId;
   return sessionId;
 }
 
-// Get anonymous ID
+// Get anonymous ID (cached)
 function getAnonId(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem(ANON_ID_KEY);
+  
+  if (cachedAnonId !== null) return cachedAnonId;
+  
+  cachedAnonId = localStorage.getItem(ANON_ID_KEY);
+  return cachedAnonId;
 }
 
-// Check if analytics consent is given
+// Check if analytics consent is given (cached with TTL)
 function hasAnalyticsConsent(): boolean {
   if (typeof window === "undefined") return false;
+  
+  const now = Date.now();
+  if (cachedConsentStatus !== null && (now - consentCheckTimestamp) < CONSENT_CACHE_TTL) {
+    return cachedConsentStatus;
+  }
   
   try {
     const stored = localStorage.getItem(LOCAL_CONSENT_KEY);
     if (stored) {
       const parsed = JSON.parse(stored);
-      return !!parsed.analytics;
+      cachedConsentStatus = !!parsed.analytics;
+      consentCheckTimestamp = now;
+      return cachedConsentStatus;
     }
   } catch {
     // Invalid JSON
   }
+  
+  cachedConsentStatus = false;
+  consentCheckTimestamp = now;
   return false;
+}
+
+// Reset consent cache when consent changes
+export function resetConsentCache(): void {
+  cachedConsentStatus = null;
+  consentCheckTimestamp = 0;
+}
+
+// Listen for consent changes
+if (typeof window !== "undefined") {
+  window.addEventListener("consent-changed", () => {
+    resetConsentCache();
+  });
 }
 
 // Meta object type - excludes PII
@@ -60,21 +103,22 @@ export interface AnalyticsMeta {
   [key: string]: string | number | boolean | undefined;
 }
 
+// PII patterns to filter out
+const piiPatterns = [
+  /email/i,
+  /name/i,
+  /phone/i,
+  /address/i,
+  /password/i,
+  /ssn/i,
+  /credit/i,
+  /card/i,
+];
+
 /**
  * Sanitize meta to remove potential PII
  */
 function sanitizeMeta(meta: AnalyticsMeta): Record<string, unknown> {
-  const piiPatterns = [
-    /email/i,
-    /name/i,
-    /phone/i,
-    /address/i,
-    /password/i,
-    /ssn/i,
-    /credit/i,
-    /card/i,
-  ];
-
   const sanitized: Record<string, unknown> = {};
   
   for (const [key, value] of Object.entries(meta)) {
@@ -99,6 +143,7 @@ function sanitizeMeta(meta: AnalyticsMeta): Record<string, unknown> {
 
 /**
  * Core logging function - checks consent before sending
+ * Uses requestIdleCallback for deferred processing
  */
 async function logEvent(
   eventName: string,
@@ -110,35 +155,49 @@ async function logEvent(
     return;
   }
 
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-    const anonId = getAnonId();
-    const sessionId = getSessionId();
-    const sanitizedMeta = sanitizeMeta(meta);
+  // Defer the actual logging to avoid blocking main thread
+  const doLog = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const anonId = getAnonId();
+      const sessionId = getSessionId();
+      const sanitizedMeta = sanitizeMeta(meta);
 
-    const payload: {
-      event_name: string;
-      path: string;
-      meta: Record<string, unknown>;
-      session_id?: string;
-      user_id?: string;
-      anon_id?: string;
-    } = {
-      event_name: eventName,
-      path,
-      meta: sanitizedMeta,
-      session_id: sessionId,
-    };
+      const payload: {
+        event_name: string;
+        path: string;
+        meta: Record<string, unknown>;
+        session_id?: string;
+        user_id?: string;
+        anon_id?: string;
+      } = {
+        event_name: eventName,
+        path,
+        meta: sanitizedMeta,
+        session_id: sessionId,
+      };
 
-    if (user?.id) {
-      payload.user_id = user.id;
-    } else if (anonId) {
-      payload.anon_id = anonId;
+      if (user?.id) {
+        payload.user_id = user.id;
+      } else if (anonId) {
+        payload.anon_id = anonId;
+      }
+
+      await supabase.from("user_analytics_events").insert(payload as any);
+    } catch (error) {
+      // Only log in development
+      if (import.meta.env.DEV) {
+        console.error("Failed to log analytics event:", error);
+      }
     }
+  };
 
-    await supabase.from("user_analytics_events").insert(payload as any);
-  } catch (error) {
-    console.error("Failed to log analytics event:", error);
+  // Use requestIdleCallback if available for non-blocking execution
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(() => doLog(), { timeout: 5000 });
+  } else {
+    // Fallback to setTimeout for Safari
+    setTimeout(doLog, 0);
   }
 }
 

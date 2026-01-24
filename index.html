@@ -8,41 +8,55 @@
     <meta name="author" content="Spryve" />
     <link rel="canonical" href="https://spryve.io/" />
     
-    <!-- Preconnect to Supabase to reduce API request latency -->
-    <link rel="preconnect" href="https://jkiwobwsygxsgsywwcuf.supabase.co">
+    <!-- Preconnect to critical origins -->
+    <link rel="preconnect" href="https://jkiwobwsygxsgsywwcuf.supabase.co" crossorigin>
     <link rel="dns-prefetch" href="https://jkiwobwsygxsgsywwcuf.supabase.co">
-    
-    <!-- Google Fonts - Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
+    <!-- Google Fonts - Inter with display=swap for FOUT over FOIT -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    </noscript>
+    
+    <!-- Open Graph metadata -->
     <meta property="og:type" content="website" />
-    
-    
+    <meta property="og:title" content="Spryve - Build Faster. Scale Smarter.">
+    <meta property="og:description" content="Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities all in one place.">
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
+    <!-- Twitter Card metadata -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@spryve_io" />
-    
-    
+    <meta name="twitter:title" content="Spryve - Build Faster. Scale Smarter.">
+    <meta name="twitter:description" content="Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities all in one place.">
     <meta name="twitter:image" content="/og-image.png" />
     
+    <!-- Favicon -->
     <link rel="icon" type="image/png" href="/favicon.png?v=2">
     
+    <!-- Critical CSS for initial render -->
     <style>
       /* Set dark mode as default */
       :root {
         color-scheme: dark;
       }
+      /* Prevent FOUT - use system font stack as fallback */
+      body {
+        font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      /* Hide root until React hydrates to prevent flash */
+      #root:empty {
+        min-height: 100vh;
+        background: #0B1220;
+      }
     </style>
-    <meta property="og:title" content="Spryve - Build Faster. Scale Smarter.">
-  <meta name="twitter:title" content="Spryve - Build Faster. Scale Smarter.">
-  <meta property="og:description" content="Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities all in one place.">
-  <meta name="twitter:description" content="Spryve is a global startup ecosystem connecting founders to programs, resources, learning, and opportunities all in one place.">
-</head>
+  </head>
 
   <body>
     <div id="root"></div>
