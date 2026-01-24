@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Home, Database, Shield, Image, Phone, Link2, Users, BarChart3, UserCog, ScrollText, BookOpen, Briefcase, History, CreditCard, Mail, FileText, TrendingDown, Sparkles, GraduationCap, Network } from 'lucide-react';
+import { Home, Database, Shield, Image, Phone, Link2, Users, BarChart3, UserCog, ScrollText, BookOpen, Briefcase, History, CreditCard, Mail, FileText, TrendingDown, Sparkles, GraduationCap, Network, Map, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminGuard from '@/routes/AdminGuard';
@@ -446,6 +446,33 @@ export default function OrgAdminPage() {
                 <Link to="/dashboard">
                   Open Dashboard
                 </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Map className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-base">XML Sitemap</CardTitle>
+                  <CardDescription className="text-xs">View generated sitemap for SEO</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="w-full">
+                <a 
+                  href="https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/generate-sitemap" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2"
+                >
+                  View Sitemap
+                  <ExternalLink className="h-3 w-3" />
+                </a>
               </Button>
             </CardContent>
           </Card>
