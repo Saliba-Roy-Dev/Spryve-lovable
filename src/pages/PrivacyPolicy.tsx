@@ -112,7 +112,7 @@ const PrivacyPolicy = () => {
               <ul className="list-disc pl-6 text-muted-foreground space-y-1 mb-4">
                 <li>Clicking the "Unsubscribe" link included in all Spryve marketing emails;</li>
                 <li>Updating communication preferences through their account settings; or</li>
-                <li>Contacting us directly at privacy@ignitia.io with a written request.</li>
+                <li>Contacting us directly at privacy@spryve.com with a written request.</li>
               </ul>
               <p className="text-muted-foreground leading-relaxed mb-6">
                 Please note that essential administrative or service-related notifications (such as billing updates or policy changes) cannot be unsubscribed from, as they are necessary for the operation of your account.

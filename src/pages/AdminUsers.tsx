@@ -71,7 +71,7 @@ const AdminUsers = () => {
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Admin Users - Ignitia";
+    document.title = "Admin Users - Spryve";
   }, []);
 
   useEffect(() => {

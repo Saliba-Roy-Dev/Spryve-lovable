@@ -117,7 +117,7 @@ const Receipt = () => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Ignitia-Receipt-${receiptNumber}.html`;
+      a.download = `Spryve-Receipt-${receiptNumber}.html`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -211,7 +211,7 @@ const Receipt = () => {
           
           {/* Header */}
           <div className="flex items-center justify-between mb-8 pb-6 border-b-2 border-primary">
-            <div className="text-3xl sm:text-4xl font-bold text-primary">Ignitia</div>
+            <div className="text-3xl sm:text-4xl font-bold text-primary">Spryve</div>
             <div className="text-xl sm:text-2xl text-muted-foreground">RECEIPT</div>
           </div>
 
@@ -319,7 +319,7 @@ const Receipt = () => {
           {/* Footer */}
           <div className="text-center text-muted-foreground pt-8 border-t border-white/10 print:border-gray-200">
             <p className="font-medium">Thank you for your purchase!</p>
-            <p className="text-sm mt-2">This is an official receipt from Ignitia</p>
+            <p className="text-sm mt-2">This is an official receipt from Spryve</p>
           </div>
         </div>
       </div>

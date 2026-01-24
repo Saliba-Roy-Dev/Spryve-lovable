@@ -43,7 +43,7 @@ const AdminSubscriptions = () => {
   const [extendMonths, setExtendMonths] = useState("1");
 
   useEffect(() => {
-    document.title = "Admin - Subscriptions - Ignitia";
+    document.title = "Admin - Subscriptions - Spryve";
   }, []);
 
   useEffect(() => {

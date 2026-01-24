@@ -51,7 +51,7 @@ const AdminAuditLog = () => {
   const [dateToFilter, setDateToFilter] = useState<string>("");
 
   useEffect(() => {
-    document.title = "Audit Log - Ignitia";
+    document.title = "Audit Log - Spryve";
   }, []);
 
   useEffect(() => {

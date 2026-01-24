@@ -24,7 +24,7 @@ const PaymentCallback = () => {
   const code = searchParams.get('code');
 
   useEffect(() => {
-    document.title = "Processing Payment - Ignitia";
+    document.title = "Processing Payment - Spryve";
   }, []);
 
   useEffect(() => {

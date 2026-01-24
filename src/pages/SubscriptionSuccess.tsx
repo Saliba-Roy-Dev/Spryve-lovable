@@ -16,7 +16,7 @@ export default function SubscriptionSuccess() {
   const { toast } = useToast();
 
   useEffect(() => {
-    document.title = "Payment Processing - Ignitia";
+    document.title = "Payment Processing - Spryve";
   }, []);
 
   useEffect(() => {

@@ -12,7 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import { Copy, Mail } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const SPRYVE_EMAIL = "info@ignitiaglobal.com";
+const SPRYVE_EMAIL = "info@spryve.com";
 
 export const ContactForm = () => {
   const { t } = useLanguage();

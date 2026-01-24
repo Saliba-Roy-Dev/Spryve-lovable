@@ -53,7 +53,7 @@ export default function AdminPendingPayments() {
   }, [isAdmin, adminLoading, navigate]);
 
   useEffect(() => {
-    document.title = "Pending Purpl Payments - Admin | Ignitia";
+    document.title = "Pending Purpl Payments - Admin | Spryve";
   }, []);
 
   useEffect(() => {
