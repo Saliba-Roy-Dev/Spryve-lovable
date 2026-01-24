@@ -1,17 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Rocket, Globe, Zap, Award, Trophy, Sprout, Brain, Mic, TrendingUp, Plug } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import ProgramsFreeBanner from "@/components/ProgramsFreeBanner";
-import TrustedPartnersBanner from "@/components/TrustedPartnersBanner";
 import { goLearnMore } from "@/lib/learn-more";
 import { motion } from "framer-motion";
-import FeatureCard from "@/components/FeatureCard";
 import { AnimatedSection, AnimatedChild } from "@/components/AnimatedSection";
 
+// Lazy load below-fold components for better initial load performance
+const ProgramsFreeBanner = lazy(() => import("@/components/ProgramsFreeBanner"));
+const TrustedPartnersBanner = lazy(() => import("@/components/TrustedPartnersBanner"));
+const FeatureCard = lazy(() => import("@/components/FeatureCard"));
+
 const SCHEDULER_URL = import.meta.env.VITE_SCHEDULER_URL;
+
+// Simple fallback for lazy loaded sections
+const SectionFallback = () => (
+  <div className="w-full py-8 flex items-center justify-center">
+    <div className="h-8 w-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+  </div>
+);
 
 interface TableOneLayoutProps {
   signupInfo?: any;
@@ -213,7 +222,9 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
 
       {/* Programs Available for Free Banner */}
       <AnimatedSection animation="fade-up" delay={0.1}>
-        <ProgramsFreeBanner />
+        <Suspense fallback={<SectionFallback />}>
+          <ProgramsFreeBanner />
+        </Suspense>
       </AnimatedSection>
 
       {/* How We Help Section */}
@@ -279,7 +290,9 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
 
       {/* Trusted Partners Banner */}
       <AnimatedSection animation="scale" delay={0.1}>
-        <TrustedPartnersBanner />
+        <Suspense fallback={<SectionFallback />}>
+          <TrustedPartnersBanner />
+        </Suspense>
       </AnimatedSection>
 
       {/* What We Offer Section */}
@@ -302,75 +315,85 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                 />
               )}
 
-              <FeatureCard 
-                id="competitions" 
-                icon={Trophy} 
-                title={t('home.whatWeOffer.competitions.title')}
-                description={t('home.whatWeOffer.competitions.description')}
-                detailedDescription={t('home.whatWeOffer.competitions.detailed')}
-                isExpanded={expandedCard === 'competitions'} 
-                isHovered={hoveredCard === 'competitions'} 
-                hasExpandedSibling={!!expandedCard} 
-                onClick={() => handleCardClick('competitions')} 
-                onHoverStart={() => setHoveredCard('competitions')} 
-                onHoverEnd={() => setHoveredCard(null)} 
-              />
+              <Suspense fallback={<div className="h-64 w-72 bg-card/50 rounded-xl animate-pulse" />}>
+                <FeatureCard 
+                  id="competitions" 
+                  icon={Trophy} 
+                  title={t('home.whatWeOffer.competitions.title')}
+                  description={t('home.whatWeOffer.competitions.description')}
+                  detailedDescription={t('home.whatWeOffer.competitions.detailed')}
+                  isExpanded={expandedCard === 'competitions'} 
+                  isHovered={hoveredCard === 'competitions'} 
+                  hasExpandedSibling={!!expandedCard} 
+                  onClick={() => handleCardClick('competitions')} 
+                  onHoverStart={() => setHoveredCard('competitions')} 
+                  onHoverEnd={() => setHoveredCard(null)} 
+                />
+              </Suspense>
               
-              <FeatureCard 
-                id="incubators" 
-                icon={Sprout} 
-                title={t('home.whatWeOffer.incubators.title')}
-                description={t('home.whatWeOffer.incubators.description')}
-                detailedDescription={t('home.whatWeOffer.incubators.detailed')}
-                isExpanded={expandedCard === 'incubators'} 
-                isHovered={hoveredCard === 'incubators'} 
-                hasExpandedSibling={!!expandedCard} 
-                onClick={() => handleCardClick('incubators')} 
-                onHoverStart={() => setHoveredCard('incubators')} 
-                onHoverEnd={() => setHoveredCard(null)} 
-              />
+              <Suspense fallback={<div className="h-64 w-72 bg-card/50 rounded-xl animate-pulse" />}>
+                <FeatureCard 
+                  id="incubators" 
+                  icon={Sprout} 
+                  title={t('home.whatWeOffer.incubators.title')}
+                  description={t('home.whatWeOffer.incubators.description')}
+                  detailedDescription={t('home.whatWeOffer.incubators.detailed')}
+                  isExpanded={expandedCard === 'incubators'} 
+                  isHovered={hoveredCard === 'incubators'} 
+                  hasExpandedSibling={!!expandedCard} 
+                  onClick={() => handleCardClick('incubators')} 
+                  onHoverStart={() => setHoveredCard('incubators')} 
+                  onHoverEnd={() => setHoveredCard(null)} 
+                />
+              </Suspense>
               
-              <FeatureCard 
-                id="accelerators" 
-                icon={Rocket} 
-                title={t('home.whatWeOffer.accelerators.title')}
-                description={t('home.whatWeOffer.accelerators.description')}
-                detailedDescription={t('home.whatWeOffer.accelerators.detailed')}
-                isExpanded={expandedCard === 'accelerators'} 
-                isHovered={hoveredCard === 'accelerators'} 
-                hasExpandedSibling={!!expandedCard} 
-                onClick={() => handleCardClick('accelerators')} 
-                onHoverStart={() => setHoveredCard('accelerators')} 
-                onHoverEnd={() => setHoveredCard(null)} 
-              />
+              <Suspense fallback={<div className="h-64 w-72 bg-card/50 rounded-xl animate-pulse" />}>
+                <FeatureCard 
+                  id="accelerators" 
+                  icon={Rocket} 
+                  title={t('home.whatWeOffer.accelerators.title')}
+                  description={t('home.whatWeOffer.accelerators.description')}
+                  detailedDescription={t('home.whatWeOffer.accelerators.detailed')}
+                  isExpanded={expandedCard === 'accelerators'} 
+                  isHovered={hoveredCard === 'accelerators'} 
+                  hasExpandedSibling={!!expandedCard} 
+                  onClick={() => handleCardClick('accelerators')} 
+                  onHoverStart={() => setHoveredCard('accelerators')} 
+                  onHoverEnd={() => setHoveredCard(null)} 
+                />
+              </Suspense>
               
-              <FeatureCard 
-                id="resources" 
-                icon={Brain} 
-                title={t('home.whatWeOffer.resources.title')}
-                description={t('home.whatWeOffer.resources.description')}
-                detailedDescription={t('home.whatWeOffer.resources.detailed')}
-                isExpanded={expandedCard === 'resources'} 
-                isHovered={hoveredCard === 'resources'} 
-                hasExpandedSibling={!!expandedCard} 
-                onClick={() => handleCardClick('resources')} 
-                onHoverStart={() => setHoveredCard('resources')} 
-                onHoverEnd={() => setHoveredCard(null)} 
-              />
+              <Suspense fallback={<div className="h-64 w-72 bg-card/50 rounded-xl animate-pulse" />}>
+                <FeatureCard 
+                  id="resources" 
+                  icon={Brain} 
+                  title={t('home.whatWeOffer.resources.title')}
+                  description={t('home.whatWeOffer.resources.description')}
+                  detailedDescription={t('home.whatWeOffer.resources.detailed')}
+                  isExpanded={expandedCard === 'resources'} 
+                  isHovered={hoveredCard === 'resources'} 
+                  hasExpandedSibling={!!expandedCard} 
+                  onClick={() => handleCardClick('resources')} 
+                  onHoverStart={() => setHoveredCard('resources')} 
+                  onHoverEnd={() => setHoveredCard(null)} 
+                />
+              </Suspense>
               
-              <FeatureCard 
-                id="podcasts" 
-                icon={Mic} 
-                title={t('home.whatWeOffer.podcasts.title')}
-                description={t('home.whatWeOffer.podcasts.description')}
-                detailedDescription={t('home.whatWeOffer.podcasts.detailed')}
-                isExpanded={expandedCard === 'podcasts'} 
-                isHovered={hoveredCard === 'podcasts'} 
-                hasExpandedSibling={!!expandedCard} 
-                onClick={() => handleCardClick('podcasts')} 
-                onHoverStart={() => setHoveredCard('podcasts')} 
-                onHoverEnd={() => setHoveredCard(null)} 
-              />
+              <Suspense fallback={<div className="h-64 w-72 bg-card/50 rounded-xl animate-pulse" />}>
+                <FeatureCard 
+                  id="podcasts" 
+                  icon={Mic} 
+                  title={t('home.whatWeOffer.podcasts.title')}
+                  description={t('home.whatWeOffer.podcasts.description')}
+                  detailedDescription={t('home.whatWeOffer.podcasts.detailed')}
+                  isExpanded={expandedCard === 'podcasts'} 
+                  isHovered={hoveredCard === 'podcasts'} 
+                  hasExpandedSibling={!!expandedCard} 
+                  onClick={() => handleCardClick('podcasts')} 
+                  onHoverStart={() => setHoveredCard('podcasts')} 
+                  onHoverEnd={() => setHoveredCard(null)} 
+                />
+              </Suspense>
             </div>
           </div>
         </section>

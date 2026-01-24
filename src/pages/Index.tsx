@@ -1,15 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import Navigation from "@/components/ui/navigation";
 import TableOneLayout from "@/components/tableone-layout";
 import Footer from "@/components/ui/footer";
-import ProfileFormModal from "@/components/ProfileFormModal";
-import ProfileBanner from "@/components/ProfileBanner";
-import ContactCallTab from "@/components/contact-call-tab";
-import ComingSoon from "@/components/ComingSoon";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSignupInfo } from "@/hooks/useSignupInfo";
 import { SEOHead } from "@/components/SEOHead";
 import { StructuredData, createOrganizationSchema, createWebPageSchema } from "@/components/StructuredData";
+
+// Lazy load non-critical components
+const ProfileFormModal = lazy(() => import("@/components/ProfileFormModal"));
+const ProfileBanner = lazy(() => import("@/components/ProfileBanner"));
+const ContactCallTab = lazy(() => import("@/components/contact-call-tab"));
+const ComingSoon = lazy(() => import("@/components/ComingSoon"));
 
 const Index = () => {
   const { user, isFirstTimeUser, clearFirstTimeUserFlag } = useAuth();
@@ -82,23 +84,31 @@ const Index = () => {
       <Navigation />
       <div className="container mx-auto px-4 pt-4">
         {showBanner && (
-          <ProfileBanner
-            onComplete={handleBannerComplete}
-            onDismiss={handleBannerDismiss}
-          />
+          <Suspense fallback={null}>
+            <ProfileBanner
+              onComplete={handleBannerComplete}
+              onDismiss={handleBannerDismiss}
+            />
+          </Suspense>
         )}
       </div>
       <TableOneLayout signupInfo={signupInfo} />
-      <ComingSoon />
+      <Suspense fallback={<div className="py-20" />}>
+        <ComingSoon />
+      </Suspense>
       <Footer />
-      <ContactCallTab />
+      <Suspense fallback={null}>
+        <ContactCallTab />
+      </Suspense>
       
-      <ProfileFormModal
-        isOpen={showQuestionnaire}
-        onClose={handleQuestionnaireClose}
-        onComplete={handleQuestionnaireComplete}
-        allowSkip={true}
-      />
+      <Suspense fallback={null}>
+        <ProfileFormModal
+          isOpen={showQuestionnaire}
+          onClose={handleQuestionnaireClose}
+          onComplete={handleQuestionnaireComplete}
+          allowSkip={true}
+        />
+      </Suspense>
     </div>
   );
 };
