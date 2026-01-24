@@ -26,6 +26,21 @@ export function useIntersectionObserver(
     // If already triggered and triggerOnce is true, don't observe
     if (hasTriggered && triggerOnce) return;
 
+    // Check if element is already in view on mount (for SSR/initial render)
+    const checkInitialVisibility = () => {
+      const rect = element.getBoundingClientRect();
+      const isInView = rect.top < window.innerHeight && rect.bottom > 0;
+      if (isInView) {
+        setIsVisible(true);
+        if (triggerOnce) {
+          setHasTriggered(true);
+        }
+      }
+    };
+
+    // Check immediately on mount
+    checkInitialVisibility();
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

@@ -156,12 +156,12 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
         </div>
       </section>
 
-      {/* Value Section - defer animations for performance */}
-      <AnimatedSection animation="fade-up" deferAnimation>
+      {/* Value Section */}
+      <AnimatedSection animation="fade-up">
         <section className="py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-12 items-start">
-              <AnimatedSection animation="fade-right" delay={0.1} deferAnimation>
+              <AnimatedSection animation="fade-right" delay={0.1}>
                 <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ textAlign: 'start' }}>
                   {t('home.value.title')}
                 </h2>
@@ -169,7 +169,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   {t('home.value.description')}
                 </p>
               </AnimatedSection>
-              <AnimatedSection animation="fade-left" delay={0.2} staggerChildren={0.1} deferAnimation>
+              <AnimatedSection animation="fade-left" delay={0.2} staggerChildren={0.1}>
                 <div className="space-y-6">
                   <AnimatedChild>
                     <div className={`flex items-start gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
@@ -212,16 +212,16 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       </AnimatedSection>
 
       {/* Programs Available for Free Banner */}
-      <AnimatedSection animation="fade-up" delay={0.1} deferAnimation>
+      <AnimatedSection animation="fade-up" delay={0.1}>
         <ProgramsFreeBanner />
       </AnimatedSection>
 
-      {/* How We Help Section - defer animations */}
-      <AnimatedSection animation="fade-up" deferAnimation>
+      {/* How We Help Section */}
+      <AnimatedSection animation="fade-up">
         <section className="py-20 px-4 sm:px-6 lg:px-8 bg-card/50">
           <div className="max-w-6xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-12">
-              <AnimatedSection animation="fade-right" delay={0.1} staggerChildren={0.1} deferAnimation>
+              <AnimatedSection animation="fade-right" delay={0.1} staggerChildren={0.1}>
                 <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ textAlign: 'start' }}>
                   {t('home.howWeWork.title')}
                 </h2>
@@ -261,7 +261,7 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
                   </AnimatedChild>
                 </div>
               </AnimatedSection>
-              <AnimatedSection animation="fade-left" delay={0.2} deferAnimation>
+              <AnimatedSection animation="fade-left" delay={0.2}>
                 <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ textAlign: 'start' }}>
                   {t('home.mission.title')}
                 </h2>
@@ -278,12 +278,12 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
       </AnimatedSection>
 
       {/* Trusted Partners Banner */}
-      <AnimatedSection animation="scale" delay={0.1} deferAnimation>
+      <AnimatedSection animation="scale" delay={0.1}>
         <TrustedPartnersBanner />
       </AnimatedSection>
 
-      {/* What We Offer Section - defer animations */}
-      <AnimatedSection animation="fade-up" deferAnimation>
+      {/* What We Offer Section */}
+      <AnimatedSection animation="fade-up">
         <section id="what-we-offer" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-16">
@@ -378,20 +378,20 @@ const TableOneLayout: React.FC<TableOneLayoutProps> = ({
 
       {/* Call to Action for Non-Authenticated Users */}
       {!user && (
-        <AnimatedSection animation="scale" deferAnimation>
+        <AnimatedSection animation="scale">
           <section className="py-20 px-4 sm:px-6 lg:px-8 bg-card/50">
             <div className="max-w-4xl mx-auto text-center">
-              <AnimatedSection animation="fade-up" delay={0.1} deferAnimation>
+              <AnimatedSection animation="fade-up" delay={0.1}>
                 <h2 className="text-3xl md:text-4xl font-bold mb-6">
                   {t('home.cta.title')}
                 </h2>
               </AnimatedSection>
-              <AnimatedSection animation="fade-up" delay={0.2} deferAnimation>
+              <AnimatedSection animation="fade-up" delay={0.2}>
                 <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
                   {t('home.cta.subtitle')}
                 </p>
               </AnimatedSection>
-              <AnimatedSection animation="fade-up" delay={0.3} deferAnimation>
+              <AnimatedSection animation="fade-up" delay={0.3}>
                 <div className={`flex flex-col sm:flex-row gap-4 justify-center ${dir === 'rtl' ? 'sm:flex-row-reverse' : ''}`}>
                   <Button 
                     size="lg" 
