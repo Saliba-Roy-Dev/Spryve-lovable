@@ -1,5 +1,6 @@
 import { motion, Variants } from 'framer-motion';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { useState, useEffect } from 'react';
 
 type AnimationType = 'fade-up' | 'fade-down' | 'fade-left' | 'fade-right' | 'scale' | 'blur';
 
@@ -11,6 +12,8 @@ interface AnimatedSectionProps {
   animation?: AnimationType;
   staggerChildren?: number;
   once?: boolean;
+  /** Defer animation until after initial render for performance */
+  deferAnimation?: boolean;
 }
 
 const getVariants = (animation: AnimationType): Variants => {
@@ -51,11 +54,28 @@ export function AnimatedSection({
   animation = 'fade-up',
   staggerChildren = 0,
   once = true,
+  deferAnimation = false,
 }: AnimatedSectionProps) {
   const { ref, isVisible } = useIntersectionObserver({
     threshold: 0.1,
     triggerOnce: once,
   });
+  
+  // Defer animations until after initial paint for performance
+  const [canAnimate, setCanAnimate] = useState(!deferAnimation);
+  
+  useEffect(() => {
+    if (deferAnimation && !canAnimate) {
+      // Use requestIdleCallback for deferred animations
+      if ('requestIdleCallback' in window) {
+        const id = requestIdleCallback(() => setCanAnimate(true), { timeout: 500 });
+        return () => cancelIdleCallback(id);
+      } else {
+        const timer = setTimeout(() => setCanAnimate(true), 100);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [deferAnimation, canAnimate]);
 
   const variants = getVariants(animation);
   
@@ -71,6 +91,15 @@ export function AnimatedSection({
       },
     },
   };
+
+  // If animations are deferred and not ready, render without animation
+  if (!canAnimate) {
+    return (
+      <div ref={ref} className={className}>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <motion.div
