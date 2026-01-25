@@ -147,7 +147,10 @@
       "clearAll": "Clear All Filters"
     },
     "empty": "No programs found matching your criteria.",
-    "tryClearing": "Try clearing some filters"
+    "tryClearing": "Try clearing some filters",
+    "premiumContent": "Premium Content",
+    "unlockTitle": "Unlock More Programs",
+    "unlockDescription": "Subscribe to Spryve Pro to access exclusive programs and accelerate your startup journey."
   },
   "resources": {
     "title": "Build Library",
@@ -629,6 +632,7 @@
     "showMore": "Show More",
     "showLess": "Show Less",
     "notAvailable": "N/A",
-    "tba": "TBA"
+    "tba": "TBA",
+    "upgradeNow": "Subscribe Now"
   }
 }
