@@ -147,7 +147,10 @@
       "clearAll": "Effacer tous les filtres"
     },
     "empty": "Aucun programme trouvé correspondant à vos critères.",
-    "tryClearing": "Essayez d'effacer certains filtres"
+    "tryClearing": "Essayez d'effacer certains filtres",
+    "premiumContent": "Contenu Premium",
+    "unlockTitle": "Débloquez plus de programmes",
+    "unlockDescription": "Abonnez-vous à Spryve Pro pour accéder à des programmes exclusifs et accélérer votre parcours startup."
   },
   "resources": {
     "title": "Bibliothèque",
@@ -625,6 +628,7 @@
     "showMore": "Voir plus",
     "showLess": "Voir moins",
     "notAvailable": "N/D",
-    "tba": "À déterminer"
+    "tba": "À déterminer",
+    "upgradeNow": "S'abonner maintenant"
   }
 }
