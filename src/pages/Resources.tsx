@@ -430,7 +430,7 @@ const Resources = () => {
                 options={industryOptions} 
                 selected={industryFilter} 
                 onSelectionChange={handleIndustryChange} 
-                placeholder={t("resources.selectIndustries")}
+                placeholder={t("filters.allIndustries")}
                 emptyText={t("resources.noIndustries")}
                 ariaLabel={t("resources.filterByIndustry")}
                 className="h-12 text-base rounded-xl" 

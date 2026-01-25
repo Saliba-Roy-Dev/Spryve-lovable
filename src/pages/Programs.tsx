@@ -465,7 +465,7 @@ const StartupPrograms = () => {
                   options={industryOptions} 
                   selected={industryFilter} 
                   onSelectionChange={handleIndustryChange} 
-                  placeholder={t("programs.selectIndustries")}
+                  placeholder={t("filters.allIndustries")}
                   emptyText={t("programs.noIndustries")}
                   ariaLabel={t("programs.filterByIndustry")}
                   className="h-12 text-base rounded-xl" 
@@ -474,7 +474,7 @@ const StartupPrograms = () => {
                   options={countryOptions} 
                   selected={countryFilter} 
                   onSelectionChange={handleCountryChange} 
-                  placeholder={t("programs.selectCountries")}
+                  placeholder={t("filters.allCountries")}
                   emptyText={t("programs.noCountries")}
                   ariaLabel={t("programs.filterByCountry")}
                   className="h-12 text-base rounded-xl" 

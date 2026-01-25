@@ -27,8 +27,8 @@ export default function UpsellPremium({ className }: { className?: string }) {
           </div>
         </div>
       </div>
-      <Button asChild className="w-full sm:w-auto">
-        <Link to="/subscription">{t("common.upgradeNow")}</Link>
+      <Button asChild className="w-full sm:w-auto bg-gradient-primary hover:shadow-glow">
+        <Link to="/subscription">{t("upsell.cta")}</Link>
       </Button>
     </div>
   );
