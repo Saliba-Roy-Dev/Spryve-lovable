@@ -18,8 +18,8 @@ interface WindowedPaginationProps {
  * Ellipsis appears only when there's a gap
  */
 function generatePageNumbers(currentPage: number, totalPages: number, isMobile: boolean): (number | 'ellipsis-start' | 'ellipsis-end')[] {
-  // If total pages <= 7, show all
-  if (totalPages <= 7) {
+  // If total pages <= 5, show all
+  if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
