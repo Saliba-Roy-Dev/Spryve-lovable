@@ -18,25 +18,25 @@ export function ThemeToggle() {
       <AnimatePresence mode="wait" initial={false}>
         {isDark ? (
           <motion.div
-            key="moon"
+            key="sun"
             initial={{ y: -20, opacity: 0, rotate: -90 }}
             animate={{ y: 0, opacity: 1, rotate: 0 }}
             exit={{ y: 20, opacity: 0, rotate: 90 }}
             transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
             className="absolute inset-0 flex items-center justify-center"
           >
-            <Moon className="h-5 w-5" />
+            <Sun className="h-5 w-5 text-amber-500" />
           </motion.div>
         ) : (
           <motion.div
-            key="sun"
+            key="moon"
             initial={{ y: 20, opacity: 0, rotate: 90 }}
             animate={{ y: 0, opacity: 1, rotate: 0 }}
             exit={{ y: -20, opacity: 0, rotate: -90 }}
             transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
             className="absolute inset-0 flex items-center justify-center"
           >
-            <Sun className="h-5 w-5 text-amber-500" />
+            <Moon className="h-5 w-5" />
           </motion.div>
         )}
       </AnimatePresence>
