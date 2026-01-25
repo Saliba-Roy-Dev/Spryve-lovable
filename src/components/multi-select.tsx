@@ -65,15 +65,16 @@ export function MultiSelect({
             aria-label={ariaLabel}
             className="w-full justify-between text-left font-normal text-foreground"
           >
-            <div className="flex flex-wrap gap-1">
-              {selected.length === 0 ? (
-                <span className="text-muted-foreground">{placeholder}</span>
-              ) : (
-                <span className="text-sm">
-                  {selected.length} item{selected.length > 1 ? 's' : ''} selected
-                </span>
-              )}
-            </div>
+            <span className={cn(
+              "truncate",
+              selected.length === 0 && "text-muted-foreground"
+            )}>
+              {selected.length === 0 
+                ? placeholder 
+                : selected.length === 1 
+                  ? options.find(o => o.value === selected[0])?.label 
+                  : `${selected.length} selected`}
+            </span>
             <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>

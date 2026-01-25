@@ -596,6 +596,10 @@
     "clearError": "Failed to clear preferences",
     "consentNotice": "Enable preferences consent in cookie settings to save your preferences across devices"
   },
+  "filters": {
+    "allIndustries": "All Industries",
+    "allCountries": "All Countries"
+  },
   "common": {
     "loading": "Loading...",
     "settings": "Settings",
