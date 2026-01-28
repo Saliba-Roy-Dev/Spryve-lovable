@@ -1,0 +1,11 @@
+# Netlify configuration for SPA routing
+# All routes fallback to index.html for client-side routing
+
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
