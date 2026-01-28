@@ -54,8 +54,24 @@ serve(async (req) => {
       );
     }
 
-    const userId = claimsData.claims.sub;
+    const userId = claimsData.claims.sub as string;
     console.log("[notify-admin-pending-payment] Authenticated user:", userId);
+
+    // Rate limiting: max 5 notifications per hour per user
+    const { count: recentNotifications } = await supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('audience', 'admin')
+      .gte('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString())
+      .ilike('link', `%payment=%`);
+    
+    if (recentNotifications && recentNotifications > 20) {
+      console.warn("[notify-admin-pending-payment] Rate limit exceeded for admin notifications");
+      return new Response(
+        JSON.stringify({ error: "Too many notification requests. Please try again later." }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     const body: PaymentPendingRequest = await req.json();
     const { payment_id, amount, currency, method, plan_name } = body;

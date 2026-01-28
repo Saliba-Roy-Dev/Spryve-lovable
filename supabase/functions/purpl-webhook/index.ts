@@ -67,6 +67,30 @@ serve(async (req) => {
     const webhookData = JSON.parse(rawBody);
     console.log("Purpl webhook received:", JSON.stringify(webhookData, null, 2));
 
+    // SECURITY: Timestamp validation to prevent replay attacks
+    // Accept webhooks only within a 5-minute window
+    const webhookTimestamp = webhookData?.timestamp || webhookData?.created_at || webhookData?.data?.timestamp;
+    if (webhookTimestamp) {
+      const timestampMs = typeof webhookTimestamp === 'number' 
+        ? (webhookTimestamp > 1e12 ? webhookTimestamp : webhookTimestamp * 1000) // Handle seconds vs ms
+        : new Date(webhookTimestamp).getTime();
+      
+      const now = Date.now();
+      const maxAge = 5 * 60 * 1000; // 5 minutes in milliseconds
+      
+      if (Math.abs(now - timestampMs) > maxAge) {
+        console.error("Webhook timestamp too old or in future:", { webhookTimestamp, timestampMs, now, diff: now - timestampMs });
+        return new Response(
+          JSON.stringify({ error: "Webhook timestamp expired" }), 
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      console.log("Webhook timestamp validated:", { age: now - timestampMs, maxAge });
+    } else {
+      // Log warning but don't reject - not all providers include timestamps
+      console.warn("No timestamp in webhook payload - skipping timestamp validation");
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
