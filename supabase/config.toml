@@ -5,3 +5,15 @@ verify_jwt = false
 
 [functions.generate-sitemap]
 verify_jwt = false
+
+[functions.admin-import-programs]
+verify_jwt = false
+
+[functions.admin-import-resources]
+verify_jwt = false
+
+[functions.admin-delete-all-programs]
+verify_jwt = false
+
+[functions.admin-delete-all-resources]
+verify_jwt = false
