@@ -59,11 +59,11 @@ const TEMPLATE_COLUMNS: Record<EntityType, string[]> = {
   programs: [
     'slug', 'title', 'short_desc', 'description', 'category', 'industry', 
     'location', 'deadline', 'start_date', 'tags', 'is_public', 'logo_url', 
-    'cover_url', 'Link to apply', 'sub_industry'
+    'cover_url', 'Link to apply', 'sub_industry', 'archived'
   ],
   resources: [
     'slug', 'title', 'short_desc', 'kind', 'external_url', 'description',
-    'tags', 'is_public', 'logo_url', 'industry', 'industries'
+    'tags', 'is_public', 'logo_url', 'industry', 'industries', 'archived'
   ],
 };
 
@@ -193,6 +193,22 @@ export function BulkImportPanel({ entityType, onImportComplete }: BulkImportPane
       if (typeof processedRow.is_public === 'string') {
         const val = (processedRow.is_public as string).toLowerCase();
         processedRow.is_public = val === 'true' || val === 'yes' || val === '1';
+      }
+
+      // Parse archived column - support TRUE/FALSE, true/false, 1/0, yes/no
+      if (processedRow.archived !== undefined && processedRow.archived !== null && processedRow.archived !== '') {
+        const archivedVal = String(processedRow.archived).toLowerCase().trim();
+        if (['true', 'yes', '1'].includes(archivedVal)) {
+          processedRow.archived = true;
+        } else if (['false', 'no', '0'].includes(archivedVal)) {
+          processedRow.archived = false;
+        } else {
+          validationErrors.push({ row: rowNum, error: `Invalid archived value: ${processedRow.archived}. Use TRUE/FALSE, yes/no, or 1/0` });
+          return;
+        }
+      } else {
+        // If blank/missing, don't change existing status
+        processedRow.archived = undefined;
       }
 
       valid.push(processedRow);

@@ -18,6 +18,7 @@ interface ResourceRow {
   logo_url?: string;
   industry?: string;
   industries?: string[];
+  archived?: boolean;
 }
 
 interface ImportRequest {
@@ -153,7 +154,7 @@ serve(async (req) => {
         processedSlugs.add(row.slug.trim());
 
         // Prepare the upsert data
-        const resourceData = {
+        const resourceData: Record<string, unknown> = {
           slug: row.slug.trim(),
           title: row.title.trim(),
           short_desc: row.short_desc.trim(),
@@ -167,6 +168,14 @@ serve(async (req) => {
           industries: row.industries || null,
           updated_at: new Date().toISOString(),
         };
+
+        // Handle archived column - only set if explicitly specified
+        if (row.archived === true) {
+          resourceData.archived_at = new Date().toISOString();
+        } else if (row.archived === false) {
+          resourceData.archived_at = null;
+        }
+        // If row.archived is undefined, don't modify archived_at (preserve existing value)
 
         // Check if exists for counting
         const { data: existing } = await supabase
