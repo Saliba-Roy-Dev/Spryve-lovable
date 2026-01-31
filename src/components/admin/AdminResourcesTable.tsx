@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, Search, Filter, Eye, Download } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { X, Search, Filter, Eye, Download, Archive } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ResourcePreviewDialog } from './ResourcePreviewDialog';
 import { logAdminAction } from '@/lib/admin-audit';
@@ -27,8 +28,11 @@ interface Resource {
   industries?: string[];
   created_at: string;
   updated_at: string;
+  archived_at?: string | null;
   tier?: 'paid' | 'free_paid';
 }
+
+type ArchiveFilter = 'active' | 'archived' | 'all';
 
 export default function AdminResourcesTable() {
   const [resources, setResources] = useState<Resource[]>([]);
@@ -38,6 +42,7 @@ export default function AdminResourcesTable() {
   const [filterType, setFilterType] = useState<string>('all');
   const [filterTier, setFilterTier] = useState<string>('all');
   const [filterTag, setFilterTag] = useState<string>('all');
+  const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>('active');
   const [previewResource, setPreviewResource] = useState<Resource | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const { toast } = useToast();
@@ -78,9 +83,19 @@ export default function AdminResourcesTable() {
     return Array.from(tags).sort();
   }, [resources]);
 
+  // Count active and archived
+  const archivedCount = useMemo(() => resources.filter(r => r.archived_at).length, [resources]);
+  const activeCount = useMemo(() => resources.filter(r => !r.archived_at).length, [resources]);
+
   // Filter resources
   const filteredResources = useMemo(() => {
     return resources.filter(resource => {
+      // Archive filter
+      const matchesArchive = 
+        archiveFilter === 'all' ||
+        (archiveFilter === 'active' && !resource.archived_at) ||
+        (archiveFilter === 'archived' && resource.archived_at);
+
       const matchesSearch = !searchTerm || 
         resource.title.toLowerCase().includes(searchTerm.toLowerCase());
       
@@ -91,9 +106,9 @@ export default function AdminResourcesTable() {
       const matchesTag = filterTag === 'all' || 
         (resource.tags && resource.tags.includes(filterTag));
 
-      return matchesSearch && matchesType && matchesTier && matchesTag;
+      return matchesArchive && matchesSearch && matchesType && matchesTier && matchesTag;
     });
-  }, [resources, searchTerm, filterType, filterTier, filterTag]);
+  }, [resources, searchTerm, filterType, filterTier, filterTag, archiveFilter]);
 
   const updateVisibility = async (id: string, isPublic: boolean) => {
     try {
@@ -348,6 +363,22 @@ export default function AdminResourcesTable() {
       <div className="border rounded-2xl p-6 space-y-4">
         {/* Bulk Import Panel */}
         <BulkImportPanel entityType="resources" onImportComplete={loadResources} />
+
+        {/* Archive Status Tabs */}
+        <Tabs value={archiveFilter} onValueChange={(v) => setArchiveFilter(v as ArchiveFilter)} className="w-full">
+          <TabsList className="grid w-full max-w-md grid-cols-3">
+            <TabsTrigger value="active" className="flex items-center gap-2">
+              Active
+              <Badge variant="secondary" className="ml-1">{activeCount}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="archived" className="flex items-center gap-2">
+              <Archive className="h-3 w-3" />
+              Archived
+              <Badge variant="secondary" className="ml-1">{archivedCount}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="all">All</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {/* Export, Remove All, and Restore All Buttons */}
         <div className="flex justify-between items-center flex-wrap gap-2">

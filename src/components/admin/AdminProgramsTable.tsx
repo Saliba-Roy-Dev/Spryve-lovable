@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, Search, Filter, Eye, Download } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { X, Search, Filter, Eye, Download, Archive } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ProgramPreviewDialog } from './ProgramPreviewDialog';
 import { logAdminAction } from '@/lib/admin-audit';
@@ -27,8 +28,11 @@ interface Program {
   start_date?: string;
   created_at: string;
   updated_at: string;
+  archived_at?: string | null;
   tier?: 'paid' | 'free_paid';
 }
+
+type ArchiveFilter = 'active' | 'archived' | 'all';
 
 export default function AdminProgramsTable() {
   const [programs, setPrograms] = useState<Program[]>([]);
@@ -38,6 +42,7 @@ export default function AdminProgramsTable() {
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterTier, setFilterTier] = useState<string>('all');
   const [filterTag, setFilterTag] = useState<string>('all');
+  const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>('active');
   const [previewProgram, setPreviewProgram] = useState<Program | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const { toast } = useToast();
@@ -99,9 +104,19 @@ export default function AdminProgramsTable() {
     return Array.from(tags).sort();
   }, [programs]);
 
+  // Count active and archived
+  const archivedCount = useMemo(() => programs.filter(p => p.archived_at).length, [programs]);
+  const activeCount = useMemo(() => programs.filter(p => !p.archived_at).length, [programs]);
+
   // Filter programs
   const filteredPrograms = useMemo(() => {
     return programs.filter(program => {
+      // Archive filter
+      const matchesArchive = 
+        archiveFilter === 'all' ||
+        (archiveFilter === 'active' && !program.archived_at) ||
+        (archiveFilter === 'archived' && program.archived_at);
+
       const matchesSearch = !searchTerm || 
         program.title.toLowerCase().includes(searchTerm.toLowerCase());
       
@@ -112,9 +127,9 @@ export default function AdminProgramsTable() {
       const matchesTag = filterTag === 'all' || 
         (program.tags && program.tags.includes(filterTag));
 
-      return matchesSearch && matchesCategory && matchesTier && matchesTag;
+      return matchesArchive && matchesSearch && matchesCategory && matchesTier && matchesTag;
     });
-  }, [programs, searchTerm, filterCategory, filterTier, filterTag]);
+  }, [programs, searchTerm, filterCategory, filterTier, filterTag, archiveFilter]);
 
   const updateVisibility = async (id: string, isPublic: boolean) => {
     try {
@@ -371,6 +386,21 @@ export default function AdminProgramsTable() {
         {/* Bulk Import Panel */}
         <BulkImportPanel entityType="programs" onImportComplete={loadPrograms} />
 
+        {/* Archive Status Tabs */}
+        <Tabs value={archiveFilter} onValueChange={(v) => setArchiveFilter(v as ArchiveFilter)} className="w-full">
+          <TabsList className="grid w-full max-w-md grid-cols-3">
+            <TabsTrigger value="active" className="flex items-center gap-2">
+              Active
+              <Badge variant="secondary" className="ml-1">{activeCount}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="archived" className="flex items-center gap-2">
+              <Archive className="h-3 w-3" />
+              Archived
+              <Badge variant="secondary" className="ml-1">{archivedCount}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="all">All</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {/* Export, Remove All, and Restore All Buttons */}
         <div className="flex justify-between items-center flex-wrap gap-2">
