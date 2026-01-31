@@ -9,6 +9,8 @@ import { X, Search, Filter, Eye, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ProgramPreviewDialog } from './ProgramPreviewDialog';
 import { logAdminAction } from '@/lib/admin-audit';
+import { BulkImportPanel } from './BulkImportPanel';
+import { RemoveAllButton } from './RemoveAllButton';
 
 interface Program {
   id: string;
@@ -334,8 +336,12 @@ export default function AdminProgramsTable() {
       />
 
       <div className="border rounded-2xl p-6 space-y-4">
-        {/* Export Button */}
-        <div className="flex justify-end">
+        {/* Bulk Import Panel */}
+        <BulkImportPanel entityType="programs" onImportComplete={loadPrograms} />
+
+        {/* Export and Remove All Buttons */}
+        <div className="flex justify-between items-center">
+          <RemoveAllButton entityType="programs" onRemoveComplete={loadPrograms} />
           <Button
             onClick={exportToCSV}
             variant="outline"

@@ -9,6 +9,8 @@ import { X, Search, Filter, Eye, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ResourcePreviewDialog } from './ResourcePreviewDialog';
 import { logAdminAction } from '@/lib/admin-audit';
+import { BulkImportPanel } from './BulkImportPanel';
+import { RemoveAllButton } from './RemoveAllButton';
 
 interface Resource {
   id: string;
@@ -312,8 +314,12 @@ export default function AdminResourcesTable() {
       />
 
       <div className="border rounded-2xl p-6 space-y-4">
-        {/* Export Button */}
-        <div className="flex justify-end">
+        {/* Bulk Import Panel */}
+        <BulkImportPanel entityType="resources" onImportComplete={loadResources} />
+
+        {/* Export and Remove All Buttons */}
+        <div className="flex justify-between items-center">
+          <RemoveAllButton entityType="resources" onRemoveComplete={loadResources} />
           <Button
             onClick={exportToCSV}
             variant="outline"
