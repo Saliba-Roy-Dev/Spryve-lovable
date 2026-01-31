@@ -264,6 +264,37 @@ export default function AdminResourcesTable() {
     }
   };
 
+  const handleBulkArchive = async (archive: boolean) => {
+    try {
+      const ids = Array.from(selectedIds);
+      const { error } = await supabase
+        .from('resources')
+        .update({ archived_at: archive ? new Date().toISOString() : null })
+        .in('id', ids);
+
+      if (error) throw error;
+
+      // Remove archived from local state or update
+      if (archive) {
+        setResources((prev) => prev.filter((r) => !selectedIds.has(r.id)));
+      }
+      
+      toast({
+        title: "Success",
+        description: `${archive ? 'Archived' : 'Unarchived'} ${ids.length} resources`,
+      });
+      setSelectedIds(new Set());
+      loadResources();
+    } catch (error) {
+      console.error('Error bulk archiving:', error);
+      toast({
+        title: "Error",
+        description: `Failed to ${archive ? 'archive' : 'unarchive'} resources`,
+        variant: "destructive",
+      });
+    }
+  };
+
   const exportToCSV = () => {
     const headers = ['Title', 'Type', 'Public', 'Tier', 'Tags', 'URL'];
     const rows = filteredResources.map(r => [
@@ -390,11 +421,25 @@ export default function AdminResourcesTable() {
 
       {/* Bulk Actions Bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg flex-wrap">
           <span className="text-sm font-medium">
             {selectedIds.size} selected
           </span>
-          <div className="flex gap-2 ml-auto">
+          <div className="flex gap-2 ml-auto flex-wrap">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBulkArchive(true)}
+            >
+              Archive Selected
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBulkArchive(false)}
+            >
+              Unarchive Selected
+            </Button>
             <Button
               size="sm"
               variant="outline"

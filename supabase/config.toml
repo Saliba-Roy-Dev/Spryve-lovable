@@ -23,6 +23,3 @@ verify_jwt = false
 
 [functions.admin-restore-all-resources]
 verify_jwt = false
-
-[functions.cron-auto-archive-programs]
-verify_jwt = false

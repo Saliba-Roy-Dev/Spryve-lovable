@@ -285,6 +285,37 @@ export default function AdminProgramsTable() {
     }
   };
 
+  const handleBulkArchive = async (archive: boolean) => {
+    try {
+      const ids = Array.from(selectedIds);
+      const { error } = await supabase
+        .from('programs')
+        .update({ archived_at: archive ? new Date().toISOString() : null })
+        .in('id', ids);
+
+      if (error) throw error;
+
+      // Remove archived from local state or update
+      if (archive) {
+        setPrograms((prev) => prev.filter((p) => !selectedIds.has(p.id)));
+      }
+      
+      toast({
+        title: "Success",
+        description: `${archive ? 'Archived' : 'Unarchived'} ${ids.length} programs`,
+      });
+      setSelectedIds(new Set());
+      loadPrograms();
+    } catch (error) {
+      console.error('Error bulk archiving:', error);
+      toast({
+        title: "Error",
+        description: `Failed to ${archive ? 'archive' : 'unarchive'} programs`,
+        variant: "destructive",
+      });
+    }
+  };
+
   const exportToCSV = () => {
     const headers = ['Title', 'Category', 'Industry', 'Location', 'Public', 'Tier', 'Tags'];
     const rows = filteredPrograms.map(p => [
@@ -340,11 +371,6 @@ export default function AdminProgramsTable() {
         {/* Bulk Import Panel */}
         <BulkImportPanel entityType="programs" onImportComplete={loadPrograms} />
 
-        {/* Auto-archive info */}
-        <div className="text-xs text-muted-foreground flex items-center gap-1">
-          <span>ℹ️</span>
-          <span>Auto-archive is enabled: archives programs 7 days after deadline passes.</span>
-        </div>
 
         {/* Export, Remove All, and Restore All Buttons */}
         <div className="flex justify-between items-center flex-wrap gap-2">
@@ -418,11 +444,25 @@ export default function AdminProgramsTable() {
 
       {/* Bulk Actions Bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+        <div className="flex items-center gap-3 p-3 bg-muted rounded-lg flex-wrap">
           <span className="text-sm font-medium">
             {selectedIds.size} selected
           </span>
-          <div className="flex gap-2 ml-auto">
+          <div className="flex gap-2 ml-auto flex-wrap">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBulkArchive(true)}
+            >
+              Archive Selected
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleBulkArchive(false)}
+            >
+              Unarchive Selected
+            </Button>
             <Button
               size="sm"
               variant="outline"
