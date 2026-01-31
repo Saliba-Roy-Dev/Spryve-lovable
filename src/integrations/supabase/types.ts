@@ -1546,64 +1546,27 @@ export type Database = {
           updated_at: string
         }[]
       }
-      get_all_resources_admin:
-        | {
-            Args: never
-            Returns: {
-              created_at: string
-              description: string
-              external_url: string
-              id: string
-              is_public: boolean
-              kind: string
-              logo_url: string
-              short_desc: string
-              slug: string
-              tags: string[]
-              tier: Database["public"]["Enums"]["tier"]
-              title: string
-              updated_at: string
-            }[]
-          }
-        | {
-            Args: { p_industries?: string[] }
-            Returns: {
-              created_at: string
-              description: string
-              external_url: string
-              id: string
-              industries: string[]
-              industry: string
-              is_public: boolean
-              kind: string
-              logo_url: string
-              short_desc: string
-              slug: string
-              tags: string[]
-              tier: Database["public"]["Enums"]["tier"]
-              title: string
-              updated_at: string
-            }[]
-          }
-        | {
-            Args: { p_industry?: string }
-            Returns: {
-              created_at: string
-              description: string
-              external_url: string
-              id: string
-              industry: string
-              is_public: boolean
-              kind: string
-              logo_url: string
-              short_desc: string
-              slug: string
-              tags: string[]
-              tier: Database["public"]["Enums"]["tier"]
-              title: string
-              updated_at: string
-            }[]
-          }
+      get_all_resources_admin: {
+        Args: { p_industries?: string[] }
+        Returns: {
+          archived_at: string
+          created_at: string
+          description: string
+          external_url: string
+          id: string
+          industries: string[]
+          industry: string
+          is_public: boolean
+          kind: string
+          logo_url: string
+          short_desc: string
+          slug: string
+          tags: string[]
+          tier: Database["public"]["Enums"]["tier"]
+          title: string
+          updated_at: string
+        }[]
+      }
       get_favorite_type: {
         Args: { fav: Database["public"]["Tables"]["favorites"]["Row"] }
         Returns: string
