@@ -783,6 +783,7 @@ export type Database = {
       }
       programs: {
         Row: {
+          archived_at: string | null
           category: string
           cover_url: string | null
           created_at: string
@@ -804,6 +805,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
           category: string
           cover_url?: string | null
           created_at?: string
@@ -825,6 +827,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           category?: string
           cover_url?: string | null
           created_at?: string
@@ -973,6 +976,7 @@ export type Database = {
       }
       resources: {
         Row: {
+          archived_at: string | null
           created_at: string
           description: string | null
           external_url: string
@@ -989,6 +993,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           description?: string | null
           external_url: string
@@ -1005,6 +1010,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           description?: string | null
           external_url?: string
@@ -1605,6 +1611,7 @@ export type Database = {
       get_programs_for_current_user: {
         Args: never
         Returns: {
+          archived_at: string | null
           category: string
           cover_url: string | null
           created_at: string
@@ -1637,6 +1644,7 @@ export type Database = {
         | {
             Args: never
             Returns: {
+              archived_at: string | null
               created_at: string
               description: string | null
               external_url: string
@@ -1662,6 +1670,7 @@ export type Database = {
         | {
             Args: { p_industries?: string[] }
             Returns: {
+              archived_at: string | null
               created_at: string
               description: string | null
               external_url: string
@@ -1687,6 +1696,7 @@ export type Database = {
         | {
             Args: { p_industry?: string }
             Returns: {
+              archived_at: string | null
               created_at: string
               description: string | null
               external_url: string

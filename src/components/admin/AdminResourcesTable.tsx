@@ -11,6 +11,7 @@ import { ResourcePreviewDialog } from './ResourcePreviewDialog';
 import { logAdminAction } from '@/lib/admin-audit';
 import { BulkImportPanel } from './BulkImportPanel';
 import { RemoveAllButton } from './RemoveAllButton';
+import { RestoreAllButton } from './RestoreAllButton';
 
 interface Resource {
   id: string;
@@ -317,9 +318,12 @@ export default function AdminResourcesTable() {
         {/* Bulk Import Panel */}
         <BulkImportPanel entityType="resources" onImportComplete={loadResources} />
 
-        {/* Export and Remove All Buttons */}
-        <div className="flex justify-between items-center">
-          <RemoveAllButton entityType="resources" onRemoveComplete={loadResources} />
+        {/* Export, Remove All, and Restore All Buttons */}
+        <div className="flex justify-between items-center flex-wrap gap-2">
+          <div className="flex items-center gap-2">
+            <RemoveAllButton entityType="resources" onRemoveComplete={loadResources} />
+            <RestoreAllButton entityType="resources" onRestoreComplete={loadResources} />
+          </div>
           <Button
             onClick={exportToCSV}
             variant="outline"

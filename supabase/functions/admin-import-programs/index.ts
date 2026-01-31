@@ -22,6 +22,7 @@ interface ProgramRow {
   cover_url?: string;
   "Link to apply"?: string;
   sub_industry?: string;
+  archived?: boolean;
 }
 
 interface ImportRequest {
@@ -158,7 +159,7 @@ serve(async (req) => {
         processedSlugs.add(row.slug.trim());
 
         // Prepare the upsert data
-        const programData = {
+        const programData: Record<string, unknown> = {
           slug: row.slug.trim(),
           title: row.title.trim(),
           short_desc: row.short_desc.trim(),
@@ -176,6 +177,14 @@ serve(async (req) => {
           sub_industry: row.sub_industry?.trim() || null,
           updated_at: new Date().toISOString(),
         };
+
+        // Handle archived column - only set if explicitly specified
+        if (row.archived === true) {
+          programData.archived_at = new Date().toISOString();
+        } else if (row.archived === false) {
+          programData.archived_at = null;
+        }
+        // If row.archived is undefined, don't modify archived_at (preserve existing value)
 
         // Check if exists for counting
         const { data: existing } = await supabase

@@ -11,6 +11,7 @@ import { ProgramPreviewDialog } from './ProgramPreviewDialog';
 import { logAdminAction } from '@/lib/admin-audit';
 import { BulkImportPanel } from './BulkImportPanel';
 import { RemoveAllButton } from './RemoveAllButton';
+import { RestoreAllButton } from './RestoreAllButton';
 
 interface Program {
   id: string;
@@ -339,9 +340,18 @@ export default function AdminProgramsTable() {
         {/* Bulk Import Panel */}
         <BulkImportPanel entityType="programs" onImportComplete={loadPrograms} />
 
-        {/* Export and Remove All Buttons */}
-        <div className="flex justify-between items-center">
-          <RemoveAllButton entityType="programs" onRemoveComplete={loadPrograms} />
+        {/* Auto-archive info */}
+        <div className="text-xs text-muted-foreground flex items-center gap-1">
+          <span>ℹ️</span>
+          <span>Auto-archive is enabled: archives programs 7 days after deadline passes.</span>
+        </div>
+
+        {/* Export, Remove All, and Restore All Buttons */}
+        <div className="flex justify-between items-center flex-wrap gap-2">
+          <div className="flex items-center gap-2">
+            <RemoveAllButton entityType="programs" onRemoveComplete={loadPrograms} />
+            <RestoreAllButton entityType="programs" onRestoreComplete={loadPrograms} />
+          </div>
           <Button
             onClick={exportToCSV}
             variant="outline"
