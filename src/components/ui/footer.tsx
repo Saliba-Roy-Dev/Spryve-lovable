@@ -233,6 +233,14 @@ const Footer = () => {
                 <span>{t('footer.global')}</span>
               </li>
             </ul>
+            <Link to="/contact">
+              <button 
+                className="w-full rounded-xl px-4 py-3 bg-gradient-primary hover:shadow-glow text-primary-foreground font-medium ring-1 ring-border transition-all duration-300 text-sm" 
+                aria-label={t('nav.contact')}
+              >
+                {t('nav.contact')}
+              </button>
+            </Link>
           </div>
         </div>
 
