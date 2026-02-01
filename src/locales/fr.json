@@ -354,6 +354,7 @@
     "forRecommendations": "pour des recommandations personnalisées.",
     "loadingPlans": "Chargement des plans...",
     "loadError": "Échec du chargement des plans",
+    "orUpgrade": "Ou passez à Pro",
     "freemiumPlan": {
       "title": "Gratuit",
       "badge": "Gratuit pour toujours",

@@ -357,6 +357,7 @@
     "forRecommendations": "for personalized recommendations.",
     "loadingPlans": "Loading plans...",
     "loadError": "Failed to load plans",
+    "orUpgrade": "Or upgrade to Pro",
     "freemiumPlan": {
       "title": "Free",
       "badge": "Free Forever",
