@@ -214,35 +214,8 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
 
         {/* Right Column Wrapper: Paid Carousel */}
         <div className="w-full max-w-[420px] flex flex-col">
-          {/* Paid Plan Tabs */}
-          <div className="flex justify-center h-7 mb-3 w-full">
-            <div className="inline-flex items-center gap-0.5 p-0.5 bg-muted/50 rounded-lg border border-border">
-              {paidPlans.map((plan, index) => {
-                const isActive = index === currentIndex;
-                const isPlanPopular = plan.slug === 'yearly';
-                
-                return (
-                  <button
-                    key={plan.id}
-                    onClick={() => setCurrentIndex(index)}
-                    className={cn(
-                      "relative px-2.5 py-1 text-xs font-medium rounded-md transition-all duration-200",
-                      isActive 
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                    )}
-                  >
-                    {plan.title}
-                    {isPlanPopular && (
-                      <span className="absolute -top-1.5 -end-1 bg-destructive text-destructive-foreground text-[8px] px-1 py-0.5 rounded-full font-bold">
-                        ★
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          {/* Spacer to match Free column header height */}
+          <div className="hidden lg:flex h-7 mb-3" />
 
           {/* Card Container with absolute arrows */}
           <div className="relative w-full flex-1">
