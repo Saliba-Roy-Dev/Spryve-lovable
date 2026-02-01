@@ -354,6 +354,19 @@
     "forRecommendations": "pour des recommandations personnalisées.",
     "loadingPlans": "Chargement des plans...",
     "loadError": "Échec du chargement des plans",
+    "freemiumPlan": {
+      "title": "Gratuit",
+      "badge": "Gratuit pour toujours",
+      "priceLabel": "Gratuit",
+      "description": "Commencez avec les fonctionnalités essentielles sans frais",
+      "cta": "Continuer gratuitement"
+    },
+    "freemiumFeatures": {
+      "limitedPrograms": "Accès aux programmes sélectionnés",
+      "limitedResources": "Accès aux ressources de base",
+      "basicFilters": "Recherche et filtres de base",
+      "newsletterAccess": "Accès à la newsletter"
+    },
     "planDescriptions": {
       "monthly": "Accès complet - facturation mensuelle (50% de réduction de lancement)",
       "quarterly": "Accès complet - facturation trimestrielle (50% de réduction de lancement)",

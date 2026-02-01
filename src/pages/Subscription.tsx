@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
-import { PlanSelection } from "@/components/subscription/PlanSelection";
+import { PlanCarousel } from "@/components/subscription/PlanCarousel";
 import { PaymentBillingForm } from "@/components/subscription/PaymentBillingForm";
 import { Confirmation } from "@/components/subscription/Confirmation";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -227,7 +227,7 @@ const Subscription = () => {
         </StickyOnScroll>
 
         {activeTab === 'choose' && (
-          <PlanSelection onPlanSelect={handlePlanSelect} />
+          <PlanCarousel onPlanSelect={handlePlanSelect} />
         )}
         
         {activeTab === 'billing' && selectedPlan && (

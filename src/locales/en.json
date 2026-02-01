@@ -357,6 +357,19 @@
     "forRecommendations": "for personalized recommendations.",
     "loadingPlans": "Loading plans...",
     "loadError": "Failed to load plans",
+    "freemiumPlan": {
+      "title": "Free",
+      "badge": "Free Forever",
+      "priceLabel": "Free",
+      "description": "Get started with essential features at no cost",
+      "cta": "Continue Free"
+    },
+    "freemiumFeatures": {
+      "limitedPrograms": "Access to selected programs",
+      "limitedResources": "Access to basic resources",
+      "basicFilters": "Basic search & filters",
+      "newsletterAccess": "Newsletter access"
+    },
     "planDescriptions": {
       "monthly": "Full access - billed monthly (50% launch discount)",
       "quarterly": "Full access - billed quarterly (50% launch discount)",

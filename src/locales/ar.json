@@ -354,6 +354,19 @@
     "forRecommendations": "للحصول على توصيات مخصصة.",
     "loadingPlans": "جارٍ تحميل الخطط...",
     "loadError": "فشل تحميل الخطط",
+    "freemiumPlan": {
+      "title": "مجاني",
+      "badge": "مجاني للأبد",
+      "priceLabel": "مجاني",
+      "description": "ابدأ مع الميزات الأساسية بدون تكلفة",
+      "cta": "استمر مجانًا"
+    },
+    "freemiumFeatures": {
+      "limitedPrograms": "الوصول إلى برامج مختارة",
+      "limitedResources": "الوصول إلى الموارد الأساسية",
+      "basicFilters": "البحث والفلاتر الأساسية",
+      "newsletterAccess": "الوصول إلى النشرة الإخبارية"
+    },
     "planDescriptions": {
       "monthly": "وصول كامل - فوترة شهرية (خصم 50% للإطلاق)",
       "quarterly": "وصول كامل - فوترة ربع سنوية (خصم 50% للإطلاق)",
