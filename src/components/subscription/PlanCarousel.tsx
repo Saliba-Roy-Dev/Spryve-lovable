@@ -23,8 +23,8 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const { requireAuth } = useRequireAuth();
   const navigate = useNavigate();
   
-  // Default to quarterly (index 2: freemium=0, monthly=1, quarterly=2, yearly=3)
-  const [currentIndex, setCurrentIndex] = useState(2);
+  // Default to yearly (index 3: freemium=0, monthly=1, quarterly=2, yearly=3)
+  const [currentIndex, setCurrentIndex] = useState(3);
 
   // Feature mapping for each plan type
   const planFeatures: Record<string, string[]> = {
@@ -158,19 +158,54 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const currentPlan = orderedPlans[currentIndex];
   if (!currentPlan) return null;
 
-  const isPopular = currentPlan.slug === 'quarterly';
+  // Yearly is now "Most Popular"
+  const isPopular = currentPlan.slug === 'yearly';
   const isFreemium = currentPlan.isFreemium;
 
   return (
     <div className="max-w-7xl mx-auto">
       {/* Header */}
-      <div className="text-center mb-12 pb-2">
+      <div className="text-center mb-8 pb-2">
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 leading-[1.15] sm:leading-[1.1] lg:leading-[1.08] tracking-tight pb-2">
           {t("subscription.choosePlan")}
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
           {t("subscription.choosePlanDesc")}
         </p>
+      </div>
+
+      {/* Plan Tabs */}
+      <div className="flex justify-center mb-8">
+        <div className="inline-flex items-center gap-1 p-1 bg-muted/50 rounded-xl border border-border">
+          {orderedPlans.map((plan, index) => {
+            const isActive = index === currentIndex;
+            const isPlanFreemium = plan.isFreemium;
+            const isPlanPopular = plan.slug === 'yearly';
+            
+            return (
+              <button
+                key={plan.id}
+                onClick={() => setCurrentIndex(index)}
+                className={cn(
+                  "relative px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+                  isActive 
+                    ? isPlanFreemium
+                      ? "bg-secondary text-secondary-foreground shadow-sm"
+                      : "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                  isPlanFreemium && !isActive && "border-e border-border/50 me-1 pe-5"
+                )}
+              >
+                {plan.title}
+                {isPlanPopular && (
+                  <span className="absolute -top-2 -end-2 bg-destructive text-destructive-foreground text-[10px] px-1.5 py-0.5 rounded-full font-bold">
+                    ★
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Carousel Container */}
@@ -191,7 +226,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
           <Card 
             className={cn(
               "relative flex flex-col rounded-2xl border-2 transition-all duration-300 ease-out",
-              isPopular ? 'border-primary shadow-lg' : 'border-border',
+              isPopular ? 'border-primary shadow-lg shadow-primary/20' : 'border-border',
               isFreemium && 'border-muted-foreground/50'
             )}
           >
@@ -280,7 +315,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   isFreemium 
                     ? 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
                     : isPopular 
-                      ? 'bg-primary hover:bg-primary/90 text-primary-foreground' 
+                      ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30' 
                       : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
                 )}
                 aria-label={isFreemium ? t("subscription.freemiumPlan.cta") : t("subscription.chooseAriaLabel", { plan: currentPlan.title })}
@@ -301,30 +336,6 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
         >
           <ChevronRight className="h-6 w-6" />
         </Button>
-      </div>
-
-      {/* Dots Indicator */}
-      <div className="flex justify-center gap-2 mt-8">
-        {orderedPlans.map((plan, index) => (
-          <button
-            key={plan.id}
-            onClick={() => setCurrentIndex(index)}
-            className={cn(
-              "w-2.5 h-2.5 rounded-full transition-all duration-200",
-              index === currentIndex 
-                ? "bg-primary w-6" 
-                : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
-            )}
-            aria-label={`Go to ${plan.title}`}
-          />
-        ))}
-      </div>
-
-      {/* Plan Names Below Dots */}
-      <div className="flex justify-center mt-4">
-        <p className="text-sm text-muted-foreground">
-          {currentPlan.title} ({currentIndex + 1}/{orderedPlans.length})
-        </p>
       </div>
 
       {/* Additional Info */}
