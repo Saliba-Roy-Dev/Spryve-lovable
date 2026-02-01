@@ -537,7 +537,37 @@
       "number": "One number",
       "special": "One special character"
     },
-    "forgotPassword": "Forgot Password?",
+    "forgotPassword": {
+      "link": "Forgot password?",
+      "title": "Reset Your Password",
+      "instructions": "Enter your email address and we'll send you a link to reset your password.",
+      "sendResetLink": "Send Reset Link",
+      "sending": "Sending...",
+      "emailSent": "Check Your Email",
+      "successMessage": "If an account exists for this email, a reset link has been sent. Please check your inbox.",
+      "backToLogin": "Back to Login",
+      "sendAnother": "Send Another Link",
+      "resendIn": "Resend in",
+      "waitSeconds": "Please wait"
+    },
+    "resetPassword": {
+      "title": "Reset Password",
+      "description": "Create a new password for your account",
+      "subtitle": "Create a new password for your account",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm Password",
+      "confirmPlaceholder": "Confirm your new password",
+      "updatePassword": "Update Password",
+      "updating": "Updating...",
+      "success": "Password Updated",
+      "successMessage": "Your password has been updated successfully. Please sign in with your new password.",
+      "error": "Reset Failed",
+      "passwordMismatch": "Passwords do not match",
+      "genericError": "Something went wrong. Please try again.",
+      "invalidLink": "Invalid or Expired Link",
+      "invalidLinkMessage": "This password reset link is invalid or has expired. Please request a new one.",
+      "backToForgot": "Request New Link"
+    },
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?"
   },
