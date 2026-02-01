@@ -150,30 +150,8 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
         </p>
       </div>
 
-      {/* Two-Column Grid with Side Arrows */}
-      <div className="relative">
-        {/* Navigation Arrows - flanking both cards */}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={goToPrevious}
-          className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex me-2"
-          aria-label={t("common.previous")}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={goToNext}
-          className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex ms-2"
-          aria-label={t("common.next")}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch justify-items-center">
+      {/* Two-Column Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch justify-items-center">
           
           {/* Left Column Wrapper: Freemium */}
           <div className="w-full max-w-[420px] flex flex-col">
@@ -239,7 +217,30 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
             {/* Spacer to match Free column header height */}
             <div className="hidden lg:flex h-7 mb-3" />
 
-            {/* Paid Plan Card */}
+            {/* Card Container with arrows */}
+            <div className="relative flex-1">
+              {/* Navigation Arrows - next to paid card */}
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={goToPrevious}
+                className="absolute -left-12 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex"
+                aria-label={t("common.previous")}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={goToNext}
+                className="absolute -right-12 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex"
+                aria-label={t("common.next")}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+
+              {/* Paid Plan Card */}
             <Card 
               className={cn(
                 "relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full h-full",
@@ -311,32 +312,32 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   {t("subscription.choose")} {currentPlan.title}
                 </Button>
               </CardFooter>
-            </Card>
+              </Card>
 
-            {/* Mobile arrows below card */}
-            <div className="flex justify-center gap-4 mt-3 lg:hidden">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={goToPrevious}
-                className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-                aria-label={t("common.previous")}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={goToNext}
-                className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-                aria-label={t("common.next")}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
+              {/* Mobile arrows below card */}
+              <div className="flex justify-center gap-4 mt-3 lg:hidden">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={goToPrevious}
+                  className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                  aria-label={t("common.previous")}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={goToNext}
+                  className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                  aria-label={t("common.next")}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
       {/* Additional Info */}
       <div className="text-center max-w-xl mx-auto pt-2">
