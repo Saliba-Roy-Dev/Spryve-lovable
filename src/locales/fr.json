@@ -534,7 +534,37 @@
       "number": "Un chiffre",
       "special": "Un caractère spécial"
     },
-    "forgotPassword": "Mot de passe oublié ?",
+    "forgotPassword": {
+      "link": "Mot de passe oublié ?",
+      "title": "Réinitialisez votre mot de passe",
+      "instructions": "Entrez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+      "sendResetLink": "Envoyer le lien",
+      "sending": "Envoi en cours...",
+      "emailSent": "Vérifiez votre e-mail",
+      "successMessage": "Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé. Veuillez vérifier votre boîte de réception.",
+      "backToLogin": "Retour à la connexion",
+      "sendAnother": "Envoyer un autre lien",
+      "resendIn": "Renvoyer dans",
+      "waitSeconds": "Veuillez patienter"
+    },
+    "resetPassword": {
+      "title": "Réinitialiser le mot de passe",
+      "description": "Créez un nouveau mot de passe pour votre compte",
+      "subtitle": "Créez un nouveau mot de passe pour votre compte",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le mot de passe",
+      "confirmPlaceholder": "Confirmez votre nouveau mot de passe",
+      "updatePassword": "Mettre à jour le mot de passe",
+      "updating": "Mise à jour...",
+      "success": "Mot de passe mis à jour",
+      "successMessage": "Votre mot de passe a été mis à jour avec succès. Veuillez vous connecter avec votre nouveau mot de passe.",
+      "error": "Échec de la réinitialisation",
+      "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "genericError": "Une erreur est survenue. Veuillez réessayer.",
+      "invalidLink": "Lien invalide ou expiré",
+      "invalidLinkMessage": "Ce lien de réinitialisation est invalide ou a expiré. Veuillez en demander un nouveau.",
+      "backToForgot": "Demander un nouveau lien"
+    },
     "noAccount": "Pas encore de compte ?",
     "hasAccount": "Déjà un compte ?"
   },

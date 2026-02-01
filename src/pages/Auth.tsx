@@ -8,8 +8,11 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Loader2, AlertCircle, CheckCircle2, Eye, EyeOff, Home } from 'lucide-react';
-import { z } from 'zod';
 import { SEOHead } from '@/components/SEOHead';
+import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
+
+type AuthView = 'signin' | 'signup' | 'forgot';
+
 const Auth = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -34,9 +37,17 @@ const Auth = () => {
   const [showSignInPassword, setShowSignInPassword] = useState(false);
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
   
-  // Set initial tab based on URL parameter or default to signin
-  const initialTab = searchParams.get('tab') === 'signup' ? 'signup' : 'signin';
-  const [activeTab, setActiveTab] = useState(initialTab);
+  // Set initial view based on URL parameter
+  const getInitialView = (): AuthView => {
+    const view = searchParams.get('view');
+    if (view === 'forgot') return 'forgot';
+    const tab = searchParams.get('tab');
+    if (tab === 'signup') return 'signup';
+    return 'signin';
+  };
+  
+  const [currentView, setCurrentView] = useState<AuthView>(getInitialView);
+  const [activeTab, setActiveTab] = useState(currentView === 'signup' ? 'signup' : 'signin');
 
   const validatePassword = (password: string) => {
     const errors: string[] = [];
@@ -65,6 +76,14 @@ const Auth = () => {
       navigate(destination, { replace: true });
     }
   }, [user, loading, navigate, location, searchParams]);
+
+  // Update view when URL params change
+  useEffect(() => {
+    const view = searchParams.get('view');
+    if (view === 'forgot') {
+      setCurrentView('forgot');
+    }
+  }, [searchParams]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,6 +125,15 @@ const Auth = () => {
     setIsSubmitting(false);
   };
 
+  const handleForgotPasswordClick = () => {
+    setCurrentView('forgot');
+  };
+
+  const handleBackToLogin = () => {
+    setCurrentView('signin');
+    setActiveTab('signin');
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -135,185 +163,202 @@ const Auth = () => {
         </Button>
         
         <CardHeader className="text-center">
-        <CardTitle className="text-2xl font-bold">
+          <CardTitle className="text-2xl font-bold">
             <Link to="/" className="bg-gradient-primary bg-clip-text text-transparent hover:opacity-80 transition-opacity">
               Spryve
             </Link>
           </CardTitle>
           <CardDescription>
-            {t("auth.description")}
+            {currentView === 'forgot' 
+              ? t("auth.forgotPassword.title") 
+              : t("auth.description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">{t("auth.signIn")}</TabsTrigger>
-              <TabsTrigger value="signup">{t("auth.signUp")}</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="signin">
-              <form onSubmit={handleSignIn} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signin-email">{t("auth.email")}</Label>
-                  <Input
-                    id="signin-email"
-                    type="email"
-                    placeholder={t("auth.emailPlaceholder")}
-                    value={signInData.email}
-                    onChange={(e) => setSignInData({ ...signInData, email: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signin-password">{t("auth.password.label")}</Label>
-                  <div className="relative">
+          {currentView === 'forgot' ? (
+            <ForgotPasswordForm onBack={handleBackToLogin} />
+          ) : (
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v)}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="signin">{t("auth.signIn")}</TabsTrigger>
+                <TabsTrigger value="signup">{t("auth.signUp")}</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="signin">
+                <form onSubmit={handleSignIn} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-email">{t("auth.email")}</Label>
                     <Input
-                      id="signin-password"
-                      type={showSignInPassword ? "text" : "password"}
-                      placeholder={t("auth.password.placeholder")}
-                      value={signInData.password}
-                      onChange={(e) => setSignInData({ ...signInData, password: e.target.value })}
+                      id="signin-email"
+                      type="email"
+                      placeholder={t("auth.emailPlaceholder")}
+                      value={signInData.email}
+                      onChange={(e) => setSignInData({ ...signInData, email: e.target.value })}
                       required
-                      className="pe-10"
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="absolute end-0 top-0 h-full px-3 hover:bg-transparent"
-                      onClick={() => setShowSignInPassword(!showSignInPassword)}
-                    >
-                      {showSignInPassword ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
                   </div>
-                </div>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {t("auth.signingIn")}
-                    </>
-                  ) : (
-                    t("auth.signIn")
-                  )}
-                </Button>
-              </form>
-            </TabsContent>
-            
-            <TabsContent value="signup">
-              <form onSubmit={handleSignUp} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signup-name">{t("auth.fullName")}</Label>
-                  <Input
-                    id="signup-name"
-                    type="text"
-                    placeholder={t("auth.fullNamePlaceholder")}
-                    value={signUpData.fullName}
-                    onChange={(e) => setSignUpData({ ...signUpData, fullName: e.target.value })}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-email">{t("auth.email")}</Label>
-                  <Input
-                    id="signup-email"
-                    type="email"
-                    placeholder={t("auth.emailPlaceholder")}
-                    value={signUpData.email}
-                    onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-password">{t("auth.password.label")}</Label>
-                  <div className="relative">
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-password">{t("auth.password.label")}</Label>
+                    <div className="relative">
+                      <Input
+                        id="signin-password"
+                        type={showSignInPassword ? "text" : "password"}
+                        placeholder={t("auth.password.placeholder")}
+                        value={signInData.password}
+                        onChange={(e) => setSignInData({ ...signInData, password: e.target.value })}
+                        required
+                        className="pe-10"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute end-0 top-0 h-full px-3 hover:bg-transparent"
+                        onClick={() => setShowSignInPassword(!showSignInPassword)}
+                      >
+                        {showSignInPassword ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                    {/* Forgot password link */}
+                    <div className="text-end">
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="h-auto p-0 text-sm text-muted-foreground hover:text-primary"
+                        onClick={handleForgotPasswordClick}
+                      >
+                        {t("auth.forgotPassword.link")}
+                      </Button>
+                    </div>
+                  </div>
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                        {t("auth.signingIn")}
+                      </>
+                    ) : (
+                      t("auth.signIn")
+                    )}
+                  </Button>
+                </form>
+              </TabsContent>
+              
+              <TabsContent value="signup">
+                <form onSubmit={handleSignUp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-name">{t("auth.fullName")}</Label>
                     <Input
-                      id="signup-password"
-                      type={showSignUpPassword ? "text" : "password"}
-                      placeholder={t("auth.password.createPlaceholder")}
-                      value={signUpData.password}
-                      onChange={(e) => {
-                        const newPassword = e.target.value;
-                        setSignUpData({ ...signUpData, password: newPassword });
-                        if (newPassword) validatePassword(newPassword);
-                      }}
-                      required
-                      className={`pe-10 ${passwordErrors.length > 0 && signUpData.password ? 'border-destructive' : ''}`}
+                      id="signup-name"
+                      type="text"
+                      placeholder={t("auth.fullNamePlaceholder")}
+                      value={signUpData.fullName}
+                      onChange={(e) => setSignUpData({ ...signUpData, fullName: e.target.value })}
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="absolute end-0 top-0 h-full px-3 hover:bg-transparent"
-                      onClick={() => setShowSignUpPassword(!showSignUpPassword)}
-                    >
-                      {showSignUpPassword ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
                   </div>
-                  {signUpData.password && (
-                    <>
-                      {/* Password strength indicator */}
-                      <div className="space-y-2">
-                        <div className="flex gap-1">
-                          <div className={`h-1 flex-1 rounded ${passwordStrength === 'weak' ? 'bg-destructive' : passwordStrength === 'medium' ? 'bg-yellow-500' : 'bg-green-500'}`} />
-                          <div className={`h-1 flex-1 rounded ${passwordStrength === 'medium' || passwordStrength === 'strong' ? passwordStrength === 'medium' ? 'bg-yellow-500' : 'bg-green-500' : 'bg-muted'}`} />
-                          <div className={`h-1 flex-1 rounded ${passwordStrength === 'strong' ? 'bg-green-500' : 'bg-muted'}`} />
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-email">{t("auth.email")}</Label>
+                    <Input
+                      id="signup-email"
+                      type="email"
+                      placeholder={t("auth.emailPlaceholder")}
+                      value={signUpData.email}
+                      onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-password">{t("auth.password.label")}</Label>
+                    <div className="relative">
+                      <Input
+                        id="signup-password"
+                        type={showSignUpPassword ? "text" : "password"}
+                        placeholder={t("auth.password.createPlaceholder")}
+                        value={signUpData.password}
+                        onChange={(e) => {
+                          const newPassword = e.target.value;
+                          setSignUpData({ ...signUpData, password: newPassword });
+                          if (newPassword) validatePassword(newPassword);
+                        }}
+                        required
+                        className={`pe-10 ${passwordErrors.length > 0 && signUpData.password ? 'border-destructive' : ''}`}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute end-0 top-0 h-full px-3 hover:bg-transparent"
+                        onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                      >
+                        {showSignUpPassword ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                    {signUpData.password && (
+                      <>
+                        {/* Password strength indicator */}
+                        <div className="space-y-2">
+                          <div className="flex gap-1">
+                            <div className={`h-1 flex-1 rounded ${passwordStrength === 'weak' ? 'bg-destructive' : passwordStrength === 'medium' ? 'bg-yellow-500' : 'bg-green-500'}`} />
+                            <div className={`h-1 flex-1 rounded ${passwordStrength === 'medium' || passwordStrength === 'strong' ? passwordStrength === 'medium' ? 'bg-yellow-500' : 'bg-green-500' : 'bg-muted'}`} />
+                            <div className={`h-1 flex-1 rounded ${passwordStrength === 'strong' ? 'bg-green-500' : 'bg-muted'}`} />
+                          </div>
+                          <p className={`text-xs ${passwordStrength === 'weak' ? 'text-destructive' : passwordStrength === 'medium' ? 'text-yellow-600' : 'text-green-600'}`}>
+                            {t("auth.password.strength")}: {t(`auth.password.${passwordStrength}`)}
+                          </p>
                         </div>
-                        <p className={`text-xs ${passwordStrength === 'weak' ? 'text-destructive' : passwordStrength === 'medium' ? 'text-yellow-600' : 'text-green-600'}`}>
-                          {t("auth.password.strength")}: {t(`auth.password.${passwordStrength}`)}
-                        </p>
-                      </div>
-                      
-                      {/* Password requirements */}
-                      {passwordErrors.length > 0 ? (
-                        <div className="space-y-1 text-xs text-muted-foreground">
-                          <p className="font-medium">{t("auth.password.requirements")}</p>
-                          <ul className="space-y-0.5">
-                            {passwordErrors.map((error, idx) => (
-                              <li key={idx} className="flex items-center gap-1 text-destructive">
-                                <AlertCircle className="h-3 w-3" />
-                                {error}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-1 text-xs text-green-600">
-                          <CheckCircle2 className="h-3 w-3" />
-                          {t("auth.password.strongPassword")}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {t("auth.creatingAccount")}
-                    </>
-                  ) : (
-                    t("auth.signUp")
-                  )}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
+                        
+                        {/* Password requirements */}
+                        {passwordErrors.length > 0 ? (
+                          <div className="space-y-1 text-xs text-muted-foreground">
+                            <p className="font-medium">{t("auth.password.requirements")}</p>
+                            <ul className="space-y-0.5">
+                              {passwordErrors.map((error, idx) => (
+                                <li key={idx} className="flex items-center gap-1 text-destructive">
+                                  <AlertCircle className="h-3 w-3" />
+                                  {error}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1 text-xs text-green-600">
+                            <CheckCircle2 className="h-3 w-3" />
+                            {t("auth.password.strongPassword")}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                        {t("auth.creatingAccount")}
+                      </>
+                    ) : (
+                      t("auth.signUp")
+                    )}
+                  </Button>
+                </form>
+              </TabsContent>
+            </Tabs>
+          )}
         </CardContent>
       </Card>
     </div>
