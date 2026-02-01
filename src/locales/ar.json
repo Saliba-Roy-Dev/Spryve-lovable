@@ -354,6 +354,7 @@
     "forRecommendations": "للحصول على توصيات مخصصة.",
     "loadingPlans": "جارٍ تحميل الخطط...",
     "loadError": "فشل تحميل الخطط",
+    "orUpgrade": "أو قم بالترقية إلى برو",
     "freemiumPlan": {
       "title": "مجاني",
       "badge": "مجاني للأبد",
