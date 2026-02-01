@@ -238,7 +238,11 @@ const Footer = () => {
 
         {/* Bottom row */}
         <div className={`mt-10 border-t border-border pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-muted-foreground ${dir === 'rtl' ? 'md:flex-row-reverse' : ''}`}>
-          <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
+          <div className={`flex items-center gap-3 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
+            <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
+            <span className="opacity-50">·</span>
+            <span className="opacity-50">v{import.meta.env.VITE_APP_VERSION || '0.0.0'}</span>
+          </div>
           <div className={`flex items-center gap-4 ${dir === 'rtl' ? 'flex-row-reverse' : ''}`}>
             <Link to="/terms-and-conditions" className="hover:text-foreground transition focus:outline-none focus:underline">
               {t('footer.terms')}
