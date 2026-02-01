@@ -139,7 +139,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const isPopular = currentPlan.slug === 'yearly';
 
   return (
-    <div className="max-w-5xl mx-auto space-y-4">
+    <div className="max-w-6xl mx-auto px-4 space-y-4">
       {/* Header */}
       <div className="text-center mb-2">
         <h1 className="text-2xl sm:text-3xl font-bold mb-2 leading-tight tracking-tight">
@@ -150,15 +150,16 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
         </p>
       </div>
 
-      {/* Two-Column Layout: Freemium | Paid Carousel */}
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-4 lg:gap-6 items-stretch max-w-4xl mx-auto">
+      {/* Two-Column Grid: Free | Paid — Both siblings, same row on lg+ */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch justify-items-center">
         
-        {/* Left Column: Freemium Card */}
-        <div className="flex flex-col w-full">
+        {/* Left Column Wrapper: Freemium */}
+        <div className="w-full max-w-[420px] flex flex-col">
           {/* Spacer to match tabs height on paid side */}
-          <div className="hidden md:flex justify-center h-7 mb-3" />
+          <div className="hidden lg:flex justify-center h-7 mb-3" />
           
-          <Card className="subscription-card relative flex flex-col rounded-xl border border-muted-foreground/30 bg-muted/10 h-full min-h-[340px] w-full">
+          {/* Freemium Card */}
+          <Card className="relative flex flex-col rounded-xl border border-muted-foreground/30 bg-muted/10 w-full h-full">
             {/* Freemium Badge */}
             <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
               <div className="bg-muted text-muted-foreground px-3 py-0.5 rounded-full text-xs font-semibold border border-border">
@@ -166,7 +167,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
               </div>
             </div>
             
-            <CardHeader className="text-center pb-2 pt-5 px-3">
+            <CardHeader className="text-center pb-2 pt-5 px-4">
               <CardTitle className="text-lg font-bold mb-1">{t("subscription.freemiumPlan.title")}</CardTitle>
               <div className="mt-1">
                 {/* Spacer to match strikethrough price line */}
@@ -182,7 +183,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
               </CardDescription>
             </CardHeader>
 
-            <CardContent className="flex-grow space-y-1.5 pb-2 px-3">
+            <CardContent className="flex-grow space-y-1.5 pb-2 px-4">
               {planFeatures.freemium.map((feature, index) => (
                 <div key={index} className="flex items-start gap-1.5">
                   <Check className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground mt-0.5" />
@@ -198,7 +199,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
               </div>
             </CardContent>
 
-            <CardFooter className="pt-2 pb-4 px-3 mt-auto">
+            <CardFooter className="pt-2 pb-4 px-4 mt-auto">
               <Button 
                 onClick={handleFreemiumSelect}
                 variant="outline"
@@ -211,10 +212,10 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
           </Card>
         </div>
 
-        {/* Right Column: Paid Plan Carousel */}
-        <div className="flex flex-col w-full">
+        {/* Right Column Wrapper: Paid Carousel */}
+        <div className="w-full max-w-[420px] flex flex-col">
           {/* Paid Plan Tabs */}
-          <div className="flex justify-center h-7 mb-3">
+          <div className="flex justify-center h-7 mb-3 w-full">
             <div className="inline-flex items-center gap-0.5 p-0.5 bg-muted/50 rounded-lg border border-border">
               {paidPlans.map((plan, index) => {
                 const isActive = index === currentIndex;
@@ -243,14 +244,14 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
             </div>
           </div>
 
-          {/* Card Container - same width as free card */}
+          {/* Card Container with absolute arrows */}
           <div className="relative w-full flex-1">
-            {/* Navigation Arrows - positioned absolute to not affect card width */}
+            {/* Navigation Arrows - absolutely positioned outside card */}
             <Button
               variant="outline"
               size="icon"
               onClick={goToPrevious}
-              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:-translate-x-full md:-left-2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background"
+              className="absolute -left-12 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex"
               aria-label={t("common.previous")}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -260,16 +261,16 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
               variant="outline"
               size="icon"
               onClick={goToNext}
-              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 md:translate-x-full md:-right-2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background"
+              className="absolute -right-12 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex"
               aria-label={t("common.next")}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
 
-            {/* Paid Plan Card - full width to match free card */}
+            {/* Paid Plan Card */}
             <Card 
               className={cn(
-                "subscription-card relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full h-full min-h-[340px]",
+                "relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full h-full",
                 isPopular ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'
               )}
             >
@@ -289,7 +290,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                 </div>
               </div>
               
-              <CardHeader className="text-center pb-2 pt-5 px-3">
+              <CardHeader className="text-center pb-2 pt-5 px-4">
                 <CardTitle className="text-lg font-bold mb-1">{currentPlan.title}</CardTitle>
                 <div className="mt-1">
                   <div className="text-xs text-muted-foreground line-through">
@@ -308,7 +309,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="flex-grow space-y-1.5 pb-2 px-3">
+              <CardContent className="flex-grow space-y-1.5 pb-2 px-4">
                 {currentPlan.features.map((feature, index) => (
                   <div key={index} className="flex items-start gap-1.5">
                     <Check className="h-3.5 w-3.5 flex-shrink-0 text-primary mt-0.5" />
@@ -324,7 +325,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                 </div>
               </CardContent>
 
-              <CardFooter className="pt-2 pb-4 px-3 mt-auto">
+              <CardFooter className="pt-2 pb-4 px-4 mt-auto">
                 <Button 
                   onClick={() => handlePlanSelect(currentPlan)}
                   className={cn(
@@ -339,6 +340,28 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                 </Button>
               </CardFooter>
             </Card>
+
+            {/* Mobile arrows below card */}
+            <div className="flex justify-center gap-4 mt-3 lg:hidden">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={goToPrevious}
+                className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                aria-label={t("common.previous")}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={goToNext}
+                className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                aria-label={t("common.next")}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>
