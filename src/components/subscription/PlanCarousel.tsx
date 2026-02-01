@@ -151,52 +151,70 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
       </div>
 
       {/* Two-Column Layout: Freemium | Paid Carousel */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 items-stretch">
         
         {/* Left Column: Freemium Card */}
-        <Card className="relative flex flex-col rounded-xl border border-muted-foreground/30 bg-muted/10">
-          {/* Freemium Badge */}
-          <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
-            <div className="bg-muted text-muted-foreground px-3 py-0.5 rounded-full text-xs font-semibold border border-border">
-              {t("subscription.freemiumPlan.badge")}
-            </div>
-          </div>
+        <div className="flex flex-col">
+          {/* Spacer to match tabs height on paid side */}
+          <div className="hidden md:flex justify-center h-7 mb-3" />
           
-          <CardHeader className="text-center pb-2 pt-5 px-4">
-            <CardTitle className="text-lg font-bold mb-1">{t("subscription.freemiumPlan.title")}</CardTitle>
-            <div className="mt-2">
-              <span className="text-2xl font-bold">{t("subscription.freemiumPlan.priceLabel")}</span>
-            </div>
-            <CardDescription className="mt-2 min-h-[2rem] text-sm">
-              {t("subscription.freemiumPlan.description")}
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="flex-grow space-y-2 pb-2 px-4">
-            {planFeatures.freemium.map((feature, index) => (
-              <div key={index} className="flex items-start gap-2">
-                <Check className="h-4 w-4 flex-shrink-0 text-muted-foreground mt-0.5" />
-                <span className="text-sm text-foreground/80">{feature}</span>
+          <Card className="relative flex flex-col rounded-xl border border-muted-foreground/30 bg-muted/10 h-full min-h-[340px]">
+            {/* Freemium Badge */}
+            <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
+              <div className="bg-muted text-muted-foreground px-3 py-0.5 rounded-full text-xs font-semibold border border-border">
+                {t("subscription.freemiumPlan.badge")}
               </div>
-            ))}
-          </CardContent>
+            </div>
+            
+            <CardHeader className="text-center pb-2 pt-5 px-3">
+              <CardTitle className="text-lg font-bold mb-1">{t("subscription.freemiumPlan.title")}</CardTitle>
+              <div className="mt-1">
+                {/* Spacer to match strikethrough price line */}
+                <div className="text-xs text-transparent select-none">&nbsp;</div>
+                <div>
+                  <span className="text-2xl font-bold">{t("subscription.freemiumPlan.priceLabel")}</span>
+                </div>
+                {/* Spacer to match save line */}
+                <div className="mt-0.5 text-[10px] text-transparent select-none">&nbsp;</div>
+              </div>
+              <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
+                {t("subscription.freemiumPlan.description")}
+              </CardDescription>
+            </CardHeader>
 
-          <CardFooter className="pt-2 pb-4 px-4 mt-auto">
-            <Button 
-              onClick={handleFreemiumSelect}
-              variant="outline"
-              className="w-full px-4 py-4 rounded-lg font-semibold text-sm transition-all duration-200"
-              aria-label={t("subscription.freemiumPlan.cta")}
-            >
-              {t("subscription.freemiumPlan.cta")}
-            </Button>
-          </CardFooter>
-        </Card>
+            <CardContent className="flex-grow space-y-1.5 pb-2 px-3">
+              {planFeatures.freemium.map((feature, index) => (
+                <div key={index} className="flex items-start gap-1.5">
+                  <Check className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground mt-0.5" />
+                  <span className="text-xs text-foreground/80">{feature}</span>
+                </div>
+              ))}
+              
+              {/* Spacer to match "What You Get" area */}
+              <div className="mt-2 pt-2 border-t border-border/50">
+                <p className="text-[10px] font-medium text-muted-foreground/70 leading-relaxed">
+                  {t("subscription.freemiumPlan.description")}
+                </p>
+              </div>
+            </CardContent>
+
+            <CardFooter className="pt-2 pb-4 px-3 mt-auto">
+              <Button 
+                onClick={handleFreemiumSelect}
+                variant="outline"
+                className="w-full px-3 py-4 rounded-lg font-semibold text-xs transition-all duration-200"
+                aria-label={t("subscription.freemiumPlan.cta")}
+              >
+                {t("subscription.freemiumPlan.cta")}
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
 
         {/* Right Column: Paid Plan Carousel */}
-        <div className="flex flex-col space-y-3">
+        <div className="flex flex-col">
           {/* Paid Plan Tabs */}
-          <div className="flex justify-center">
+          <div className="flex justify-center h-7 mb-3">
             <div className="inline-flex items-center gap-0.5 p-0.5 bg-muted/50 rounded-lg border border-border">
               {paidPlans.map((plan, index) => {
                 const isActive = index === currentIndex;
@@ -226,23 +244,25 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
           </div>
 
           {/* Carousel Container */}
-          <div className="relative flex items-center justify-center gap-2 px-1">
+          <div className="relative flex items-stretch justify-center gap-2 px-1 flex-1">
             {/* Left Arrow */}
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={goToPrevious}
-              className="h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-              aria-label={t("common.previous")}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={goToPrevious}
+                className="h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                aria-label={t("common.previous")}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+            </div>
 
             {/* Plan Card */}
-            <div className="w-full max-w-xs">
+            <div className="w-full max-w-xs flex">
               <Card 
                 className={cn(
-                  "relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out",
+                  "relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full min-h-[340px]",
                   isPopular ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'
                 )}
               >
@@ -297,7 +317,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   </div>
                 </CardContent>
 
-                <CardFooter className="pt-2 pb-4 px-3">
+                <CardFooter className="pt-2 pb-4 px-3 mt-auto">
                   <Button 
                     onClick={() => handlePlanSelect(currentPlan)}
                     className={cn(
@@ -315,15 +335,17 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
             </div>
 
             {/* Right Arrow */}
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={goToNext}
-              className="h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-              aria-label={t("common.next")}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={goToNext}
+                className="h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                aria-label={t("common.next")}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>
