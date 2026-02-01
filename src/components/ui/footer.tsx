@@ -175,8 +175,14 @@ const Footer = () => {
               <FooterLink href="/resources" icon="BookOpen" dir={dir}>
                 {t('footer.buildLibrary')}
               </FooterLink>
+              <FooterLink href="/newsletter" icon="Mail" dir={dir}>
+                {t('nav.newsletter')}
+              </FooterLink>
               <FooterLink href="/about" icon="Info" dir={dir}>
                 {t('footer.aboutUs')}
+              </FooterLink>
+              <FooterLink href="/contact" icon="Phone" dir={dir}>
+                {t('nav.contact')}
               </FooterLink>
               <FooterLink href="#" icon="HelpCircle" dir={dir}>
                 {t('footer.faq')}

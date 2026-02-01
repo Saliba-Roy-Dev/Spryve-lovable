@@ -192,15 +192,6 @@ const Navigation = () => {
                     <NavLink href="/subscription" label={t('nav.spryvePro')} />
                   </div>
                   <div className="flex items-center h-10">
-                    <NavLink href="/newsletter" label={t('nav.newsletter')} />
-                  </div>
-                  <div className="flex items-center h-10">
-                    <NavLink href="/about" label={t('nav.about')} />
-                  </div>
-                  <div className="flex items-center h-10">
-                    <NavLink href="/contact" label={t('nav.contact')} />
-                  </div>
-                  <div className="flex items-center h-10">
                     <LanguageSwitcher variant="desktop" />
                   </div>
                   <div className="flex items-center h-10">
@@ -398,30 +389,6 @@ const Navigation = () => {
                     className={`w-full py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
                   >
                     {t('nav.spryvePro')}
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => handleMobileNav('/newsletter')}
-                    className={`w-full py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
-                  >
-                    {t('nav.newsletter')}
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => handleMobileNav('/about')}
-                    className={`w-full py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
-                  >
-                    {t('nav.about')}
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => handleMobileNav('/contact')}
-                    className={`w-full py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
-                  >
-                    {t('nav.contact')}
                   </button>
                 </li>
                 <li>
