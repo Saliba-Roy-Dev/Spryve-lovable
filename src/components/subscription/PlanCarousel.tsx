@@ -151,14 +151,14 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
       </div>
 
       {/* Two-Column Layout: Freemium | Paid Carousel */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-4 lg:gap-6 items-stretch max-w-4xl mx-auto">
         
         {/* Left Column: Freemium Card */}
-        <div className="flex flex-col">
+        <div className="flex flex-col w-full">
           {/* Spacer to match tabs height on paid side */}
           <div className="hidden md:flex justify-center h-7 mb-3" />
           
-          <Card className="relative flex flex-col rounded-xl border border-muted-foreground/30 bg-muted/10 h-full min-h-[340px]">
+          <Card className="subscription-card relative flex flex-col rounded-xl border border-muted-foreground/30 bg-muted/10 h-full min-h-[340px] w-full">
             {/* Freemium Badge */}
             <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
               <div className="bg-muted text-muted-foreground px-3 py-0.5 rounded-full text-xs font-semibold border border-border">
@@ -212,7 +212,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
         </div>
 
         {/* Right Column: Paid Plan Carousel */}
-        <div className="flex flex-col">
+        <div className="flex flex-col w-full">
           {/* Paid Plan Tabs */}
           <div className="flex justify-center h-7 mb-3">
             <div className="inline-flex items-center gap-0.5 p-0.5 bg-muted/50 rounded-lg border border-border">
@@ -243,109 +243,102 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
             </div>
           </div>
 
-          {/* Carousel Container */}
-          <div className="relative flex items-stretch justify-center gap-2 px-1 flex-1">
-            {/* Left Arrow */}
-            <div className="flex items-center">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={goToPrevious}
-                className="h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-                aria-label={t("common.previous")}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-            </div>
+          {/* Card Container - same width as free card */}
+          <div className="relative w-full flex-1">
+            {/* Navigation Arrows - positioned absolute to not affect card width */}
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={goToPrevious}
+              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:-translate-x-full md:-left-2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background"
+              aria-label={t("common.previous")}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={goToNext}
+              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 md:translate-x-full md:-right-2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background"
+              aria-label={t("common.next")}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
 
-            {/* Plan Card */}
-            <div className="w-full max-w-xs flex">
-              <Card 
-                className={cn(
-                  "relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full min-h-[340px]",
-                  isPopular ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'
-                )}
-              >
-                {/* Popular Badge */}
-                {isPopular && (
-                  <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
-                    <div className="bg-primary text-primary-foreground px-2.5 py-0.5 rounded-full text-xs font-semibold">
-                      {t("subscription.mostPopular")}
-                    </div>
-                  </div>
-                )}
-                
-                {/* Discount Badge */}
-                <div className="absolute top-2 end-2">
-                  <div className="bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-sm animate-pulse">
-                    {t("subscription.discount")}
+            {/* Paid Plan Card - full width to match free card */}
+            <Card 
+              className={cn(
+                "subscription-card relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full h-full min-h-[340px]",
+                isPopular ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'
+              )}
+            >
+              {/* Popular Badge */}
+              {isPopular && (
+                <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
+                  <div className="bg-primary text-primary-foreground px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                    {t("subscription.mostPopular")}
                   </div>
                 </div>
+              )}
+              
+              {/* Discount Badge */}
+              <div className="absolute top-2 end-2">
+                <div className="bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-sm animate-pulse">
+                  {t("subscription.discount")}
+                </div>
+              </div>
+              
+              <CardHeader className="text-center pb-2 pt-5 px-3">
+                <CardTitle className="text-lg font-bold mb-1">{currentPlan.title}</CardTitle>
+                <div className="mt-1">
+                  <div className="text-xs text-muted-foreground line-through">
+                    ${(currentPlan.price * 2).toFixed(0)}
+                  </div>
+                  <div>
+                    <span className="text-2xl font-bold">${currentPlan.price}</span>
+                    <span className="text-muted-foreground ms-1 text-xs">{currentPlan.period}</span>
+                  </div>
+                  <div className="mt-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
+                    {t("subscription.save")} ${currentPlan.price.toFixed(0)}
+                  </div>
+                </div>
+                <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
+                  {currentPlan.description}
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="flex-grow space-y-1.5 pb-2 px-3">
+                {currentPlan.features.map((feature, index) => (
+                  <div key={index} className="flex items-start gap-1.5">
+                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-primary mt-0.5" />
+                    <span className="text-xs text-foreground">{feature}</span>
+                  </div>
+                ))}
                 
-                <CardHeader className="text-center pb-2 pt-5 px-3">
-                  <CardTitle className="text-lg font-bold mb-1">{currentPlan.title}</CardTitle>
-                  <div className="mt-1">
-                    <div className="text-xs text-muted-foreground line-through">
-                      ${(currentPlan.price * 2).toFixed(0)}
-                    </div>
-                    <div>
-                      <span className="text-2xl font-bold">${currentPlan.price}</span>
-                      <span className="text-muted-foreground ms-1 text-xs">{currentPlan.period}</span>
-                    </div>
-                    <div className="mt-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
-                      {t("subscription.save")} ${currentPlan.price.toFixed(0)}
-                    </div>
-                  </div>
-                  <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
-                    {currentPlan.description}
-                  </CardDescription>
-                </CardHeader>
+                {/* What You Get highlight */}
+                <div className="mt-2 pt-2 border-t border-border/50">
+                  <p className="text-[10px] font-medium text-primary/90 leading-relaxed">
+                    {t("subscription.accessHighlight")}
+                  </p>
+                </div>
+              </CardContent>
 
-                <CardContent className="flex-grow space-y-1.5 pb-2 px-3">
-                  {currentPlan.features.map((feature, index) => (
-                    <div key={index} className="flex items-start gap-1.5">
-                      <Check className="h-3.5 w-3.5 flex-shrink-0 text-primary mt-0.5" />
-                      <span className="text-xs text-foreground">{feature}</span>
-                    </div>
-                  ))}
-                  
-                  {/* What You Get highlight */}
-                  <div className="mt-2 pt-2 border-t border-border/50">
-                    <p className="text-[10px] font-medium text-primary/90 leading-relaxed">
-                      {t("subscription.accessHighlight")}
-                    </p>
-                  </div>
-                </CardContent>
-
-                <CardFooter className="pt-2 pb-4 px-3 mt-auto">
-                  <Button 
-                    onClick={() => handlePlanSelect(currentPlan)}
-                    className={cn(
-                      "w-full px-3 py-4 rounded-lg font-semibold text-xs transition-all duration-200 ease-out hover:scale-[1.02]",
-                      isPopular 
-                        ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30' 
-                        : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
-                    )}
-                    aria-label={t("subscription.chooseAriaLabel", { plan: currentPlan.title })}
-                  >
-                    {t("subscription.choose")} {currentPlan.title}
-                  </Button>
-                </CardFooter>
-              </Card>
-            </div>
-
-            {/* Right Arrow */}
-            <div className="flex items-center">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={goToNext}
-                className="h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-                aria-label={t("common.next")}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
+              <CardFooter className="pt-2 pb-4 px-3 mt-auto">
+                <Button 
+                  onClick={() => handlePlanSelect(currentPlan)}
+                  className={cn(
+                    "w-full px-3 py-4 rounded-lg font-semibold text-xs transition-all duration-200 ease-out hover:scale-[1.02]",
+                    isPopular 
+                      ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30' 
+                      : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
+                  )}
+                  aria-label={t("subscription.chooseAriaLabel", { plan: currentPlan.title })}
+                >
+                  {t("subscription.choose")} {currentPlan.title}
+                </Button>
+              </CardFooter>
+            </Card>
           </div>
         </div>
       </div>
