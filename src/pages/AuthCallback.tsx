@@ -7,72 +7,68 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Loader2, AlertCircle, Mail, Home } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 
+/**
+ * Validates that the next path is safe (internal redirect only)
+ */
+function safeNextPath(input: string | null): string {
+  if (!input) return '/auth/reset-password';
+  if (!input.startsWith('/')) return '/auth/reset-password';
+  if (input.startsWith('//')) return '/auth/reset-password';
+  return input;
+}
+
 const AuthCallback: React.FC = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   
-  const [isProcessing, setIsProcessing] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [cooldownSeconds, setCooldownSeconds] = useState(0);
-
-  // Get the 'next' parameter for redirect after auth
-  const nextPath = searchParams.get('next') || '/';
-
-  // Cooldown timer for resend
-  useEffect(() => {
-    if (cooldownSeconds > 0) {
-      const timer = setTimeout(() => setCooldownSeconds(cooldownSeconds - 1), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [cooldownSeconds]);
+  const [status, setStatus] = useState<'working' | 'success' | 'error' | 'missing'>('working');
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     const handleCallback = async () => {
       try {
-        // Check URL hash for tokens (Supabase sends tokens in hash)
+        // Get parameters from URL
+        const code = searchParams.get('code');
+        const type = searchParams.get('type');
+        const next = safeNextPath(searchParams.get('next'));
+        
+        // Also check hash for legacy/implicit flow
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
-        const type = hashParams.get('type');
+        const hashType = hashParams.get('type');
         const errorCode = hashParams.get('error');
         const errorDescription = hashParams.get('error_description');
 
-        // Check for errors in URL
+        // Check for errors in URL hash
         if (errorCode) {
           throw new Error(errorDescription || `Authentication error: ${errorCode}`);
         }
 
-        // Also check query params for code-based flow
-        const code = searchParams.get('code');
-        const tokenHash = searchParams.get('token_hash');
-
-        // Handle PKCE flow (code exchange)
+        // PKCE flow: exchange code for session (preferred method)
         if (code) {
           const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
           if (exchangeError) {
             throw exchangeError;
           }
-          // Successfully exchanged code for session
-          navigate(nextPath, { replace: true });
-          return;
-        }
-
-        // Handle token_hash verification (email links)
-        if (tokenHash) {
-          const verifyType = searchParams.get('type') || 'email';
-          const { error: verifyError } = await supabase.auth.verifyOtp({
-            token_hash: tokenHash,
-            type: verifyType as any,
-          });
-          if (verifyError) {
-            throw verifyError;
+          
+          // For recovery links, redirect to reset password
+          if (type === 'recovery') {
+            setStatus('success');
+            setMessage(t("auth.callback.verifying") || "Link verified. Redirecting...");
+            navigate(next, { replace: true });
+            return;
           }
-          navigate(nextPath, { replace: true });
+          
+          // For other auth types (magic link, signup confirmation)
+          setStatus('success');
+          setMessage(t("auth.callback.verifying") || "Signed in. Redirecting...");
+          navigate(next === '/auth/reset-password' ? '/' : next, { replace: true });
           return;
         }
 
-        // Handle hash-based tokens (implicit flow / recovery)
+        // Legacy hash-based tokens (implicit flow / some recovery links)
         if (accessToken && refreshToken) {
           const { error: sessionError } = await supabase.auth.setSession({
             access_token: accessToken,
@@ -84,37 +80,57 @@ const AuthCallback: React.FC = () => {
           }
 
           // If this is a password recovery, go to reset password page
-          if (type === 'recovery') {
+          if (hashType === 'recovery') {
+            setStatus('success');
             navigate('/auth/reset-password', { replace: true });
             return;
           }
 
-          // For other types, go to the next path
-          navigate(nextPath, { replace: true });
+          // For other types, go to the next path or home
+          setStatus('success');
+          navigate(next === '/auth/reset-password' ? '/' : next, { replace: true });
+          return;
+        }
+
+        // Check for token_hash (email verification links)
+        const tokenHash = searchParams.get('token_hash');
+        if (tokenHash) {
+          const verifyType = searchParams.get('type') || 'email';
+          const { error: verifyError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: verifyType as any,
+          });
+          if (verifyError) {
+            throw verifyError;
+          }
+          setStatus('success');
+          navigate(next, { replace: true });
           return;
         }
 
         // Check if user already has a valid session
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
-          navigate(nextPath, { replace: true });
+          setStatus('success');
+          navigate(next === '/auth/reset-password' ? '/' : next, { replace: true });
           return;
         }
 
         // No valid auth data found
-        throw new Error('Invalid or expired authentication link');
+        setStatus('missing');
+        setMessage(t("auth.callback.expiredMessage") || "Missing code parameter. Please request a new link.");
       } catch (err: any) {
         console.error('Auth callback error:', err);
-        setError(err.message || 'Authentication failed');
-        setIsProcessing(false);
+        setStatus('error');
+        setMessage(err.message || t("auth.callback.expiredMessage") || "This link is invalid or expired. Please request a new one.");
       }
     };
 
     handleCallback();
-  }, [navigate, nextPath, searchParams]);
+  }, [navigate, searchParams, t]);
 
   // Show loading state while processing
-  if (isProcessing) {
+  if (status === 'working') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-subtle p-4">
         <SEOHead
@@ -136,7 +152,27 @@ const AuthCallback: React.FC = () => {
     );
   }
 
-  // Show error state with resend option
+  // Success state (brief, before redirect)
+  if (status === 'success') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-subtle p-4">
+        <SEOHead
+          title="Success"
+          description="Authentication successful"
+          path="/auth/callback"
+          noindex={true}
+        />
+        <Card className="w-full max-w-md">
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+            <p className="text-lg font-medium">{message || "Redirecting..."}</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Error or missing state - show with resend option
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-subtle p-4">
       <SEOHead
@@ -175,7 +211,7 @@ const AuthCallback: React.FC = () => {
 
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground text-center">
-            {error || t("auth.callback.expiredMessage") || "This authentication link is no longer valid. Please request a new one."}
+            {message || t("auth.callback.expiredMessage") || "This authentication link is no longer valid. Please request a new one."}
           </p>
 
           <div className="space-y-2">
