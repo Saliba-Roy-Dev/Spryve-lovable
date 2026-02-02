@@ -6,9 +6,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Search, Filter, Eye, Download, Archive } from 'lucide-react';
+import { X, Search, Filter, Eye, Download, Archive, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ProgramPreviewDialog } from './ProgramPreviewDialog';
+import { ProgramEditDialog } from './ProgramEditDialog';
 import { logAdminAction } from '@/lib/admin-audit';
 import { BulkImportPanel } from './BulkImportPanel';
 import { RemoveAllButton } from './RemoveAllButton';
@@ -45,6 +46,8 @@ export default function AdminProgramsTable() {
   const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>('active');
   const [previewProgram, setPreviewProgram] = useState<Program | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [editProgram, setEditProgram] = useState<Program | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -382,6 +385,17 @@ export default function AdminProgramsTable() {
         onOpenChange={setPreviewOpen}
       />
 
+      <ProgramEditDialog
+        program={editProgram}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        onSave={(updatedProgram) => {
+          setPrograms((prev) =>
+            prev.map((p) => (p.id === updatedProgram.id ? { ...p, ...updatedProgram } : p))
+          );
+        }}
+      />
+
       <div className="border rounded-2xl p-6 space-y-4">
         {/* Bulk Import Panel */}
         <BulkImportPanel entityType="programs" onImportComplete={loadPrograms} />
@@ -554,7 +568,7 @@ export default function AdminProgramsTable() {
               <th className="py-2">Tier</th>
               <th className="py-2">Tags</th>
               <th className="py-2">Preview</th>
-              <th className="py-2">Actions</th>
+              <th className="py-2">Edit</th>
             </tr>
           </thead>
           <tbody>
@@ -607,8 +621,12 @@ export default function AdminProgramsTable() {
                   <Button
                     size="sm"
                     variant="ghost"
+                    onClick={() => {
+                      setEditProgram(program);
+                      setEditOpen(true);
+                    }}
                   >
-                    View
+                    <Pencil className="h-4 w-4" />
                   </Button>
                 </td>
               </tr>

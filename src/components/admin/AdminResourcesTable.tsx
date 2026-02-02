@@ -6,9 +6,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Search, Filter, Eye, Download, Archive } from 'lucide-react';
+import { X, Search, Filter, Eye, Download, Archive, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ResourcePreviewDialog } from './ResourcePreviewDialog';
+import { ResourceEditDialog } from './ResourceEditDialog';
 import { logAdminAction } from '@/lib/admin-audit';
 import { BulkImportPanel } from './BulkImportPanel';
 import { RemoveAllButton } from './RemoveAllButton';
@@ -45,6 +46,8 @@ export default function AdminResourcesTable() {
   const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>('active');
   const [previewResource, setPreviewResource] = useState<Resource | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [editResource, setEditResource] = useState<Resource | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -360,6 +363,17 @@ export default function AdminResourcesTable() {
         onOpenChange={setPreviewOpen}
       />
 
+      <ResourceEditDialog
+        resource={editResource}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        onSave={(updatedResource) => {
+          setResources((prev) =>
+            prev.map((r) => (r.id === updatedResource.id ? { ...r, ...updatedResource } : r))
+          );
+        }}
+      />
+
       <div className="border rounded-2xl p-6 space-y-4">
         {/* Bulk Import Panel */}
         <BulkImportPanel entityType="resources" onImportComplete={loadResources} />
@@ -532,7 +546,8 @@ export default function AdminResourcesTable() {
               <th className="py-2">Tier</th>
               <th className="py-2">Tags</th>
               <th className="py-2">Preview</th>
-              <th className="py-2">Actions</th>
+              <th className="py-2">Edit</th>
+              <th className="py-2">Link</th>
             </tr>
           </thead>
           <tbody>
@@ -579,6 +594,18 @@ export default function AdminResourcesTable() {
                     }}
                   >
                     <Eye className="h-4 w-4" />
+                  </Button>
+                </td>
+                <td className="py-2 pr-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setEditResource(resource);
+                      setEditOpen(true);
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" />
                   </Button>
                 </td>
                 <td className="py-2">
