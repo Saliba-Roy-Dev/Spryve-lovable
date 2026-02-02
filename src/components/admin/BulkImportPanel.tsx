@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 import Papa from 'papaparse';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -85,25 +85,97 @@ export function BulkImportPanel({ entityType, onImportComplete }: BulkImportPane
 
   const entityLabel = entityType === 'programs' ? 'Programs' : 'Resources';
 
-  const downloadTemplate = useCallback(() => {
+  const downloadTemplate = useCallback(async () => {
     const columns = TEMPLATE_COLUMNS[entityType];
-    const ws = XLSX.utils.aoa_to_sheet([columns]);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, entityLabel);
-    XLSX.writeFile(wb, `${entityType}-import-template.xlsx`);
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet(entityLabel);
+    
+    // Add header row
+    worksheet.addRow(columns);
+    
+    // Style header row
+    const headerRow = worksheet.getRow(1);
+    headerRow.font = { bold: true };
+    headerRow.eachCell((cell) => {
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFE0E0E0' }
+      };
+    });
+    
+    // Auto-fit columns
+    columns.forEach((_, index) => {
+      worksheet.getColumn(index + 1).width = 20;
+    });
+    
+    // Generate and download file
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${entityType}-import-template.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }, [entityType, entityLabel]);
+
+  const parseExcelFile = useCallback(async (selectedFile: File): Promise<ParsedRow[]> => {
+    const buffer = await selectedFile.arrayBuffer();
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer);
+    
+    const worksheet = workbook.worksheets[0];
+    if (!worksheet) {
+      throw new Error('No worksheet found in the Excel file');
+    }
+    
+    const rows: ParsedRow[] = [];
+    const headers: string[] = [];
+    
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) {
+        // First row is header
+        row.eachCell((cell, colNumber) => {
+          headers[colNumber - 1] = String(cell.value ?? '');
+        });
+      } else {
+        // Data rows
+        const rowData: ParsedRow = {};
+        row.eachCell((cell, colNumber) => {
+          const header = headers[colNumber - 1];
+          if (header) {
+            // Handle different cell value types
+            let value = cell.value;
+            if (value && typeof value === 'object') {
+              // Handle rich text, hyperlinks, etc.
+              if ('text' in value) {
+                value = value.text;
+              } else if ('result' in value) {
+                value = value.result;
+              }
+            }
+            rowData[header] = value ?? '';
+          }
+        });
+        // Only add non-empty rows
+        if (Object.keys(rowData).length > 0) {
+          rows.push(rowData);
+        }
+      }
+    });
+    
+    return rows;
+  }, []);
 
   const parseFile = useCallback(async (selectedFile: File) => {
     const fileName = selectedFile.name.toLowerCase();
     
     try {
       if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
-        const buffer = await selectedFile.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: 'array' });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = workbook.Sheets[sheetName];
-        const data = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
-        return data;
+        return await parseExcelFile(selectedFile);
       } else if (fileName.endsWith('.csv')) {
         return new Promise<ParsedRow[]>((resolve, reject) => {
           Papa.parse(selectedFile, {
@@ -124,7 +196,7 @@ export function BulkImportPanel({ entityType, onImportComplete }: BulkImportPane
       console.error('Error parsing file:', error);
       throw error;
     }
-  }, []);
+  }, [parseExcelFile]);
 
   const normalizeRows = useCallback((rows: ParsedRow[]): ParsedRow[] => {
     return rows.map(row => {
