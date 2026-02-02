@@ -45,23 +45,33 @@ const ResetPassword = () => {
   };
 
   // Check for valid recovery session
+  // The session should already be established by /auth/callback before arriving here
   useEffect(() => {
     const checkRecoverySession = async () => {
       setIsCheckingSession(true);
       
       try {
+        // First, check if there's a session already (set by /auth/callback)
         const { data: { session } } = await supabase.auth.getSession();
         
-        // Check if user came from a recovery link by checking the URL hash
+        if (session) {
+          // User has a valid session - allow password reset
+          setIsValidSession(true);
+          setIsCheckingSession(false);
+          return;
+        }
+
+        // Fallback: Check URL hash for legacy recovery links that bypass /auth/callback
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
         const type = hashParams.get('type');
         
-        if (type === 'recovery' && accessToken) {
+        if (type === 'recovery' && accessToken && refreshToken) {
           // Set the session from the recovery link
           const { error } = await supabase.auth.setSession({
             access_token: accessToken,
-            refresh_token: hashParams.get('refresh_token') || '',
+            refresh_token: refreshToken,
           });
           
           if (error) {
@@ -70,10 +80,8 @@ const ResetPassword = () => {
           } else {
             setIsValidSession(true);
           }
-        } else if (session) {
-          // Already has a session (may have come from recovery)
-          setIsValidSession(true);
         } else {
+          // No session and no recovery tokens - invalid state
           setIsValidSession(false);
         }
       } catch (error) {
@@ -86,9 +94,9 @@ const ResetPassword = () => {
 
     checkRecoverySession();
 
-    // Listen for password recovery event
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
+    // Listen for password recovery event (backup listener)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
         setIsValidSession(true);
         setIsCheckingSession(false);
       }
