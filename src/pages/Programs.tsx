@@ -39,8 +39,8 @@ type SortOption = 'newest' | 'oldest' | 'alphabetical';
 const StartupPrograms = () => {
   const { t } = useLanguage();
   const { user } = useAuth();
-  const { isPaid, checking } = useIsPaid();
-  const { isAdmin } = useIsAdmin();
+  const { isPaid, checking: checkingPaid } = useIsPaid();
+  const { isAdmin, checking: checkingAdmin } = useIsAdmin();
   const { canViewContent } = useVisibilityGate();
   const { previewMode } = useAdminPreview();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -168,13 +168,23 @@ const StartupPrograms = () => {
     loadFavorites();
   }, [user]);
 
+  // Track if we've fetched programs to avoid duplicate fetches
+  const [hasFetched, setHasFetched] = useState(false);
+
   // Load ALL programs once (fetch only, no filtering here)
+  // Wait for admin check to complete before fetching to use correct RPC
   useEffect(() => {
+    // Don't fetch until admin check is complete
+    if (checkingAdmin) return;
+    // Don't re-fetch if we've already successfully fetched
+    if (hasFetched && allPrograms.length > 0) return;
+
     const loadPrograms = async () => {
       setLoading(true);
       try {
         // Admins fetch ALL programs, regular users get filtered by tier
         const rpcName = isAdmin ? 'get_all_programs_admin' : 'get_programs_for_current_user';
+        console.log("[Programs] Fetching with RPC:", rpcName, "isAdmin:", isAdmin);
         const { data, error } = await supabase.rpc(rpcName);
         if (error) throw error;
         const rows = (data || []).map((r: any) => ({
@@ -184,11 +194,14 @@ const StartupPrograms = () => {
           country: mapLocationToCountry(r.location || "")
         })) as Program[];
         setAllPrograms(rows);
-      } catch (error) {
-        console.error('Failed to load programs:', error);
+        setHasFetched(true);
+      } catch (error: any) {
+        console.error('[Programs] Failed to load programs:', error);
+        // Only toast for actual fetch failures, not for expected states
+        const errorMessage = error?.message || error?.error_description || "Unknown error";
         toast({
-          title: t("common.error"),
-          description: t("programs.loadError"),
+          title: t("programs.loadError") || "Failed to load programs",
+          description: errorMessage,
           variant: "destructive"
         });
       } finally {
@@ -196,7 +209,7 @@ const StartupPrograms = () => {
       }
     };
     loadPrograms();
-  }, [isAdmin, t]);
+  }, [isAdmin, checkingAdmin, t, hasFetched, allPrograms.length]);
 
   // Set page meta
   useEffect(() => {
@@ -492,7 +505,7 @@ const StartupPrograms = () => {
             </motion.div>
 
             {/* Upsell Banner for non-premium users (hide for admins and while checking) */}
-            {!checking && !isPaid && !isAdmin && (
+            {!checkingPaid && !isPaid && !isAdmin && (
               <StickyOnScroll offset={8} className="mb-12">
                 <UpsellPremium />
               </StickyOnScroll>
@@ -548,7 +561,7 @@ const StartupPrograms = () => {
             )}
 
             {/* Unlock Premium CTA for free users */}
-            {!checking && !isPaid && !isAdmin && filteredPrograms.length > 0 && (
+            {!checkingPaid && !isPaid && !isAdmin && filteredPrograms.length > 0 && (
               <div className="mt-16 text-center">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 bg-primary/10">
                   <Lock className="h-4 w-4 text-primary" />
