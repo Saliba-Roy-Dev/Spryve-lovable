@@ -44,34 +44,31 @@ const NewsletterUnsubscribe = () => {
     if (!token) return;
 
     try {
-      // Fetch the token from database
-      const { data: tokenData, error: tokenError } = await supabase
-        .from('unsubscribe_tokens')
-        .select('*')
-        .eq('token', token)
-        .maybeSingle();
+      // Use edge function to verify token (service-role-only table)
+      const { data, error } = await supabase.functions.invoke("verify-unsubscribe-token", {
+        body: { token, action: "verify" },
+      });
 
-      if (tokenError) {
-        console.error("Error fetching token:", tokenError);
+      if (error) {
+        console.error("Error verifying token:", error);
         setStatus("error");
+        toast.error("An error occurred. Please try again.");
         return;
       }
 
-      if (!tokenData) {
-        setStatus("error");
-        toast.error("Invalid unsubscribe link");
-        return;
-      }
-
-      // Check if token has expired
-      const expiresAt = new Date(tokenData.expires_at);
-      if (expiresAt < new Date()) {
+      if (data.status === "expired") {
         setStatus("expired");
         toast.error("This unsubscribe link has expired");
         return;
       }
 
-      setEmail(tokenData.email);
+      if (data.status === "invalid" || !data.success) {
+        setStatus("error");
+        toast.error("Invalid unsubscribe link");
+        return;
+      }
+
+      setEmail(data.email || "");
       setStatus("confirm");
     } catch (error) {
       console.error("Error in unsubscribe process:", error);
@@ -88,50 +85,33 @@ const NewsletterUnsubscribe = () => {
 
     setIsSubmitting(true);
     try {
-      // Fetch the token data again
-      const { data: tokenData, error: tokenError } = await supabase
-        .from('unsubscribe_tokens')
-        .select('*')
-        .eq('token', token)
-        .maybeSingle();
+      // Use edge function to process unsubscription (service-role-only table)
+      const { data, error } = await supabase.functions.invoke("verify-unsubscribe-token", {
+        body: { 
+          token, 
+          action: "unsubscribe",
+          reason,
+          feedback: feedback || null
+        },
+      });
 
-      if (tokenError || !tokenData) {
-        toast.error("Invalid token");
-        setStatus("error");
-        return;
-      }
-
-      // Delete the subscription
-      const { error: deleteError } = await supabase
-        .from('newsletter_subscribers')
-        .delete()
-        .eq('email', tokenData.email);
-
-      if (deleteError) {
-        console.error("Error unsubscribing:", deleteError);
+      if (error) {
+        console.error("Error unsubscribing:", error);
         toast.error("Failed to unsubscribe. Please try again.");
         return;
       }
 
-      // Insert unsubscribe record for analytics
-      const { error: analyticsError } = await supabase
-        .from('newsletter_unsubscribes')
-        .insert({
-          email: tokenData.email,
-          user_id: tokenData.email ? null : null, // We don't have user_id in token
-          reason: reason,
-          feedback: feedback || null,
-        });
-
-      if (analyticsError) {
-        console.error("Error recording analytics:", analyticsError);
+      if (data.status === "expired") {
+        setStatus("expired");
+        toast.error("This unsubscribe link has expired");
+        return;
       }
 
-      // Delete the used token
-      await supabase
-        .from('unsubscribe_tokens')
-        .delete()
-        .eq('token', token);
+      if (!data.success) {
+        toast.error(data.error || "Failed to unsubscribe. Please try again.");
+        setStatus("error");
+        return;
+      }
 
       setStatus("success");
       toast.success("Successfully unsubscribed from newsletter");
