@@ -64,6 +64,7 @@ const PaymentConfirm = lazy(() => import("./pages/PaymentConfirm"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PaymentFailed = lazy(() => import("./pages/PaymentFailed"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 
 // Eagerly load critical pages (homepage, auth, main content)
 import Index from "./pages/Index";
@@ -155,6 +156,7 @@ function AnimatedRoutes() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/newsletter" element={<Newsletter />} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/auth/reset-password" element={<ResetPassword />} />
               
               {/* Secondary pages - lazy loaded */}

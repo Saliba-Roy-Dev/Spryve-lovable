@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
+import { getPasswordResetRedirectUrl } from '@/lib/site-url';
 
 interface ForgotPasswordFormProps {
   onBack: () => void;
@@ -33,8 +34,8 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onBack }) => {
     setIsSubmitting(true);
     
     try {
-      // Use window.location.origin to get the current site URL
-      const redirectTo = `${window.location.origin}/auth/reset-password`;
+      // Use production site URL for redirect - never localhost or preview domains
+      const redirectTo = getPasswordResetRedirectUrl();
       
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo,
