@@ -582,6 +582,16 @@
       "invalidLinkMessage": "This password reset link is invalid or has expired. Please request a new one.",
       "backToForgot": "Request New Link"
     },
+    "callback": {
+      "title": "Verifying",
+      "verifying": "Verifying your link...",
+      "pleaseWait": "Please wait while we verify your authentication.",
+      "errorTitle": "Link Expired",
+      "linkExpired": "Link Invalid or Expired",
+      "expiredMessage": "This authentication link is no longer valid. Please request a new one.",
+      "requestNewLink": "Request New Reset Link",
+      "backToSignIn": "Back to Sign In"
+    },
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?"
   },
