@@ -1524,6 +1524,7 @@ export type Database = {
       get_all_programs_admin: {
         Args: never
         Returns: {
+          archived_at: string
           category: string
           cover_url: string
           created_at: string
@@ -1574,33 +1575,27 @@ export type Database = {
       get_programs_for_current_user: {
         Args: never
         Returns: {
-          archived_at: string | null
+          archived_at: string
           category: string
-          cover_url: string | null
+          cover_url: string
           created_at: string
-          deadline: string | null
+          deadline: string
           description: string
           id: string
           industry: string
           is_public: boolean
-          "Link to apply": string | null
+          "Link to apply": string
           location: string
-          logo_url: string | null
-          name: string | null
+          logo_url: string
+          name: string
           short_desc: string
           slug: string
-          start_date: string | null
-          sub_industry: string | null
-          tags: string[] | null
+          start_date: string
+          sub_industry: string
+          tags: string[]
           title: string
           updated_at: string
         }[]
-        SetofOptions: {
-          from: "*"
-          to: "programs"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
       get_purpl_public_settings: { Args: never; Returns: Json }
       get_resources_for_current_user:
