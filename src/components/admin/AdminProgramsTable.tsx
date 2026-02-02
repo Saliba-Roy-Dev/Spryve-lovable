@@ -6,10 +6,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Search, Filter, Eye, Download, Archive, Pencil } from 'lucide-react';
+import { X, Search, Filter, Eye, Download, Archive, Pencil, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ProgramPreviewDialog } from './ProgramPreviewDialog';
 import { ProgramEditDialog } from './ProgramEditDialog';
+import { ProgramCreateDialog } from './ProgramCreateDialog';
 import { logAdminAction } from '@/lib/admin-audit';
 import { BulkImportPanel } from './BulkImportPanel';
 import { RemoveAllButton } from './RemoveAllButton';
@@ -48,6 +49,7 @@ export default function AdminProgramsTable() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [editProgram, setEditProgram] = useState<Program | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -396,7 +398,22 @@ export default function AdminProgramsTable() {
         }}
       />
 
+      <ProgramCreateDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onCreated={loadPrograms}
+      />
+
       <div className="border rounded-2xl p-6 space-y-4">
+        {/* Header with Add New Button */}
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">All Programs</h2>
+          <Button onClick={() => setCreateOpen(true)} className="flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Add New Program
+          </Button>
+        </div>
+
         {/* Bulk Import Panel */}
         <BulkImportPanel entityType="programs" onImportComplete={loadPrograms} />
 
