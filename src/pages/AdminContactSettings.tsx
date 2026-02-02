@@ -33,12 +33,42 @@ const AdminContactSettings = () => {
       }));
 
       for (const update of updates) {
-        const { error } = await supabase
-          .from("contact_settings")
-          .update({ value: update.value })
-          .eq("key", update.key);
+        // Validate URLs - prevent localhost/invalid URLs
+        if (update.key === 'scheduler_url' || update.key.includes('url')) {
+          try {
+            const url = new URL(update.value);
+            if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+              throw new Error(`Cannot use localhost URLs for ${update.key}`);
+            }
+          } catch (urlError: any) {
+            if (urlError.message.includes('localhost')) {
+              throw urlError;
+            }
+            // Only throw if the value is not empty and is invalid
+            if (update.value && update.value.trim() !== '') {
+              throw new Error(`Invalid URL format for ${update.key}`);
+            }
+          }
+        }
 
-        if (error) throw error;
+        const { data, error, count } = await supabase
+          .from("contact_settings")
+          .update({ value: update.value, updated_at: new Date().toISOString() })
+          .eq("key", update.key)
+          .select();
+
+        if (error) {
+          console.error('Update error:', error);
+          if (error.code === '42501' || error.message.includes('RLS') || error.message.includes('policy')) {
+            throw new Error('Permission denied. Only admins can update contact settings.');
+          }
+          throw error;
+        }
+        
+        // Check if any row was actually updated
+        if (!data || data.length === 0) {
+          throw new Error(`Setting "${update.key}" not found or update not permitted.`);
+        }
       }
 
       await queryClient.invalidateQueries({ queryKey: ["contact-settings"] });
@@ -50,9 +80,10 @@ const AdminContactSettings = () => {
 
       setFormData({});
     } catch (error: any) {
+      console.error('Save error:', error);
       toast({
         title: "Error",
-        description: error.message || "Failed to update contact settings",
+        description: error.message || "Failed to update contact settings. Check admin permissions.",
         variant: "destructive",
       });
     } finally {
