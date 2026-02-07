@@ -1521,6 +1521,7 @@ export type Database = {
       }
       clean_expired_unsubscribe_tokens: { Args: never; Returns: undefined }
       clean_old_activity_logs: { Args: never; Returns: undefined }
+      clean_old_analytics_events: { Args: never; Returns: undefined }
       get_all_programs_admin: {
         Args: never
         Returns: {
