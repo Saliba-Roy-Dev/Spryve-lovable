@@ -24,6 +24,7 @@ export type Program = {
   created_at?: string;
   tags?: string[] | null;
   country?: string;
+  tier?: string | null;
   "Link to apply"?: string | null;
 };
 
