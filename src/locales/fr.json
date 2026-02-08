@@ -360,7 +360,16 @@
       "badge": "Gratuit pour toujours",
       "priceLabel": "Gratuit",
       "description": "Commencez avec les fonctionnalités essentielles sans frais",
+      "descriptionWithCounts": "Accédez à {{programs}} programmes gratuits et {{resources}} ressources gratuites sans frais",
       "cta": "Continuer gratuitement"
+    },
+    "cycles": {
+      "monthly": "Mensuel",
+      "quarterly": "Trimestriel",
+      "yearly": "Annuel"
+    },
+    "paidPlan": {
+      "descriptionWithCounts": "Tous les {{freePrograms}} programmes gratuits et {{freeResources}} ressources gratuites, plus {{paidPrograms}} programmes supplémentaires et {{paidResources}} ressources supplémentaires"
     },
     "freemiumFeatures": {
       "limitedPrograms": "Accès aux programmes sélectionnés",
