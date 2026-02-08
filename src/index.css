@@ -209,6 +209,10 @@ html {
   body {
     @apply bg-background text-foreground;
     line-height: 1.5;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -230,6 +234,14 @@ html {
 
   h3, .h3 {
     line-height: 1.2;
+  }
+
+  /* Re-enable text selection for interactive/editable elements */
+  input, textarea, [contenteditable="true"], pre, code, .select-text {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
   }
 
   /* Prevent text clipping in transformed elements */
