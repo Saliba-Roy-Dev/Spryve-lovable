@@ -363,7 +363,16 @@
       "badge": "Free Forever",
       "priceLabel": "Free",
       "description": "Get started with essential features at no cost",
+      "descriptionWithCounts": "Access {{programs}} free programs and {{resources}} free resources at no cost",
       "cta": "Continue Free"
+    },
+    "cycles": {
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "yearly": "Yearly"
+    },
+    "paidPlan": {
+      "descriptionWithCounts": "All {{freePrograms}} free programs & {{freeResources}} free resources, plus {{paidPrograms}} additional programs & {{paidResources}} additional resources"
     },
     "freemiumFeatures": {
       "limitedPrograms": "Access to selected programs",

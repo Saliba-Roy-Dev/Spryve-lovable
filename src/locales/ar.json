@@ -360,7 +360,16 @@
       "badge": "مجاني للأبد",
       "priceLabel": "مجاني",
       "description": "ابدأ مع الميزات الأساسية بدون تكلفة",
+      "descriptionWithCounts": "الوصول إلى {{programs}} برنامج مجاني و {{resources}} مورد مجاني بدون تكلفة",
       "cta": "استمر مجانًا"
+    },
+    "cycles": {
+      "monthly": "شهري",
+      "quarterly": "ربع سنوي",
+      "yearly": "سنوي"
+    },
+    "paidPlan": {
+      "descriptionWithCounts": "جميع {{freePrograms}} برنامج مجاني و {{freeResources}} مورد مجاني، بالإضافة إلى {{paidPrograms}} برنامج إضافي و {{paidResources}} مورد إضافي"
     },
     "freemiumFeatures": {
       "limitedPrograms": "الوصول إلى برامج مختارة",

@@ -1,13 +1,15 @@
 import { useState, useCallback, useEffect } from "react";
-import { ChevronLeft, ChevronRight, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { SubscriptionPlan } from "@/pages/Subscription";
 import { usePlans } from "@/hooks/usePlans";
+import { useContentCounts } from "@/hooks/useContentCounts";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 interface PlanCarouselProps {
   onPlanSelect: (plan: SubscriptionPlan) => void;
@@ -20,11 +22,12 @@ interface DisplayPlan extends SubscriptionPlan {
 export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const { t } = useLanguage();
   const { plans, loading, error } = usePlans();
+  const { counts } = useContentCounts();
   const { requireAuth } = useRequireAuth();
   const navigate = useNavigate();
   
-  // Default to yearly (index 2: monthly=0, quarterly=1, yearly=2)
-  const [currentIndex, setCurrentIndex] = useState(2);
+  // Default to monthly
+  const [selectedCycle, setSelectedCycle] = useState<string>('monthly');
 
   // Feature mapping for each plan type
   const planFeatures: Record<string, string[]> = {
@@ -51,31 +54,42 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
     ]
   };
 
-  // Build paid plans array only (no freemium)
-  const paidPlans: DisplayPlan[] = plans.map((plan) => {
-    let description = plan.description || '';
-    if (plan.slug === 'monthly') {
-      description = t("subscription.planDescriptions.monthly");
-    } else if (plan.slug === 'quarterly') {
-      description = t("subscription.planDescriptions.quarterly");
-    } else if (plan.slug === 'yearly') {
-      description = t("subscription.planDescriptions.yearly");
-    }
+  // Build descriptions with explicit counts
+  const freeDescription = counts
+    ? t("subscription.freemiumPlan.descriptionWithCounts", {
+        programs: String(counts.freePrograms),
+        resources: String(counts.freeResources),
+      })
+    : t("subscription.freemiumPlan.description");
 
-    return {
-      id: plan.id,
-      slug: plan.slug,
-      title: plan.name,
-      price: plan.amount_minor / 100,
-      period: plan.slug === 'monthly' ? t("subscription.perMonth") : plan.slug === 'quarterly' ? t("subscription.perQuarter") : t("subscription.perYear"),
-      interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
-      description,
-      features: planFeatures[plan.slug] || [],
-      amount_minor: plan.amount_minor,
-      currency: plan.currency,
-      isFreemium: false
-    };
-  }).sort((a, b) => {
+  const paidDescription = (slug: string) => {
+    if (!counts) {
+      if (slug === 'monthly') return t("subscription.planDescriptions.monthly");
+      if (slug === 'quarterly') return t("subscription.planDescriptions.quarterly");
+      return t("subscription.planDescriptions.yearly");
+    }
+    return t("subscription.paidPlan.descriptionWithCounts", {
+      freePrograms: String(counts.freePrograms),
+      freeResources: String(counts.freeResources),
+      paidPrograms: String(counts.paidOnlyPrograms),
+      paidResources: String(counts.paidOnlyResources),
+    });
+  };
+
+  // Build paid plans array
+  const paidPlans: DisplayPlan[] = plans.map((plan) => ({
+    id: plan.id,
+    slug: plan.slug,
+    title: plan.name,
+    price: plan.amount_minor / 100,
+    period: plan.slug === 'monthly' ? t("subscription.perMonth") : plan.slug === 'quarterly' ? t("subscription.perQuarter") : t("subscription.perYear"),
+    interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
+    description: paidDescription(plan.slug),
+    features: planFeatures[plan.slug] || [],
+    amount_minor: plan.amount_minor,
+    currency: plan.currency,
+    isFreemium: false
+  })).sort((a, b) => {
     const order = ['monthly', 'quarterly', 'yearly'];
     return order.indexOf(a.slug) - order.indexOf(b.slug);
   });
@@ -89,28 +103,6 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const handleFreemiumSelect = () => {
     navigate('/auth');
   };
-
-  const goToPrevious = useCallback(() => {
-    setCurrentIndex((prev) => (prev === 0 ? paidPlans.length - 1 : prev - 1));
-  }, [paidPlans.length]);
-
-  const goToNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev === paidPlans.length - 1 ? 0 : prev + 1));
-  }, [paidPlans.length]);
-
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        goToPrevious();
-      } else if (e.key === 'ArrowRight') {
-        goToNext();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToPrevious, goToNext]);
 
   if (loading) {
     return (
@@ -133,7 +125,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
     );
   }
 
-  const currentPlan = paidPlans[currentIndex];
+  const currentPlan = paidPlans.find(p => p.slug === selectedCycle);
   if (!currentPlan) return null;
 
   const isPopular = currentPlan.slug === 'yearly';
@@ -148,6 +140,44 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
         <p className="text-sm text-muted-foreground max-w-xl mx-auto">
           {t("subscription.choosePlanDesc")}
         </p>
+      </div>
+
+      {/* Payment Cycle Selector */}
+      <div className="flex justify-center">
+        <ToggleGroup
+          type="single"
+          value={selectedCycle}
+          onValueChange={(val) => { if (val) setSelectedCycle(val); }}
+          className="bg-muted/50 rounded-lg p-1 border border-border"
+        >
+          <ToggleGroupItem
+            value="monthly"
+            className={cn(
+              "px-4 py-2 text-sm font-medium rounded-md transition-all",
+              selectedCycle === 'monthly' && "bg-primary text-primary-foreground shadow-sm"
+            )}
+          >
+            {t("subscription.cycles.monthly")}
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="quarterly"
+            className={cn(
+              "px-4 py-2 text-sm font-medium rounded-md transition-all",
+              selectedCycle === 'quarterly' && "bg-primary text-primary-foreground shadow-sm"
+            )}
+          >
+            {t("subscription.cycles.quarterly")}
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="yearly"
+            className={cn(
+              "px-4 py-2 text-sm font-medium rounded-md transition-all",
+              selectedCycle === 'yearly' && "bg-primary text-primary-foreground shadow-sm"
+            )}
+          >
+            {t("subscription.cycles.yearly")}
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
       {/* Two-Column Grid */}
@@ -179,7 +209,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   <div className="mt-0.5 text-[10px] text-transparent select-none">&nbsp;</div>
                 </div>
                 <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
-                  {t("subscription.freemiumPlan.description")}
+                  {freeDescription}
                 </CardDescription>
               </CardHeader>
 
@@ -194,7 +224,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                 {/* Spacer to match "What You Get" area */}
                 <div className="mt-2 pt-2 border-t border-border/50">
                   <p className="text-[10px] font-medium text-muted-foreground/70 leading-relaxed">
-                    {t("subscription.freemiumPlan.description")}
+                    {freeDescription}
                   </p>
                 </div>
               </CardContent>
@@ -212,34 +242,13 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
             </Card>
           </div>
 
-          {/* Right Column Wrapper: Paid Carousel */}
+          {/* Right Column Wrapper: Paid Plan */}
           <div className="w-full max-w-[420px] flex flex-col">
             {/* Spacer to match Free column header height */}
             <div className="hidden lg:flex h-7 mb-3" />
 
-            {/* Card Container with arrows */}
+            {/* Card Container */}
             <div className="relative flex-1">
-              {/* Navigation Arrows - next to paid card */}
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={goToPrevious}
-                className="absolute -left-12 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex"
-                aria-label={t("common.previous")}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={goToNext}
-                className="absolute -right-12 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex"
-                aria-label={t("common.next")}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-
               {/* Paid Plan Card */}
             <Card 
               className={cn(
@@ -313,28 +322,6 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                 </Button>
               </CardFooter>
               </Card>
-
-              {/* Mobile arrows below card */}
-              <div className="flex justify-center gap-4 mt-3 lg:hidden">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={goToPrevious}
-                  className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-                  aria-label={t("common.previous")}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={goToNext}
-                  className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-                  aria-label={t("common.next")}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
             </div>
           </div>
         </div>
