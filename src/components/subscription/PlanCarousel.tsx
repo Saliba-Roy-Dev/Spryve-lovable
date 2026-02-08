@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { SubscriptionPlan } from "@/pages/Subscription";
@@ -19,6 +19,8 @@ interface DisplayPlan extends SubscriptionPlan {
   isFreemium?: boolean;
 }
 
+const CYCLE_ORDER = ['monthly', 'quarterly', 'yearly'] as const;
+
 export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const { t } = useLanguage();
   const { plans, loading, error } = usePlans();
@@ -26,8 +28,10 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const { requireAuth } = useRequireAuth();
   const navigate = useNavigate();
   
-  // Default to monthly
-  const [selectedCycle, setSelectedCycle] = useState<string>('monthly');
+  // Default to monthly (index 0)
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const selectedCycle = CYCLE_ORDER[currentIndex];
 
   // Feature mapping for each plan type
   const planFeatures: Record<string, string[]> = {
@@ -76,7 +80,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
     });
   };
 
-  // Build paid plans array
+  // Build paid plans array sorted by cycle order
   const paidPlans: DisplayPlan[] = plans.map((plan) => ({
     id: plan.id,
     slug: plan.slug,
@@ -90,8 +94,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
     currency: plan.currency,
     isFreemium: false
   })).sort((a, b) => {
-    const order = ['monthly', 'quarterly', 'yearly'];
-    return order.indexOf(a.slug) - order.indexOf(b.slug);
+    return CYCLE_ORDER.indexOf(a.slug as any) - CYCLE_ORDER.indexOf(b.slug as any);
   });
 
   const handlePlanSelect = (plan: DisplayPlan) => {
@@ -103,6 +106,24 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const handleFreemiumSelect = () => {
     navigate('/auth');
   };
+
+  const goToPrevious = useCallback(() => {
+    setCurrentIndex((prev) => (prev === 0 ? paidPlans.length - 1 : prev - 1));
+  }, [paidPlans.length]);
+
+  const goToNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev === paidPlans.length - 1 ? 0 : prev + 1));
+  }, [paidPlans.length]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') goToPrevious();
+      else if (e.key === 'ArrowRight') goToNext();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [goToPrevious, goToNext]);
 
   if (loading) {
     return (
@@ -125,7 +146,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
     );
   }
 
-  const currentPlan = paidPlans.find(p => p.slug === selectedCycle);
+  const currentPlan = paidPlans[currentIndex];
   if (!currentPlan) return null;
 
   const isPopular = currentPlan.slug === 'yearly';
@@ -147,36 +168,26 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
         <ToggleGroup
           type="single"
           value={selectedCycle}
-          onValueChange={(val) => { if (val) setSelectedCycle(val); }}
+          onValueChange={(val) => {
+            if (val) {
+              const idx = CYCLE_ORDER.indexOf(val as any);
+              if (idx !== -1) setCurrentIndex(idx);
+            }
+          }}
           className="bg-muted/50 rounded-lg p-1 border border-border"
         >
-          <ToggleGroupItem
-            value="monthly"
-            className={cn(
-              "px-4 py-2 text-sm font-medium rounded-md transition-all",
-              selectedCycle === 'monthly' && "bg-primary text-primary-foreground shadow-sm"
-            )}
-          >
-            {t("subscription.cycles.monthly")}
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="quarterly"
-            className={cn(
-              "px-4 py-2 text-sm font-medium rounded-md transition-all",
-              selectedCycle === 'quarterly' && "bg-primary text-primary-foreground shadow-sm"
-            )}
-          >
-            {t("subscription.cycles.quarterly")}
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="yearly"
-            className={cn(
-              "px-4 py-2 text-sm font-medium rounded-md transition-all",
-              selectedCycle === 'yearly' && "bg-primary text-primary-foreground shadow-sm"
-            )}
-          >
-            {t("subscription.cycles.yearly")}
-          </ToggleGroupItem>
+          {CYCLE_ORDER.map((cycle) => (
+            <ToggleGroupItem
+              key={cycle}
+              value={cycle}
+              className={cn(
+                "px-4 py-2 text-sm font-medium rounded-md transition-all",
+                selectedCycle === cycle && "bg-primary text-primary-foreground shadow-sm"
+              )}
+            >
+              {t(`subscription.cycles.${cycle}`)}
+            </ToggleGroupItem>
+          ))}
         </ToggleGroup>
       </div>
 
@@ -200,12 +211,10 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
               <CardHeader className="text-center pb-2 pt-5 px-4">
                 <CardTitle className="text-lg font-bold mb-1">{t("subscription.freemiumPlan.title")}</CardTitle>
                 <div className="mt-1">
-                  {/* Spacer to match strikethrough price line */}
                   <div className="text-xs text-transparent select-none">&nbsp;</div>
                   <div>
                     <span className="text-2xl font-bold">{t("subscription.freemiumPlan.priceLabel")}</span>
                   </div>
-                  {/* Spacer to match save line */}
                   <div className="mt-0.5 text-[10px] text-transparent select-none">&nbsp;</div>
                 </div>
                 <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
@@ -221,7 +230,6 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   </div>
                 ))}
                 
-                {/* Spacer to match "What You Get" area */}
                 <div className="mt-2 pt-2 border-t border-border/50">
                   <p className="text-[10px] font-medium text-muted-foreground/70 leading-relaxed">
                     {freeDescription}
@@ -242,86 +250,127 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
             </Card>
           </div>
 
-          {/* Right Column Wrapper: Paid Plan */}
+          {/* Right Column Wrapper: Paid Carousel */}
           <div className="w-full max-w-[420px] flex flex-col">
-            {/* Spacer to match Free column header height */}
             <div className="hidden lg:flex h-7 mb-3" />
 
-            {/* Card Container */}
+            {/* Card Container with arrows */}
             <div className="relative flex-1">
+              {/* Navigation Arrows - desktop */}
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={goToPrevious}
+                className="absolute -left-12 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex"
+                aria-label={t("common.previous")}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={goToNext}
+                className="absolute -right-12 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full shrink-0 border hover:bg-primary hover:text-primary-foreground transition-all duration-200 z-10 bg-background hidden lg:flex"
+                aria-label={t("common.next")}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+
               {/* Paid Plan Card */}
-            <Card 
-              className={cn(
-                "relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full h-full",
-                isPopular ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'
-              )}
-            >
-              {/* Popular Badge */}
-              {isPopular && (
-                <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
-                  <div className="bg-primary text-primary-foreground px-2.5 py-0.5 rounded-full text-xs font-semibold">
-                    {t("subscription.mostPopular")}
+              <Card 
+                className={cn(
+                  "relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full h-full",
+                  isPopular ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'
+                )}
+              >
+                {/* Popular Badge */}
+                {isPopular && (
+                  <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
+                    <div className="bg-primary text-primary-foreground px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                      {t("subscription.mostPopular")}
+                    </div>
                   </div>
-                </div>
-              )}
-              
-              {/* Discount Badge */}
-              <div className="absolute top-2 end-2">
-                <div className="bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-sm animate-pulse">
-                  {t("subscription.discount")}
-                </div>
-              </div>
-              
-              <CardHeader className="text-center pb-2 pt-5 px-4">
-                <CardTitle className="text-lg font-bold mb-1">{currentPlan.title}</CardTitle>
-                <div className="mt-1">
-                  <div className="text-xs text-muted-foreground line-through">
-                    ${(currentPlan.price * 2).toFixed(0)}
-                  </div>
-                  <div>
-                    <span className="text-2xl font-bold">${currentPlan.price}</span>
-                    <span className="text-muted-foreground ms-1 text-xs">{currentPlan.period}</span>
-                  </div>
-                  <div className="mt-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
-                    {t("subscription.save")} ${currentPlan.price.toFixed(0)}
-                  </div>
-                </div>
-                <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
-                  {currentPlan.description}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="flex-grow space-y-1.5 pb-2 px-4">
-                {currentPlan.features.map((feature, index) => (
-                  <div key={index} className="flex items-start gap-1.5">
-                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-primary mt-0.5" />
-                    <span className="text-xs text-foreground">{feature}</span>
-                  </div>
-                ))}
+                )}
                 
-                {/* What You Get highlight */}
-                <div className="mt-2 pt-2 border-t border-border/50">
-                  <p className="text-[10px] font-medium text-primary/90 leading-relaxed">
-                    {t("subscription.accessHighlight")}
-                  </p>
+                {/* Discount Badge */}
+                <div className="absolute top-2 end-2">
+                  <div className="bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-sm animate-pulse">
+                    {t("subscription.discount")}
+                  </div>
                 </div>
-              </CardContent>
+                
+                <CardHeader className="text-center pb-2 pt-5 px-4">
+                  <CardTitle className="text-lg font-bold mb-1">{currentPlan.title}</CardTitle>
+                  <div className="mt-1">
+                    <div className="text-xs text-muted-foreground line-through">
+                      ${(currentPlan.price * 2).toFixed(0)}
+                    </div>
+                    <div>
+                      <span className="text-2xl font-bold">${currentPlan.price}</span>
+                      <span className="text-muted-foreground ms-1 text-xs">{currentPlan.period}</span>
+                    </div>
+                    <div className="mt-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
+                      {t("subscription.save")} ${currentPlan.price.toFixed(0)}
+                    </div>
+                  </div>
+                  <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
+                    {currentPlan.description}
+                  </CardDescription>
+                </CardHeader>
 
-              <CardFooter className="pt-2 pb-4 px-4 mt-auto">
-                <Button 
-                  onClick={() => handlePlanSelect(currentPlan)}
-                  className={cn(
-                    "w-full px-3 py-4 rounded-lg font-semibold text-xs transition-all duration-200 ease-out hover:scale-[1.02]",
-                    isPopular 
-                      ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30' 
-                      : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
-                  )}
-                  aria-label={t("subscription.chooseAriaLabel", { plan: currentPlan.title })}
-                >
-                  {t("subscription.choose")} {currentPlan.title}
-                </Button>
-              </CardFooter>
+                <CardContent className="flex-grow space-y-1.5 pb-2 px-4">
+                  {currentPlan.features.map((feature, index) => (
+                    <div key={index} className="flex items-start gap-1.5">
+                      <Check className="h-3.5 w-3.5 flex-shrink-0 text-primary mt-0.5" />
+                      <span className="text-xs text-foreground">{feature}</span>
+                    </div>
+                  ))}
+                  
+                  <div className="mt-2 pt-2 border-t border-border/50">
+                    <p className="text-[10px] font-medium text-primary/90 leading-relaxed">
+                      {t("subscription.accessHighlight")}
+                    </p>
+                  </div>
+                </CardContent>
+
+                <CardFooter className="pt-2 pb-4 px-4 mt-auto">
+                  <Button 
+                    onClick={() => handlePlanSelect(currentPlan)}
+                    className={cn(
+                      "w-full px-3 py-4 rounded-lg font-semibold text-xs transition-all duration-200 ease-out hover:scale-[1.02]",
+                      isPopular 
+                        ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30' 
+                        : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
+                    )}
+                    aria-label={t("subscription.chooseAriaLabel", { plan: currentPlan.title })}
+                  >
+                    {t("subscription.choose")} {currentPlan.title}
+                  </Button>
+                </CardFooter>
               </Card>
+
+              {/* Mobile arrows below card */}
+              <div className="flex justify-center gap-4 mt-3 lg:hidden">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={goToPrevious}
+                  className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                  aria-label={t("common.previous")}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={goToNext}
+                  className="h-8 w-8 rounded-full border hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                  aria-label={t("common.next")}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
