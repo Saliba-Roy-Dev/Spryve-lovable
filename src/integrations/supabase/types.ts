@@ -1594,6 +1594,7 @@ export type Database = {
           start_date: string
           sub_industry: string
           tags: string[]
+          tier: Database["public"]["Enums"]["tier"]
           title: string
           updated_at: string
         }[]

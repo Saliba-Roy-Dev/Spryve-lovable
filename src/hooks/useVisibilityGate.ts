@@ -2,7 +2,7 @@ import { useIsAdmin } from "./useIsAdmin";
 import { useIsPaid } from "./useIsPaid";
 import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 
-type Tier = 'free_paid' | 'paid';
+type Tier = 'free' | 'paid' | 'both' | 'free_paid';
 
 export interface ContentItem {
   tier?: Tier | null;
@@ -19,22 +19,21 @@ export function useVisibilityGate() {
     // If admin, use preview mode to determine visibility
     if (isAdmin) {
       if (previewMode === 'paid') {
-        return normalizedTier === 'paid';
+        // Simulate paid user: show only paid-exclusive content
+        return normalizedTier === 'paid' || normalizedTier === 'both';
       }
-      // free_paid mode shows only free_paid content (simulates free user)
-      return normalizedTier === 'free_paid';
+      // free_paid mode: simulate free user — show free content only
+      return normalizedTier === 'free_paid' || normalizedTier === 'free' || normalizedTier === 'both';
     }
 
-    // For regular users, check their subscription
-    if (normalizedTier === 'free_paid') {
-      return true; // Available to everyone
-    }
-    
-    if (normalizedTier === 'paid') {
-      return isPaid; // Only for paid users
+    // Strict separation for regular users
+    if (isPaid) {
+      // Paid users see paid-exclusive and "both" content
+      return normalizedTier === 'paid' || normalizedTier === 'both';
     }
 
-    return true; // Default to showing
+    // Free users see free content only
+    return normalizedTier === 'free_paid' || normalizedTier === 'free' || normalizedTier === 'both';
   };
 
   const filterContent = <T extends ContentItem>(items: T[]): T[] => {
