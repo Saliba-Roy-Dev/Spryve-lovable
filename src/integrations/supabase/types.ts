@@ -44,6 +44,36 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_audit_logs: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          metadata: Json | null
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          metadata?: Json | null
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          metadata?: Json | null
+        }
+        Relationships: []
+      }
       admin_users: {
         Row: {
           created_at: string
@@ -788,6 +818,8 @@ export type Database = {
           cover_url: string | null
           created_at: string
           deadline: string | null
+          deleted_at: string | null
+          deleted_by: string | null
           description: string
           id: string
           industry: string
@@ -810,6 +842,8 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           deadline?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           description: string
           id?: string
           industry: string
@@ -832,6 +866,8 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           deadline?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           description?: string
           id?: string
           industry?: string
@@ -978,6 +1014,8 @@ export type Database = {
         Row: {
           archived_at: string | null
           created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
           description: string | null
           external_url: string
           id: string
@@ -995,6 +1033,8 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           description?: string | null
           external_url: string
           id?: string
@@ -1012,6 +1052,8 @@ export type Database = {
         Update: {
           archived_at?: string | null
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           description?: string | null
           external_url?: string
           id?: string
@@ -1606,6 +1648,8 @@ export type Database = {
             Returns: {
               archived_at: string | null
               created_at: string
+              deleted_at: string | null
+              deleted_by: string | null
               description: string | null
               external_url: string
               id: string
@@ -1632,6 +1676,8 @@ export type Database = {
             Returns: {
               archived_at: string | null
               created_at: string
+              deleted_at: string | null
+              deleted_by: string | null
               description: string | null
               external_url: string
               id: string
@@ -1658,6 +1704,8 @@ export type Database = {
             Returns: {
               archived_at: string | null
               created_at: string
+              deleted_at: string | null
+              deleted_by: string | null
               description: string | null
               external_url: string
               id: string
