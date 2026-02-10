@@ -182,8 +182,7 @@ const Resources = () => {
     const loadResources = async () => {
       setLoading(true);
       try {
-        const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
-        const { data, error } = await supabase.rpc(rpcName, {
+        const { data, error } = await supabase.rpc('get_resources_for_current_user', {
           p_industries: industryFilter.length > 0 ? industryFilter : null
         });
         if (error) throw error;
@@ -200,7 +199,7 @@ const Resources = () => {
       }
     };
     loadResources();
-  }, [isAdmin, industryFilter.join(','), t]);
+  }, [industryFilter.join(','), t]);
 
   // Filter, sort, and paginate resources in memory (no flickering)
   const { resources, totalPages, totalCount: displayCount } = useMemo(() => {
