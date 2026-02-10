@@ -1595,6 +1595,8 @@ export type Database = {
         Returns: {
           archived_at: string
           created_at: string
+          deleted_at: string
+          deleted_by: string
           description: string
           external_url: string
           id: string
