@@ -124,37 +124,55 @@ export default function AdminResourcesTable() {
       if (!user) throw new Error('Not authenticated');
 
       if (confirmAction === 'soft_delete') {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from('resources')
-          .update({ deleted_at: new Date().toISOString(), deleted_by: user.id } as any)
-          .in('id', confirmTargetIds);
+          .update({ deleted_at: new Date().toISOString(), deleted_by: user.id })
+          .in('id', confirmTargetIds)
+          .select('id, deleted_at');
         if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error('Trash failed: no rows updated. Check permissions.');
+        }
         await logAuditAction('soft_delete', 'resource', confirmTargetIds);
-        toast({ title: "Moved to Trash", description: `${confirmTargetIds.length} resource(s) moved to trash.` });
+        toast({ title: "Moved to Trash", description: `${data.length} resource(s) moved to trash.` });
       } else if (confirmAction === 'restore') {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from('resources')
-          .update({ deleted_at: null, deleted_by: null } as any)
-          .in('id', confirmTargetIds);
+          .update({ deleted_at: null, deleted_by: null })
+          .in('id', confirmTargetIds)
+          .select('id');
         if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error('Restore failed: no rows updated. Check permissions.');
+        }
         await logAuditAction('restore', 'resource', confirmTargetIds);
-        toast({ title: "Restored", description: `${confirmTargetIds.length} resource(s) restored.` });
+        toast({ title: "Restored", description: `${data.length} resource(s) restored.` });
       } else if (confirmAction === 'permanent_delete') {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from('resources')
           .delete()
-          .in('id', confirmTargetIds);
+          .in('id', confirmTargetIds)
+          .select('id');
         if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error('Delete failed: no rows deleted. Check permissions.');
+        }
         await logAuditAction('permanent_delete', 'resource', confirmTargetIds);
-        toast({ title: "Permanently Deleted", description: `${confirmTargetIds.length} resource(s) permanently deleted.` });
+        toast({ title: "Permanently Deleted", description: `${data.length} resource(s) permanently deleted.` });
       }
 
       setConfirmOpen(false);
       setSelectedIds(new Set());
-      loadResources();
-    } catch (error) {
+      await loadResources();
+    } catch (error: any) {
       console.error('Action error:', error);
-      toast({ title: "Error", description: "You do not have permission to perform this action.", variant: "destructive" });
+      const message = error?.message || 'Unknown error';
+      const isPermission = message.includes('permission') || message.includes('policy') || message.includes('RLS');
+      toast({
+        title: "Error",
+        description: isPermission ? "You do not have permission to perform this action." : message,
+        variant: "destructive"
+      });
     } finally {
       setConfirmLoading(false);
     }
