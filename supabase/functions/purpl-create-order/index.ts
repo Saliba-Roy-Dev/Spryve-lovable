@@ -145,7 +145,7 @@ serve(async (req) => {
     }
 
     // Create Purpl order with merchant_reference
-    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
     const orderUrl = new URL(config.create_order_endpoint || "/orders/", purplBaseUrl).toString();
     
     console.log("Creating Purpl order with merchant_reference:", payment.reference);
