@@ -42,7 +42,7 @@ const Resources = () => {
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [allIndustries, setAllIndustries] = useState<string[]>([]);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { isPaid, checking } = useIsPaid();
   const { isAdmin } = useIsAdmin();
   const { canViewContent } = useVisibilityGate();
@@ -178,7 +178,11 @@ const Resources = () => {
   }, [user]);
 
   // Load resources with multi-select filters
+  // Wait for auth to be ready so the RPC has a valid session (for tier-based access)
   useEffect(() => {
+    // Don't fetch until auth is hydrated
+    if (authLoading) return;
+
     const loadResources = async () => {
       setLoading(true);
       try {
@@ -199,7 +203,7 @@ const Resources = () => {
       }
     };
     loadResources();
-  }, [industryFilter.join(','), t]);
+  }, [user?.id, authLoading, industryFilter.join(','), t]);
 
   // Filter, sort, and paginate resources in memory (no flickering)
   const { resources, totalPages, totalCount: displayCount } = useMemo(() => {
