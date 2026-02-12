@@ -21,7 +21,7 @@ const countries = [
 
 const signupSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
-  age: z.number().min(14, "Must be at least 14 years old").max(120, "Invalid age"),
+  age: z.string().min(1, "Age is required").regex(/^\d+$/, "Age must be a number").refine(v => { const n = parseInt(v, 10); return n >= 14 && n <= 120; }, "Age must be between 14 and 120"),
   country: z.string().min(1, "Country is required"),
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().optional().refine((val) => {
@@ -43,7 +43,7 @@ const Signup = () => {
   const [briefCount, setBriefCount] = useState(0);
   const [formData, setFormData] = useState<SignupFormData>({
     fullName: "",
-    age: 18,
+    age: "",
     country: "",
     email: "",
     phone: "",
@@ -111,7 +111,7 @@ const Signup = () => {
         .insert({
           user_id: userId,
           full_name: formData.fullName,
-          age: formData.age,
+          age: parseInt(formData.age, 10),
           country: formData.country,
           email: formData.email,
           phone: formData.phone || null,
@@ -182,12 +182,12 @@ const Signup = () => {
                     <Label htmlFor="age">Age *</Label>
                     <Input
                       id="age"
-                      type="number"
-                      min="14"
-                      max="120"
+                      type="text"
+                      inputMode="numeric"
                       value={formData.age}
-                      onChange={(e) => handleInputChange('age', parseInt(e.target.value) || 0)}
+                      onChange={(e) => handleInputChange('age', e.target.value.replace(/\D/g, ''))}
                       className={errors.age ? "border-destructive" : ""}
+                      placeholder="Your age"
                     />
                     {errors.age && (
                       <p className="text-sm text-destructive">{errors.age}</p>
