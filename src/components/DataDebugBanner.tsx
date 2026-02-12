@@ -31,8 +31,8 @@ export function DataDebugBanner({ fetchError, fetchCompleted, itemCount, pageNam
   const { isPaid, checking: checkingPaid } = useIsPaid();
   const [expanded, setExpanded] = useState(false);
 
-  const isDev = import.meta.env.DEV;
-  const showDevOverlay = isDev || isAdmin;
+  // Only show debug overlay for admins — never for regular users, even in dev mode
+  const showDevOverlay = isAdmin;
 
   // Non-admin: show simple error banner if fetch failed
   if (!showDevOverlay && fetchError) {
