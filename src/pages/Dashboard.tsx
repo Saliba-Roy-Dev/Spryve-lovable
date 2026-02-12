@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText, KeyRound, Check, FolderOpen, Podcast, X } from "lucide-react";
+import { ExternalLink, Bookmark, BookmarkCheck, Edit2, Calendar, MapPin, User, Mail, Phone, Building, FileText, KeyRound, Check, FolderOpen, Podcast, X, Receipt } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { useAuth } from "@/contexts/AuthContext";
@@ -28,12 +28,32 @@ const Dashboard = () => {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isNewsletterSubscribed, setIsNewsletterSubscribed] = useState(false);
   const [isCheckingNewsletter, setIsCheckingNewsletter] = useState(false);
+  const [receipts, setReceipts] = useState<any[]>([]);
+  const [receiptsLoading, setReceiptsLoading] = useState(true);
   const [isNewsletterLoading, setIsNewsletterLoading] = useState(false);
 
   useEffect(() => {
     document.title = "Dashboard - Spryve";
     checkNewsletterSubscription();
+    loadReceipts();
   }, [user]);
+
+  const loadReceipts = async () => {
+    if (!user?.id) { setReceiptsLoading(false); return; }
+    try {
+      const { data, error } = await supabase
+        .from('receipts')
+        .select('id, provider_txn_id, plan_name, amount_cents, currency, paid_at, interval')
+        .eq('user_id', user.id)
+        .order('paid_at', { ascending: false })
+        .limit(10);
+      if (!error && data) setReceipts(data);
+    } catch (e) {
+      console.error('Failed to load receipts:', e);
+    } finally {
+      setReceiptsLoading(false);
+    }
+  };
 
   // Check newsletter subscription
   const checkNewsletterSubscription = async () => {
@@ -383,6 +403,49 @@ const Dashboard = () => {
                       Manage Subscription
                     </Link>
                   </Button>
+                </CardContent>
+              </Card>
+
+              {/* Receipts Card */}
+              <Card className="bg-card/50 border-border/50 mt-6">
+                <CardHeader>
+                  <CardTitle className="text-xl flex items-center gap-2">
+                    <Receipt className="h-5 w-5" />
+                    Receipts
+                  </CardTitle>
+                  <CardDescription>
+                    Your payment receipts
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {receiptsLoading ? (
+                    <div className="h-20 bg-muted animate-pulse rounded" />
+                  ) : receipts.length > 0 ? (
+                    <div className="space-y-3">
+                      {receipts.map((r) => (
+                        <div
+                          key={r.id}
+                          className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover:bg-muted/30 cursor-pointer transition-colors"
+                          onClick={() => navigate(`/receipt/${r.id}`)}
+                        >
+                          <div>
+                            <p className="font-medium text-sm">{r.plan_name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(r.paid_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                              {r.interval && ` · ${r.interval}`}
+                            </p>
+                          </div>
+                          <span className="font-semibold text-sm">
+                            ${(r.amount_cents / 100).toFixed(2)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4">
+                      No receipts yet
+                    </p>
+                  )}
                 </CardContent>
               </Card>
 
