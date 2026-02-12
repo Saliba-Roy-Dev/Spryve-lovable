@@ -74,15 +74,10 @@ serve(async (req) => {
       });
     }
 
-    // Check admin status
-    const { data: roleData } = await supabaseClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("role", "admin")
-      .single();
+    // Check admin status using centralized is_admin RPC
+    const { data: isAdmin, error: adminError } = await supabaseClient.rpc('is_admin', { user_id: user.id });
 
-    if (!roleData) {
+    if (adminError || !isAdmin) {
       return new Response(JSON.stringify({ error: "Admin access required" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
