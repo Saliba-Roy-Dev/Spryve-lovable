@@ -14,33 +14,17 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ENCRYPTION_KEY = SERVICE_KEY;
 
-// Decrypt encrypted secrets from database
 async function decryptSecret(encryptedBase64: string): Promise<string> {
   if (!encryptedBase64) return "";
-  
   try {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
     const keyData = encoder.encode(ENCRYPTION_KEY.substring(0, 32));
-    
-    const key = await crypto.subtle.importKey(
-      "raw",
-      keyData,
-      { name: "AES-GCM" },
-      false,
-      ["decrypt"]
-    );
-    
+    const key = await crypto.subtle.importKey("raw", keyData, { name: "AES-GCM" }, false, ["decrypt"]);
     const combined = Uint8Array.from(atob(encryptedBase64), c => c.charCodeAt(0));
     const iv = combined.slice(0, 12);
     const encrypted = combined.slice(12);
-    
-    const decrypted = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv },
-      key,
-      encrypted
-    );
-    
+    const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, encrypted);
     return decoder.decode(decrypted);
   } catch (error) {
     console.error("Failed to decrypt secret:", error);
@@ -48,37 +32,28 @@ async function decryptSecret(encryptedBase64: string): Promise<string> {
   }
 }
 
-// Load Purpl configuration
 async function loadPurplConfig() {
   const supabaseClient = createClient(SUPABASE_URL, SERVICE_KEY);
-  
   const { data, error } = await supabaseClient
     .from("payment_integration_settings")
     .select("config")
     .eq("provider", "purpl")
     .single();
-  
-  if (error || !data) {
-    throw new Error("Purpl configuration not found");
-  }
-  
+  if (error || !data) throw new Error("Purpl configuration not found");
   const config = data.config as any;
-  
   let clientSecret = "";
   if (config.client_secret_encrypted) {
     clientSecret = await decryptSecret(config.client_secret_encrypted);
   }
-  
   return {
     apiBaseUrl: config.api_base_url || "https://api.purplme.com",
     tokenEndpoint: config.token_endpoint || "/tokens/",
     ordersEndpoint: config.orders_endpoint || "/orders/",
     clientId: config.client_id || "Ignitia",
-    clientSecret: clientSecret,
+    clientSecret,
   };
 }
 
-// Get Purpl API token
 async function getPurplToken(config: any): Promise<string> {
   const url = new URL(config.tokenEndpoint, config.apiBaseUrl).toString();
   const res = await fetch(url, {
@@ -90,12 +65,8 @@ async function getPurplToken(config: any): Promise<string> {
       client_secret: config.clientSecret,
     }),
   });
-  
   const data = await res.json();
-  if (!res.ok || !data?.access_token) {
-    throw new Error("Failed to get Purpl token");
-  }
-  
+  if (!res.ok || !data?.access_token) throw new Error("Failed to get Purpl token");
   return data.access_token;
 }
 
@@ -105,10 +76,27 @@ function addMonths(d: Date, m: number) {
   return x;
 }
 
+const SUCCESS_STATUSES = ["completed", "paid", "succeeded"];
+
+function isSuccessStatus(status: string): boolean {
+  return SUCCESS_STATUSES.includes(status.toLowerCase());
+}
+
+function isPurplPaid(status: string): boolean {
+  const s = (status || "").toLowerCase();
+  return s.includes("paid") || s.includes("success") || s.includes("complete") || s === "approved";
+}
+
+function sleep(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
 
   try {
     console.log("=== Purpl Confirm Payment ===");
@@ -134,75 +122,92 @@ serve(async (req) => {
 
     if (paymentError || !payment) {
       console.error("Payment not found:", paymentId, paymentError);
-      return new Response(JSON.stringify({ error: "Payment not found" }), {
-        status: 404,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${paymentId}&error=not_found`, 302);
     }
 
-    // If already completed, redirect to success page
-    if (payment.status === 'completed' || payment.status === 'paid' || payment.status === 'succeeded') {
+    // If already completed, redirect to success page immediately
+    if (isSuccessStatus(payment.status)) {
       console.log("Payment already completed, redirecting to success");
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
       return Response.redirect(`${baseUrl}/payment/success?paymentId=${payment.id}`, 302);
     }
 
     if (!payment.provider_payment_id && !payment.reference) {
       console.error("No Purpl order ID or merchant reference found");
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
-      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}`, 302);
+      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&error=no_reference`, 302);
     }
 
-    // Verify payment with Purpl API
+    // Verify payment with Purpl API — with retry for race conditions
     console.log("Verifying payment with Purpl. Order ID:", payment.provider_payment_id, "Merchant ref:", payment.reference);
     
     const config = await loadPurplConfig();
     const token = await getPurplToken(config);
     
-    // Try to fetch order by ID first, fallback to merchant_reference
     let orderUrl: string;
     if (payment.provider_payment_id) {
       orderUrl = new URL(`${config.ordersEndpoint}${payment.provider_payment_id}/`, config.apiBaseUrl).toString();
     } else {
       orderUrl = new URL(`${config.ordersEndpoint}?merchant_reference=${payment.reference}`, config.apiBaseUrl).toString();
     }
-    
-    const orderRes = await fetch(orderUrl, {
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
 
-    if (!orderRes.ok) {
-      console.error("Failed to fetch order from Purpl:", orderRes.status);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
-      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}`, 302);
+    // Poll Purpl up to 3 times with delays for race conditions
+    let orderData: any = null;
+    let purplStatus = "";
+    const MAX_RETRIES = 3;
+    const RETRY_DELAY_MS = 3000;
+
+    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+      console.log(`Purpl verification attempt ${attempt}/${MAX_RETRIES}`);
+      
+      const orderRes = await fetch(orderUrl, {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!orderRes.ok) {
+        console.error(`Purpl API returned ${orderRes.status} on attempt ${attempt}`);
+        if (attempt < MAX_RETRIES) {
+          await sleep(RETRY_DELAY_MS);
+          continue;
+        }
+        // After all retries, redirect to processing page (not failed)
+        return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&status=purpl_unreachable`, 302);
+      }
+
+      orderData = await orderRes.json();
+      if (Array.isArray(orderData) && orderData.length > 0) {
+        orderData = orderData[0];
+      }
+
+      purplStatus = (orderData?.status || orderData?.payment_status || "").toLowerCase();
+      console.log(`Attempt ${attempt}: Purpl status = "${purplStatus}"`);
+
+      if (isPurplPaid(purplStatus)) {
+        break; // Success! Continue to activation
+      }
+
+      // If explicitly failed/cancelled, don't retry
+      if (purplStatus.includes("fail") || purplStatus.includes("cancel") || purplStatus.includes("reject")) {
+        console.log("Payment explicitly failed/cancelled by Purpl");
+        return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&status=${purplStatus}`, 302);
+      }
+
+      // Still pending — wait and retry
+      if (attempt < MAX_RETRIES) {
+        await sleep(RETRY_DELAY_MS);
+      }
     }
 
-    let orderData = await orderRes.json();
-    
-    // If response is an array (from merchant_reference query), get first item
-    if (Array.isArray(orderData) && orderData.length > 0) {
-      orderData = orderData[0];
-    }
-    
-    console.log("Purpl order data:", orderData);
-
-    // Check if paid
-    const status = (orderData?.status || orderData?.payment_status || "").toLowerCase();
-    const isPaid = status.includes("paid") || status.includes("success") || status.includes("complete") || status === "approved";
-
-    if (!isPaid) {
-      console.log("Payment not completed yet. Status:", status);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
-      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&status=${status}`, 302);
+    if (!isPurplPaid(purplStatus)) {
+      console.log("Payment still not confirmed after retries. Status:", purplStatus);
+      // Redirect to failed with pending status — the PaymentFailed page will poll
+      return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&status=processing`, 302);
     }
 
-    // Payment successful - update database
+    // ===== Payment confirmed as PAID — activate user =====
     console.log("Payment verified as paid, updating database for user:", payment.user_id);
 
-    // Get plan details to calculate expiry
     const { data: planData } = await supabaseClient
       .from('plans')
       .select('slug, name')
@@ -216,14 +221,10 @@ serve(async (req) => {
 
     console.log("Plan details:", { planKey, months, premiumUntil });
 
-    // Update payment status to 'paid'
+    // Update payment status
     const { error: paymentUpdateError } = await supabaseClient
       .from('payments')
-      .update({ 
-        status: 'paid',
-        paid_at: new Date().toISOString(),
-        raw: orderData
-      })
+      .update({ status: 'paid', paid_at: new Date().toISOString(), raw: orderData })
       .eq('id', payment.id);
 
     if (paymentUpdateError) {
@@ -232,41 +233,27 @@ serve(async (req) => {
       console.log("✓ Payment status updated to 'paid'");
     }
 
-    // CRITICAL: Update user profile with premium status
+    // Update user profile
     const { error: profileError } = await supabaseClient
       .from('profiles')
-      .update({
-        is_premium: true,
-        premium_until: premiumUntil,
-      })
+      .update({ is_premium: true, premium_until: premiumUntil })
       .eq('id', payment.user_id);
 
     if (profileError) {
       console.error("CRITICAL: Failed to update profile:", profileError);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&error=profile_update`, 302);
     }
     console.log("✓ Profile updated: is_premium=true, premium_until=", premiumUntil);
 
-    // Deactivate any existing subscriptions for this user
-    const { error: deactivateError } = await supabaseClient
+    // Deactivate old subscriptions
+    await supabaseClient
       .from('subscriptions')
       .update({ status: 'cancelled' })
       .eq('user_id', payment.user_id)
       .neq('status', 'cancelled');
 
-    if (deactivateError) {
-      console.error("Warning: Failed to deactivate old subscriptions:", deactivateError);
-    } else {
-      console.log("✓ Deactivated old subscriptions for user");
-    }
-
     // Create new active subscription
-    const intervalMap: Record<string, string> = {
-      monthly: 'month',
-      quarterly: 'quarter',
-      yearly: 'year'
-    };
+    const intervalMap: Record<string, string> = { monthly: 'month', quarterly: 'quarter', yearly: 'year' };
 
     const { data: newSub, error: subError } = await supabaseClient
       .from('subscriptions')
@@ -291,7 +278,7 @@ serve(async (req) => {
       console.log("✓ New active subscription created:", newSub.id);
     }
 
-    // --- RECEIPT CREATION (idempotent) ---
+    // Idempotent receipt creation
     try {
       const { data: existingReceipt } = await supabaseClient
         .from('receipts')
@@ -341,11 +328,8 @@ serve(async (req) => {
     }
 
     console.log("=== USER UPGRADED TO PREMIUM SUCCESSFULLY ===");
-    console.log("User ID:", payment.user_id);
-    console.log("Premium until:", premiumUntil);
-    console.log("Subscription status: active");
 
-    // Send confirmation email
+    // Send confirmation email (non-blocking)
     try {
       const { data: profile } = await supabaseClient
         .from('profiles')
@@ -379,14 +363,12 @@ serve(async (req) => {
 
     // Redirect to success page
     console.log("Redirecting to success page");
-    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
     return Response.redirect(`${baseUrl}/payment/success?paymentId=${payment.id}`, 302);
 
   } catch (e) {
     console.error("Confirmation error:", e);
     const url = new URL(req.url);
     const paymentId = url.searchParams.get('paymentId');
-    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
     return Response.redirect(`${baseUrl}/payment/failed?paymentId=${paymentId || ''}&error=exception`, 302);
   }
 });

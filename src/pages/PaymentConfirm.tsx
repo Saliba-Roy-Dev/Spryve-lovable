@@ -1,11 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, FileText, Home } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+const SUCCESS_STATUSES = ["completed", "paid", "succeeded"];
+const FAILURE_STATUSES = ["failed", "cancelled", "rejected"];
+const POLL_INTERVAL = 3000;
+const MAX_POLLS = 15; // ~45 seconds total
 
 const PaymentConfirm = () => {
   const [searchParams] = useSearchParams();
@@ -20,54 +25,65 @@ const PaymentConfirm = () => {
     document.title = "Confirming Payment - Spryve";
   }, []);
 
-  useEffect(() => {
-    const confirmPayment = async () => {
-      if (!paymentId) {
-        setProcessing(false);
-        setSuccess(false);
-        setMessage("Invalid payment reference");
-        return;
-      }
+  const pollPaymentStatus = useCallback(async () => {
+    if (!paymentId) {
+      setProcessing(false);
+      setSuccess(false);
+      setMessage("Invalid payment reference");
+      return;
+    }
 
+    console.log('Polling payment status for:', paymentId);
+    
+    for (let attempt = 1; attempt <= MAX_POLLS; attempt++) {
       try {
-        console.log('Confirming payment:', paymentId);
+        const { data, error } = await supabase
+          .from('payments')
+          .select('status')
+          .eq('id', paymentId)
+          .maybeSingle();
 
-        // Call confirmation endpoint
-        const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
-        const response = await fetch(
-          `${SUPABASE_URL}/functions/v1/purpl-confirm?paymentId=${paymentId}`,
-          {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-
-        const data = await response.json();
-        console.log('Confirmation response:', data);
-
-        if (data.success) {
-          setSuccess(true);
-          setMessage("Payment successful! Your subscription is now active.");
-          toast.success("Welcome to Spryve Premium!");
-        } else {
-          setSuccess(false);
-          setMessage(data.message || "Payment verification failed. Please contact support if you were charged.");
-          toast.error("Payment not completed");
+        if (error) {
+          console.error('Error checking payment:', error);
         }
-      } catch (error) {
-        console.error('Failed to confirm payment:', error);
-        setSuccess(false);
-        setMessage("Failed to verify payment. Please contact support if you were charged.");
-        toast.error("Verification failed");
-      } finally {
-        setProcessing(false);
-      }
-    };
 
-    confirmPayment();
+        if (data) {
+          const status = data.status.toLowerCase();
+          
+          if (SUCCESS_STATUSES.includes(status)) {
+            setSuccess(true);
+            setMessage("Payment successful! Your subscription is now active.");
+            toast.success("Welcome to Spryve Premium!");
+            setProcessing(false);
+            return;
+          }
+          
+          if (FAILURE_STATUSES.includes(status)) {
+            setSuccess(false);
+            setMessage(`Payment ${status}. Please try again or contact support.`);
+            toast.error("Payment not completed");
+            setProcessing(false);
+            return;
+          }
+        }
+
+        // Still pending — update message and wait
+        setMessage(`Verifying your payment... (${attempt}/${MAX_POLLS})`);
+        await new Promise(r => setTimeout(r, POLL_INTERVAL));
+      } catch (err) {
+        console.error('Poll error:', err);
+      }
+    }
+
+    // Exhausted retries
+    setSuccess(false);
+    setMessage("Payment verification timed out. Your payment may still be processing — please check your dashboard or contact support.");
+    setProcessing(false);
   }, [paymentId]);
+
+  useEffect(() => {
+    pollPaymentStatus();
+  }, [pollPaymentStatus]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -106,20 +122,24 @@ const PaymentConfirm = () => {
               </div>
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
                 <Button 
-                  onClick={() => navigate('/programs')}
+                  onClick={() => navigate('/dashboard')}
                   size="lg"
                   className="min-w-[140px]"
                 >
-                  Browse Programs
+                  <Home className="h-5 w-5 mr-2" />
+                  Go to Dashboard
                 </Button>
-                <Button 
-                  onClick={() => navigate('/resources')}
-                  variant="outline"
-                  size="lg"
-                  className="min-w-[140px]"
-                >
-                  View Resources
-                </Button>
+                {paymentId && (
+                  <Button 
+                    onClick={() => navigate(`/receipt/${paymentId}`)}
+                    variant="outline"
+                    size="lg"
+                    className="min-w-[140px]"
+                  >
+                    <FileText className="h-5 w-5 mr-2" />
+                    View Receipt
+                  </Button>
+                )}
               </div>
             </div>
           ) : (
