@@ -47,9 +47,17 @@ Deno.serve(async (req) => {
         .limit(1)
         .maybeSingle();
 
-      if (error || !receipt) {
-        return new Response(JSON.stringify({ error: 'No receipts found' }), {
-          status: 404,
+      if (error) {
+        console.error('Error fetching latest receipt:', error);
+        return new Response(JSON.stringify({ error: 'Failed to fetch receipt' }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (!receipt) {
+        return new Response(JSON.stringify({ ok: true, data: null }), {
+          status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
