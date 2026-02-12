@@ -137,12 +137,22 @@ serve(async (req) => {
       );
     }
 
-    // Log webhook event
+    // Determine event type from payload
+    const eventType = isPaid ? 'payment_succeeded' 
+      : status.includes('fail') ? 'payment_failed'
+      : status.includes('cancel') ? 'payment_cancelled'
+      : status || 'unknown';
+
+    // Log webhook event with enriched fields
     await supabase.from('webhook_events').insert({
       provider: 'purpl',
       event_id: eventId,
       order_id: orderId,
-      payload: webhookData
+      payload: webhookData,
+      event_type: eventType,
+      merchant_reference: merchantReference || null,
+      received_at: new Date().toISOString(),
+      status: 'processed'
     });
 
     if (!isPaid) {

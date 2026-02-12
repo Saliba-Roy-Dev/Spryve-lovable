@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import AdminGuard from '@/routes/AdminGuard';
+import WebhookEventsTab from '@/components/admin/WebhookEventsTab';
 import { supabase } from '@/integrations/supabase/client';
 import { formatDistanceToNow, format } from 'date-fns';
 import { toast } from 'sonner';
@@ -426,49 +427,7 @@ export default function AdminPurplPayments() {
           </TabsContent>
 
           <TabsContent value="webhooks">
-            <Card className="rounded-2xl">
-              <CardHeader>
-                <CardTitle>Webhook Events</CardTitle>
-                <CardDescription>Recent Purpl webhook events (last 100)</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {loading ? (
-                  <div className="text-center py-8 text-muted-foreground">Loading...</div>
-                ) : webhooks.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">No webhook events found</div>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Event ID</TableHead>
-                        <TableHead>Order ID</TableHead>
-                        <TableHead>Payload</TableHead>
-                        <TableHead>Processed</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {webhooks.map((webhook) => (
-                        <TableRow key={webhook.id}>
-                          <TableCell className="font-mono text-xs">{webhook.event_id}</TableCell>
-                          <TableCell className="font-mono text-xs">{webhook.order_id || '-'}</TableCell>
-                          <TableCell>
-                            <details className="cursor-pointer">
-                              <summary className="text-xs text-muted-foreground">View payload</summary>
-                              <pre className="text-xs mt-2 p-2 bg-muted rounded max-w-md overflow-auto">
-                                {JSON.stringify(webhook.payload, null, 2)}
-                              </pre>
-                            </details>
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(webhook.processed_at), { addSuffix: true })}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
+            <WebhookEventsTab webhooks={webhooks} loading={loading} onRefresh={loadData} />
           </TabsContent>
         </Tabs>
       </div>
