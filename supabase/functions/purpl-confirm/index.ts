@@ -143,13 +143,13 @@ serve(async (req) => {
     // If already completed, redirect to success page
     if (payment.status === 'completed' || payment.status === 'paid' || payment.status === 'succeeded') {
       console.log("Payment already completed, redirecting to success");
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
       return Response.redirect(`${baseUrl}/payment/success?paymentId=${payment.id}`, 302);
     }
 
     if (!payment.provider_payment_id && !payment.reference) {
       console.error("No Purpl order ID or merchant reference found");
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}`, 302);
     }
 
@@ -176,7 +176,7 @@ serve(async (req) => {
 
     if (!orderRes.ok) {
       console.error("Failed to fetch order from Purpl:", orderRes.status);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}`, 302);
     }
 
@@ -195,7 +195,7 @@ serve(async (req) => {
 
     if (!isPaid) {
       console.log("Payment not completed yet. Status:", status);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&status=${status}`, 302);
     }
 
@@ -243,7 +243,7 @@ serve(async (req) => {
 
     if (profileError) {
       console.error("CRITICAL: Failed to update profile:", profileError);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&error=profile_update`, 302);
     }
     console.log("✓ Profile updated: is_premium=true, premium_until=", premiumUntil);
@@ -379,14 +379,14 @@ serve(async (req) => {
 
     // Redirect to success page
     console.log("Redirecting to success page");
-    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
+    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
     return Response.redirect(`${baseUrl}/payment/success?paymentId=${payment.id}`, 302);
 
   } catch (e) {
     console.error("Confirmation error:", e);
     const url = new URL(req.url);
     const paymentId = url.searchParams.get('paymentId');
-    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
+    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
     return Response.redirect(`${baseUrl}/payment/failed?paymentId=${paymentId || ''}&error=exception`, 302);
   }
 });
