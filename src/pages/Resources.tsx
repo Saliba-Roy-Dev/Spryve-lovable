@@ -183,8 +183,8 @@ const Resources = () => {
   // Load resources with multi-select filters
   // Wait for auth to be ready so the RPC has a valid session (for tier-based access)
   useEffect(() => {
-    // Don't fetch until auth is hydrated
-    if (authLoading) return;
+    // Don't fetch until auth is hydrated and paid status is known
+    if (authLoading || checking) return;
 
     const loadResources = async () => {
       setLoading(true);
@@ -213,12 +213,15 @@ const Resources = () => {
       }
     };
     loadResources();
-  }, [user?.id, authLoading, industryFilter.join(','), t]);
+  }, [user?.id, authLoading, checking, industryFilter.join(','), t]);
 
   // Filter, sort, and paginate resources in memory (no flickering)
   const { resources, totalPages, totalCount: displayCount } = useMemo(() => {
-    // Apply visibility filter
-    let filtered = allResources.filter((r: any) => canViewContent(r.tier));
+    // For admins: apply preview mode visibility filter
+    // For regular users: RPC already filters by tier server-side, skip redundant client filter
+    let filtered = isAdmin
+      ? allResources.filter((r: any) => canViewContent(r.tier))
+      : [...allResources];
 
     // Apply search filter
     if (searchQuery) {
@@ -261,7 +264,7 @@ const Resources = () => {
       totalPages: pages,
       totalCount: total
     };
-  }, [allResources, canViewContent, currentType, searchQuery, sortBy, currentPage, previewMode]);
+  }, [allResources, isAdmin, canViewContent, currentType, searchQuery, sortBy, currentPage, previewMode]);
 
   // Set page meta
   useEffect(() => {

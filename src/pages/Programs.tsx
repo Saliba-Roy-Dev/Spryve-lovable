@@ -174,8 +174,8 @@ const StartupPrograms = () => {
   // Load ALL programs once auth and admin check are ready
   // Re-fetch when user changes (login/logout) to get correct tier-filtered data
   useEffect(() => {
-    // Don't fetch until auth is hydrated and admin check is complete
-    if (authLoading || checkingAdmin) return;
+    // Don't fetch until auth is hydrated, admin check is complete, and paid status is known
+    if (authLoading || checkingAdmin || checkingPaid) return;
 
     const loadPrograms = async () => {
       setLoading(true);
@@ -209,7 +209,7 @@ const StartupPrograms = () => {
       }
     };
     loadPrograms();
-  }, [user?.id, isAdmin, authLoading, checkingAdmin, t]);
+  }, [user?.id, isAdmin, authLoading, checkingAdmin, checkingPaid, t]);
 
   // Set page meta
   useEffect(() => {
@@ -256,8 +256,11 @@ const StartupPrograms = () => {
 
   // Filter, sort, and paginate programs
   const { filteredPrograms, totalPages, totalCount } = useMemo(() => {
-    // First apply visibility filter based on preview mode (for admins) or payment status
-    let filtered = allPrograms.filter((p: any) => canViewContent(p.tier));
+    // For admins: apply preview mode visibility filter
+    // For regular users: RPC already filters by tier server-side, skip redundant client filter
+    let filtered = isAdmin
+      ? allPrograms.filter((p: any) => canViewContent(p.tier))
+      : [...allPrograms];
 
     // Apply search filter
     if (searchQuery) {
@@ -301,7 +304,7 @@ const StartupPrograms = () => {
       totalPages: pages,
       totalCount: total
     };
-  }, [allPrograms, canViewContent, categoryFilter, industryFilter, countryFilter, searchQuery, sortBy, previewMode, currentPage]);
+  }, [allPrograms, isAdmin, canViewContent, categoryFilter, industryFilter, countryFilter, searchQuery, sortBy, previewMode, currentPage]);
 
   // Clamp currentPage if filters reduce results
   useEffect(() => {
