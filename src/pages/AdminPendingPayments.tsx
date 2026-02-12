@@ -36,7 +36,14 @@ interface PendingPayment {
   user_email?: string;
   user_name?: string;
   is_premium?: boolean;
+  premium_until?: string | null;
 }
+
+const PLAN_DURATIONS: Record<string, { months: number; label: string }> = {
+  monthly: { months: 1, label: "+1 month" },
+  quarterly: { months: 3, label: "+3 months" },
+  yearly: { months: 12, label: "+12 months" },
+};
 
 export default function AdminPendingPayments() {
   const navigate = useNavigate();
@@ -81,7 +88,7 @@ export default function AdminPendingPayments() {
       if (userIds.length > 0) {
         const { data, error: profilesError } = await supabase
           .from("profiles")
-          .select("id, email, full_name, is_premium")
+          .select("id, email, full_name, is_premium, premium_until")
           .in("id", userIds);
 
         if (profilesError) throw profilesError;
@@ -109,6 +116,7 @@ export default function AdminPendingPayments() {
           user_email: profile?.email,
           user_name: profile?.full_name,
           is_premium: profile?.is_premium,
+          premium_until: profile?.premium_until,
         };
       });
 
@@ -217,6 +225,116 @@ export default function AdminPendingPayments() {
     }
   };
 
+  const extendSubscription = async (payment: PendingPayment) => {
+    setProcessing(payment.id);
+    try {
+      const planKey = payment.metadata?.plan_key || "monthly";
+      const duration = PLAN_DURATIONS[planKey] || PLAN_DURATIONS.monthly;
+      const now = new Date().toISOString();
+
+      // Calculate new premium_until: extend from existing date if still in future
+      const existingUntil = payment.premium_until ? new Date(payment.premium_until) : null;
+      const baseDate = existingUntil && existingUntil > new Date() ? existingUntil : new Date();
+      const newPremiumUntil = new Date(baseDate);
+      newPremiumUntil.setMonth(newPremiumUntil.getMonth() + duration.months);
+
+      // 1. Update profile premium_until
+      const { data: profileData, error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          is_premium: true,
+          premium_until: newPremiumUntil.toISOString(),
+        })
+        .eq("id", payment.user_id)
+        .select();
+
+      if (profileError) throw new Error(`Profile update failed: ${profileError.message}`);
+      if (!profileData?.length) throw new Error("Profile update returned no rows — check RLS.");
+
+      // 2. Update or insert subscription
+      const { data: existingSub } = await supabase
+        .from("subscriptions")
+        .select("id")
+        .eq("user_id", payment.user_id)
+        .eq("status", "active")
+        .maybeSingle();
+
+      const planNames: Record<string, string> = {
+        monthly: "Monthly Premium",
+        quarterly: "Quarterly Premium",
+        yearly: "Annual Premium",
+      };
+
+      if (existingSub) {
+        await supabase
+          .from("subscriptions")
+          .update({
+            next_billing_at: newPremiumUntil.toISOString(),
+            plan_name: planNames[planKey] || "Premium Plan",
+          })
+          .eq("id", existingSub.id);
+      } else {
+        // Fetch plan_id
+        const { data: planData } = await supabase
+          .from("plans")
+          .select("id")
+          .eq("slug", planKey)
+          .maybeSingle();
+
+        await supabase.from("subscriptions").insert({
+          user_id: payment.user_id,
+          status: "active",
+          plan_id: planData?.id || planKey,
+          plan_name: planNames[planKey] || "Premium Plan",
+          amount: payment.amount,
+          interval: planKey,
+          next_billing_at: newPremiumUntil.toISOString(),
+        });
+      }
+
+      // 3. Mark payment as processed
+      const { error: paymentError } = await supabase
+        .from("payments")
+        .update({ status: "completed", paid_at: now })
+        .eq("id", payment.id)
+        .select();
+
+      if (paymentError) throw new Error(`Payment update failed: ${paymentError.message}`);
+
+      // 4. Idempotent receipt
+      const { data: existingReceipt } = await supabase
+        .from("receipts")
+        .select("id")
+        .eq("payment_id", payment.id)
+        .maybeSingle();
+
+      if (!existingReceipt) {
+        await supabase.from("receipts").insert({
+          user_id: payment.user_id,
+          amount_cents: Math.round(payment.amount),
+          currency: payment.currency || "USD",
+          plan_name: planNames[planKey] || "Premium Plan",
+          provider: "purpl",
+          provider_txn_id: payment.provider_payment_id || payment.reference,
+          payment_id: payment.id,
+          paid_at: now,
+          interval: planKey,
+          period_start: now,
+          period_end: newPremiumUntil.toISOString(),
+          extra: { activated_by: "admin_extend", previous_premium_until: payment.premium_until },
+        });
+      }
+
+      toast.success(`Subscription extended ${duration.label} for ${payment.user_email || payment.user_id}`);
+      setPayments(prev => prev.filter(p => p.id !== payment.id));
+    } catch (error: any) {
+      console.error("Error extending subscription:", error);
+      toast.error(error.message || "Failed to extend subscription");
+    } finally {
+      setProcessing(null);
+    }
+  };
+
   const deletePayment = async (payment: PendingPayment) => {
     setProcessing(payment.id);
     try {
@@ -226,17 +344,11 @@ export default function AdminPendingPayments() {
         .eq("id", payment.id)
         .select();
 
-      if (error) {
-        throw new Error(`Delete failed: ${error.message}`);
-      }
-      if (!data || data.length === 0) {
-        throw new Error("Delete returned no rows — check RLS or payment ID.");
-      }
+      if (error) throw new Error(`Delete failed: ${error.message}`);
+      if (!data?.length) throw new Error("Delete returned no rows — check RLS or payment ID.");
 
       toast.success(`Deleted pending payment for ${payment.user_email || payment.user_id}`);
       setDeleteTarget(null);
-
-      // Remove from local state immediately
       setPayments(prev => prev.filter(p => p.id !== payment.id));
     } catch (error: any) {
       console.error("Error deleting payment:", error);
@@ -325,11 +437,17 @@ export default function AdminPendingPayments() {
                             {payment.is_premium ? (
                               <Button
                                 size="sm"
-                                variant="outline"
-                                onClick={() => setDeleteTarget(payment)}
+                                onClick={() => extendSubscription(payment)}
                                 disabled={processing === payment.id}
                               >
-                                Mark Resolved
+                                {processing === payment.id ? (
+                                  <>
+                                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                    Extending...
+                                  </>
+                                ) : (
+                                  `Extend ${PLAN_DURATIONS[payment.metadata?.plan_key || "monthly"]?.label || "+1 month"}`
+                                )}
                               </Button>
                             ) : (
                               <Button
