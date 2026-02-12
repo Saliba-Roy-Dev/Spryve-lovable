@@ -179,7 +179,10 @@
     },
     "empty": "لم يتم العثور على موارد تطابق معاييرك.",
     "tryClearing": "حاول مسح بعض الفلاتر",
-    "takeMeToIt": "خذني إليه"
+    "takeMeToIt": "خذني إليه",
+    "premiumContent": "محتوى مميز",
+    "unlockTitle": "افتح المزيد من الموارد",
+    "unlockDescription": "اشترك في Spryve Pro للوصول إلى موارد حصرية وتسريع رحلة شركتك الناشئة."
   },
   "detail": {
     "back": "رجوع",

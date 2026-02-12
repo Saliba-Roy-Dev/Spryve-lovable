@@ -18,9 +18,10 @@ import { useVisibilityGate } from "@/hooks/useVisibilityGate";
 import { useAdminPreview } from "@/contexts/AdminPreviewContext";
 import { cn } from "@/lib/utils";
 import UpsellPremium from "@/components/upsell-premium";
+import PremiumUnlockCTA from "@/components/PremiumUnlockCTA";
 import StickyOnScroll from "@/components/sticky-on-scroll";
 import ContactCallTab from "@/components/contact-call-tab";
-import { Lock, Search, ArrowUpDown } from "lucide-react";
+import { Search, ArrowUpDown } from "lucide-react";
 import { WindowedPagination } from "@/components/ui/windowed-pagination";
 import { useScrollToFilters } from "@/hooks/useScrollToFilters";
 import { ResourceCardSkeleton } from "@/components/ui/skeletons";
@@ -541,17 +542,7 @@ const Resources = () => {
 
             {/* Unlock Premium CTA for free users */}
             {!checking && !isPaid && !isAdmin && resources.length > 0 && (
-              <div className="mt-16 text-center">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 bg-primary/10">
-                  <Lock className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium text-primary">{t("resources.premiumContent")}</span>
-                </div>
-                <h3 className="text-2xl font-bold mb-2">{t("resources.unlockTitle")}</h3>
-                <p className="text-muted-foreground mb-6 max-w-md mx-auto">{t("resources.unlockDescription")}</p>
-                <Button asChild className="bg-gradient-primary hover:shadow-glow">
-                  <Link to="/subscription">{t("common.upgradeNow")}</Link>
-                </Button>
-              </div>
+              <PremiumUnlockCTA section="resources" pagePath="/resources" />
             )}
           </main>
         </div>

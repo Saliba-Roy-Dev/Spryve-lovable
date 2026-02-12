@@ -179,7 +179,10 @@
     },
     "empty": "No resources found matching your criteria.",
     "tryClearing": "Try clearing some filters",
-    "takeMeToIt": "Take me to it"
+    "takeMeToIt": "Take me to it",
+    "premiumContent": "Premium Content",
+    "unlockTitle": "Unlock More Resources",
+    "unlockDescription": "Subscribe to Spryve Pro to access exclusive resources and accelerate your startup journey."
   },
   "detail": {
     "back": "Back",

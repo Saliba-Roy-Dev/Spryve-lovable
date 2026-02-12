@@ -179,7 +179,10 @@
     },
     "empty": "Aucune ressource trouvée correspondant à vos critères.",
     "tryClearing": "Essayez d'effacer certains filtres",
-    "takeMeToIt": "M'y emmener"
+    "takeMeToIt": "M'y emmener",
+    "premiumContent": "Contenu Premium",
+    "unlockTitle": "Débloquez plus de ressources",
+    "unlockDescription": "Abonnez-vous à Spryve Pro pour accéder à des ressources exclusives et accélérer votre parcours startup."
   },
   "detail": {
     "back": "Retour",
