@@ -15,19 +15,28 @@ export function usePlans() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
+    // Only fetch once
+    if (hasFetched) return;
+
     async function fetchPlans() {
       try {
-        const { data, error } = await supabase
+        const { data, error: fetchError } = await supabase
           .from('plans')
           .select('*')
           .eq('is_active', true)
           .order('amount_minor', { ascending: true });
 
-        if (error) throw error;
+        if (import.meta.env.DEV) {
+          console.log('[usePlans] fetch result:', { count: data?.length, error: fetchError, data });
+        }
+
+        if (fetchError) throw fetchError;
 
         setPlans(data || []);
+        setHasFetched(true);
       } catch (err) {
         console.error('Failed to fetch plans:', err);
         setError(err instanceof Error ? err.message : 'Failed to fetch plans');
@@ -37,7 +46,7 @@ export function usePlans() {
     }
 
     fetchPlans();
-  }, []);
+  }, [hasFetched]);
 
   return { plans, loading, error };
 }
