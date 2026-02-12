@@ -68,15 +68,14 @@ serve(async (req) => {
     console.log("Purpl webhook received:", JSON.stringify(webhookData, null, 2));
 
     // SECURITY: Timestamp validation to prevent replay attacks
-    // Accept webhooks only within a 5-minute window
     const webhookTimestamp = webhookData?.timestamp || webhookData?.created_at || webhookData?.data?.timestamp;
     if (webhookTimestamp) {
       const timestampMs = typeof webhookTimestamp === 'number' 
-        ? (webhookTimestamp > 1e12 ? webhookTimestamp : webhookTimestamp * 1000) // Handle seconds vs ms
+        ? (webhookTimestamp > 1e12 ? webhookTimestamp : webhookTimestamp * 1000)
         : new Date(webhookTimestamp).getTime();
       
       const now = Date.now();
-      const maxAge = 5 * 60 * 1000; // 5 minutes in milliseconds
+      const maxAge = 5 * 60 * 1000; // 5 minutes
       
       if (Math.abs(now - timestampMs) > maxAge) {
         console.error("Webhook timestamp too old or in future:", { webhookTimestamp, timestampMs, now, diff: now - timestampMs });
@@ -87,7 +86,6 @@ serve(async (req) => {
       }
       console.log("Webhook timestamp validated:", { age: now - timestampMs, maxAge });
     } else {
-      // Log warning but don't reject - not all providers include timestamps
       console.warn("No timestamp in webhook payload - skipping timestamp validation");
     }
 
@@ -107,6 +105,10 @@ serve(async (req) => {
     const paymentId = webhookData?.payment?.id ?? 
                       webhookData?.data?.payment?.id ?? 
                       webhookData?.payment_id;
+
+    const merchantReference = webhookData?.merchant_reference ?? 
+                              webhookData?.data?.merchant_reference ??
+                              webhookData?.order?.merchant_reference;
 
     const eventId = webhookData?.event_id || `${orderId}-${Date.now()}`;
 
@@ -151,12 +153,25 @@ serve(async (req) => {
       );
     }
 
-    // Find payment by purpl_order_id
-    const { data: payment } = await supabase
+    // Find payment by purpl_order_id first, then by merchant_reference
+    let payment: any = null;
+
+    const { data: paymentByOrder } = await supabase
       .from('payments')
       .select('*')
       .eq('purpl_order_id', orderId)
       .maybeSingle();
+
+    payment = paymentByOrder;
+
+    if (!payment && merchantReference) {
+      const { data: paymentByRef } = await supabase
+        .from('payments')
+        .select('*')
+        .eq('reference', merchantReference)
+        .maybeSingle();
+      payment = paymentByRef;
+    }
 
     if (!payment) {
       // Fallback: check payment_links for older records
@@ -168,7 +183,6 @@ serve(async (req) => {
 
       if (linkData) {
         console.log("Found payment link, upgrading user via legacy flow");
-        // Map plan_key to months
         const planMonths: Record<string, number> = {
           monthly: 1,
           quarterly: 3,
@@ -177,7 +191,6 @@ serve(async (req) => {
         const months = planMonths[linkData.plan_key] || 1;
         const premiumUntil = addMonths(new Date(), months).toISOString();
 
-        // Update profile
         await supabase
           .from('profiles')
           .update({ is_premium: true, premium_until: premiumUntil })
@@ -189,16 +202,16 @@ serve(async (req) => {
         );
       }
 
-      console.error("No payment found for order:", orderId);
+      console.error("No payment found for order:", orderId, "merchant_reference:", merchantReference);
       return new Response(
         JSON.stringify({ ok: true, missing: "payment" }), 
         { status: 200, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    // Check if already succeeded (idempotency)
-    if (payment.status === 'succeeded') {
-      console.log("Payment already succeeded:", payment.id);
+    // Check if already processed (idempotency) — check both 'paid' and 'succeeded' statuses
+    if (payment.status === 'paid' || payment.status === 'succeeded') {
+      console.log("Payment already processed:", payment.id, "status:", payment.status);
       return new Response(
         JSON.stringify({ ok: true, already_processed: true }), 
         { status: 200, headers: { "Content-Type": "application/json" } }
@@ -207,7 +220,7 @@ serve(async (req) => {
 
     console.log("Processing payment:", payment.id, "for user:", payment.user_id);
 
-    // Update payment status to 'paid' (consistent with confirm endpoint)
+    // Update payment status to 'paid'
     const { error: paymentUpdateError } = await supabase
       .from('payments')
       .update({ 
@@ -247,6 +260,7 @@ serve(async (req) => {
     };
     const months = planMonths[plan.slug] || 1;
     const currentPeriodEnd = addMonths(new Date(), months);
+    const currentPeriodStart = new Date();
 
     console.log("Plan details:", { slug: plan.slug, months, currentPeriodEnd });
 
@@ -279,6 +293,12 @@ serve(async (req) => {
     }
 
     // Create new active subscription
+    const intervalMap: Record<string, string> = {
+      monthly: 'month',
+      quarterly: 'quarter',
+      yearly: 'year'
+    };
+    
     const { data: newSub, error: subError } = await supabase
       .from('subscriptions')
       .insert({
@@ -286,7 +306,7 @@ serve(async (req) => {
         plan_id: payment.plan_id,
         plan_name: plan.name,
         amount: payment.amount,
-        interval: plan.slug === 'monthly' ? 'month' : plan.slug === 'quarterly' ? 'quarter' : 'year',
+        interval: intervalMap[plan.slug] || 'month',
         status: 'active',
         next_billing_at: currentPeriodEnd.toISOString(),
         cancel_at_period_end: false,
@@ -301,6 +321,57 @@ serve(async (req) => {
       console.error("CRITICAL: Failed to create subscription:", subError);
     } else {
       console.log("✓ New active subscription created:", newSub.id);
+    }
+
+    // --- RECEIPT CREATION (idempotent) ---
+    try {
+      // Check if receipt already exists for this payment
+      const { data: existingReceipt } = await supabase
+        .from('receipts')
+        .select('id')
+        .eq('payment_id', payment.id)
+        .maybeSingle();
+
+      if (existingReceipt) {
+        console.log("✓ Receipt already exists for payment:", payment.id);
+      } else {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('email, full_name')
+          .eq('id', payment.user_id)
+          .single();
+
+        const { error: receiptError } = await supabase
+          .from('receipts')
+          .insert({
+            user_id: payment.user_id,
+            payment_id: payment.id,
+            provider: 'purpl',
+            provider_txn_id: paymentId || orderId,
+            plan_name: plan.name,
+            interval: intervalMap[plan.slug] || 'month',
+            amount_cents: payment.amount,
+            currency: payment.currency || 'USD',
+            paid_at: new Date().toISOString(),
+            period_start: currentPeriodStart.toISOString(),
+            period_end: currentPeriodEnd.toISOString(),
+            extra: {
+              order_id: orderId,
+              merchant_reference: merchantReference || payment.reference,
+              billing_name: profile?.full_name || null,
+              billing_email: profile?.email || null,
+              webhook_event_id: eventId,
+            }
+          });
+
+        if (receiptError) {
+          console.error("Failed to create receipt:", receiptError);
+        } else {
+          console.log("✓ Receipt created for payment:", payment.id);
+        }
+      }
+    } catch (receiptErr) {
+      console.error("Receipt creation error (non-fatal):", receiptErr);
     }
 
     console.log("=== USER UPGRADED TO PREMIUM SUCCESSFULLY ===");
@@ -324,14 +395,14 @@ serve(async (req) => {
             userName: profile.full_name || profile.email,
             planName: plan.name,
             amount: payment.amount / 100,
-            currency: payment.currency,
+            currency: payment.currency || 'USD',
             expiryDate: currentPeriodEnd.toISOString()
           }
         });
-        console.log("Email sent successfully");
+        console.log("✓ Confirmation email sent");
       }
     } catch (emailError) {
-      console.error("Email error:", emailError);
+      console.error("Email error (non-fatal):", emailError);
     }
 
     return new Response(

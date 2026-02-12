@@ -128,7 +128,7 @@ serve(async (req) => {
     // Get payment record
     const { data: payment, error: paymentError } = await supabaseClient
       .from('payments')
-      .select('id, user_id, provider_payment_id, reference, status, metadata, plan_id')
+      .select('id, user_id, provider_payment_id, reference, status, metadata, plan_id, amount, currency, purpl_order_id')
       .eq('id', paymentId)
       .single();
 
@@ -141,15 +141,15 @@ serve(async (req) => {
     }
 
     // If already completed, redirect to success page
-    if (payment.status === 'completed' || payment.status === 'paid') {
+    if (payment.status === 'completed' || payment.status === 'paid' || payment.status === 'succeeded') {
       console.log("Payment already completed, redirecting to success");
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
       return Response.redirect(`${baseUrl}/payment/success?paymentId=${payment.id}`, 302);
     }
 
     if (!payment.provider_payment_id && !payment.reference) {
       console.error("No Purpl order ID or merchant reference found");
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}`, 302);
     }
 
@@ -176,7 +176,7 @@ serve(async (req) => {
 
     if (!orderRes.ok) {
       console.error("Failed to fetch order from Purpl:", orderRes.status);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}`, 302);
     }
 
@@ -189,13 +189,13 @@ serve(async (req) => {
     
     console.log("Purpl order data:", orderData);
 
-    // Check if paid - Purpl uses various status fields
+    // Check if paid
     const status = (orderData?.status || orderData?.payment_status || "").toLowerCase();
     const isPaid = status.includes("paid") || status.includes("success") || status.includes("complete") || status === "approved";
 
     if (!isPaid) {
       console.log("Payment not completed yet. Status:", status);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&status=${status}`, 302);
     }
 
@@ -212,6 +212,7 @@ serve(async (req) => {
     const planKey = planData?.slug || (payment.metadata as any)?.plan_key || 'monthly';
     const months = planKey === "yearly" ? 12 : planKey === "quarterly" ? 3 : 1;
     const premiumUntil = addMonths(new Date(), months).toISOString();
+    const periodStart = new Date().toISOString();
 
     console.log("Plan details:", { planKey, months, premiumUntil });
 
@@ -242,12 +243,12 @@ serve(async (req) => {
 
     if (profileError) {
       console.error("CRITICAL: Failed to update profile:", profileError);
-      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+      const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
       return Response.redirect(`${baseUrl}/payment/failed?paymentId=${payment.id}&error=profile_update`, 302);
     }
     console.log("✓ Profile updated: is_premium=true, premium_until=", premiumUntil);
 
-    // First, deactivate any existing subscriptions for this user
+    // Deactivate any existing subscriptions for this user
     const { error: deactivateError } = await supabaseClient
       .from('subscriptions')
       .update({ status: 'cancelled' })
@@ -261,14 +262,20 @@ serve(async (req) => {
     }
 
     // Create new active subscription
+    const intervalMap: Record<string, string> = {
+      monthly: 'month',
+      quarterly: 'quarter',
+      yearly: 'year'
+    };
+
     const { data: newSub, error: subError } = await supabaseClient
       .from('subscriptions')
       .insert({
         user_id: payment.user_id,
         plan_id: payment.plan_id,
         plan_name: planData?.name || planKey,
-        interval: planKey,
-        amount: (payment.metadata as any)?.amount || 0,
+        interval: intervalMap[planKey] || 'month',
+        amount: payment.amount || (payment.metadata as any)?.amount || 0,
         status: 'active',
         payment_method: 'purpl',
         payment_reference: payment.reference,
@@ -280,9 +287,57 @@ serve(async (req) => {
 
     if (subError) {
       console.error("CRITICAL: Failed to create subscription:", subError);
-      // Don't fail the whole flow - profile is already updated
     } else {
       console.log("✓ New active subscription created:", newSub.id);
+    }
+
+    // --- RECEIPT CREATION (idempotent) ---
+    try {
+      const { data: existingReceipt } = await supabaseClient
+        .from('receipts')
+        .select('id')
+        .eq('payment_id', payment.id)
+        .maybeSingle();
+
+      if (existingReceipt) {
+        console.log("✓ Receipt already exists for payment:", payment.id);
+      } else {
+        const { data: profile } = await supabaseClient
+          .from('profiles')
+          .select('email, full_name')
+          .eq('id', payment.user_id)
+          .single();
+
+        const { error: receiptError } = await supabaseClient
+          .from('receipts')
+          .insert({
+            user_id: payment.user_id,
+            payment_id: payment.id,
+            provider: 'purpl',
+            provider_txn_id: orderData.id || payment.provider_payment_id || payment.reference,
+            plan_name: planData?.name || planKey,
+            interval: intervalMap[planKey] || 'month',
+            amount_cents: payment.amount || (payment.metadata as any)?.amount || 0,
+            currency: payment.currency || 'USD',
+            paid_at: new Date().toISOString(),
+            period_start: periodStart,
+            period_end: premiumUntil,
+            extra: {
+              order_id: orderData.id,
+              merchant_reference: payment.reference,
+              billing_name: profile?.full_name || null,
+              billing_email: profile?.email || null,
+            }
+          });
+
+        if (receiptError) {
+          console.error("Failed to create receipt:", receiptError);
+        } else {
+          console.log("✓ Receipt created for payment:", payment.id);
+        }
+      }
+    } catch (receiptErr) {
+      console.error("Receipt creation error (non-fatal):", receiptErr);
     }
 
     console.log("=== USER UPGRADED TO PREMIUM SUCCESSFULLY ===");
@@ -299,7 +354,7 @@ serve(async (req) => {
         .single();
 
       if (profile?.email) {
-        const planNames = {
+        const planNames: Record<string, string> = {
           monthly: "Monthly Premium",
           quarterly: "Quarterly Premium",
           yearly: "Annual Premium"
@@ -310,11 +365,13 @@ serve(async (req) => {
             type: "payment-confirmation",
             email: profile.email,
             userName: profile.full_name || profile.email,
-            planName: planNames[planKey as keyof typeof planNames] || "Premium",
-            amount: (payment.metadata as any)?.amount || 0,
+            planName: planNames[planKey] || "Premium",
+            amount: (payment.amount || (payment.metadata as any)?.amount || 0) / 100,
+            currency: payment.currency || 'USD',
             expiryDate: premiumUntil,
           },
         });
+        console.log("✓ Confirmation email sent");
       }
     } catch (emailError) {
       console.error("Failed to send email (non-fatal):", emailError);
@@ -322,14 +379,14 @@ serve(async (req) => {
 
     // Redirect to success page
     console.log("Redirecting to success page");
-    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
     return Response.redirect(`${baseUrl}/payment/success?paymentId=${payment.id}`, 302);
 
   } catch (e) {
     console.error("Confirmation error:", e);
     const url = new URL(req.url);
     const paymentId = url.searchParams.get('paymentId');
-    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://preview--ignitia-spark-quest.lovable.app";
+    const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.lovable.app";
     return Response.redirect(`${baseUrl}/payment/failed?paymentId=${paymentId || ''}&error=exception`, 302);
   }
 });
