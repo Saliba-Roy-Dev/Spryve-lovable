@@ -6,7 +6,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Search, Filter, Eye, Download, Archive, Pencil, Plus, Trash2, RotateCcw } from 'lucide-react';
+import { X, Search, Filter, Eye, Download, Archive, Pencil, Plus, Trash2, RotateCcw, ExternalLink } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import { ProgramPreviewDialog } from './ProgramPreviewDialog';
 import { ProgramEditDialog } from './ProgramEditDialog';
@@ -36,6 +37,7 @@ interface Program {
   deleted_at?: string | null;
   deleted_by?: string | null;
   tier?: 'paid' | 'free_paid';
+  'Link to apply'?: string | null;
 }
 
 type ViewFilter = 'active' | 'archived' | 'trash' | 'all';
@@ -546,6 +548,31 @@ export default function AdminProgramsTable() {
                           <Button size="sm" variant="ghost" onClick={() => openConfirm('soft_delete', [program.id])}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    asChild={!!program['Link to apply']}
+                                    disabled={!program['Link to apply']}
+                                  >
+                                    {program['Link to apply'] ? (
+                                      <a href={program['Link to apply']} target="_blank" rel="noopener noreferrer">
+                                        <ExternalLink className="h-4 w-4" />
+                                      </a>
+                                    ) : (
+                                      <ExternalLink className="h-4 w-4" />
+                                    )}
+                                  </Button>
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {program['Link to apply'] ? 'Open application link' : 'No URL provided'}
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
                         </>
                       )}
                     </div>
