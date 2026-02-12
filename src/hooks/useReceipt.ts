@@ -51,8 +51,9 @@ export function useReceipt(receiptId: string | null | undefined) {
 
         // Handle edge function errors (including 404)
         if (response.error) {
+          const errMsg = response.error.message || String(response.error);
           // If fetching latest and no receipts exist, that's not an error worth retrying
-          if (!receiptId && response.error.message?.includes('No receipts found')) {
+          if (!receiptId && (errMsg.includes('No receipts found') || errMsg.includes('404'))) {
             if (!cancelled) {
               setData(null);
               setLoading(false);
@@ -62,9 +63,15 @@ export function useReceipt(receiptId: string | null | undefined) {
           throw new Error(response.error.message);
         }
 
-        if (!cancelled && response.data?.ok && response.data?.data) {
-          setData(response.data.data);
-          setLoading(false);
+        if (!cancelled && response.data?.ok) {
+          if (response.data?.data) {
+            setData(response.data.data);
+            setLoading(false);
+          } else {
+            // No receipt exists (ok: true, data: null)
+            setData(null);
+            setLoading(false);
+          }
         } else if (!cancelled) {
           // If no receipt found and we haven't maxed out tries, poll again
           if (tries < MAX_TRIES) {
