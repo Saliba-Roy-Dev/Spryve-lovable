@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { DataDebugBanner } from "@/components/DataDebugBanner";
 import { useSearchParams, Link } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
@@ -39,6 +40,8 @@ const Resources = () => {
   const [allResources, setAllResources] = useState<Resource[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [fetchCompleted, setFetchCompleted] = useState(false);
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [allIndustries, setAllIndustries] = useState<string[]>([]);
@@ -185,19 +188,26 @@ const Resources = () => {
 
     const loadResources = async () => {
       setLoading(true);
+      setFetchError(null);
       try {
         const { data, error } = await supabase.rpc('get_resources_for_current_user', {
           p_industries: industryFilter.length > 0 ? industryFilter : null
         });
         if (error) throw error;
-        setAllResources((data || []) as Resource[]);
-      } catch (error) {
-        console.error('Failed to load resources:', error);
+        const rows = (data || []) as Resource[];
+        console.log(`[Resources] Fetched ${rows.length} items, user: ${user?.id ?? "anon"}`);
+        setAllResources(rows);
+        setFetchCompleted(true);
+      } catch (error: any) {
+        const msg = error?.message || "Unknown error";
+        console.error('[Resources] Failed to load:', msg);
+        setFetchError(msg);
         toast({
           title: t("common.error"),
           description: t("resources.loadError"),
           variant: "destructive"
         });
+        setFetchCompleted(true);
       } finally {
         setLoading(false);
       }
@@ -448,6 +458,14 @@ const Resources = () => {
                 </Button>
               </div>
             )}
+
+            {/* Admin Debug Banner — surfaces fetch errors or unexpected empty */}
+            <DataDebugBanner
+              fetchError={fetchError}
+              fetchCompleted={fetchCompleted}
+              itemCount={allResources.length}
+              pageName="Resources"
+            />
 
             {/* Upsell Banner for non-premium users (hide for admins and while checking) */}
             {!checking && !isPaid && !isAdmin && (

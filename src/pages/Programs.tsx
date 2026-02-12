@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
+import { DataDebugBanner } from "@/components/DataDebugBanner";
 import { useSearchParams, Link } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
@@ -49,6 +50,8 @@ const StartupPrograms = () => {
   const [allPrograms, setAllPrograms] = useState<Program[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [fetchCompleted, setFetchCompleted] = useState(false);
   const [filtersHydrated, setFiltersHydrated] = useState(false);
   const PAGE_SIZE = 6;
 
@@ -176,8 +179,8 @@ const StartupPrograms = () => {
 
     const loadPrograms = async () => {
       setLoading(true);
+      setFetchError(null);
       try {
-        // Admins fetch ALL programs, regular users get filtered by tier
         const rpcName = isAdmin ? 'get_all_programs_admin' : 'get_programs_for_current_user';
         console.log("[Programs] Fetching with RPC:", rpcName, "isAdmin:", isAdmin, "user:", user?.id ?? "anon");
         const { data, error } = await supabase.rpc(rpcName);
@@ -188,15 +191,19 @@ const StartupPrograms = () => {
           subIndustry: r.sub_industry,
           country: mapLocationToCountry(r.location || "")
         })) as Program[];
+        console.log(`[Programs] Fetched ${rows.length} items, user: ${user?.id ?? "anon"}`);
         setAllPrograms(rows);
+        setFetchCompleted(true);
       } catch (error: any) {
-        console.error('[Programs] Failed to load programs:', error);
         const errorMessage = error?.message || error?.error_description || "Unknown error";
+        console.error('[Programs] Failed to load:', errorMessage);
+        setFetchError(errorMessage);
         toast({
           title: t("programs.loadError") || "Failed to load programs",
           description: errorMessage,
           variant: "destructive"
         });
+        setFetchCompleted(true);
       } finally {
         setLoading(false);
       }
@@ -496,6 +503,14 @@ const StartupPrograms = () => {
                 </div>
               )}
             </motion.div>
+
+            {/* Admin Debug Banner — surfaces fetch errors or unexpected empty */}
+            <DataDebugBanner
+              fetchError={fetchError}
+              fetchCompleted={fetchCompleted}
+              itemCount={allPrograms.length}
+              pageName="Programs"
+            />
 
             {/* Upsell Banner for non-premium users (hide for admins and while checking) */}
             {!checkingPaid && !isPaid && !isAdmin && (
