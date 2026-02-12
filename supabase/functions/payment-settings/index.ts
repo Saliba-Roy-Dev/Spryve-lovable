@@ -6,8 +6,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Simple encryption using project-specific key
-const ENCRYPTION_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+// Dedicated encryption key – separate from service role key to limit blast radius
+const ENCRYPTION_KEY = Deno.env.get("PAYMENT_ENCRYPTION_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
 async function encryptSecret(plaintext: string): Promise<string> {
   if (!plaintext) return "";

@@ -75,7 +75,7 @@ serve(async (req) => {
         : new Date(webhookTimestamp).getTime();
       
       const now = Date.now();
-      const maxAge = 5 * 60 * 1000; // 5 minutes
+      const maxAge = 2 * 60 * 1000; // 2 minutes – tightened from 5 min
       
       if (Math.abs(now - timestampMs) > maxAge) {
         console.error("Webhook timestamp too old or in future:", { webhookTimestamp, timestampMs, now, diff: now - timestampMs });
@@ -86,7 +86,12 @@ serve(async (req) => {
       }
       console.log("Webhook timestamp validated:", { age: now - timestampMs, maxAge });
     } else {
-      console.warn("No timestamp in webhook payload - skipping timestamp validation");
+      // SECURITY: Reject webhooks without timestamps to prevent replay attacks
+      console.error("No timestamp in webhook payload - rejecting for security");
+      return new Response(
+        JSON.stringify({ error: "Missing webhook timestamp" }), 
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
