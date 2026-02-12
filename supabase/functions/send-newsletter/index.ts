@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import DOMPurify from "https://esm.sh/isomorphic-dompurify@2.16.0";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 const FROM_EMAIL = Deno.env.get("RESEND_FROM") || "Ignitia <info@ignitiaglobal.com>";
@@ -161,6 +162,12 @@ serve(async (req) => {
     // Sanitize subject (prevent header injection)
     const sanitizedSubject = subject.replace(/[\r\n]/g, '').substring(0, 200);
 
+    // Sanitize HTML content server-side to prevent XSS in emails
+    const sanitizedContent = DOMPurify.sanitize(content, {
+      ALLOWED_TAGS: ['p', 'h1', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'em', 'b', 'i', 'br', 'a', 'img', 'blockquote', 'span', 'div', 'table', 'tr', 'td', 'th', 'thead', 'tbody'],
+      ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'width', 'height', 'style', 'class'],
+    });
+
     console.log(`Sending newsletter to ${subscribers.length} subscriber(s)`);
     console.log(`Subject: ${sanitizedSubject}`);
 
@@ -226,7 +233,7 @@ serve(async (req) => {
     <h1>Ignitia</h1>
   </div>
   <div class="content">
-    ${content}
+    ${sanitizedContent}
   </div>
   <div class="footer">
     <p>
