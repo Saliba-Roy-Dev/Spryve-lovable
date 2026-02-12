@@ -65,7 +65,6 @@ export default function AdminPendingPayments() {
   const fetchPendingPayments = async () => {
     setLoading(true);
     try {
-      // Fetch pending Purpl payments
       const { data: paymentsData, error: paymentsError } = await supabase
         .from("payments")
         .select("*")
@@ -77,16 +76,29 @@ export default function AdminPendingPayments() {
 
       // Fetch user profiles for each payment
       const userIds = [...new Set(paymentsData?.map(p => p.user_id) || [])];
-      const { data: profilesData, error: profilesError } = await supabase
-        .from("profiles")
-        .select("id, email, full_name, is_premium")
-        .in("id", userIds);
+      
+      let profilesData: any[] = [];
+      if (userIds.length > 0) {
+        const { data, error: profilesError } = await supabase
+          .from("profiles")
+          .select("id, email, full_name, is_premium")
+          .in("id", userIds);
 
-      if (profilesError) throw profilesError;
+        if (profilesError) throw profilesError;
+        profilesData = data || [];
+      }
 
-      // Merge payment and profile data
-      const enrichedPayments = paymentsData?.map(payment => {
-        const profile = profilesData?.find(p => p.id === payment.user_id);
+      // Deduplicate: keep only the latest pending payment per user+reference combo
+      const seen = new Map<string, boolean>();
+      const deduped = (paymentsData || []).filter(payment => {
+        const key = `${payment.user_id}_${payment.reference}`;
+        if (seen.has(key)) return false;
+        seen.set(key, true);
+        return true;
+      });
+
+      const enrichedPayments = deduped.map(payment => {
+        const profile = profilesData.find(p => p.id === payment.user_id);
         const metadata = payment.metadata as any || {};
         return {
           ...payment,
@@ -98,12 +110,12 @@ export default function AdminPendingPayments() {
           user_name: profile?.full_name,
           is_premium: profile?.is_premium,
         };
-      }) || [];
+      });
 
       setPayments(enrichedPayments as PendingPayment[]);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching pending payments:", error);
-      toast.error("Failed to load pending payments");
+      toast.error(`Failed to load pending payments: ${error.message || "Unknown error"}`);
     } finally {
       setLoading(false);
     }
@@ -117,93 +129,120 @@ export default function AdminPendingPayments() {
       premiumUntil.setMonth(premiumUntil.getMonth() + months);
       const now = new Date().toISOString();
 
-      // Update user profile to premium
-      const { error: profileError } = await supabase
+      // 1. Update user profile to premium
+      const { data: profileData, error: profileError } = await supabase
         .from("profiles")
         .update({
           is_premium: true,
           premium_until: premiumUntil.toISOString(),
         })
-        .eq("id", payment.user_id);
+        .eq("id", payment.user_id)
+        .select();
 
-      if (profileError) throw profileError;
+      if (profileError) {
+        throw new Error(`Profile update failed: ${profileError.message}`);
+      }
+      if (!profileData || profileData.length === 0) {
+        throw new Error("Profile update returned no rows — check RLS or user ID.");
+      }
 
-      // Update payment status to completed
-      const { error: paymentError } = await supabase
+      // 2. Update payment status to completed
+      const { data: paymentData, error: paymentError } = await supabase
         .from("payments")
         .update({
           status: "completed",
           paid_at: now,
         })
-        .eq("id", payment.id);
+        .eq("id", payment.id)
+        .select();
 
-      if (paymentError) throw paymentError;
-
-      // Create receipt for the manual activation
-      const planNames: Record<string, string> = {
-        monthly: "Monthly Premium",
-        quarterly: "Quarterly Premium",
-        yearly: "Annual Premium",
-      };
-
-      const periodStart = new Date();
-      const periodEnd = new Date(premiumUntil);
-
-      const { error: receiptError } = await supabase
-        .from("receipts")
-        .insert({
-          user_id: payment.user_id,
-          amount_cents: Math.round(payment.amount * 100),
-          currency: payment.currency,
-          plan_name: planNames[payment.metadata?.plan_key || "monthly"] || "Premium Plan",
-          provider: "purpl",
-          provider_txn_id: payment.provider_payment_id || payment.reference,
-          payment_id: payment.id,
-          paid_at: now,
-          interval: payment.metadata?.plan_key || "monthly",
-          period_start: periodStart.toISOString(),
-          period_end: periodEnd.toISOString(),
-          extra: {
-            activated_by: "admin_manual",
-            activation_method: "admin_pending_payments_tool",
-          },
-        });
-
-      if (receiptError) {
-        console.error("Failed to create receipt:", receiptError);
-        // Don't fail the whole operation if receipt creation fails
-        toast.warning("Payment activated but receipt creation failed");
-      } else {
-        toast.success(`Successfully activated premium for ${payment.user_email} with receipt`);
+      if (paymentError) {
+        throw new Error(`Payment update failed: ${paymentError.message}`);
       }
-      
-      // Refresh the list
-      await fetchPendingPayments();
-    } catch (error) {
+      if (!paymentData || paymentData.length === 0) {
+        throw new Error("Payment update returned no rows — check RLS or payment ID.");
+      }
+
+      // 3. Idempotent receipt creation: check if receipt already exists
+      const { data: existingReceipt } = await supabase
+        .from("receipts")
+        .select("id")
+        .eq("payment_id", payment.id)
+        .maybeSingle();
+
+      if (existingReceipt) {
+        console.log("Receipt already exists for payment:", payment.id);
+      } else {
+        const planNames: Record<string, string> = {
+          monthly: "Monthly Premium",
+          quarterly: "Quarterly Premium",
+          yearly: "Annual Premium",
+        };
+
+        const { error: receiptError } = await supabase
+          .from("receipts")
+          .insert({
+            user_id: payment.user_id,
+            amount_cents: Math.round(payment.amount),
+            currency: payment.currency || "USD",
+            plan_name: planNames[payment.metadata?.plan_key || "monthly"] || "Premium Plan",
+            provider: "purpl",
+            provider_txn_id: payment.provider_payment_id || payment.reference,
+            payment_id: payment.id,
+            paid_at: now,
+            interval: payment.metadata?.plan_key || "monthly",
+            period_start: new Date().toISOString(),
+            period_end: premiumUntil.toISOString(),
+            extra: {
+              activated_by: "admin_manual",
+              activation_method: "admin_pending_payments_tool",
+            },
+          });
+
+        if (receiptError) {
+          console.error("Receipt creation error:", receiptError);
+          throw new Error(`Receipt creation failed: ${receiptError.message}`);
+        }
+      }
+
+      toast.success(`Successfully activated premium for ${payment.user_email || payment.user_id}`);
+
+      // Remove from local state immediately
+      setPayments(prev => prev.filter(p => p.id !== payment.id));
+    } catch (error: any) {
       console.error("Error activating payment:", error);
-      toast.error("Failed to activate payment");
+      toast.error(error.message || "Failed to activate payment");
     } finally {
       setProcessing(null);
     }
   };
 
   const deletePayment = async (payment: PendingPayment) => {
+    setProcessing(payment.id);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("payments")
         .delete()
-        .eq("id", payment.id);
+        .eq("id", payment.id)
+        .select();
 
-      if (error) throw error;
+      if (error) {
+        throw new Error(`Delete failed: ${error.message}`);
+      }
+      if (!data || data.length === 0) {
+        throw new Error("Delete returned no rows — check RLS or payment ID.");
+      }
 
-      toast.success(`Successfully deleted pending payment for ${payment.user_email}`);
+      toast.success(`Deleted pending payment for ${payment.user_email || payment.user_id}`);
       setDeleteTarget(null);
-      
-      // Refresh the list
-      await fetchPendingPayments();
-    } catch (error) {
+
+      // Remove from local state immediately
+      setPayments(prev => prev.filter(p => p.id !== payment.id));
+    } catch (error: any) {
       console.error("Error deleting payment:", error);
-      toast.error("Failed to delete payment");
+      toast.error(error.message || "Failed to delete payment");
+    } finally {
+      setProcessing(null);
     }
   };
 
@@ -266,7 +305,7 @@ export default function AdminPendingPayments() {
                           {(payment.amount / 100).toFixed(2)}
                         </TableCell>
                         <TableCell className="font-mono text-xs">
-                          {payment.provider_payment_id?.substring(0, 20)}...
+                          {payment.provider_payment_id?.substring(0, 20) || payment.reference?.substring(0, 20)}...
                         </TableCell>
                         <TableCell>
                           {new Date(payment.created_at).toLocaleDateString()}
@@ -283,20 +322,31 @@ export default function AdminPendingPayments() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => activatePayment(payment)}
-                              disabled={processing === payment.id}
-                            >
-                              {processing === payment.id ? (
-                                <>
-                                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                                  Activating...
-                                </>
-                              ) : (
-                                "Activate"
-                              )}
-                            </Button>
+                            {payment.is_premium ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setDeleteTarget(payment)}
+                                disabled={processing === payment.id}
+                              >
+                                Mark Resolved
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                onClick={() => activatePayment(payment)}
+                                disabled={processing === payment.id}
+                              >
+                                {processing === payment.id ? (
+                                  <>
+                                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                    Activating...
+                                  </>
+                                ) : (
+                                  "Activate"
+                                )}
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               variant="destructive"
