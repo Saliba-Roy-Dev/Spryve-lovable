@@ -263,12 +263,18 @@ const AdminNewsletterIssues = () => {
     setIsSaving(true);
 
     try {
+      // Sanitize HTML content before storing to prevent stored XSS (defense-in-depth)
+      const sanitizedContent = DOMPurify.sanitize(content.trim(), {
+        ALLOWED_TAGS: ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'a', 'strong', 'em', 'br', 'blockquote', 'code', 'pre', 'img', 'div', 'span'],
+        ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'class', 'style'],
+      });
+
       const issueData = {
         title: title.trim(),
         subtitle: subtitle.trim(),
         slug: slug.trim(),
         header_image_url: headerImageUrl.trim() || null,
-        content: content.trim(),
+        content: sanitizedContent,
         external_url: externalUrl.trim() || null,
         is_published: isPublished,
         published_at: publishedAt ? new Date(publishedAt).toISOString() : null,

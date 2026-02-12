@@ -57,14 +57,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Check if the user is an admin
-    const { data: adminCheck, error: adminError } = await supabaseAdmin
-      .from('admin_users')
-      .select('user_id, role')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    // Check if the user is an admin using centralized RPC
+    const { data: isAdmin, error: adminError } = await supabaseAdmin.rpc('is_admin', { user_id: user.id });
 
-    if (adminError || !adminCheck) {
+    if (adminError || !isAdmin) {
       return new Response(
         JSON.stringify({ error: 'User not allowed' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

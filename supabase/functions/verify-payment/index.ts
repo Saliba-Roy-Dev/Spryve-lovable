@@ -43,14 +43,10 @@ serve(async (req) => {
       );
     }
 
-    // Check if user is admin using the canonical admin_users table
-    const { data: adminData, error: adminError } = await supabase
-      .from('admin_users')
-      .select('user_id, role')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    // Check if user is admin using centralized RPC
+    const { data: isAdmin, error: adminError } = await supabase.rpc('is_admin', { user_id: user.id });
 
-    if (adminError || !adminData) {
+    if (adminError || !isAdmin) {
       console.error('Non-admin user attempted payment verification:', user.id);
       return new Response(
         JSON.stringify({ error: 'Unauthorized: Admin access required' }),
