@@ -38,7 +38,7 @@ type SortOption = 'newest' | 'oldest' | 'alphabetical';
 
 const StartupPrograms = () => {
   const { t } = useLanguage();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { isPaid, checking: checkingPaid } = useIsPaid();
   const { isAdmin, checking: checkingAdmin } = useIsAdmin();
   const { canViewContent } = useVisibilityGate();
@@ -168,23 +168,18 @@ const StartupPrograms = () => {
     loadFavorites();
   }, [user]);
 
-  // Track if we've fetched programs to avoid duplicate fetches
-  const [hasFetched, setHasFetched] = useState(false);
-
-  // Load ALL programs once (fetch only, no filtering here)
-  // Wait for admin check to complete before fetching to use correct RPC
+  // Load ALL programs once auth and admin check are ready
+  // Re-fetch when user changes (login/logout) to get correct tier-filtered data
   useEffect(() => {
-    // Don't fetch until admin check is complete
-    if (checkingAdmin) return;
-    // Don't re-fetch if we've already successfully fetched
-    if (hasFetched && allPrograms.length > 0) return;
+    // Don't fetch until auth is hydrated and admin check is complete
+    if (authLoading || checkingAdmin) return;
 
     const loadPrograms = async () => {
       setLoading(true);
       try {
         // Admins fetch ALL programs, regular users get filtered by tier
         const rpcName = isAdmin ? 'get_all_programs_admin' : 'get_programs_for_current_user';
-        console.log("[Programs] Fetching with RPC:", rpcName, "isAdmin:", isAdmin);
+        console.log("[Programs] Fetching with RPC:", rpcName, "isAdmin:", isAdmin, "user:", user?.id ?? "anon");
         const { data, error } = await supabase.rpc(rpcName);
         if (error) throw error;
         const rows = (data || []).map((r: any) => ({
@@ -194,10 +189,8 @@ const StartupPrograms = () => {
           country: mapLocationToCountry(r.location || "")
         })) as Program[];
         setAllPrograms(rows);
-        setHasFetched(true);
       } catch (error: any) {
         console.error('[Programs] Failed to load programs:', error);
-        // Only toast for actual fetch failures, not for expected states
         const errorMessage = error?.message || error?.error_description || "Unknown error";
         toast({
           title: t("programs.loadError") || "Failed to load programs",
@@ -209,7 +202,7 @@ const StartupPrograms = () => {
       }
     };
     loadPrograms();
-  }, [isAdmin, checkingAdmin, t, hasFetched, allPrograms.length]);
+  }, [user?.id, isAdmin, authLoading, checkingAdmin, t]);
 
   // Set page meta
   useEffect(() => {
