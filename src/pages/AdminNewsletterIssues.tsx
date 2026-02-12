@@ -233,7 +233,10 @@ const AdminNewsletterIssues = () => {
         subtitle: issue.subtitle,
         slug: newSlug,
         header_image_url: issue.header_image_url,
-        content: issue.content,
+        content: DOMPurify.sanitize(issue.content, {
+          ALLOWED_TAGS: ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'a', 'strong', 'em', 'br', 'blockquote', 'code', 'pre', 'img', 'div', 'span'],
+          ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'class', 'style'],
+        }),
         external_url: issue.external_url,
         is_published: false, // Always create as draft
         published_at: null,
