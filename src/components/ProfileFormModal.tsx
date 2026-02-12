@@ -15,7 +15,7 @@ import { Loader2, X } from "lucide-react";
 
 const profileSchema = z.object({
   full_name: z.string().min(1, "Full name is required").max(100, "Full name must be less than 100 characters"),
-  age: z.number().min(14, "Age must be at least 14").max(120, "Age must be less than 120"),
+  age: z.string().min(1, "Age is required").regex(/^\d+$/, "Age must be a number").refine(v => { const n = parseInt(v, 10); return n >= 14 && n <= 120; }, "Age must be between 14 and 120"),
   country: z.string().min(1, "Country is required"),
   country_other: z.string().optional(),
   email: z.string().email("Invalid email address"),
@@ -95,7 +95,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
     resolver: zodResolver(profileSchema),
     defaultValues: {
       full_name: "",
-      age: 18,
+      age: "",
       country: "",
       country_other: "",
       email: user?.email || "",
@@ -113,7 +113,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
       if (currentData) {
         form.reset({
           full_name: currentData.full_name || "",
-          age: currentData.age || 18,
+          age: currentData.age ? String(currentData.age) : "",
           country: currentData.country || "",
           country_other: currentData.country_other || "",
           email: currentData.email || user?.email || "",
@@ -126,7 +126,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
       } else {
         form.reset({
           full_name: "",
-          age: 18,
+          age: "",
           country: "",
           country_other: "",
           email: user?.email || "",
@@ -153,7 +153,7 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
       const profileData = {
         user_id: user.id,
         full_name: data.full_name,
-        age: data.age,
+        age: parseInt(data.age, 10),
         country: data.country,
         country_other: data.country === "Other" ? data.country_other : null,
         email: data.email,
@@ -239,12 +239,11 @@ const ProfileFormModal = ({ isOpen, onClose, onComplete, currentData, allowSkip 
                     <FormLabel>Age *</FormLabel>
                     <FormControl>
                       <Input 
-                        type="number" 
-                        {...field} 
-                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        type="text"
+                        inputMode="numeric"
+                        value={field.value ?? ''}
+                        onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))}
                         placeholder="Your age" 
-                        min="14"
-                        max="120"
                       />
                     </FormControl>
                     <FormMessage />
