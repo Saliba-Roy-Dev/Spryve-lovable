@@ -101,7 +101,7 @@ serve(async (req) => {
     const purplBaseUrl = config.api_base_url || "https://api.purplme.com";
     const clientId = config.client_id;
     const clientSecret = config.client_secret_encrypted ? 
-      await decryptSecret(config.client_secret_encrypted, Deno.env.get("PAYMENT_ENCRYPTION_KEY") ?? supabaseServiceKey) : "";
+      await decryptSecret(config.client_secret_encrypted, supabaseServiceKey) : "";
 
     // Get Purpl token
     console.log("Fetching Purpl token...");
