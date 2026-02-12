@@ -231,12 +231,14 @@ const Navigation = () => {
                           <span className="max-w-24 truncate leading-none">
                             {profile?.full_name || user.email?.split('@')[0]}
                           </span>
-                          <Badge 
-                            variant={isAdmin ? "default" : "secondary"}
-                            className="text-xs leading-none"
-                          >
-                            {userRole}
-                          </Badge>
+                          {isAdmin && (
+                            <Badge 
+                              variant="default"
+                              className="text-xs leading-none"
+                            >
+                              Admin
+                            </Badge>
+                          )}
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align={dir === 'rtl' ? 'start' : 'end'} className="w-56 bg-card border border-border z-[100]">
