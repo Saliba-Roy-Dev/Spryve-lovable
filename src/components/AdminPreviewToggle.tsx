@@ -55,7 +55,7 @@ export function AdminPreviewToggle() {
                   : "hover:bg-accent/50 text-muted-foreground"
               )}
             >
-              Free/Paid
+              Free View
             </button>
             <button
               onClick={() => setPreviewMode('paid')}
@@ -66,7 +66,7 @@ export function AdminPreviewToggle() {
                   : "hover:bg-accent/50 text-muted-foreground"
               )}
             >
-              Paid Only
+              Paid View
             </button>
           </div>
         </div>
