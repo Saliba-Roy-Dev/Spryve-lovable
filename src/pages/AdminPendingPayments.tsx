@@ -52,6 +52,8 @@ export default function AdminPendingPayments() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PendingPayment | null>(null);
+  const [activateTarget, setActivateTarget] = useState<PendingPayment | null>(null);
+  const [extendTarget, setExtendTarget] = useState<PendingPayment | null>(null);
 
   useEffect(() => {
     if (!adminLoading && !isAdmin) {
@@ -435,9 +437,9 @@ export default function AdminPendingPayments() {
                         <TableCell>
                           <div className="flex items-center gap-2">
                             {payment.is_premium ? (
-                              <Button
+                                <Button
                                 size="sm"
-                                onClick={() => extendSubscription(payment)}
+                                onClick={() => setExtendTarget(payment)}
                                 disabled={processing === payment.id}
                               >
                                 {processing === payment.id ? (
@@ -452,7 +454,7 @@ export default function AdminPendingPayments() {
                             ) : (
                               <Button
                                 size="sm"
-                                onClick={() => activatePayment(payment)}
+                                onClick={() => setActivateTarget(payment)}
                                 disabled={processing === payment.id}
                               >
                                 {processing === payment.id ? (
@@ -500,6 +502,53 @@ export default function AdminPendingPayments() {
         </Card>
       </main>
       <Footer />
+
+      {/* Activate Confirmation Dialog */}
+      <AlertDialog open={activateTarget !== null} onOpenChange={(open) => !open && setActivateTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Activate Premium Subscription?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You are about to activate premium for{" "}
+              <strong>{activateTarget?.user_email}</strong>.
+              <br />
+              Plan: <strong>{activateTarget?.metadata?.plan_key || "monthly"}</strong> — Amount: <strong>{activateTarget?.currency} {((activateTarget?.amount || 0) / 100).toFixed(2)}</strong>
+              <br />
+              This will grant premium access and create a receipt. Please verify the payment was actually received before proceeding.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => activateTarget && activatePayment(activateTarget)}>
+              Confirm Activation
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Extend Confirmation Dialog */}
+      <AlertDialog open={extendTarget !== null} onOpenChange={(open) => !open && setExtendTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Extend Premium Subscription?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You are about to extend premium for{" "}
+              <strong>{extendTarget?.user_email}</strong> by{" "}
+              <strong>{PLAN_DURATIONS[extendTarget?.metadata?.plan_key || "monthly"]?.label || "+1 month"}</strong>.
+              <br />
+              Current expiry: <strong>{extendTarget?.premium_until ? new Date(extendTarget.premium_until).toLocaleDateString() : "N/A"}</strong>
+              <br />
+              Please verify the payment was actually received before proceeding.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => extendTarget && extendSubscription(extendTarget)}>
+              Confirm Extension
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>

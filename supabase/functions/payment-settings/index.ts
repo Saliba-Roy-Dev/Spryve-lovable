@@ -6,19 +6,22 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Encryption key for payment secrets
-const ENCRYPTION_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+// Use dedicated encryption key, fallback to service role key for backward compatibility
+const ENCRYPTION_KEY = Deno.env.get("PAYMENT_ENCRYPTION_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
 async function encryptSecret(plaintext: string): Promise<string> {
   if (!plaintext) return "";
   
   const encoder = new TextEncoder();
   const data = encoder.encode(plaintext);
-  const keyData = encoder.encode(ENCRYPTION_KEY.substring(0, 32));
+  
+  // Use SHA-256 to derive exactly 32 bytes from key material
+  const keyMaterial = encoder.encode(ENCRYPTION_KEY);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", keyMaterial);
   
   const key = await crypto.subtle.importKey(
     "raw",
-    keyData,
+    hashBuffer,
     { name: "AES-GCM" },
     false,
     ["encrypt"]
