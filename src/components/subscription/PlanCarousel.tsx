@@ -127,16 +127,6 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [goToPrevious, goToNext]);
 
-  if (import.meta.env.DEV) {
-    console.log('[PlanCarousel] render state:', { 
-      plansCount: plans.length, 
-      paidPlansCount: paidPlans.length, 
-      loading, 
-      subLoading, 
-      error,
-      currentSub: currentSub?.planSlug 
-    });
-  }
 
   if (loading || subLoading) {
     return (
@@ -171,11 +161,6 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
       <div className="max-w-5xl mx-auto">
         <div className="text-center py-8">
           <p className="text-muted-foreground text-sm">No plans available at the moment.</p>
-          {import.meta.env.DEV && (
-            <p className="text-xs text-muted-foreground/60 mt-2">
-              Debug: plans.length={plans.length}, loading={String(loading)}, error={String(error)}
-            </p>
-          )}
           <Button 
             variant="outline" 
             className="mt-4"
