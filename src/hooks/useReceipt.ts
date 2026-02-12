@@ -49,7 +49,16 @@ export function useReceipt(receiptId: string | null | undefined) {
           method: 'GET',
         });
 
+        // Handle edge function errors (including 404)
         if (response.error) {
+          // If fetching latest and no receipts exist, that's not an error worth retrying
+          if (!receiptId && response.error.message?.includes('No receipts found')) {
+            if (!cancelled) {
+              setData(null);
+              setLoading(false);
+            }
+            return;
+          }
           throw new Error(response.error.message);
         }
 
