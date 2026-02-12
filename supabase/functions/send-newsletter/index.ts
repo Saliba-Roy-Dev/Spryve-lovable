@@ -67,11 +67,8 @@ serve(async (req) => {
     // Use service role client for admin check to bypass RLS
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
     
-    const { data: adminData, error: adminError } = await supabaseAdmin
-      .from('admin_users')
-      .select('role')
-      .eq('user_id', userId)
-      .maybeSingle();
+    // Use centralized can_edit_content RPC (checks super_admin or editor roles)
+    const { data: canEdit, error: adminError } = await supabaseAdmin.rpc('can_edit_content', { user_id: userId });
 
     if (adminError) {
       console.error('Error checking admin status:', adminError.message);
@@ -81,8 +78,7 @@ serve(async (req) => {
       );
     }
 
-    // Only super_admin and editor can send newsletters
-    if (!adminData || !['super_admin', 'editor'].includes(adminData.role)) {
+    if (!canEdit) {
       console.error('User is not authorized to send newsletters:', userId);
       return new Response(
         JSON.stringify({ error: 'Admin access required' }),
@@ -90,15 +86,17 @@ serve(async (req) => {
       );
     }
 
-    console.log(`Newsletter send authorized for user ${userId} with role ${adminData.role}`);
+    console.log(`Newsletter send authorized for user ${userId}`);
 
     // ========== RATE LIMITING ==========
     const { data: rateLimitOk, error: rateLimitError } = await supabaseAdmin.rpc(
       'check_rate_limit',
       { 
-        p_key: `newsletter_send:${userId}`,
-        p_max_requests: 10,  // Max 10 newsletter sends
-        p_window_seconds: 3600  // Per hour
+        p_user_id: userId,
+        p_ip_address: '0.0.0.0',
+        p_action_type: 'newsletter_send',
+        p_max_actions: 10,  // Max 10 newsletter sends
+        p_window_minutes: 60  // Per hour
       }
     );
 

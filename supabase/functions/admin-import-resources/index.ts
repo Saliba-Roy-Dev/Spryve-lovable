@@ -57,14 +57,10 @@ serve(async (req) => {
 
     const userId = userData.user.id;
 
-    // Check if user is admin
-    const { data: adminData, error: adminError } = await supabase
-      .from("admin_users")
-      .select("user_id")
-      .eq("user_id", userId)
-      .maybeSingle();
+    // Check if user is admin using centralized RPC
+    const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin", { user_id: userId });
 
-    if (adminError || !adminData) {
+    if (adminError || !isAdmin) {
       console.error("Admin check failed:", adminError);
       return new Response(
         JSON.stringify({ error: "Unauthorized: Admin access required" }),
