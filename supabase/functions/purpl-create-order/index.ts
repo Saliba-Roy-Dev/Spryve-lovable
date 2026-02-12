@@ -100,8 +100,9 @@ serve(async (req) => {
     const config = configData.config as any;
     const purplBaseUrl = config.api_base_url || "https://api.purplme.com";
     const clientId = config.client_id;
+    const encryptionKey = Deno.env.get("PAYMENT_ENCRYPTION_KEY") || supabaseServiceKey;
     const clientSecret = config.client_secret_encrypted ? 
-      await decryptSecret(config.client_secret_encrypted, supabaseServiceKey) : "";
+      await decryptSecret(config.client_secret_encrypted, encryptionKey) : "";
 
     // Get Purpl token
     console.log("Fetching Purpl token...");
@@ -252,11 +253,14 @@ async function decryptSecret(encryptedBase64: string, key: string): Promise<stri
   try {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
-    const keyData = encoder.encode(key.substring(0, 32));
+    
+    // Use proper key derivation: hash the key material to get exactly 32 bytes
+    const keyMaterial = encoder.encode(key);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", keyMaterial);
     
     const cryptoKey = await crypto.subtle.importKey(
       "raw",
-      keyData,
+      hashBuffer,
       { name: "AES-GCM" },
       false,
       ["decrypt"]
@@ -274,7 +278,7 @@ async function decryptSecret(encryptedBase64: string, key: string): Promise<stri
     
     return decoder.decode(decrypted);
   } catch (error) {
-    console.error("Decryption error:", error);
-    return "";
+    console.error("Decryption failed — check PAYMENT_ENCRYPTION_KEY configuration");
+    throw new Error("Secret decryption failed");
   }
 }
