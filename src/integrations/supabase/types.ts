@@ -1412,27 +1412,42 @@ export type Database = {
       webhook_events: {
         Row: {
           event_id: string
+          event_type: string | null
           id: string
+          merchant_reference: string | null
+          notes: string | null
           order_id: string | null
           payload: Json | null
           processed_at: string
           provider: string
+          received_at: string | null
+          status: string | null
         }
         Insert: {
           event_id: string
+          event_type?: string | null
           id?: string
+          merchant_reference?: string | null
+          notes?: string | null
           order_id?: string | null
           payload?: Json | null
           processed_at?: string
           provider: string
+          received_at?: string | null
+          status?: string | null
         }
         Update: {
           event_id?: string
+          event_type?: string | null
           id?: string
+          merchant_reference?: string | null
+          notes?: string | null
           order_id?: string | null
           payload?: Json | null
           processed_at?: string
           provider?: string
+          received_at?: string | null
+          status?: string | null
         }
         Relationships: []
       }
