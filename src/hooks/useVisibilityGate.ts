@@ -19,17 +19,16 @@ export function useVisibilityGate() {
     // If admin, use preview mode to determine visibility
     if (isAdmin) {
       if (previewMode === 'paid') {
-        // Simulate paid user: show only paid-exclusive content
-        return normalizedTier === 'paid' || normalizedTier === 'both';
+        // Simulate paid user: show free + paid content (paid users see everything except private)
+        return normalizedTier === 'paid' || normalizedTier === 'both' || normalizedTier === 'free_paid' || normalizedTier === 'free';
       }
       // free_paid mode: simulate free user — show free content only
       return normalizedTier === 'free_paid' || normalizedTier === 'free' || normalizedTier === 'both';
     }
 
-    // Strict separation for regular users
+    // Paid users see ALL public content PLUS paid-exclusive content
     if (isPaid) {
-      // Paid users see paid-exclusive and "both" content
-      return normalizedTier === 'paid' || normalizedTier === 'both';
+      return normalizedTier === 'paid' || normalizedTier === 'both' || normalizedTier === 'free_paid' || normalizedTier === 'free';
     }
 
     // Free users see free content only

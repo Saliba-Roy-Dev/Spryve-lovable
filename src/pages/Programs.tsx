@@ -209,7 +209,7 @@ const StartupPrograms = () => {
       }
     };
     loadPrograms();
-  }, [user?.id, isAdmin, authLoading, checkingAdmin, checkingPaid, t]);
+  }, [user?.id, isAdmin, isPaid, authLoading, checkingAdmin, checkingPaid, t]);
 
   // Set page meta
   useEffect(() => {
@@ -513,6 +513,12 @@ const StartupPrograms = () => {
               fetchCompleted={fetchCompleted}
               itemCount={allPrograms.length}
               pageName="Programs"
+              debugInfo={{
+                rpcName: isAdmin ? 'get_all_programs_admin' : 'get_programs_for_current_user',
+                subscriptionSource: 'profiles+subscriptions',
+                subscriptionStatus: checkingPaid ? 'checking…' : isPaid ? 'paid' : 'free',
+                queryFilters: `category=${categoryFilter || 'all'}, industry=${industryFilter.join(',') || 'all'}, country=${countryFilter.join(',') || 'all'}`,
+              }}
             />
 
             {/* Upsell Banner for non-premium users (hide for admins and while checking) */}

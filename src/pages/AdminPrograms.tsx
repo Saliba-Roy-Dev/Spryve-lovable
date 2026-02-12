@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import AdminGuard from '@/routes/AdminGuard';
 import AdminProgramsTable from '@/components/admin/AdminProgramsTable';
+import { ContentSanityCheck } from '@/components/admin/ContentSanityCheck';
 
 export default function AdminProgramsPage() {
   return (
@@ -13,12 +14,15 @@ export default function AdminProgramsPage() {
             <h1 className="text-3xl font-semibold mb-2">Programs</h1>
             <p className="text-muted-foreground">Manage startup programs and accelerators.</p>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/admin" className="flex items-center gap-2">
-              <Home className="h-4 w-4" />
-              Admin Home
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <ContentSanityCheck contentType="programs" />
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin" className="flex items-center gap-2">
+                <Home className="h-4 w-4" />
+                Admin Home
+              </Link>
+            </Button>
+          </div>
         </div>
 
         <AdminProgramsTable />

@@ -180,6 +180,9 @@ const Resources = () => {
     loadFavorites();
   }, [user]);
 
+  // Track which RPC was used for debug overlay
+  const [rpcUsed, setRpcUsed] = useState('');
+
   // Load resources with multi-select filters
   // Wait for auth to be ready so the RPC has a valid session (for tier-based access)
   useEffect(() => {
@@ -190,7 +193,10 @@ const Resources = () => {
       setLoading(true);
       setFetchError(null);
       try {
-        const { data, error } = await supabase.rpc('get_resources_for_current_user', {
+        const rpcName = isAdmin ? 'get_all_resources_admin' : 'get_resources_for_current_user';
+        setRpcUsed(rpcName);
+        console.log("[Resources] Fetching with RPC:", rpcName, "isAdmin:", isAdmin, "isPaid:", isPaid, "user:", user?.id ?? "anon");
+        const { data, error } = await supabase.rpc(rpcName, {
           p_industries: industryFilter.length > 0 ? industryFilter : null
         });
         if (error) throw error;
@@ -213,7 +219,7 @@ const Resources = () => {
       }
     };
     loadResources();
-  }, [user?.id, authLoading, checking, industryFilter.join(','), t]);
+  }, [user?.id, isAdmin, isPaid, authLoading, checking, industryFilter.join(','), t]);
 
   // Filter, sort, and paginate resources in memory (no flickering)
   const { resources, totalPages, totalCount: displayCount } = useMemo(() => {
@@ -468,6 +474,12 @@ const Resources = () => {
               fetchCompleted={fetchCompleted}
               itemCount={allResources.length}
               pageName="Resources"
+              debugInfo={{
+                rpcName: rpcUsed,
+                subscriptionSource: 'profiles+subscriptions',
+                subscriptionStatus: checking ? 'checking…' : isPaid ? 'paid' : 'free',
+                queryFilters: `industry=${industryFilter.join(',') || 'all'}, type=${currentType}`,
+              }}
             />
 
             {/* Upsell Banner for non-premium users (hide for admins and while checking) */}
