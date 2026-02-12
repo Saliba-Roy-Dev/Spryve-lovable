@@ -1,11 +1,13 @@
 import { useState, useCallback, useEffect } from "react";
-import { ChevronLeft, ChevronRight, Check, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check, Loader2, Crown, Calendar } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { SubscriptionPlan } from "@/pages/Subscription";
 import { usePlans } from "@/hooks/usePlans";
 import { useContentCounts } from "@/hooks/useContentCounts";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { useCurrentSubscription } from "@/hooks/useCurrentSubscription";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -26,9 +28,9 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const { plans, loading, error } = usePlans();
   const { counts } = useContentCounts();
   const { requireAuth } = useRequireAuth();
+  const { current: currentSub, loading: subLoading } = useCurrentSubscription();
   const navigate = useNavigate();
   
-  // Default to monthly (index 0)
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const selectedCycle = CYCLE_ORDER[currentIndex];
@@ -125,7 +127,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [goToPrevious, goToNext]);
 
-  if (loading) {
+  if (loading || subLoading) {
     return (
       <div className="max-w-5xl mx-auto">
         <div className="text-center py-8">
@@ -146,22 +148,105 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
     );
   }
 
-  const currentPlan = paidPlans[currentIndex];
-  if (!currentPlan) return null;
+  if (paidPlans.length === 0) {
+    return (
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center py-8">
+          <p className="text-muted-foreground text-sm">No plans available at the moment.</p>
+        </div>
+      </div>
+    );
+  }
 
-  const isPopular = currentPlan.slug === 'yearly';
+  const displayedPlan = paidPlans[currentIndex];
+  if (!displayedPlan) return null;
+
+  const isPopular = displayedPlan.slug === 'yearly';
+  const isCurrentPlan = currentSub?.planSlug === displayedPlan.slug;
+
+  // Determine CTA text based on current plan comparison
+  const getCtaText = (plan: DisplayPlan) => {
+    if (!currentSub) return `${t("subscription.choose")} ${plan.title}`;
+    if (currentSub.planSlug === plan.slug) return "Current Plan";
+    
+    const tierOrder = ['monthly', 'quarterly', 'yearly'];
+    const currentTier = tierOrder.indexOf(currentSub.planSlug || '');
+    const planTier = tierOrder.indexOf(plan.slug);
+    
+    if (planTier > currentTier) return `Upgrade to ${plan.title}`;
+    return `Switch to ${plan.title}`;
+  };
+
+  // Format date for display
+  const formatDate = (dateStr: string | null) => {
+    if (!dateStr) return null;
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
 
   return (
     <div className="max-w-6xl mx-auto px-4 space-y-4">
       {/* Header */}
       <div className="text-center mb-2">
         <h1 className="text-2xl sm:text-3xl font-bold mb-2 leading-tight tracking-tight">
-          {t("subscription.choosePlan")}
+          {currentSub ? "Your Subscription" : t("subscription.choosePlan")}
         </h1>
         <p className="text-sm text-muted-foreground max-w-xl mx-auto">
-          {t("subscription.choosePlanDesc")}
+          {currentSub
+            ? "Manage your current plan or switch to a different one."
+            : t("subscription.choosePlanDesc")}
         </p>
       </div>
+
+      {/* Current Plan Banner */}
+      {currentSub && (
+        <div className="max-w-2xl mx-auto mb-4">
+          <Card className="border-2 border-primary/50 bg-primary/5 rounded-xl">
+            <CardHeader className="pb-3 pt-4 px-5">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <Crown className="h-5 w-5 text-primary" />
+                  <CardTitle className="text-base font-bold">{currentSub.planName}</CardTitle>
+                  <Badge
+                    variant={currentSub.status === 'active' || currentSub.status === 'trialing' ? 'default' : 'secondary'}
+                    className={cn(
+                      "text-[10px] capitalize",
+                      (currentSub.status === 'active' || currentSub.status === 'trialing') && "bg-green-600 hover:bg-green-600 text-white"
+                    )}
+                  >
+                    {currentSub.status === 'trialing' ? 'Trial' : currentSub.status}
+                  </Badge>
+                </div>
+                {currentSub.amount !== null && (
+                  <span className="text-sm font-semibold">
+                    ${currentSub.amount}
+                    {currentSub.interval && <span className="text-muted-foreground font-normal">/{currentSub.interval}</span>}
+                  </span>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="pt-0 pb-4 px-5">
+              <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                {currentSub.nextBillingAt && (
+                  <div className="flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>Next billing: {formatDate(currentSub.nextBillingAt)}</span>
+                  </div>
+                )}
+                {currentSub.premiumUntil && (
+                  <div className="flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>Active until: {formatDate(currentSub.premiumUntil)}</span>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Payment Cycle Selector */}
       <div className="flex justify-center">
@@ -186,6 +271,9 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
               )}
             >
               {t(`subscription.cycles.${cycle}`)}
+              {currentSub?.planSlug === cycle && (
+                <span className="ms-1 text-[10px] opacity-70">(current)</span>
+              )}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
@@ -243,8 +331,9 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   variant="outline"
                   className="w-full px-3 py-4 rounded-lg font-semibold text-xs transition-all duration-200"
                   aria-label={t("subscription.freemiumPlan.cta")}
+                  disabled={!currentSub}
                 >
-                  {t("subscription.freemiumPlan.cta")}
+                  {currentSub ? "Free Plan" : t("subscription.freemiumPlan.cta")}
                 </Button>
               </CardFooter>
             </Card>
@@ -281,11 +370,25 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
               <Card 
                 className={cn(
                   "relative flex flex-col rounded-xl border-2 transition-all duration-300 ease-out w-full h-full",
-                  isPopular ? 'border-primary shadow-lg shadow-primary/20' : 'border-border'
+                  isCurrentPlan
+                    ? 'border-green-500 shadow-lg shadow-green-500/10'
+                    : isPopular
+                    ? 'border-primary shadow-lg shadow-primary/20'
+                    : 'border-border'
                 )}
               >
-                {/* Popular Badge */}
-                {isPopular && (
+                {/* Current Plan Badge */}
+                {isCurrentPlan && (
+                  <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
+                    <div className="bg-green-600 text-white px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1">
+                      <Crown className="h-3 w-3" />
+                      Current Plan
+                    </div>
+                  </div>
+                )}
+
+                {/* Popular Badge (only if not current) */}
+                {isPopular && !isCurrentPlan && (
                   <div className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 z-10">
                     <div className="bg-primary text-primary-foreground px-2.5 py-0.5 rounded-full text-xs font-semibold">
                       {t("subscription.mostPopular")}
@@ -294,33 +397,35 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                 )}
                 
                 {/* Discount Badge */}
-                <div className="absolute top-2 end-2">
-                  <div className="bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-sm animate-pulse">
-                    {t("subscription.discount")}
+                {!isCurrentPlan && (
+                  <div className="absolute top-2 end-2">
+                    <div className="bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-sm animate-pulse">
+                      {t("subscription.discount")}
+                    </div>
                   </div>
-                </div>
+                )}
                 
                 <CardHeader className="text-center pb-2 pt-5 px-4">
-                  <CardTitle className="text-lg font-bold mb-1">{currentPlan.title}</CardTitle>
+                  <CardTitle className="text-lg font-bold mb-1">{displayedPlan.title}</CardTitle>
                   <div className="mt-1">
                     <div className="text-xs text-muted-foreground line-through">
-                      ${(currentPlan.price * 2).toFixed(0)}
+                      ${(displayedPlan.price * 2).toFixed(0)}
                     </div>
                     <div>
-                      <span className="text-2xl font-bold">${currentPlan.price}</span>
-                      <span className="text-muted-foreground ms-1 text-xs">{currentPlan.period}</span>
+                      <span className="text-2xl font-bold">${displayedPlan.price}</span>
+                      <span className="text-muted-foreground ms-1 text-xs">{displayedPlan.period}</span>
                     </div>
                     <div className="mt-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
-                      {t("subscription.save")} ${currentPlan.price.toFixed(0)}
+                      {t("subscription.save")} ${displayedPlan.price.toFixed(0)}
                     </div>
                   </div>
                   <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
-                    {currentPlan.description}
+                    {displayedPlan.description}
                   </CardDescription>
                 </CardHeader>
 
                 <CardContent className="flex-grow space-y-1.5 pb-2 px-4">
-                  {currentPlan.features.map((feature, index) => (
+                  {displayedPlan.features.map((feature, index) => (
                     <div key={index} className="flex items-start gap-1.5">
                       <Check className="h-3.5 w-3.5 flex-shrink-0 text-primary mt-0.5" />
                       <span className="text-xs text-foreground">{feature}</span>
@@ -336,16 +441,19 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
 
                 <CardFooter className="pt-2 pb-4 px-4 mt-auto">
                   <Button 
-                    onClick={() => handlePlanSelect(currentPlan)}
+                    onClick={() => !isCurrentPlan && handlePlanSelect(displayedPlan)}
+                    disabled={isCurrentPlan}
                     className={cn(
                       "w-full px-3 py-4 rounded-lg font-semibold text-xs transition-all duration-200 ease-out hover:scale-[1.02]",
-                      isPopular 
+                      isCurrentPlan
+                        ? 'bg-green-600 hover:bg-green-600 text-white cursor-default'
+                        : isPopular 
                         ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30' 
                         : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
                     )}
-                    aria-label={t("subscription.chooseAriaLabel", { plan: currentPlan.title })}
+                    aria-label={getCtaText(displayedPlan)}
                   >
-                    {t("subscription.choose")} {currentPlan.title}
+                    {getCtaText(displayedPlan)}
                   </Button>
                 </CardFooter>
               </Card>
