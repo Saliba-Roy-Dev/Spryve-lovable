@@ -141,7 +141,7 @@ const Subscription = () => {
   const currentIndex = tabOrder.indexOf(activeTab);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
         title="Spryve Pro - Pricing"
         description="Choose the right Spryve subscription plan for your startup journey. Access premium programs, resources, and mentorship."
@@ -218,7 +218,7 @@ const Subscription = () => {
       </div>
 
       {/* Tab Content */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-[calc(var(--header-h)+3rem)]">
+      <div className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Contact/Call Tab */}
         <StickyOnScroll offset={8} className="mb-8">
           <div className="px-1">
