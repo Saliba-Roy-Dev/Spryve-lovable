@@ -1516,6 +1516,18 @@ export type Database = {
         }
         Relationships: []
       }
+      rls_policy_overview: {
+        Row: {
+          cmd: string | null
+          has_check: boolean | null
+          has_using: boolean | null
+          policyname: unknown
+          roles: unknown[] | null
+          schemaname: unknown
+          tablename: unknown
+        }
+        Relationships: []
+      }
       signup_info_safe: {
         Row: {
           age: number | null
