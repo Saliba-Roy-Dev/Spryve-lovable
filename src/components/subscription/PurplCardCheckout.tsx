@@ -87,7 +87,7 @@ export function PurplCardCheckout({
       toast({
         variant: "destructive",
         title: "Payment Error",
-        description: import.meta.env.DEV ? message : "Something went wrong. Please try again or contact support.",
+        description: message || "Something went wrong. Please try again or contact support.",
       });
     }
   };
