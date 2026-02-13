@@ -238,8 +238,8 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                 </div>
                 {currentSub.amount !== null && (
                   <span className="text-sm font-semibold">
-                    ${currentSub.amount}
-                    {currentSub.interval && <span className="text-muted-foreground font-normal">/{currentSub.interval}</span>}
+                    {formatMinorCurrency(currentSub.amount, lang)}
+                    {currentSub.interval && <span className="text-muted-foreground font-normal"> / {currentSub.interval === 'monthly' ? 'month' : currentSub.interval === 'quarterly' ? 'quarter' : currentSub.interval === 'yearly' ? 'year' : currentSub.interval}</span>}
                   </span>
                 )}
               </div>

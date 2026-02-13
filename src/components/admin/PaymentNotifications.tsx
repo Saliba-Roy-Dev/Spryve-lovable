@@ -128,7 +128,7 @@ export function PaymentNotifications() {
           id: `purpl-${payment.id}`,
           type: 'new_payment',
           title: payment.status === 'pending' ? 'Payment Pending' : 'Payment Received',
-          description: `${(payment.metadata as any)?.plan_key || 'Premium'} plan - ${payment.currency} ${payment.amount}`,
+          description: `${(payment.metadata as any)?.plan_key || 'Premium'} plan - ${new Intl.NumberFormat('en-US', { style: 'currency', currency: (payment.currency || 'USD').toUpperCase(), minimumFractionDigits: 2 }).format(Number(payment.amount) / 100)}`,
           timestamp: payment.created_at || new Date().toISOString(),
           read: payment.status !== 'pending',
           order_id: payment.provider_payment_id || undefined
