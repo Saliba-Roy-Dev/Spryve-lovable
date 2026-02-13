@@ -374,7 +374,7 @@ export default function AdminPurplPayments() {
                             <Badge variant="outline">{planKey}</Badge>
                           </TableCell>
                           <TableCell>
-                            {Number(payment.amount).toFixed(2)} {payment.currency}
+                            {new Intl.NumberFormat('en-US', { style: 'currency', currency: (payment.currency || 'USD').toUpperCase(), minimumFractionDigits: 2 }).format(Number(payment.amount) / 100)}
                           </TableCell>
                             <TableCell>{getStatusBadge(payment.status)}</TableCell>
                             <TableCell className="text-xs">
