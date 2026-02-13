@@ -108,8 +108,8 @@ serve(async (req) => {
 
     const config = configData.config as any;
     const purplBaseUrl = config.api_base_url || Deno.env.get("PURPL_API_URL") || "https://api.purplme.com";
-    // Prefer env var PURPL_CLIENT_ID over DB config for consistency
-    const clientId = Deno.env.get("PURPL_CLIENT_ID") || config.client_id;
+    // Prefer DB config over env var — DB holds the value set via admin panel
+    const clientId = config.client_id || Deno.env.get("PURPL_CLIENT_ID");
 
     if (!clientId) {
       console.error("[purpl-create-order] missing client_id in both env and config");
