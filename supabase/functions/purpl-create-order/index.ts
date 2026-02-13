@@ -7,14 +7,13 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const { planId } = await req.json();
-    
+
     if (!planId) {
       return new Response(
         JSON.stringify({ success: false, error: "Plan ID is required" }),
@@ -22,25 +21,32 @@ serve(async (req) => {
       );
     }
 
-    // Initialize Supabase clients
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Get authenticated user
-    const authHeader = req.headers.get('Authorization')!;
+    // Step 1: Authenticate user
+    console.log("[purpl-create-order] step 1: authenticating user");
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Missing Authorization header" }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     const token = authHeader.replace('Bearer ', '');
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
 
     if (authError || !user) {
-      console.error("Authentication error:", authError);
+      console.error("[purpl-create-order] auth error:", authError);
       return new Response(
         JSON.stringify({ success: false, error: "UNAUTHENTICATED" }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Fetch plan details
+    // Step 2: Fetch plan
+    console.log("[purpl-create-order] step 2: fetching plan", planId);
     const { data: plan, error: planError } = await supabase
       .from('plans')
       .select('*')
@@ -49,14 +55,18 @@ serve(async (req) => {
       .single();
 
     if (planError || !plan) {
-      console.error("Plan fetch error:", planError);
+      console.error("[purpl-create-order] plan error:", planError);
       return new Response(
         JSON.stringify({ success: false, error: "PLAN_NOT_FOUND" }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Create pending payment record
+    // Step 3: Create payment record — reference capped at 36 chars
+    const rawRef = `${plan.slug}-${Date.now()}`;
+    const reference = rawRef.length > 36 ? rawRef.substring(0, 36) : rawRef;
+    console.log("[purpl-create-order] step 3: creating payment record, ref:", reference);
+
     const { data: payment, error: paymentError } = await supabase
       .from('payments')
       .insert({
@@ -67,22 +77,21 @@ serve(async (req) => {
         status: 'pending',
         method: 'purpl',
         provider: 'purpl',
-        reference: `${plan.slug}-${Date.now()}`
+        reference,
       })
       .select()
       .single();
 
     if (paymentError || !payment) {
-      console.error("Payment creation error:", paymentError);
+      console.error("[purpl-create-order] payment insert error:", paymentError);
       return new Response(
         JSON.stringify({ success: false, error: "PAYMENT_CREATION_FAILED", details: paymentError?.message }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log("Payment record created:", payment.id);
-
-    // Load Purpl config from database
+    // Step 4: Load Purpl config
+    console.log("[purpl-create-order] step 4: loading Purpl config");
     const { data: configData, error: configError } = await supabase
       .from("payment_integration_settings")
       .select("config")
@@ -90,9 +99,9 @@ serve(async (req) => {
       .single();
 
     if (configError || !configData) {
-      console.error("Purpl config error:", configError);
+      console.error("[purpl-create-order] config error:", configError);
       return new Response(
-        JSON.stringify({ success: false, error: "PURPL_CONFIG_NOT_FOUND" }),
+        JSON.stringify({ success: false, error: "PURPL_CONFIG_NOT_FOUND", details: configError?.message }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -100,12 +109,31 @@ serve(async (req) => {
     const config = configData.config as any;
     const purplBaseUrl = config.api_base_url || "https://api.purplme.com";
     const clientId = config.client_id;
-    const encryptionKey = Deno.env.get("PAYMENT_ENCRYPTION_KEY") || supabaseServiceKey;
-    const clientSecret = config.client_secret_encrypted ? 
-      await decryptSecret(config.client_secret_encrypted, encryptionKey) : "";
 
-    // Get Purpl token
-    console.log("Fetching Purpl token...");
+    if (!clientId) {
+      console.error("[purpl-create-order] missing client_id in config");
+      return new Response(
+        JSON.stringify({ success: false, error: "PURPL_CLIENT_ID_MISSING" }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const encryptionKey = Deno.env.get("PAYMENT_ENCRYPTION_KEY") || supabaseServiceKey;
+    let clientSecret = "";
+    try {
+      clientSecret = config.client_secret_encrypted
+        ? await decryptSecret(config.client_secret_encrypted, encryptionKey)
+        : "";
+    } catch (e) {
+      console.error("[purpl-create-order] decryption failed:", e);
+      return new Response(
+        JSON.stringify({ success: false, error: "CLIENT_SECRET_DECRYPT_FAILED", details: String(e) }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Step 5: Get Purpl token
+    console.log("[purpl-create-order] step 5: fetching Purpl token");
     const tokenUrl = new URL(config.token_endpoint || "/tokens/", purplBaseUrl).toString();
     const tokenRes = await fetch(tokenUrl, {
       method: "POST",
@@ -113,13 +141,13 @@ serve(async (req) => {
       body: JSON.stringify({
         grant_type: "client_credentials",
         client_id: clientId,
-        client_secret: clientSecret
-      })
+        client_secret: clientSecret,
+      }),
     });
 
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok) {
-      console.error("Token fetch error:", tokenData);
+      console.error("[purpl-create-order] token error:", tokenRes.status, tokenData);
       return new Response(
         JSON.stringify({ success: false, error: "TOKEN_FETCH_FAILED", details: tokenData }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -127,61 +155,61 @@ serve(async (req) => {
     }
 
     const accessToken = tokenData.access_token;
-    console.log("Token obtained successfully");
+    console.log("[purpl-create-order] token obtained");
 
-    // Map plan to Purpl variation
+    // Step 6: Map plan to variation
     const planVariations: Record<string, number> = {
       'monthly': 859,
       'quarterly': 857,
-      'yearly': 858
+      'yearly': 858,
     };
 
     const variationId = planVariations[plan.slug];
     if (!variationId) {
-      console.error("Unknown plan slug:", plan.slug);
+      console.error("[purpl-create-order] unknown plan slug:", plan.slug);
       return new Response(
-        JSON.stringify({ success: false, error: "UNKNOWN_PLAN" }),
+        JSON.stringify({ success: false, error: "UNKNOWN_PLAN", details: `No variation for slug: ${plan.slug}` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Create Purpl order with merchant_reference
+    // Step 7: Create Purpl order
     const baseUrl = Deno.env.get("PUBLIC_APP_BASE_URL") || "https://spryve.net";
     const orderUrl = new URL(config.create_order_endpoint || "/orders/", purplBaseUrl).toString();
-    
-    console.log("Creating Purpl order with merchant_reference:", payment.reference);
+
+    console.log("[purpl-create-order] step 7: creating Purpl order, merchant_reference:", payment.reference);
     const orderRes = await fetch(orderUrl, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         customer: {
           name: user.user_metadata?.full_name || user.email || "Customer",
           email: user.email,
-          phone_number: user.user_metadata?.phone || undefined
+          phone_number: user.user_metadata?.phone || undefined,
         },
         merchant_reference: payment.reference,
         lines: [
           {
             item: { type: "product-variation", id: variationId },
             unit_price: { currency: plan.currency, value: (plan.amount_minor / 100).toFixed(2) },
-            quantity: 1
-          }
+            quantity: 1,
+          },
         ],
         amount: {
           currency: plan.currency,
-          value: (plan.amount_minor / 100).toFixed(2)
-        }
-      })
+          value: (plan.amount_minor / 100).toFixed(2),
+        },
+      }),
     });
 
     const orderData = await orderRes.json();
     if (!orderRes.ok) {
-      console.error("Order creation error:", orderData);
-      
-      // Update payment status to failed
+      console.error("[purpl-create-order] order error:", orderRes.status, orderData);
+
+      // Non-blocking: mark payment failed
       await supabase
         .from('payments')
         .update({ status: 'failed', raw: orderData })
@@ -193,55 +221,63 @@ serve(async (req) => {
       );
     }
 
-    console.log("Order created successfully:", orderData.id);
+    console.log("[purpl-create-order] order created:", orderData.id);
 
-    // Update payment with Purpl order ID
-    await supabase
-      .from('payments')
-      .update({ 
-        purpl_order_id: orderData.id,
-        provider_payment_id: orderData.id,
-        provider_session_id: orderData.id,
-        raw: orderData,
-        metadata: {
+    // Step 8: Update payment record (non-blocking)
+    try {
+      await supabase
+        .from('payments')
+        .update({
+          purpl_order_id: orderData.id,
+          provider_payment_id: orderData.id,
+          provider_session_id: orderData.id,
+          raw: orderData,
+          metadata: {
+            plan_key: plan.slug,
+            plan_name: plan.name,
+            amount: plan.amount_minor,
+          },
+        })
+        .eq('id', payment.id);
+    } catch (e) {
+      console.warn("[purpl-create-order] non-critical: payment update failed:", e);
+    }
+
+    // Step 9: Create payment link (non-blocking)
+    try {
+      await supabase
+        .from('payment_links')
+        .insert({
+          order_id: orderData.id,
+          user_id: user.id,
           plan_key: plan.slug,
-          plan_name: plan.name,
-          amount: plan.amount_minor
-        }
-      })
-      .eq('id', payment.id);
+        });
+    } catch (e) {
+      console.warn("[purpl-create-order] non-critical: payment_links insert failed:", e);
+    }
 
-    // Create payment link for webhook tracking
-    await supabase
-      .from('payment_links')
-      .insert({
-        order_id: orderData.id,
-        user_id: user.id,
-        plan_key: plan.slug
-      });
-
-    // Build custom checkout URL with our returnUrl
+    // Step 10: Build checkout URL
     const returnUrl = `${supabaseUrl}/functions/v1/purpl-confirm?paymentId=${payment.id}`;
-    const checkoutBaseUrl = config.test_mode 
+    const checkoutBaseUrl = config.test_mode
       ? "https://purpl-direct-checkout-test.vercel.app"
       : "https://checkout.purplme.com";
-    
+
     const checkoutUrl = `${checkoutBaseUrl}/?orderId=${orderData.id}&showSuccessPage=false&returnUrl=${encodeURIComponent(returnUrl)}&method=card`;
 
-    console.log("Built checkout URL:", checkoutUrl);
+    console.log("[purpl-create-order] success, checkout URL built");
 
     return new Response(
-      JSON.stringify({ 
-        success: true, 
+      JSON.stringify({
+        success: true,
         orderId: orderData.id,
         paymentId: payment.id,
-        checkoutUrl: checkoutUrl
+        checkoutUrl,
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
-    console.error("Unexpected error in purpl-create-order:", error);
+    console.error("[purpl-create-order] unexpected error:", error);
     return new Response(
       JSON.stringify({ success: false, error: "INTERNAL_ERROR", details: String(error) }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -253,11 +289,10 @@ async function decryptSecret(encryptedBase64: string, key: string): Promise<stri
   try {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
-    
-    // Use proper key derivation: hash the key material to get exactly 32 bytes
+
     const keyMaterial = encoder.encode(key);
     const hashBuffer = await crypto.subtle.digest("SHA-256", keyMaterial);
-    
+
     const cryptoKey = await crypto.subtle.importKey(
       "raw",
       hashBuffer,
@@ -265,17 +300,17 @@ async function decryptSecret(encryptedBase64: string, key: string): Promise<stri
       false,
       ["decrypt"]
     );
-    
+
     const combined = Uint8Array.from(atob(encryptedBase64), c => c.charCodeAt(0));
     const iv = combined.slice(0, 12);
     const encrypted = combined.slice(12);
-    
+
     const decrypted = await crypto.subtle.decrypt(
       { name: "AES-GCM", iv },
       cryptoKey,
       encrypted
     );
-    
+
     return decoder.decode(decrypted);
   } catch (error) {
     console.error("Decryption failed — check PAYMENT_ENCRYPTION_KEY configuration");

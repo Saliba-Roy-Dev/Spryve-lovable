@@ -30,15 +30,13 @@ export function PurplCardCheckout({
     try {
       setLoading(true);
 
-      console.log('Initiating payment for plan:', planKey);
-
-      // Get auth session
+      console.log('[payment] step 1: authenticating…');
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
-        throw new Error('Not authenticated');
+        throw new Error('Not authenticated – please log in again');
       }
 
-      // Fetch plan ID from plans table using planKey
+      console.log('[payment] step 2: fetching plan…');
       const { data: plan, error: planError } = await supabase
         .from('plans')
         .select('id')
@@ -47,13 +45,11 @@ export function PurplCardCheckout({
         .single();
 
       if (planError || !plan?.id) {
-        console.error('Failed to fetch plan:', planError);
-        throw new Error(`Plan not found for slug: ${planKey}`);
+        console.error('[payment] plan fetch failed:', planError);
+        throw new Error(planError?.message || `Plan "${planKey}" not found or inactive`);
       }
 
-      console.log('Found plan ID:', plan.id);
-
-      // Call create-order Edge Function with planId
+      console.log('[payment] step 3: creating Purpl order…', { planId: plan.id });
       const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
       const response = await fetch(
         `${SUPABASE_URL}/functions/v1/purpl-create-order`,
@@ -63,37 +59,35 @@ export function PurplCardCheckout({
             'Authorization': `Bearer ${session.access_token}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            planId: plan.id,
-          }),
+          body: JSON.stringify({ planId: plan.id }),
         }
       );
 
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        console.error('Create order error:', response.status, data);
-        throw new Error(data?.error || `Create-order failed: ${response.status}`);
+        console.error('[payment] edge function error:', response.status, data);
+        const detail = data?.details ? ` (${typeof data.details === 'string' ? data.details : JSON.stringify(data.details)})` : '';
+        throw new Error(data?.error ? `${data.error}${detail}` : `Create-order failed: ${response.status}`);
       }
 
       if (!data?.checkoutUrl) {
-        console.error('Invalid response:', data);
-        throw new Error(data?.error || 'Failed to get checkout URL');
+        console.error('[payment] missing checkoutUrl:', data);
+        throw new Error(data?.error || 'No checkout URL returned');
       }
 
-      console.log('Redirecting to checkout:', data.checkoutUrl);
-
-      // Redirect to Purpl checkout
+      console.log('[payment] step 4: redirecting to checkout…');
       window.location.href = data.checkoutUrl;
 
     } catch (error) {
-      console.error('Payment error:', error);
+      console.error('[payment] error', error);
       setLoading(false);
-      
+
+      const message = error instanceof Error ? error.message : String(error);
       toast({
         variant: "destructive",
         title: "Payment Error",
-        description: error instanceof Error ? error.message : "Failed to initiate payment",
+        description: import.meta.env.DEV ? message : "Something went wrong. Please try again or contact support.",
       });
     }
   };
