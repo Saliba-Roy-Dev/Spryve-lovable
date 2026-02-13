@@ -118,18 +118,52 @@ serve(async (req) => {
       );
     }
 
-    const encryptionKey = Deno.env.get("PAYMENT_ENCRYPTION_KEY") || supabaseServiceKey;
+    // Try dedicated encryption key first, then fall back to service role key
+    const dedicatedKey = Deno.env.get("PAYMENT_ENCRYPTION_KEY");
     let clientSecret = "";
-    try {
-      clientSecret = config.client_secret_encrypted
-        ? await decryptSecret(config.client_secret_encrypted, encryptionKey)
-        : "";
-    } catch (e) {
-      console.error("[purpl-create-order] decryption failed:", e);
-      return new Response(
-        JSON.stringify({ success: false, error: "CLIENT_SECRET_DECRYPT_FAILED", details: String(e) }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (config.client_secret_encrypted) {
+      const keysToTry = [
+        ...(dedicatedKey ? [{ name: "PAYMENT_ENCRYPTION_KEY", key: dedicatedKey }] : []),
+        { name: "SUPABASE_SERVICE_ROLE_KEY", key: supabaseServiceKey },
+      ];
+      let decrypted = false;
+      for (const { name, key } of keysToTry) {
+        try {
+          clientSecret = await decryptSecret(config.client_secret_encrypted, key);
+          console.log(`[purpl-create-order] decrypted client_secret using ${name}`);
+          decrypted = true;
+          break;
+        } catch (_) {
+          console.warn(`[purpl-create-order] decrypt with ${name} failed, trying next…`);
+        }
+      }
+      if (!decrypted) {
+        // Last resort: try raw env vars for direct secret
+        const directSecret = Deno.env.get("PURPL_CLIENT_SECRET");
+        if (directSecret) {
+          console.log("[purpl-create-order] using PURPL_CLIENT_SECRET env var directly");
+          clientSecret = directSecret;
+        } else {
+          console.error("[purpl-create-order] all decryption attempts failed and no PURPL_CLIENT_SECRET env var");
+          return new Response(
+            JSON.stringify({ success: false, error: "CLIENT_SECRET_DECRYPT_FAILED", details: "Re-save Purpl settings in admin panel or set PURPL_CLIENT_SECRET secret" }),
+            { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      }
+    } else {
+      // No encrypted secret stored — try direct env var
+      const directSecret = Deno.env.get("PURPL_CLIENT_SECRET");
+      if (directSecret) {
+        console.log("[purpl-create-order] no encrypted secret in DB, using PURPL_CLIENT_SECRET env var");
+        clientSecret = directSecret;
+      } else {
+        console.error("[purpl-create-order] no client secret available (neither encrypted nor env var)");
+        return new Response(
+          JSON.stringify({ success: false, error: "PURPL_CLIENT_SECRET_MISSING" }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     // Step 5: Get Purpl token
