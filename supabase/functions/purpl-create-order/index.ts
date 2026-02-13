@@ -181,17 +181,19 @@ serve(async (req) => {
       }),
     });
 
-    const tokenContentType = tokenRes.headers.get("content-type");
-    if (!tokenContentType?.includes("application/json")) {
-      const textBody = await tokenRes.text();
-      console.error("[purpl-create-order] token endpoint returned non-JSON:", tokenRes.status, textBody.substring(0, 300));
+    // Parse response — try JSON first, fall back to text
+    let tokenData: any;
+    const tokenBody = await tokenRes.text();
+    try {
+      tokenData = JSON.parse(tokenBody);
+    } catch {
+      console.error("[purpl-create-order] token endpoint returned non-JSON:", tokenRes.status, tokenBody.substring(0, 300));
       return new Response(
         JSON.stringify({ success: false, error: "TOKEN_FETCH_FAILED", details: `Non-JSON response (${tokenRes.status})` }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    const tokenData = await tokenRes.json();
     if (!tokenRes.ok) {
       console.error("[purpl-create-order] token error:", tokenRes.status, tokenData);
       return new Response(
