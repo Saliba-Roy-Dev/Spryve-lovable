@@ -13,6 +13,8 @@ interface PurplCardCheckoutProps {
   planTitle: string;
 }
 
+const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
+
 export function PurplCardCheckout({
   planKey,
   amount,
@@ -30,13 +32,13 @@ export function PurplCardCheckout({
     try {
       setLoading(true);
 
-      console.log('[payment] step 1: authenticating…');
+      // 1. Get session
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
         throw new Error('Not authenticated – please log in again');
       }
 
-      console.log('[payment] step 2: fetching plan…');
+      // 2. Fetch plan ID from DB
       const { data: plan, error: planError } = await supabase
         .from('plans')
         .select('id')
@@ -45,12 +47,10 @@ export function PurplCardCheckout({
         .single();
 
       if (planError || !plan?.id) {
-        console.error('[payment] plan fetch failed:', planError);
         throw new Error(planError?.message || `Plan "${planKey}" not found or inactive`);
       }
 
-      console.log('[payment] step 3: creating Purpl order…', { planId: plan.id });
-      const SUPABASE_URL = "https://jkiwobwsygxsgsywwcuf.supabase.co";
+      // 3. Call create-order edge function
       const response = await fetch(
         `${SUPABASE_URL}/functions/v1/purpl-create-order`,
         {
@@ -66,21 +66,21 @@ export function PurplCardCheckout({
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        console.error('[payment] edge function error:', response.status, data);
-        const detail = data?.details ? ` (${typeof data.details === 'string' ? data.details : JSON.stringify(data.details)})` : '';
-        throw new Error(data?.error ? `${data.error}${detail}` : `Create-order failed: ${response.status}`);
+        const detail = data?.details
+          ? ` (${typeof data.details === 'string' ? data.details : JSON.stringify(data.details)})`
+          : '';
+        throw new Error(data?.error ? `${data.error}${detail}` : `Order creation failed: ${response.status}`);
       }
 
       if (!data?.checkoutUrl) {
-        console.error('[payment] missing checkoutUrl:', data);
         throw new Error(data?.error || 'No checkout URL returned');
       }
 
-      console.log('[payment] step 4: redirecting to checkout…');
-      window.location.href = data.checkoutUrl;
+      // 4. Redirect to Purpl checkout
+      window.location.assign(data.checkoutUrl);
 
     } catch (error) {
-      console.error('[payment] error', error);
+      console.error('[payment] error:', error);
       setLoading(false);
 
       const message = error instanceof Error ? error.message : String(error);
