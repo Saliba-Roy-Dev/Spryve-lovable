@@ -415,8 +415,7 @@ export default function AdminPendingPayments() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          {payment.currency === 'USD' ? '$' : payment.currency}{' '}
-                          {(payment.amount / 100).toFixed(2)}
+                          {new Intl.NumberFormat('en-US', { style: 'currency', currency: payment.currency || 'USD', minimumFractionDigits: 2 }).format(payment.amount / 100)}
                         </TableCell>
                         <TableCell className="font-mono text-xs">
                           {payment.provider_payment_id?.substring(0, 20) || payment.reference?.substring(0, 20)}...
@@ -491,7 +490,7 @@ export default function AdminPendingPayments() {
                     <div className="flex items-center gap-4">
                       <span className="text-sm text-muted-foreground">Total Pending:</span>
                       <span className="text-2xl font-bold">
-                        ${(payments.reduce((sum, payment) => sum + payment.amount, 0) / 100).toFixed(2)}
+                        {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(payments.reduce((sum, payment) => sum + payment.amount, 0) / 100)}
                       </span>
                     </div>
                   </CardContent>
@@ -512,7 +511,7 @@ export default function AdminPendingPayments() {
               You are about to activate premium for{" "}
               <strong>{activateTarget?.user_email}</strong>.
               <br />
-              Plan: <strong>{activateTarget?.metadata?.plan_key || "monthly"}</strong> — Amount: <strong>{activateTarget?.currency} {((activateTarget?.amount || 0) / 100).toFixed(2)}</strong>
+              Plan: <strong>{activateTarget?.metadata?.plan_key || "monthly"}</strong> — Amount: <strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: activateTarget?.currency || 'USD', minimumFractionDigits: 2 }).format((activateTarget?.amount || 0) / 100)}</strong>
               <br />
               This will grant premium access and create a receipt. Please verify the payment was actually received before proceeding.
             </AlertDialogDescription>
