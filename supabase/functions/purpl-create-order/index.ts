@@ -107,16 +107,18 @@ serve(async (req) => {
     }
 
     const config = configData.config as any;
-    const purplBaseUrl = config.api_base_url || "https://api.purplme.com";
-    const clientId = config.client_id;
+    const purplBaseUrl = config.api_base_url || Deno.env.get("PURPL_API_URL") || "https://api.purplme.com";
+    // Prefer env var PURPL_CLIENT_ID over DB config for consistency
+    const clientId = Deno.env.get("PURPL_CLIENT_ID") || config.client_id;
 
     if (!clientId) {
-      console.error("[purpl-create-order] missing client_id in config");
+      console.error("[purpl-create-order] missing client_id in both env and config");
       return new Response(
         JSON.stringify({ success: false, error: "PURPL_CLIENT_ID_MISSING" }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    console.log("[purpl-create-order] using client_id:", clientId, "base:", purplBaseUrl);
 
     // Try dedicated encryption key first, then fall back to service role key
     const dedicatedKey = Deno.env.get("PAYMENT_ENCRYPTION_KEY");
@@ -167,8 +169,8 @@ serve(async (req) => {
     }
 
     // Step 5: Get Purpl token
-    console.log("[purpl-create-order] step 5: fetching Purpl token");
     const tokenUrl = new URL(config.token_endpoint || "/tokens/", purplBaseUrl).toString();
+    console.log("[purpl-create-order] step 5: fetching Purpl token from", tokenUrl);
     const tokenRes = await fetch(tokenUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -179,11 +181,21 @@ serve(async (req) => {
       }),
     });
 
+    const tokenContentType = tokenRes.headers.get("content-type");
+    if (!tokenContentType?.includes("application/json")) {
+      const textBody = await tokenRes.text();
+      console.error("[purpl-create-order] token endpoint returned non-JSON:", tokenRes.status, textBody.substring(0, 300));
+      return new Response(
+        JSON.stringify({ success: false, error: "TOKEN_FETCH_FAILED", details: `Non-JSON response (${tokenRes.status})` }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok) {
       console.error("[purpl-create-order] token error:", tokenRes.status, tokenData);
       return new Response(
-        JSON.stringify({ success: false, error: "TOKEN_FETCH_FAILED", details: tokenData }),
+        JSON.stringify({ success: false, error: "TOKEN_FETCH_FAILED", status: tokenRes.status, details: tokenData }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -239,6 +251,16 @@ serve(async (req) => {
       }),
     });
 
+    const orderContentType = orderRes.headers.get("content-type");
+    if (!orderContentType?.includes("application/json")) {
+      const textBody = await orderRes.text();
+      console.error("[purpl-create-order] order endpoint returned non-JSON:", orderRes.status, textBody.substring(0, 300));
+      try { await supabase.from('payments').update({ status: 'failed' }).eq('id', payment.id); } catch (_) {}
+      return new Response(
+        JSON.stringify({ success: false, error: "ORDER_CREATION_FAILED", details: `Non-JSON response (${orderRes.status})` }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     const orderData = await orderRes.json();
     if (!orderRes.ok) {
       console.error("[purpl-create-order] order error:", orderRes.status, orderData);
