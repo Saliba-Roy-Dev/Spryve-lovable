@@ -1,5 +1,14 @@
 project_id = "jkiwobwsygxsgsywwcuf"
 
+[functions.purpl-create-order]
+verify_jwt = false
+
+[functions.purpl-confirm]
+verify_jwt = false
+
+[functions.purpl-webhook]
+verify_jwt = false
+
 [functions.notify-admin-pending-payment]
 verify_jwt = false
 
