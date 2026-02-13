@@ -6,13 +6,14 @@ import type { SubscriptionPlan } from "@/pages/Subscription";
 import { usePlans } from "@/hooks/usePlans";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatMinorCurrency } from "@/lib/formatters";
 
 interface PlanSelectionProps {
   onPlanSelect: (plan: SubscriptionPlan) => void;
 }
 
 export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { plans, loading, error } = usePlans();
   const { requireAuth } = useRequireAuth();
 
@@ -134,14 +135,14 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                 <CardTitle className="text-2xl font-bold mb-2">{plan.title}</CardTitle>
                 <div className="mt-4">
                   <div className="text-lg text-muted-foreground line-through mb-1">
-                    ${(plan.price * 2).toFixed(0)}
+                    {formatMinorCurrency(plan.amount_minor * 2, lang)}
                   </div>
                   <div>
-                    <span className="text-4xl font-bold">${plan.price}</span>
+                    <span className="text-4xl font-bold">{formatMinorCurrency(plan.amount_minor, lang)}</span>
                     <span className="text-muted-foreground ms-1">{plan.period}</span>
                   </div>
                   <div className="mt-2 text-sm font-medium text-green-600 dark:text-green-400">
-                    {t("subscription.save")} ${plan.price.toFixed(1)}
+                    {t("subscription.save")} {formatMinorCurrency(plan.amount_minor, lang)}
                   </div>
                 </div>
                 <CardDescription className="mt-4 min-h-[3rem] text-base">

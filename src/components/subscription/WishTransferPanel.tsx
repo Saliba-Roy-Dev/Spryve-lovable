@@ -200,7 +200,7 @@ export function WishTransferPanel({ subscriptionId, amount, currency }: WishTran
           </div>
           <div className="flex justify-between pt-2 border-t border-white/10">
             <span className="text-muted-foreground">Total Amount:</span>
-            <span className="text-xl font-bold">{currency} {amount.toFixed(2)}</span>
+            <span className="text-xl font-bold">{new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', minimumFractionDigits: 2 }).format(amount)}</span>
           </div>
         </div>
       </div>

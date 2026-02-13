@@ -436,7 +436,7 @@ const Dashboard = () => {
                             </p>
                           </div>
                           <span className="font-semibold text-sm">
-                            ${(r.amount_cents / 100).toFixed(2)}
+                            {new Intl.NumberFormat('en-US', { style: 'currency', currency: r.currency || 'USD', minimumFractionDigits: 2 }).format(r.amount_cents / 100)}
                           </span>
                         </div>
                       ))}

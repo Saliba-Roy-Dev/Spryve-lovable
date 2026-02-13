@@ -9,6 +9,7 @@ import { useContentCounts } from "@/hooks/useContentCounts";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useCurrentSubscription } from "@/hooks/useCurrentSubscription";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatMinorCurrency } from "@/lib/formatters";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -24,7 +25,7 @@ interface DisplayPlan extends SubscriptionPlan {
 const CYCLE_ORDER = ['monthly', 'quarterly', 'yearly'] as const;
 
 export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { plans, loading, error } = usePlans();
   const { counts } = useContentCounts();
   const { requireAuth } = useRequireAuth();
@@ -424,14 +425,14 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   <CardTitle className="text-lg font-bold mb-1">{displayedPlan.title}</CardTitle>
                   <div className="mt-1">
                     <div className="text-xs text-muted-foreground line-through">
-                      ${(displayedPlan.price * 2).toFixed(0)}
+                      {formatMinorCurrency(displayedPlan.amount_minor * 2, lang)}
                     </div>
                     <div>
-                      <span className="text-2xl font-bold">${displayedPlan.price}</span>
+                      <span className="text-2xl font-bold">{formatMinorCurrency(displayedPlan.amount_minor, lang)}</span>
                       <span className="text-muted-foreground ms-1 text-xs">{displayedPlan.period}</span>
                     </div>
                     <div className="mt-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
-                      {t("subscription.save")} ${displayedPlan.price.toFixed(0)}
+                      {t("subscription.save")} {formatMinorCurrency(displayedPlan.amount_minor, lang)}
                     </div>
                   </div>
                   <CardDescription className="mt-1 min-h-[1.5rem] text-xs">

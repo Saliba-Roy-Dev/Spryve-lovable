@@ -113,7 +113,7 @@ export function PurplCardCheckout({
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">Amount</span>
             <span className="text-2xl font-bold">
-              {currency === 'USD' ? '$' : currency} {(amount / 100).toFixed(2)}
+              {new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', minimumFractionDigits: 2 }).format(amount / 100)}
             </span>
           </div>
         </div>

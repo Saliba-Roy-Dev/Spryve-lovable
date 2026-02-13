@@ -207,7 +207,7 @@ export function formatCurrency(
     return new Intl.NumberFormat(getIntlLocale(lang), {
       style: 'currency',
       currency,
-      minimumFractionDigits: 0,
+      minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(value);
   } catch {
@@ -274,4 +274,49 @@ export function formatCount(
   
   const formatted = formatNumber(value, lang);
   return showPlus && value > 0 ? `+${formatted}` : formatted;
+}
+
+/**
+ * Format a price stored in minor units (cents) as a proper currency string
+ * e.g., 750 → "$7.50", 2250 → "$22.50"
+ * @param amountMinor - Amount in minor units (cents)
+ * @param lang - Current language
+ * @param currency - Currency code (default: USD)
+ */
+export function formatMinorCurrency(
+  amountMinor: number | null | undefined,
+  lang: Language,
+  currency: string = 'USD'
+): string {
+  if (amountMinor === null || amountMinor === undefined || isNaN(amountMinor)) {
+    return '';
+  }
+  return formatCurrency(amountMinor, lang, currency, true);
+}
+
+/**
+ * Format a price with interval label
+ * e.g., "$7.50 / month", "$22.50 / quarter", "$90.00 / year"
+ * @param amountMinor - Amount in minor units (cents)
+ * @param interval - 'month' | 'quarter' | 'year'
+ * @param lang - Current language
+ * @param currency - Currency code (default: USD)
+ */
+export function formatPricePerInterval(
+  amountMinor: number | null | undefined,
+  interval: string,
+  lang: Language,
+  currency: string = 'USD'
+): string {
+  const price = formatMinorCurrency(amountMinor, lang, currency);
+  if (!price) return '';
+
+  const intervalLabels: Record<string, Record<Language, string>> = {
+    month: { en: 'month', fr: 'mois', ar: 'شهر' },
+    quarter: { en: 'quarter', fr: 'trimestre', ar: 'ربع سنة' },
+    year: { en: 'year', fr: 'an', ar: 'سنة' },
+  };
+
+  const label = intervalLabels[interval]?.[lang] || interval;
+  return `${price} / ${label}`;
 }
