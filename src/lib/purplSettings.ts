@@ -8,6 +8,9 @@ export interface PurplConfig {
   client_secret: string;
   webhook_secret: string;
   test_mode: boolean;
+  variation_id_monthly: string;
+  variation_id_quarterly: string;
+  variation_id_yearly: string;
 }
 
 export const DEFAULT_PURPL_CONFIG: PurplConfig = {
@@ -18,6 +21,9 @@ export const DEFAULT_PURPL_CONFIG: PurplConfig = {
   client_secret: "",
   webhook_secret: "",
   test_mode: true,
+  variation_id_monthly: "859",
+  variation_id_quarterly: "857",
+  variation_id_yearly: "858",
 };
 
 /**
@@ -54,6 +60,9 @@ export async function getPurplSettings(): Promise<PurplConfig> {
     token_endpoint: publicSettings.token_endpoint || DEFAULT_PURPL_CONFIG.token_endpoint,
     client_id: publicSettings.client_id || DEFAULT_PURPL_CONFIG.client_id,
     test_mode: publicSettings.test_mode ?? DEFAULT_PURPL_CONFIG.test_mode,
+    variation_id_monthly: publicSettings.variation_id_monthly || DEFAULT_PURPL_CONFIG.variation_id_monthly,
+    variation_id_quarterly: publicSettings.variation_id_quarterly || DEFAULT_PURPL_CONFIG.variation_id_quarterly,
+    variation_id_yearly: publicSettings.variation_id_yearly || DEFAULT_PURPL_CONFIG.variation_id_yearly,
     // Show placeholder if secret exists, empty if not
     client_secret: hasClientSecret ? "••••••••••••••••" : "",
     webhook_secret: hasWebhookSecret ? "••••••••••••••••" : ""

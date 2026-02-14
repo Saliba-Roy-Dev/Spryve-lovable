@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const VERSION = "3.0.0";
 
@@ -14,18 +15,52 @@ const json = (body: object, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-/* ── plan config ────────────────────────────────────────── */
+/* ── plan config (defaults, overridable from DB) ──────── */
 
 interface PlanConfig {
   variationId: number;
   price: string;
 }
 
-const PLAN_MAP: Record<string, PlanConfig> = {
+const DEFAULT_PLAN_MAP: Record<string, PlanConfig> = {
   monthly:   { variationId: 859, price: "7.50"  },
   quarterly: { variationId: 857, price: "22.50" },
   yearly:    { variationId: 858, price: "90.00" },
 };
+
+/** Fetch admin-configured variation IDs from payment_integration_settings */
+async function getPlanMap(): Promise<Record<string, PlanConfig>> {
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !serviceKey) return { ...DEFAULT_PLAN_MAP };
+
+    const sb = createClient(supabaseUrl, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    const { data } = await sb
+      .from("payment_integration_settings")
+      .select("config")
+      .eq("provider", "purpl")
+      .single();
+
+    if (!data?.config) return { ...DEFAULT_PLAN_MAP };
+
+    const cfg = data.config as any;
+    const map = { ...DEFAULT_PLAN_MAP };
+
+    if (cfg.variation_id_monthly) map.monthly = { ...map.monthly, variationId: Number(cfg.variation_id_monthly) };
+    if (cfg.variation_id_quarterly) map.quarterly = { ...map.quarterly, variationId: Number(cfg.variation_id_quarterly) };
+    if (cfg.variation_id_yearly) map.yearly = { ...map.yearly, variationId: Number(cfg.variation_id_yearly) };
+
+    console.log("[create-order] Loaded variation IDs from DB:", JSON.stringify({ monthly: map.monthly.variationId, quarterly: map.quarterly.variationId, yearly: map.yearly.variationId }));
+    return map;
+  } catch (err) {
+    console.warn("[create-order] Failed to load DB settings, using defaults:", String(err));
+    return { ...DEFAULT_PLAN_MAP };
+  }
+}
 
 /* ── required env vars ──────────────────────────────────── */
 
@@ -137,6 +172,9 @@ serve(async (req) => {
     }
 
     const { plan_key, customer } = body;
+
+    // ── 2b. Load plan map (DB overrides + defaults) ────
+    const PLAN_MAP = await getPlanMap();
 
     if (!plan_key || !PLAN_MAP[plan_key]) {
       return json(

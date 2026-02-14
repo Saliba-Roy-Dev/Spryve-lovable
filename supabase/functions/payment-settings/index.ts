@@ -116,6 +116,9 @@ serve(async (req) => {
         token_endpoint: settings.token_endpoint,
         client_id: settings.client_id,
         test_mode: settings.test_mode,
+        variation_id_monthly: settings.variation_id_monthly || "859",
+        variation_id_quarterly: settings.variation_id_quarterly || "857",
+        variation_id_yearly: settings.variation_id_yearly || "858",
       };
 
       // Only add encrypted secrets if they were provided
