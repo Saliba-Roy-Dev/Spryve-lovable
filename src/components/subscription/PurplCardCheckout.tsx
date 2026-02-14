@@ -67,12 +67,24 @@ export function PurplCardCheckout({
         throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
       }
 
-      if (!data?.checkoutUrl) {
-        throw new Error(data?.error || "No checkout URL returned");
+      const orderId = data?.orderId;
+      if (!orderId) {
+        throw new Error("No orderId returned from payment provider");
       }
 
-      // 3. Redirect to Purpl checkout
-      window.location.assign(data.checkoutUrl);
+      // 3. Build direct card checkout URL with dynamic orderId
+      const base = "https://checkout.purplme.com/pay_card";
+      const returnUrl0 = `https://spryve.net/subscription/?orderId=${orderId}`;
+      const returnUrl1 = "https://spryve.net/subscription/confirmation";
+
+      const checkoutUrl =
+        `${base}?orderId=${orderId}` +
+        `&returnUrl[0]=${encodeURIComponent(returnUrl0)}` +
+        `&returnUrl[1]=${encodeURIComponent(returnUrl1)}` +
+        `&showSuccessPage=true` +
+        `&method=card`;
+
+      window.location.assign(checkoutUrl);
     } catch (error) {
       console.error("[payment] error:", error);
       setLoading(false);
