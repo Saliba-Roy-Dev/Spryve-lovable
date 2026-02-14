@@ -130,7 +130,7 @@ serve(async (req) => {
     console.log("[create-order] fetching token from:", tokenUrl);
 
     const tokenParams = new URLSearchParams({
-      grant_type: "client-credentials",
+      grant_type: "client_credentials",
       client_id: clientId,
       client_secret: clientSecret,
     });
