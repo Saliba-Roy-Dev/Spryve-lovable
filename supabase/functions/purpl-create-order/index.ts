@@ -129,14 +129,16 @@ serve(async (req) => {
     const tokenUrl = new URL(tokenEndpoint, purplBaseUrl).toString();
     console.log("[create-order] fetching token from:", tokenUrl);
 
+    const tokenParams = new URLSearchParams({
+      grant_type: "client-credentials",
+      client_id: clientId,
+      client_secret: clientSecret,
+    });
+
     const tokenRes = await fetch(tokenUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        grant_type: "client_credentials",
-        client_id: clientId,
-        client_secret: clientSecret,
-      }),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: tokenParams.toString(),
     });
 
     const tokenBody = await tokenRes.text();
