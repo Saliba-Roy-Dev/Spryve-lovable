@@ -17,14 +17,14 @@ const json = (body: object, status = 200) =>
 /* ── plan config ────────────────────────────────────────── */
 
 interface PlanConfig {
-  variationEnvKey: string;
+  variationId: number;
   price: string;
 }
 
 const PLAN_MAP: Record<string, PlanConfig> = {
-  monthly:   { variationEnvKey: "PURPL_PRODUCT_VARIATION_ID_MONTHLY",   price: "7.50"  },
-  quarterly: { variationEnvKey: "PURPL_PRODUCT_VARIATION_ID_QUARTERLY", price: "22.50" },
-  yearly:    { variationEnvKey: "PURPL_PRODUCT_VARIATION_ID_YEARLY",    price: "90.00" },
+  monthly:   { variationId: 859, price: "7.50"  },
+  quarterly: { variationId: 857, price: "22.50" },
+  yearly:    { variationId: 858, price: "90.00" },
 };
 
 /* ── required env vars ──────────────────────────────────── */
@@ -33,9 +33,6 @@ const REQUIRED_ENV = [
   "PURPL_API_BASE_URL",
   "PURPL_CLIENT_ID",
   "PURPL_CLIENT_SECRET",
-  "PURPL_PRODUCT_VARIATION_ID_MONTHLY",
-  "PURPL_PRODUCT_VARIATION_ID_QUARTERLY",
-  "PURPL_PRODUCT_VARIATION_ID_YEARLY",
   "PURPL_CHECKOUT_BASE_URL",
   "SITE_URL",
 ];
@@ -161,7 +158,7 @@ serve(async (req) => {
 
     // ── 3. Resolve variation ID & price ────────────────
     const planCfg = PLAN_MAP[plan_key];
-    const variationId = env.vals[planCfg.variationEnvKey];
+    const variationId = planCfg.variationId;
     const unitPrice = planCfg.price;
 
     // ── 4. Get fresh access token ──────────────────────
@@ -188,7 +185,7 @@ serve(async (req) => {
       merchant_reference: merchantReference,
       lines: [
         {
-          item: { type: "product-variation", id: Number(variationId) },
+          item: { type: "product-variation", id: variationId },
           unit_price: { currency: "USD", value: unitPrice },
           quantity: 1,
         },
