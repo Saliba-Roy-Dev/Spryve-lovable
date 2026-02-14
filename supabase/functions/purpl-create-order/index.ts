@@ -120,10 +120,9 @@ serve(async (req) => {
     // ── 4. Generate merchant_reference (UUID v4, 36 chars) ─
     const merchantReference = crypto.randomUUID();
 
-    console.log("[create-order] plan:", plan_key, "variation:", variationId, "ref:", merchantReference);
-
-    // ── 5. Create Purpl order ──────────────────────────
-    const orderUrl = `${PURPL_API_BASE_URL}/orders/`;
+    const baseUrl = PURPL_API_BASE_URL.replace(/\/+$/, ""); // strip trailing slash
+    const orderUrl = `${baseUrl}/orders/`;
+    console.log("[create-order] plan:", plan_key, "variation:", variationId, "ref:", merchantReference, "url:", orderUrl);
 
     const orderPayload = {
       customer: {
