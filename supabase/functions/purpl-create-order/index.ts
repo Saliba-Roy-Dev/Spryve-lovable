@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
-const VERSION = "2.0.0";
+const VERSION = "3.0.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,7 +31,8 @@ const PLAN_MAP: Record<string, PlanConfig> = {
 
 const REQUIRED_ENV = [
   "PURPL_API_BASE_URL",
-  "PURPL_ACCESS_TOKEN",
+  "PURPL_CLIENT_ID",
+  "PURPL_CLIENT_SECRET",
   "PURPL_PRODUCT_VARIATION_ID_MONTHLY",
   "PURPL_PRODUCT_VARIATION_ID_QUARTERLY",
   "PURPL_PRODUCT_VARIATION_ID_YEARLY",
@@ -50,10 +51,57 @@ function checkEnv(): { ok: boolean; missing: string[]; vals: Record<string, stri
   return { ok: missing.length === 0, missing, vals };
 }
 
+/* ── token cache ────────────────────────────────────────── */
+
+let cachedToken: string | null = null;
+let tokenExpiresAt = 0;
+
+async function getAccessToken(baseUrl: string, clientId: string, clientSecret: string): Promise<string> {
+  // Return cached token if still valid (with 60s buffer)
+  if (cachedToken && Date.now() < tokenExpiresAt - 60_000) {
+    return cachedToken;
+  }
+
+  const tokenUrl = `${baseUrl}/tokens/`;
+  console.log("[create-order] Fetching fresh access token from:", tokenUrl);
+
+  const tokenBody = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: clientId,
+    client_secret: clientSecret,
+  });
+
+  const res = await fetch(tokenUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: tokenBody.toString(),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    console.error("[create-order] Token fetch failed:", res.status, errText.substring(0, 300));
+    throw new Error(`Token fetch failed: ${res.status}`);
+  }
+
+  const data = await res.json();
+  const token = data.access_token || data.access;
+  if (!token) {
+    console.error("[create-order] No access_token in response:", JSON.stringify(data).substring(0, 300));
+    throw new Error("No access_token in token response");
+  }
+
+  cachedToken = token;
+  // Default to 1 hour if no expires_in
+  const expiresIn = (data.expires_in || 3600) * 1000;
+  tokenExpiresAt = Date.now() + expiresIn;
+
+  console.log("[create-order] ✓ Got fresh token, expires in", data.expires_in || 3600, "s");
+  return token;
+}
+
 /* ── handler ────────────────────────────────────────────── */
 
 serve(async (req) => {
-  // CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -77,12 +125,11 @@ serve(async (req) => {
       return json({ error: "missing_env", missing: env.missing }, 500);
     }
 
-    const {
-      PURPL_API_BASE_URL,
-      PURPL_ACCESS_TOKEN,
-      PURPL_CHECKOUT_BASE_URL,
-      SITE_URL,
-    } = env.vals;
+    const baseUrl = env.vals["PURPL_API_BASE_URL"].replace(/\/+$/, "");
+    const clientId = env.vals["PURPL_CLIENT_ID"];
+    const clientSecret = env.vals["PURPL_CLIENT_SECRET"];
+    const checkoutBaseUrl = env.vals["PURPL_CHECKOUT_BASE_URL"];
+    const siteUrl = env.vals["SITE_URL"];
 
     // ── 2. Parse & validate request body ───────────────
     let body: any;
@@ -117,13 +164,21 @@ serve(async (req) => {
     const variationId = env.vals[planCfg.variationEnvKey];
     const unitPrice = planCfg.price;
 
-    // ── 4. Generate merchant_reference (UUID v4, 36 chars) ─
+    // ── 4. Get fresh access token ──────────────────────
+    let accessToken: string;
+    try {
+      accessToken = await getAccessToken(baseUrl, clientId, clientSecret);
+    } catch (err) {
+      return json({ error: "auth_error", message: String(err) }, 502);
+    }
+
+    // ── 5. Generate merchant_reference (UUID v4, 36 chars)
     const merchantReference = crypto.randomUUID();
 
-    const baseUrl = PURPL_API_BASE_URL.replace(/\/+$/, ""); // strip trailing slash
     const orderUrl = `${baseUrl}/orders/`;
     console.log("[create-order] plan:", plan_key, "variation:", variationId, "ref:", merchantReference, "url:", orderUrl);
 
+    // ── 6. Create Purpl order ──────────────────────────
     const orderPayload = {
       customer: {
         name: customer.name.trim(),
@@ -144,16 +199,23 @@ serve(async (req) => {
     const orderRes = await fetch(orderUrl, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${PURPL_ACCESS_TOKEN}`,
+        Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(orderPayload),
     });
 
-    // ── 6. Handle Purpl errors ─────────────────────────
+    // ── 7. Handle Purpl errors ─────────────────────────
     if (!orderRes.ok) {
       const errorBody = await orderRes.text();
       console.error("[create-order] Purpl error:", orderRes.status, errorBody.substring(0, 500));
+
+      // If 401, invalidate cached token for next attempt
+      if (orderRes.status === 401) {
+        cachedToken = null;
+        tokenExpiresAt = 0;
+      }
+
       return json(
         { error: "purpl_error", status: orderRes.status, body: errorBody },
         502,
@@ -173,9 +235,9 @@ serve(async (req) => {
 
     console.log("[create-order] ✓ order created:", orderId);
 
-    // ── 7. Build checkout URL ──────────────────────────
-    const returnUrl = `${SITE_URL}/subscription/confirmation`;
-    const checkoutUrl = `${PURPL_CHECKOUT_BASE_URL}/?orderId=${orderId}&showSuccessPage=true&returnUrl=${encodeURIComponent(returnUrl)}`;
+    // ── 8. Build checkout URL ──────────────────────────
+    const returnUrl = `${siteUrl}/subscription/confirmation`;
+    const checkoutUrl = `${checkoutBaseUrl.replace(/\/+$/, "")}/?orderId=${orderId}&showSuccessPage=true&returnUrl=${encodeURIComponent(returnUrl)}`;
 
     return json({
       orderId,
