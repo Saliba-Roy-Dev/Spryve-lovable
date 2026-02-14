@@ -32,55 +32,49 @@ export function PurplCardCheckout({
     try {
       setLoading(true);
 
-      // 1. Get session
+      // 1. Get session + user info
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
-        throw new Error('Not authenticated – please log in again');
+        throw new Error("Not authenticated – please log in again");
       }
 
-      // 2. Fetch plan ID from DB
-      const { data: plan, error: planError } = await supabase
-        .from('plans')
-        .select('id')
-        .eq('slug', planKey)
-        .eq('is_active', true)
-        .single();
+      const user = session.user;
 
-      if (planError || !plan?.id) {
-        throw new Error(planError?.message || `Plan "${planKey}" not found or inactive`);
-      }
-
-      // 3. Call create-order edge function
+      // 2. Call create-order with new contract
       const response = await fetch(
         `${SUPABASE_URL}/functions/v1/purpl-create-order`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Authorization': `Bearer ${session.access_token}`,
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+            "Content-Type": "application/json",
           },
-          body: JSON.stringify({ planId: plan.id }),
-        }
+          body: JSON.stringify({
+            plan_key: planKey,
+            customer: {
+              name: user.user_metadata?.full_name || user.email || "Customer",
+              email: user.email,
+              phone_number: user.user_metadata?.phone || undefined,
+            },
+          }),
+        },
       );
 
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        const detail = data?.details
-          ? ` (${typeof data.details === 'string' ? data.details : JSON.stringify(data.details)})`
-          : '';
-        throw new Error(data?.error ? `${data.error}${detail}` : `Order creation failed: ${response.status}`);
+        const detail = data?.message || data?.body || data?.error || `Status ${response.status}`;
+        throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
       }
 
       if (!data?.checkoutUrl) {
-        throw new Error(data?.error || 'No checkout URL returned');
+        throw new Error(data?.error || "No checkout URL returned");
       }
 
-      // 4. Redirect to Purpl checkout
+      // 3. Redirect to Purpl checkout
       window.location.assign(data.checkoutUrl);
-
     } catch (error) {
-      console.error('[payment] error:', error);
+      console.error("[payment] error:", error);
       setLoading(false);
 
       const message = error instanceof Error ? error.message : String(error);
@@ -113,7 +107,7 @@ export function PurplCardCheckout({
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">Amount</span>
             <span className="text-2xl font-bold">
-              {new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', minimumFractionDigits: 2 }).format(amount / 100)}
+              {new Intl.NumberFormat("en-US", { style: "currency", currency: currency || "USD", minimumFractionDigits: 2 }).format(amount / 100)}
             </span>
           </div>
         </div>
