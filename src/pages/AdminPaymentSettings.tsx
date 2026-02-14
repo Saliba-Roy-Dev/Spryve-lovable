@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { getPurplSettings, updatePurplSettings, PurplConfig } from "@/lib/purplSettings";
-import { Eye, EyeOff, ArrowLeft, Save, Lock, ShieldAlert } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Save, Lock, ShieldAlert, Tag } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import Footer from "@/components/ui/footer";
 
@@ -32,6 +32,9 @@ export default function AdminPaymentSettings() {
     client_secret: "",
     webhook_secret: "",
     test_mode: true,
+    variation_id_monthly: "859",
+    variation_id_quarterly: "857",
+    variation_id_yearly: "858",
   });
 
   useEffect(() => {
@@ -266,7 +269,51 @@ export default function AdminPaymentSettings() {
                 <Label htmlFor="test_mode">Test Mode</Label>
               </div>
 
-              <Button 
+              {/* Product Variation IDs */}
+              <div className="space-y-4 p-4 rounded-lg border border-border bg-muted/30">
+                <h4 className="font-medium flex items-center gap-2">
+                  <Tag className="h-4 w-4" />
+                  Product Variation IDs
+                </h4>
+                <p className="text-sm text-muted-foreground">
+                  Purpl product variation IDs for each plan. Update these when running discount campaigns or changing products.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="variation_id_monthly">Monthly</Label>
+                    <Input
+                      id="variation_id_monthly"
+                      placeholder="e.g. 859"
+                      value={config.variation_id_monthly}
+                      onChange={(e) => setConfig({ ...config, variation_id_monthly: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="variation_id_quarterly">Quarterly</Label>
+                    <Input
+                      id="variation_id_quarterly"
+                      placeholder="e.g. 857"
+                      value={config.variation_id_quarterly}
+                      onChange={(e) => setConfig({ ...config, variation_id_quarterly: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="variation_id_yearly">Yearly</Label>
+                    <Input
+                      id="variation_id_yearly"
+                      placeholder="e.g. 858"
+                      value={config.variation_id_yearly}
+                      onChange={(e) => setConfig({ ...config, variation_id_yearly: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <Button
                 type="submit" 
                 disabled={saving || !permissions.canManagePaymentSettings} 
                 className="w-full"
