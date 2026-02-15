@@ -33,6 +33,7 @@ interface Program {
   logo_url?: string;
   cover_url?: string;
   deadline?: string;
+  deadline_tba?: boolean;
   start_date?: string;
   is_public?: boolean;
   tags?: string[];
@@ -113,7 +114,7 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
         logo_url: program.logo_url || '',
         cover_url: program.cover_url || '',
         deadline: program.deadline || '',
-        deadline_tba: (program as any).deadline_tba ?? false,
+        deadline_tba: program.deadline_tba ?? false,
         start_date: program.start_date || '',
         is_public: program.is_public ?? true,
         tags: program.tags || [],
