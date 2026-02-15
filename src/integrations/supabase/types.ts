@@ -821,6 +821,7 @@ export type Database = {
           cover_url: string | null
           created_at: string
           deadline: string | null
+          deadline_tba: boolean
           deleted_at: string | null
           deleted_by: string | null
           description: string
@@ -845,6 +846,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           deadline?: string | null
+          deadline_tba?: boolean
           deleted_at?: string | null
           deleted_by?: string | null
           description: string
@@ -869,6 +871,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           deadline?: string | null
+          deadline_tba?: boolean
           deleted_at?: string | null
           deleted_by?: string | null
           description?: string
