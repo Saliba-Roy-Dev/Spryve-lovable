@@ -22,7 +22,9 @@ export type Program = {
   subIndustry?: string;
   logo_url?: string | null;
   deadline?: string | null;
+  application_deadline?: string | null;
   deadline_tba?: boolean;
+  deadline_status?: string | null;
   created_at?: string;
   tags?: string[] | null;
   country?: string;
@@ -44,19 +46,20 @@ export default function ProgramCard({
   const [dialogOpen, setDialogOpen] = useState(false);
   const title = program.title ?? program.name ?? "Program";
 
-  // Normalize deadline: only show parseable dates or TBA, never raw status strings
+  // Use application_deadline (timestamptz) as primary, fall back to old text deadline
   const isTBA = program.deadline_tba === true;
-  const rawDeadline = program.deadline ?? null;
-  const formattedDeadline = rawDeadline ? formatDate(rawDeadline, lang, 'd MMM yyyy') : '';
+  const deadlineSource = program.application_deadline ?? null;
+  const formattedDeadline = deadlineSource ? formatDate(deadlineSource, lang, 'd MMM yyyy') : '';
+  const isClosed = program.deadline_status === 'closed';
   
   let deadlineText = '';
   if (isTBA) {
     deadlineText = t("common.tba");
   } else if (formattedDeadline) {
-    // Valid parseable date
     deadlineText = formattedDeadline;
+  } else if (isClosed) {
+    deadlineText = t("detail.closed") || 'Closed';
   }
-  // If formatDate returns '' (unparseable string like "Closed", "Open"), show nothing
   const showDeadline = !!deadlineText;
 
   return (
@@ -181,7 +184,7 @@ export default function ProgramCard({
       {/* Temporary admin debug — remove after confirming fix */}
       {isAdmin && (
         <div className="px-4 pb-2 text-[10px] text-muted-foreground/50 font-mono leading-tight">
-          deadline_raw: {JSON.stringify(rawDeadline)} | tba: {String(isTBA)} | computed: {JSON.stringify(deadlineText)}
+          app_deadline: {JSON.stringify(program.application_deadline)} | deadline(old): {JSON.stringify(program.deadline)} | tba: {String(isTBA)} | status: {JSON.stringify(program.deadline_status)} | computed: {JSON.stringify(deadlineText)}
         </div>
       )}
     </GlassCard>

@@ -40,13 +40,16 @@ export default function ProgramDetailDialog({
   const { t, lang } = useLanguage();
   const title = program.title ?? program.name ?? t("detail.program");
   const isTBA = program.deadline_tba === true;
-  const rawDeadline = program.deadline ?? null;
-  const formattedDeadline = rawDeadline ? formatDate(rawDeadline, lang, 'd MMM yyyy') : '';
+  const deadlineSource = program.application_deadline ?? null;
+  const formattedDeadline = deadlineSource ? formatDate(deadlineSource, lang, 'd MMM yyyy') : '';
+  const isClosed = program.deadline_status === 'closed';
   let deadlineText = '';
   if (isTBA) {
     deadlineText = t("detail.tba");
   } else if (formattedDeadline) {
     deadlineText = formattedDeadline;
+  } else if (isClosed) {
+    deadlineText = t("detail.closed") || 'Closed';
   }
   const showDeadline = !!deadlineText;
 

@@ -33,7 +33,9 @@ interface Program {
   logo_url?: string;
   cover_url?: string;
   deadline?: string;
+  application_deadline?: string | null;
   deadline_tba?: boolean;
+  deadline_status?: string | null;
   start_date?: string;
   is_public?: boolean;
   tags?: string[];
@@ -92,8 +94,9 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
     location: '',
     logo_url: '',
     cover_url: '',
-    deadline: '',
+    application_deadline: '',
     deadline_tba: false,
+    deadline_status: '',
     start_date: '',
     is_public: true,
     tags: [] as string[],
@@ -103,6 +106,16 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
   // Reset form when program changes
   useEffect(() => {
     if (program) {
+      // Convert ISO timestamp to YYYY-MM-DD for date input
+      let deadlineDateStr = '';
+      if (program.application_deadline) {
+        try {
+          const d = new Date(program.application_deadline);
+          if (!isNaN(d.getTime())) {
+            deadlineDateStr = d.toISOString().split('T')[0];
+          }
+        } catch {}
+      }
       setFormData({
         title: program.title || '',
         short_desc: program.short_desc || '',
@@ -113,8 +126,9 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
         location: program.location || '',
         logo_url: program.logo_url || '',
         cover_url: program.cover_url || '',
-        deadline: program.deadline || '',
+        application_deadline: deadlineDateStr,
         deadline_tba: program.deadline_tba ?? false,
+        deadline_status: program.deadline_status || '',
         start_date: program.start_date || '',
         is_public: program.is_public ?? true,
         tags: program.tags || [],
@@ -175,8 +189,9 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
         location: formData.location.trim(),
         logo_url: formData.logo_url.trim() || null,
         cover_url: formData.cover_url.trim() || null,
-        deadline: formData.deadline_tba ? null : (formData.deadline.trim() || null),
+        application_deadline: formData.deadline_tba ? null : (formData.application_deadline.trim() || null),
         deadline_tba: formData.deadline_tba,
+        deadline_status: formData.deadline_tba ? null : (formData.deadline_status.trim() || null),
         start_date: formData.start_date.trim() || null,
         is_public: formData.is_public,
         tags: formData.tags,
@@ -184,10 +199,12 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
         updated_at: new Date().toISOString(),
       };
 
-      const { error } = await supabase
+      const { data: savedRows, error } = await supabase
         .from('programs')
         .update(updates)
-        .eq('id', program.id);
+        .eq('id', program.id)
+        .select('application_deadline, deadline_tba, deadline_status')
+        .single();
 
       if (error) throw error;
 
@@ -211,13 +228,16 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
       );
 
       toast({
-        title: 'Success',
-        description: 'Program updated successfully',
+        title: 'Saved',
+        description: `DB returned: application_deadline=${savedRows?.application_deadline ?? 'null'}, deadline_tba=${savedRows?.deadline_tba}, deadline_status=${savedRows?.deadline_status ?? 'null'}`,
       });
 
       onSave({
         ...program,
         ...updates,
+        application_deadline: savedRows?.application_deadline,
+        deadline_tba: savedRows?.deadline_tba,
+        deadline_status: savedRows?.deadline_status,
       });
       onOpenChange(false);
     } catch (error: any) {
@@ -354,15 +374,15 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
                 <Switch
                   id="deadline_tba"
                   checked={formData.deadline_tba}
-                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, deadline_tba: checked, ...(checked ? { deadline: '' } : {}) }))}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, deadline_tba: checked, ...(checked ? { application_deadline: '' } : {}) }))}
                 />
                 <Label htmlFor="deadline_tba" className="text-sm font-normal">Deadline TBA</Label>
               </div>
               <Input
-                id="deadline"
-                value={formData.deadline}
-                onChange={(e) => setFormData(prev => ({ ...prev, deadline: e.target.value }))}
-                placeholder="e.g., 2024-12-31 or Rolling"
+                id="application_deadline"
+                type="date"
+                value={formData.application_deadline}
+                onChange={(e) => setFormData(prev => ({ ...prev, application_deadline: e.target.value }))}
                 disabled={formData.deadline_tba}
               />
             </div>
