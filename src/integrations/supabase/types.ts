@@ -816,11 +816,13 @@ export type Database = {
       }
       programs: {
         Row: {
+          application_deadline: string | null
           archived_at: string | null
           category: string
           cover_url: string | null
           created_at: string
           deadline: string | null
+          deadline_status: string | null
           deadline_tba: boolean
           deleted_at: string | null
           deleted_by: string | null
@@ -841,11 +843,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          application_deadline?: string | null
           archived_at?: string | null
           category: string
           cover_url?: string | null
           created_at?: string
           deadline?: string | null
+          deadline_status?: string | null
           deadline_tba?: boolean
           deleted_at?: string | null
           deleted_by?: string | null
@@ -866,11 +870,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          application_deadline?: string | null
           archived_at?: string | null
           category?: string
           cover_url?: string | null
           created_at?: string
           deadline?: string | null
+          deadline_status?: string | null
           deadline_tba?: boolean
           deleted_at?: string | null
           deleted_by?: string | null
@@ -1600,11 +1606,13 @@ export type Database = {
       get_all_programs_admin: {
         Args: never
         Returns: {
+          application_deadline: string
           archived_at: string
           category: string
           cover_url: string
           created_at: string
           deadline: string
+          deadline_status: string
           deadline_tba: boolean
           description: string
           id: string
@@ -1654,11 +1662,13 @@ export type Database = {
       get_programs_for_current_user: {
         Args: never
         Returns: {
+          application_deadline: string
           archived_at: string
           category: string
           cover_url: string
           created_at: string
           deadline: string
+          deadline_status: string
           deadline_tba: boolean
           description: string
           id: string

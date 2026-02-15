@@ -30,6 +30,9 @@ interface Program {
   is_public?: boolean;
   tags?: string[];
   deadline?: string;
+  application_deadline?: string | null;
+  deadline_tba?: boolean;
+  deadline_status?: string | null;
   start_date?: string;
   created_at: string;
   updated_at: string;

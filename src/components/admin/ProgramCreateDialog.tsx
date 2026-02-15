@@ -179,7 +179,7 @@ export function ProgramCreateDialog({ open, onOpenChange, onCreated }: ProgramCr
         location: formData.location.trim(),
         'Link to apply': urlResult.normalizedUrl!,
         logo_url: formData.logo_url.trim() || null,
-        deadline: formData.deadline_tba ? null : (formData.deadline || null),
+        application_deadline: formData.deadline_tba ? null : (formData.deadline || null),
         deadline_tba: formData.deadline_tba,
         start_date: formData.start_date || null,
         is_public: formData.is_public,
@@ -378,9 +378,9 @@ export function ProgramCreateDialog({ open, onOpenChange, onCreated }: ProgramCr
               </div>
               <Input
                 id="deadline"
+                type="date"
                 value={formData.deadline}
                 onChange={(e) => setFormData(prev => ({ ...prev, deadline: e.target.value }))}
-                placeholder="e.g., March 31, 2026"
                 disabled={formData.deadline_tba}
               />
             </div>
