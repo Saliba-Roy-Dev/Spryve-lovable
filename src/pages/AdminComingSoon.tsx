@@ -7,8 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Plus, Trash2, Edit2, Save, X } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Plus, Trash2, Edit2, Save, X, ChevronDown, ChevronUp } from "lucide-react";
 import Navigation from "@/components/ui/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -43,8 +42,25 @@ const emptyForm: FeatureForm = {
   priority: 100,
 };
 
+/** Call the coming-soon-admin edge function via supabase.functions.invoke (always POST) */
+async function invokeComingSoonAdmin(action: string, payload: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke("coming-soon-admin", {
+    body: { action, ...payload },
+  });
+
+  if (error) {
+    // supabase-js wraps network / non-2xx errors
+    throw new Error(error.message || "Edge function request failed");
+  }
+
+  if (data && !data.ok) {
+    throw new Error(data.error || "Unknown error");
+  }
+
+  return data;
+}
+
 const AdminComingSoon = () => {
-  const navigate = useNavigate();
   const { user, session } = useAuth();
   const { isAdmin, checking: checkingAdmin } = useIsAdmin();
   const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
@@ -53,6 +69,8 @@ const AdminComingSoon = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [formData, setFormData] = useState<FeatureForm>({ ...emptyForm });
+  const [lastError, setLastError] = useState<string | null>(null);
+  const [debugOpen, setDebugOpen] = useState(false);
 
   useEffect(() => {
     fetchFeatures();
@@ -77,6 +95,7 @@ const AdminComingSoon = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLastError(null);
 
     if (!user?.id || !isAdmin) {
       toast.error("You must be an admin to manage Coming Soon features.");
@@ -92,40 +111,10 @@ const AdminComingSoon = () => {
 
     try {
       if (editingId) {
-        // Update via edge function using fetch (PATCH not supported by invoke)
-        const response = await fetch(
-          `https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/coming-soon-admin`,
-          {
-            method: "PATCH",
-            headers: {
-              "Authorization": `Bearer ${session?.access_token}`,
-              "Content-Type": "application/json",
-              "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraXdvYndzeWd4c2dzeXd3Y3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0ODIwOTIsImV4cCI6MjA3MjA1ODA5Mn0.JTX5iGH8oyHBmIuPqbEqQBkNFTGXN83nO_tlfnOXFsk",
-            },
-            body: JSON.stringify({ id: editingId, ...formData }),
-          }
-        );
-        const data = await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.error || "Update failed");
-
+        await invokeComingSoonAdmin("update", { id: editingId, ...formData });
         toast.success("Feature updated successfully");
       } else {
-        // Create via edge function using fetch
-        const response = await fetch(
-          `https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/coming-soon-admin`,
-          {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${session?.access_token}`,
-              "Content-Type": "application/json",
-              "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraXdvYndzeWd4c2dzeXd3Y3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0ODIwOTIsImV4cCI6MjA3MjA1ODA5Mn0.JTX5iGH8oyHBmIuPqbEqQBkNFTGXN83nO_tlfnOXFsk",
-            },
-            body: JSON.stringify(formData),
-          }
-        );
-        const data = await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.error || "Create failed");
-
+        await invokeComingSoonAdmin("create", { ...formData });
         toast.success("Feature added successfully");
       }
 
@@ -135,8 +124,9 @@ const AdminComingSoon = () => {
       fetchFeatures();
     } catch (error: any) {
       console.error("Failed to save feature:", error);
-      const msg = error?.message || "";
-      if (msg.includes("Forbidden") || msg.includes("admin")) {
+      const msg = error?.message || "Unknown error";
+      setLastError(msg);
+      if (msg.includes("Forbidden") || msg.includes("admin") || msg.includes("403")) {
         toast.error("You must be an admin to manage Coming Soon features.");
       } else {
         toast.error("Failed to save feature. Please try again.");
@@ -161,27 +151,16 @@ const AdminComingSoon = () => {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this feature?")) return;
+    setLastError(null);
 
     try {
-      const response = await fetch(
-        `https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/coming-soon-admin?id=${encodeURIComponent(id)}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Authorization": `Bearer ${session?.access_token}`,
-            "Content-Type": "application/json",
-            "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraXdvYndzeWd4c2dzeXd3Y3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0ODIwOTIsImV4cCI6MjA3MjA1ODA5Mn0.JTX5iGH8oyHBmIuPqbEqQBkNFTGXN83nO_tlfnOXFsk",
-          },
-        }
-      );
-
-      const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.error || "Delete failed");
-
+      await invokeComingSoonAdmin("delete", { id });
       toast.success("Feature deleted successfully");
       fetchFeatures();
     } catch (error: any) {
       console.error("Failed to delete feature:", error);
+      const msg = error?.message || "Unknown error";
+      setLastError(msg);
       toast.error("Failed to delete feature. Please try again.");
     }
   };
@@ -193,26 +172,15 @@ const AdminComingSoon = () => {
   };
 
   const toggleActive = async (id: string, currentStatus: boolean) => {
+    setLastError(null);
     try {
-      const response = await fetch(
-        `https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/coming-soon-admin`,
-        {
-          method: "PATCH",
-          headers: {
-            "Authorization": `Bearer ${session?.access_token}`,
-            "Content-Type": "application/json",
-            "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraXdvYndzeWd4c2dzeXd3Y3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0ODIwOTIsImV4cCI6MjA3MjA1ODA5Mn0.JTX5iGH8oyHBmIuPqbEqQBkNFTGXN83nO_tlfnOXFsk",
-          },
-          body: JSON.stringify({ id, is_active: !currentStatus }),
-        }
-      );
-      const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error || "Update failed");
-
+      await invokeComingSoonAdmin("update", { id, is_active: !currentStatus });
       toast.success(`Feature ${!currentStatus ? "activated" : "deactivated"}`);
       fetchFeatures();
     } catch (error: any) {
       console.error("Failed to update status:", error);
+      const msg = error?.message || "Unknown error";
+      setLastError(msg);
       toast.error("Failed to update status. Please try again.");
     }
   };
@@ -233,11 +201,30 @@ const AdminComingSoon = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-8 pt-24">
-        {/* Admin Debug (temporary) */}
-        <div className="mb-4 px-3 py-2 rounded border border-border bg-muted/50 text-xs text-muted-foreground flex gap-4">
-          <span>Signed in: {session ? "yes" : "no"}</span>
-          <span>User ID: {user?.id ? user.id.substring(0, 8) : "N/A"}</span>
-          <span>Admin: {isAdmin ? "true" : "false"}</span>
+        {/* Admin Debug Panel (collapsible) */}
+        <div className="mb-4 rounded border border-border bg-muted/50 text-xs text-muted-foreground">
+          <button
+            type="button"
+            className="w-full flex items-center justify-between px-3 py-2"
+            onClick={() => setDebugOpen(!debugOpen)}
+          >
+            <span className="font-medium">Debug Info</span>
+            {debugOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+          </button>
+          {debugOpen && (
+            <div className="px-3 pb-2 space-y-1">
+              <div className="flex gap-4 flex-wrap">
+                <span>Session: {session ? "yes" : "no"}</span>
+                <span>UID: {user?.id ? user.id.substring(0, 8) : "null"}</span>
+                <span>Admin: {isAdmin ? "true" : "false"}</span>
+              </div>
+              {lastError && (
+                <div className="mt-1 p-2 rounded bg-destructive/10 text-destructive break-all">
+                  <strong>Last error:</strong> {lastError}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between mb-8">
