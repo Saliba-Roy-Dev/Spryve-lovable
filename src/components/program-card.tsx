@@ -7,6 +7,7 @@ import { Calendar, ExternalLink, MapPin } from "lucide-react";
 import ProgramDetailDialog from "./program-detail-dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatDate } from "@/lib/formatters";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 export type Program = {
   id: string;
@@ -39,12 +40,24 @@ export default function ProgramCard({
   onToggleFavorite: () => void;
 }) {
   const { t, lang } = useLanguage();
+  const { isAdmin } = useIsAdmin();
   const [dialogOpen, setDialogOpen] = useState(false);
   const title = program.title ?? program.name ?? "Program";
-  const deadlineText = program.deadline_tba
-    ? t("common.tba")
-    : (formatDate(program.deadline, lang, 'd MMM yyyy') || program.deadline || '');
-  const showDeadline = program.deadline_tba || !!deadlineText;
+
+  // Normalize deadline: only show parseable dates or TBA, never raw status strings
+  const isTBA = program.deadline_tba === true;
+  const rawDeadline = program.deadline ?? null;
+  const formattedDeadline = rawDeadline ? formatDate(rawDeadline, lang, 'd MMM yyyy') : '';
+  
+  let deadlineText = '';
+  if (isTBA) {
+    deadlineText = t("common.tba");
+  } else if (formattedDeadline) {
+    // Valid parseable date
+    deadlineText = formattedDeadline;
+  }
+  // If formatDate returns '' (unparseable string like "Closed", "Open"), show nothing
+  const showDeadline = !!deadlineText;
 
   return (
     <GlassCard glassIntensity="medium" hoverLift hoverGlow className="group">
@@ -164,6 +177,13 @@ export default function ProgramCard({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
       />
+
+      {/* Temporary admin debug — remove after confirming fix */}
+      {isAdmin && (
+        <div className="px-4 pb-2 text-[10px] text-muted-foreground/50 font-mono leading-tight">
+          deadline_raw: {JSON.stringify(rawDeadline)} | tba: {String(isTBA)} | computed: {JSON.stringify(deadlineText)}
+        </div>
+      )}
     </GlassCard>
   );
 }
