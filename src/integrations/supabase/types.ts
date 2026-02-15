@@ -1605,6 +1605,7 @@ export type Database = {
           cover_url: string
           created_at: string
           deadline: string
+          deadline_tba: boolean
           description: string
           id: string
           industry: string
@@ -1658,6 +1659,7 @@ export type Database = {
           cover_url: string
           created_at: string
           deadline: string
+          deadline_tba: boolean
           description: string
           id: string
           industry: string

@@ -75,6 +75,7 @@ export function ProgramCreateDialog({ open, onOpenChange, onCreated }: ProgramCr
     apply_url: '',
     logo_url: '',
     deadline: '',
+    deadline_tba: false,
     start_date: '',
     is_public: true,
     tags: [] as string[],
@@ -92,6 +93,7 @@ export function ProgramCreateDialog({ open, onOpenChange, onCreated }: ProgramCr
       apply_url: '',
       logo_url: '',
       deadline: '',
+      deadline_tba: false,
       start_date: '',
       is_public: true,
       tags: [],
@@ -177,7 +179,8 @@ export function ProgramCreateDialog({ open, onOpenChange, onCreated }: ProgramCr
         location: formData.location.trim(),
         'Link to apply': urlResult.normalizedUrl!,
         logo_url: formData.logo_url.trim() || null,
-        deadline: formData.deadline || null,
+        deadline: formData.deadline_tba ? null : (formData.deadline || null),
+        deadline_tba: formData.deadline_tba,
         start_date: formData.start_date || null,
         is_public: formData.is_public,
         tags: formData.tags,
@@ -365,11 +368,20 @@ export function ProgramCreateDialog({ open, onOpenChange, onCreated }: ProgramCr
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="deadline">Application Deadline</Label>
+              <div className="flex items-center gap-2 mb-2">
+                <Switch
+                  id="deadline_tba_create"
+                  checked={formData.deadline_tba}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, deadline_tba: checked, ...(checked ? { deadline: '' } : {}) }))}
+                />
+                <Label htmlFor="deadline_tba_create" className="text-sm font-normal">Deadline TBA</Label>
+              </div>
               <Input
                 id="deadline"
                 value={formData.deadline}
                 onChange={(e) => setFormData(prev => ({ ...prev, deadline: e.target.value }))}
                 placeholder="e.g., March 31, 2026"
+                disabled={formData.deadline_tba}
               />
             </div>
 

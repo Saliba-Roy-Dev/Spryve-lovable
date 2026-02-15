@@ -21,6 +21,7 @@ export type Program = {
   subIndustry?: string;
   logo_url?: string | null;
   deadline?: string | null;
+  deadline_tba?: boolean;
   created_at?: string;
   tags?: string[] | null;
   country?: string;
@@ -40,7 +41,10 @@ export default function ProgramCard({
   const { t, lang } = useLanguage();
   const [dialogOpen, setDialogOpen] = useState(false);
   const title = program.title ?? program.name ?? "Program";
-  const deadlineText = formatDate(program.deadline, lang, undefined, t("common.tba"));
+  const deadlineText = program.deadline_tba
+    ? t("common.tba")
+    : formatDate(program.deadline, lang, 'd MMM yyyy');
+  const showDeadline = program.deadline_tba || !!deadlineText;
 
   return (
     <GlassCard glassIntensity="medium" hoverLift hoverGlow className="group">
@@ -102,13 +106,15 @@ export default function ProgramCard({
           </p>
         )}
 
-        <div className="space-y-2 text-sm">
-          <div className="flex items-center text-muted-foreground">
-            <Calendar className="h-4 w-4 me-2" />
-            <span className="font-medium">{t("detail.deadline")}:</span>
-            <span className="ms-1">{deadlineText}</span>
+        {showDeadline && (
+          <div className="space-y-2 text-sm">
+            <div className="flex items-center text-muted-foreground">
+              <Calendar className="h-4 w-4 me-2" />
+              <span className="font-medium">{t("detail.deadline")}:</span>
+              <span className="ms-1">{deadlineText}</span>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {program.location && (

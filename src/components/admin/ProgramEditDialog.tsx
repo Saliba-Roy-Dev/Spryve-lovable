@@ -92,6 +92,7 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
     logo_url: '',
     cover_url: '',
     deadline: '',
+    deadline_tba: false,
     start_date: '',
     is_public: true,
     tags: [] as string[],
@@ -112,6 +113,7 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
         logo_url: program.logo_url || '',
         cover_url: program.cover_url || '',
         deadline: program.deadline || '',
+        deadline_tba: (program as any).deadline_tba ?? false,
         start_date: program.start_date || '',
         is_public: program.is_public ?? true,
         tags: program.tags || [],
@@ -172,7 +174,8 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
         location: formData.location.trim(),
         logo_url: formData.logo_url.trim() || null,
         cover_url: formData.cover_url.trim() || null,
-        deadline: formData.deadline.trim() || null,
+        deadline: formData.deadline_tba ? null : (formData.deadline.trim() || null),
+        deadline_tba: formData.deadline_tba,
         start_date: formData.start_date.trim() || null,
         is_public: formData.is_public,
         tags: formData.tags,
@@ -346,11 +349,20 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="deadline">Application Deadline</Label>
+              <div className="flex items-center gap-2 mb-2">
+                <Switch
+                  id="deadline_tba"
+                  checked={formData.deadline_tba}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, deadline_tba: checked, ...(checked ? { deadline: '' } : {}) }))}
+                />
+                <Label htmlFor="deadline_tba" className="text-sm font-normal">Deadline TBA</Label>
+              </div>
               <Input
                 id="deadline"
                 value={formData.deadline}
                 onChange={(e) => setFormData(prev => ({ ...prev, deadline: e.target.value }))}
                 placeholder="e.g., 2024-12-31 or Rolling"
+                disabled={formData.deadline_tba}
               />
             </div>
 
