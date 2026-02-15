@@ -41,7 +41,7 @@ export default function ProgramDetailDialog({
   const title = program.title ?? program.name ?? t("detail.program");
   const deadlineText = program.deadline_tba
     ? t("detail.tba")
-    : formatDate(program.deadline, lang, 'd MMM yyyy');
+    : (formatDate(program.deadline, lang, 'd MMM yyyy') || program.deadline || '');
   const showDeadline = program.deadline_tba || !!deadlineText;
 
   const closeModal = () => onOpenChange(false);
