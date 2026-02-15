@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.admin-restore-all-resources]
 verify_jwt = false
+
+[functions.coming-soon-admin]
+verify_jwt = false

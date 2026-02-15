@@ -34,22 +34,25 @@ interface FeatureForm {
   priority: number;
 }
 
+const emptyForm: FeatureForm = {
+  icon: "Sparkles",
+  title: "",
+  description: "",
+  detailed_description: "",
+  is_active: true,
+  priority: 100,
+};
+
 const AdminComingSoon = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const { isAdmin, checking: checkingAdmin } = useIsAdmin();
   const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [formData, setFormData] = useState<FeatureForm>({
-    icon: "Sparkles",
-    title: "",
-    description: "",
-    detailed_description: "",
-    is_active: true,
-    priority: 100,
-  });
+  const [formData, setFormData] = useState<FeatureForm>({ ...emptyForm });
 
   useEffect(() => {
     fetchFeatures();
@@ -65,7 +68,8 @@ const AdminComingSoon = () => {
       if (error) throw error;
       setFeatures(data || []);
     } catch (error: any) {
-      toast.error("Failed to fetch features: " + error.message);
+      console.error("Failed to fetch features:", error);
+      toast.error("Failed to load features. Please refresh the page.");
     } finally {
       setLoading(false);
     }
@@ -73,48 +77,58 @@ const AdminComingSoon = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!user?.id || !isAdmin) {
-      toast.error("You must be an admin to add Coming Soon features.");
+      toast.error("You must be an admin to manage Coming Soon features.");
       return;
     }
 
+    if (!formData.title.trim() || !formData.description.trim() || !formData.icon.trim()) {
+      toast.error("Please fill in all required fields (icon, title, description).");
+      return;
+    }
+
+    setSaving(true);
+
     try {
       if (editingId) {
-        const { error } = await supabase
-          .from("coming_soon_features")
-          .update(formData)
-          .eq("id", editingId);
+        // Update via edge function
+        const { data, error } = await supabase.functions.invoke("coming-soon-admin", {
+          method: "PATCH",
+          body: { id: editingId, ...formData },
+        });
 
         if (error) throw error;
+        if (data && !data.ok) throw new Error(data.error || "Update failed");
+
         toast.success("Feature updated successfully");
       } else {
-        const { error } = await supabase
-          .from("coming_soon_features")
-          .insert([formData]);
+        // Create via edge function
+        const { data, error } = await supabase.functions.invoke("coming-soon-admin", {
+          method: "POST",
+          body: formData,
+        });
 
         if (error) throw error;
+        if (data && !data.ok) throw new Error(data.error || "Create failed");
+
         toast.success("Feature added successfully");
       }
 
-      setFormData({
-        icon: "Sparkles",
-        title: "",
-        description: "",
-        detailed_description: "",
-        is_active: true,
-        priority: 100,
-      });
+      setFormData({ ...emptyForm });
       setEditingId(null);
       setShowAddForm(false);
       fetchFeatures();
     } catch (error: any) {
-      if (error?.message?.includes("row-level security")) {
-        toast.error("You must be an admin to add Coming Soon features.");
+      console.error("Failed to save feature:", error);
+      const msg = error?.message || "";
+      if (msg.includes("Forbidden") || msg.includes("admin")) {
+        toast.error("You must be an admin to manage Coming Soon features.");
       } else {
         toast.error("Failed to save feature. Please try again.");
       }
-      console.error("Failed to save feature:", error);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -135,45 +149,50 @@ const AdminComingSoon = () => {
     if (!confirm("Are you sure you want to delete this feature?")) return;
 
     try {
-      const { error } = await supabase
-        .from("coming_soon_features")
-        .delete()
-        .eq("id", id);
+      const response = await fetch(
+        `https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/coming-soon-admin?id=${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Authorization": `Bearer ${session?.access_token}`,
+            "Content-Type": "application/json",
+            "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraXdvYndzeWd4c2dzeXd3Y3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0ODIwOTIsImV4cCI6MjA3MjA1ODA5Mn0.JTX5iGH8oyHBmIuPqbEqQBkNFTGXN83nO_tlfnOXFsk",
+          },
+        }
+      );
 
-      if (error) throw error;
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "Delete failed");
+
       toast.success("Feature deleted successfully");
       fetchFeatures();
     } catch (error: any) {
-      toast.error("Failed to delete feature. Please try again.");
       console.error("Failed to delete feature:", error);
+      toast.error("Failed to delete feature. Please try again.");
     }
   };
 
   const handleCancel = () => {
-    setFormData({
-      icon: "Sparkles",
-      title: "",
-      description: "",
-      detailed_description: "",
-      is_active: true,
-      priority: 100,
-    });
+    setFormData({ ...emptyForm });
     setEditingId(null);
     setShowAddForm(false);
   };
 
   const toggleActive = async (id: string, currentStatus: boolean) => {
     try {
-      const { error } = await supabase
-        .from("coming_soon_features")
-        .update({ is_active: !currentStatus })
-        .eq("id", id);
+      const { data, error } = await supabase.functions.invoke("coming-soon-admin", {
+        method: "PATCH",
+        body: { id, is_active: !currentStatus },
+      });
 
       if (error) throw error;
+      if (data && !data.ok) throw new Error(data.error || "Update failed");
+
       toast.success(`Feature ${!currentStatus ? "activated" : "deactivated"}`);
       fetchFeatures();
     } catch (error: any) {
-      toast.error("Failed to update status: " + error.message);
+      console.error("Failed to update status:", error);
+      toast.error("Failed to update status. Please try again.");
     }
   };
 
@@ -193,6 +212,13 @@ const AdminComingSoon = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-8 pt-24">
+        {/* Admin Debug (temporary) */}
+        <div className="mb-4 px-3 py-2 rounded border border-border bg-muted/50 text-xs text-muted-foreground flex gap-4">
+          <span>Signed in: {session ? "yes" : "no"}</span>
+          <span>User ID: {user?.id ? user.id.substring(0, 8) : "N/A"}</span>
+          <span>Admin: {isAdmin ? "true" : "false"}</span>
+        </div>
+
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold mb-2">Coming Soon Features</h1>
@@ -301,11 +327,11 @@ const AdminComingSoon = () => {
                 </div>
 
                 <div className="flex gap-2">
-                  <Button type="submit">
+                  <Button type="submit" disabled={saving}>
                     <Save className="w-4 h-4 mr-2" />
-                    {editingId ? "Update" : "Add"} Feature
+                    {saving ? "Saving..." : editingId ? "Update" : "Add"} Feature
                   </Button>
-                  <Button type="button" variant="outline" onClick={handleCancel}>
+                  <Button type="button" variant="outline" onClick={handleCancel} disabled={saving}>
                     <X className="w-4 h-4 mr-2" />
                     Cancel
                   </Button>
