@@ -199,14 +199,28 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
         updated_at: new Date().toISOString(),
       };
 
-      const { data: savedRows, error } = await supabase
+      console.log('[AdminSave] Updating program', { id: program.id, filter: `.eq('id', '${program.id}')` });
+
+      const { data: savedRow, error } = await supabase
         .from('programs')
         .update(updates)
         .eq('id', program.id)
         .select('application_deadline, deadline_tba, deadline_status')
-        .single();
+        .maybeSingle();
 
-      if (error) throw error;
+      if (error) {
+        if (error.message?.includes('row-level security')) {
+          throw new Error('Not authorized to update this program');
+        }
+        throw error;
+      }
+
+      if (!savedRow) {
+        console.warn('[AdminSave] Update returned 0 rows for id:', program.id);
+        throw new Error('Update failed: program not found or not authorized');
+      }
+
+      console.log('[AdminSave] Update returned 1 row', savedRow);
 
       // Log the action
       await logAdminAction(
@@ -229,15 +243,15 @@ export function ProgramEditDialog({ program, open, onOpenChange, onSave }: Progr
 
       toast({
         title: 'Saved',
-        description: `DB returned: application_deadline=${savedRows?.application_deadline ?? 'null'}, deadline_tba=${savedRows?.deadline_tba}, deadline_status=${savedRows?.deadline_status ?? 'null'}`,
+        description: `DB returned: application_deadline=${savedRow?.application_deadline ?? 'null'}, deadline_tba=${savedRow?.deadline_tba}, deadline_status=${savedRow?.deadline_status ?? 'null'}`,
       });
 
       onSave({
         ...program,
         ...updates,
-        application_deadline: savedRows?.application_deadline,
-        deadline_tba: savedRows?.deadline_tba,
-        deadline_status: savedRows?.deadline_status,
+        application_deadline: savedRow?.application_deadline,
+        deadline_tba: savedRow?.deadline_tba,
+        deadline_status: savedRow?.deadline_status,
       });
       onOpenChange(false);
     } catch (error: any) {
