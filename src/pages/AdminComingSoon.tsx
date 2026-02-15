@@ -92,25 +92,39 @@ const AdminComingSoon = () => {
 
     try {
       if (editingId) {
-        // Update via edge function
-        const { data, error } = await supabase.functions.invoke("coming-soon-admin", {
-          method: "PATCH",
-          body: { id: editingId, ...formData },
-        });
-
-        if (error) throw error;
-        if (data && !data.ok) throw new Error(data.error || "Update failed");
+        // Update via edge function using fetch (PATCH not supported by invoke)
+        const response = await fetch(
+          `https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/coming-soon-admin`,
+          {
+            method: "PATCH",
+            headers: {
+              "Authorization": `Bearer ${session?.access_token}`,
+              "Content-Type": "application/json",
+              "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraXdvYndzeWd4c2dzeXd3Y3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0ODIwOTIsImV4cCI6MjA3MjA1ODA5Mn0.JTX5iGH8oyHBmIuPqbEqQBkNFTGXN83nO_tlfnOXFsk",
+            },
+            body: JSON.stringify({ id: editingId, ...formData }),
+          }
+        );
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || "Update failed");
 
         toast.success("Feature updated successfully");
       } else {
-        // Create via edge function
-        const { data, error } = await supabase.functions.invoke("coming-soon-admin", {
-          method: "POST",
-          body: formData,
-        });
-
-        if (error) throw error;
-        if (data && !data.ok) throw new Error(data.error || "Create failed");
+        // Create via edge function using fetch
+        const response = await fetch(
+          `https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/coming-soon-admin`,
+          {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${session?.access_token}`,
+              "Content-Type": "application/json",
+              "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraXdvYndzeWd4c2dzeXd3Y3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0ODIwOTIsImV4cCI6MjA3MjA1ODA5Mn0.JTX5iGH8oyHBmIuPqbEqQBkNFTGXN83nO_tlfnOXFsk",
+            },
+            body: JSON.stringify(formData),
+          }
+        );
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || "Create failed");
 
         toast.success("Feature added successfully");
       }
@@ -180,13 +194,20 @@ const AdminComingSoon = () => {
 
   const toggleActive = async (id: string, currentStatus: boolean) => {
     try {
-      const { data, error } = await supabase.functions.invoke("coming-soon-admin", {
-        method: "PATCH",
-        body: { id, is_active: !currentStatus },
-      });
-
-      if (error) throw error;
-      if (data && !data.ok) throw new Error(data.error || "Update failed");
+      const response = await fetch(
+        `https://jkiwobwsygxsgsywwcuf.supabase.co/functions/v1/coming-soon-admin`,
+        {
+          method: "PATCH",
+          headers: {
+            "Authorization": `Bearer ${session?.access_token}`,
+            "Content-Type": "application/json",
+            "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpraXdvYndzeWd4c2dzeXd3Y3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0ODIwOTIsImV4cCI6MjA3MjA1ODA5Mn0.JTX5iGH8oyHBmIuPqbEqQBkNFTGXN83nO_tlfnOXFsk",
+          },
+          body: JSON.stringify({ id, is_active: !currentStatus }),
+        }
+      );
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || "Update failed");
 
       toast.success(`Feature ${!currentStatus ? "activated" : "deactivated"}`);
       fetchFeatures();
