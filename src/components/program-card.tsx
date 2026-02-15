@@ -43,7 +43,7 @@ export default function ProgramCard({
   const title = program.title ?? program.name ?? "Program";
   const deadlineText = program.deadline_tba
     ? t("common.tba")
-    : formatDate(program.deadline, lang, 'd MMM yyyy');
+    : (formatDate(program.deadline, lang, 'd MMM yyyy') || program.deadline || '');
   const showDeadline = program.deadline_tba || !!deadlineText;
 
   return (
