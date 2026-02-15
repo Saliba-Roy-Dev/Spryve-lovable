@@ -39,7 +39,10 @@ export default function ProgramDetailDialog({
 }: ProgramDetailDialogProps) {
   const { t, lang } = useLanguage();
   const title = program.title ?? program.name ?? t("detail.program");
-  const deadlineText = formatDate(program.deadline, lang, undefined, t("detail.tba"));
+  const deadlineText = program.deadline_tba
+    ? t("detail.tba")
+    : formatDate(program.deadline, lang, 'd MMM yyyy');
+  const showDeadline = program.deadline_tba || !!deadlineText;
 
   const closeModal = () => onOpenChange(false);
 
@@ -125,11 +128,13 @@ export default function ProgramDetailDialog({
                 <div className="space-y-6">
                   {/* Key Info */}
                   <div className="space-y-3">
-                    <div className="flex items-center text-muted-foreground">
-                      <Calendar className="h-5 w-5 me-3" />
-                      <span className="font-medium">{t("detail.deadline")}:</span>
-                      <span className="ms-2">{deadlineText}</span>
-                    </div>
+                    {showDeadline && (
+                      <div className="flex items-center text-muted-foreground">
+                        <Calendar className="h-5 w-5 me-3" />
+                        <span className="font-medium">{t("detail.deadline")}:</span>
+                        <span className="ms-2">{deadlineText}</span>
+                      </div>
+                    )}
                     {program.location && (
                       <div className="flex items-center text-muted-foreground">
                         <MapPin className="h-5 w-5 me-3" />
