@@ -10,6 +10,8 @@ import { toast } from "sonner";
 import { Plus, Trash2, Edit2, Save, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navigation from "@/components/ui/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 interface ComingSoonFeature {
   id: string;
@@ -34,6 +36,8 @@ interface FeatureForm {
 
 const AdminComingSoon = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { isAdmin, checking: checkingAdmin } = useIsAdmin();
   const [features, setFeatures] = useState<ComingSoonFeature[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -70,6 +74,11 @@ const AdminComingSoon = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!user?.id || !isAdmin) {
+      toast.error("You must be an admin to add Coming Soon features.");
+      return;
+    }
+
     try {
       if (editingId) {
         const { error } = await supabase
@@ -100,7 +109,12 @@ const AdminComingSoon = () => {
       setShowAddForm(false);
       fetchFeatures();
     } catch (error: any) {
-      toast.error("Failed to save feature: " + error.message);
+      if (error?.message?.includes("row-level security")) {
+        toast.error("You must be an admin to add Coming Soon features.");
+      } else {
+        toast.error("Failed to save feature. Please try again.");
+      }
+      console.error("Failed to save feature:", error);
     }
   };
 
@@ -130,7 +144,8 @@ const AdminComingSoon = () => {
       toast.success("Feature deleted successfully");
       fetchFeatures();
     } catch (error: any) {
-      toast.error("Failed to delete feature: " + error.message);
+      toast.error("Failed to delete feature. Please try again.");
+      console.error("Failed to delete feature:", error);
     }
   };
 
@@ -162,8 +177,16 @@ const AdminComingSoon = () => {
     }
   };
 
-  if (loading) {
+  if (loading || checkingAdmin) {
     return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
+
+  if (!user || !isAdmin) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p className="text-muted-foreground">Access denied. Admin privileges required.</p>
+      </div>
+    );
   }
 
   return (
@@ -338,16 +361,6 @@ const AdminComingSoon = () => {
               </CardContent>
             </Card>
           ))}
-
-          {features.length === 0 && (
-            <Card>
-              <CardContent className="p-12 text-center">
-                <p className="text-muted-foreground">
-                  No features yet. Click "Add Feature" to create one.
-                </p>
-              </CardContent>
-            </Card>
-          )}
         </div>
       </div>
     </div>
