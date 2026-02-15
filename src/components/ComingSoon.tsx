@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { AnimatedSection } from "@/components/AnimatedSection";
 import { motion } from "framer-motion";
 import FeatureCard from "@/components/FeatureCard";
-import * as LucideIcons from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { FeatureCardSkeleton } from "@/components/ui/skeletons";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getLucideIcon } from "@/lib/icon-resolver";
 
 interface ComingSoonFeature {
   id: string;
@@ -18,11 +17,6 @@ interface ComingSoonFeature {
   is_active: boolean;
   priority: number;
 }
-
-const getIconComponent = (iconName: string) => {
-  const Icons = LucideIcons as any;
-  return Icons[iconName] || LucideIcons.Sparkles;
-};
 
 const ComingSoon = () => {
   const { t } = useLanguage();
@@ -86,6 +80,10 @@ const ComingSoon = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [expandedCard]);
 
+  if (!loading && features.length === 0) {
+    return null;
+  }
+
   return (
     <AnimatedSection>
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/20">
@@ -99,7 +97,7 @@ const ComingSoon = () => {
           </div>
 
           {/* Feature Cards */}
-          <div className="relative flex flex-wrap justify-center gap-6 min-h-[400px]">
+          <div className="relative flex flex-wrap justify-center gap-6 min-h-[200px]">
             {expandedCard && (
               <motion.div
                 initial={{ opacity: 0 }}
@@ -116,16 +114,12 @@ const ComingSoon = () => {
                   <FeatureCardSkeleton key={i} />
                 ))}
               </div>
-            ) : features.length === 0 ? (
-              <div className="flex items-center justify-center w-full py-20">
-                <p className="text-muted-foreground">{t("comingSoon.noFeatures")}</p>
-              </div>
             ) : (
               features.map((feature) => (
                 <FeatureCard
                   key={feature.id}
                   id={feature.id}
-                  icon={getIconComponent(feature.icon)}
+                  icon={getLucideIcon(feature.icon)}
                   title={feature.title}
                   description={feature.description}
                   detailedDescription={feature.detailed_description || undefined}
@@ -138,20 +132,6 @@ const ComingSoon = () => {
                 />
               ))
             )}
-          </div>
-
-          {/* CTA */}
-          <div className="flex flex-col items-center gap-4 text-center mt-16">
-            <p className="text-lg text-foreground">{t("comingSoon.ctaQuestion")}</p>
-            <Button 
-              size="lg" 
-              className="bg-gradient-primary hover:shadow-glow transition-all duration-200 hover:scale-105"
-              asChild
-            >
-              <a href="#newsletter">
-                {t("comingSoon.stayUpdated")}
-              </a>
-            </Button>
           </div>
         </div>
       </section>
