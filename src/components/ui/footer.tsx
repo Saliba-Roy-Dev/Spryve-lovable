@@ -273,7 +273,7 @@ const Footer = () => {
           <div className={`flex items-center gap-3 ${dir === "rtl" ? "flex-row-reverse" : ""}`}>
             <span>{t("footer.copyright", { year: new Date().getFullYear() })}</span>
             <span className="opacity-50">·</span>
-            <span className="opacity-50">v{import.meta.env.VITE_APP_VERSION || "2.5.5"}</span>
+            <span className="opacity-50">v{import.meta.env.VITE_APP_VERSION || "0.0.0"}</span>
           </div>
           <div className={`flex items-center gap-4 ${dir === "rtl" ? "flex-row-reverse" : ""}`}>
             <Link
