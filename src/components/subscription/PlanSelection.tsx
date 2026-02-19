@@ -18,22 +18,18 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
   const { requireAuth } = useRequireAuth();
 
   // Feature mapping for each plan type
+  const PAID_FEATURES = [
+    "Access to 156 Accelerators",
+    "Access to 8 Competitions",
+    "Access to 51 Incubators",
+    "Access to 499 Business Tools",
+    "Access to 12 Podcasts",
+  ];
+
   const planFeatures: Record<string, string[]> = {
-    monthly: [
-      t("subscription.planFeatures.allPrograms"),
-      t("subscription.planFeatures.allResources"),
-      t("subscription.planFeatures.allPodcasts")
-    ],
-    quarterly: [
-      t("subscription.planFeatures.allPrograms"),
-      t("subscription.planFeatures.allResources"),
-      t("subscription.planFeatures.allPodcasts")
-    ],
-    yearly: [
-      t("subscription.planFeatures.allPrograms"),
-      t("subscription.planFeatures.allResources"),
-      t("subscription.planFeatures.allPodcasts")
-    ]
+    monthly: PAID_FEATURES,
+    quarterly: PAID_FEATURES,
+    yearly: PAID_FEATURES,
   };
 
   const handlePlanSelect = (plan: SubscriptionPlan) => {
@@ -145,9 +141,7 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                     {t("subscription.save")} {formatMinorCurrency(plan.amount_minor, lang)}
                   </div>
                 </div>
-                <CardDescription className="mt-4 min-h-[3rem] text-base">
-                  {plan.description}
-                </CardDescription>
+              {/* subtitle removed */}
               </CardHeader>
 
               <CardContent className="flex-grow space-y-3 pb-6">
@@ -160,12 +154,6 @@ export const PlanSelection = ({ onPlanSelect }: PlanSelectionProps) => {
                   </div>
                 ))}
                 
-                {/* What You Get benefit highlight */}
-                <div className="mt-4 pt-4 border-t border-border/50">
-                  <p className="text-sm font-medium text-primary/90 leading-relaxed">
-                    {t("subscription.accessHighlight")}
-                  </p>
-                </div>
               </CardContent>
 
               <CardFooter className="pt-6 pb-8">

@@ -59,28 +59,18 @@ const Subscription = () => {
     if (planParam && plans.length > 0 && !selectedPlan) {
       const plan = plans.find(p => p.id === planParam);
       if (plan) {
+        const PAID_FEATURES = [
+          "Access to 156 Accelerators",
+          "Access to 8 Competitions",
+          "Access to 51 Incubators",
+          "Access to 499 Business Tools",
+          "Access to 12 Podcasts",
+        ];
+
         const planFeatures: Record<string, string[]> = {
-          monthly: [
-            t("subscription.features.premiumLibrary"),
-            t("subscription.features.mentorship"),
-            t("subscription.features.prioritySupport"),
-            t("subscription.features.communityAccess")
-          ],
-          quarterly: [
-            t("subscription.features.allMonthly"),
-            t("subscription.features.quarterlyReview"),
-            t("subscription.features.startupToolkit"),
-            t("subscription.features.networkingEvents"),
-            t("subscription.features.saveQuarterly")
-          ],
-          yearly: [
-            t("subscription.features.allQuarterly"),
-            t("subscription.features.annualStrategy"),
-            t("subscription.features.industryReports"),
-            t("subscription.features.vipEvents"),
-            t("subscription.features.founderConnections"),
-            t("subscription.features.saveYearly")
-          ]
+          monthly: PAID_FEATURES,
+          quarterly: PAID_FEATURES,
+          yearly: PAID_FEATURES,
         };
 
         const subscriptionPlan: SubscriptionPlan = {

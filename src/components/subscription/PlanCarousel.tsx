@@ -37,28 +37,27 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
   const selectedCycle = CYCLE_ORDER[currentIndex];
 
   // Feature mapping for each plan type
+  const FREE_FEATURES = [
+    "Access to 19 Accelerators",
+    "Access to 4 Competitions",
+    "Access to 15 Incubators",
+    "Access to 25 Business Tools",
+    "Access to 8 Podcasts",
+  ];
+
+  const PAID_FEATURES = [
+    "Access to 156 Accelerators",
+    "Access to 8 Competitions",
+    "Access to 51 Incubators",
+    "Access to 499 Business Tools",
+    "Access to 12 Podcasts",
+  ];
+
   const planFeatures: Record<string, string[]> = {
-    freemium: [
-      t("subscription.freemiumFeatures.limitedPrograms"),
-      t("subscription.freemiumFeatures.limitedResources"),
-      t("subscription.freemiumFeatures.basicFilters"),
-      t("subscription.freemiumFeatures.newsletterAccess")
-    ],
-    monthly: [
-      t("subscription.planFeatures.allPrograms"),
-      t("subscription.planFeatures.allResources"),
-      t("subscription.planFeatures.allPodcasts")
-    ],
-    quarterly: [
-      t("subscription.planFeatures.allPrograms"),
-      t("subscription.planFeatures.allResources"),
-      t("subscription.planFeatures.allPodcasts")
-    ],
-    yearly: [
-      t("subscription.planFeatures.allPrograms"),
-      t("subscription.planFeatures.allResources"),
-      t("subscription.planFeatures.allPodcasts")
-    ]
+    freemium: FREE_FEATURES,
+    monthly: PAID_FEATURES,
+    quarterly: PAID_FEATURES,
+    yearly: PAID_FEATURES,
   };
 
   // Build descriptions with explicit counts
@@ -321,9 +320,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   </div>
                   <div className="mt-0.5 text-[10px] text-transparent select-none">&nbsp;</div>
                 </div>
-                <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
-                  {freeDescription}
-                </CardDescription>
+                {/* subtitle removed */}
               </CardHeader>
 
               <CardContent className="flex-grow space-y-1.5 pb-2 px-4">
@@ -334,11 +331,6 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                   </div>
                 ))}
                 
-                <div className="mt-2 pt-2 border-t border-border/50">
-                  <p className="text-[10px] font-medium text-muted-foreground/70 leading-relaxed">
-                    {freeDescription}
-                  </p>
-                </div>
               </CardContent>
 
               <CardFooter className="pt-2 pb-4 px-4 mt-auto">
@@ -435,9 +427,7 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                       {t("subscription.save")} {formatMinorCurrency(displayedPlan.amount_minor, lang)}
                     </div>
                   </div>
-                  <CardDescription className="mt-1 min-h-[1.5rem] text-xs">
-                    {displayedPlan.description}
-                  </CardDescription>
+                {/* subtitle removed */}
                 </CardHeader>
 
                 <CardContent className="flex-grow space-y-1.5 pb-2 px-4">
@@ -448,11 +438,6 @@ export const PlanCarousel = ({ onPlanSelect }: PlanCarouselProps) => {
                     </div>
                   ))}
                   
-                  <div className="mt-2 pt-2 border-t border-border/50">
-                    <p className="text-[10px] font-medium text-primary/90 leading-relaxed">
-                      {t("subscription.accessHighlight")}
-                    </p>
-                  </div>
                 </CardContent>
 
                 <CardFooter className="pt-2 pb-4 px-4 mt-auto">
