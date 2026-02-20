@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useBanners } from "@/hooks/useBanners";
 import { Button } from "@/components/ui/button";
-import { Plus, Loader2, Home, Upload } from "lucide-react";
+import { Plus, Loader2, Home, Upload, RefreshCw, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { BannersTableDnd } from "@/components/admin/BannersTableDnd";
 import { BannerFormDialog } from "@/components/admin/BannerFormDialog";
@@ -16,42 +16,21 @@ type BannerInsert = Database['public']['Tables']['banners']['Insert'];
 type BannerUpdate = Database['public']['Tables']['banners']['Update'];
 
 export default function AdminBanners() {
-  const { user } = useAuth();
   const { isAdmin, checking } = useIsAdmin();
   const { toast } = useToast();
-  const [banners, setBanners] = useState<Banner[]>([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    data: banners,
+    isLoading: loading,
+    isError,
+    error: fetchError,
+    isEmpty,
+    isSessionPending,
+    refetch: fetchBanners,
+  } = useBanners({ scope: 'admin' });
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
-
-  useEffect(() => {
-    if (!checking && isAdmin) {
-      fetchBanners();
-    }
-  }, [checking, isAdmin]);
-
-  const fetchBanners = async () => {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('banners')
-        .select('*')
-        .order('priority', { ascending: true });
-
-      if (error) throw error;
-      setBanners(data || []);
-    } catch (error) {
-      console.error('Error fetching banners:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load banners",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCreate = async (banner: BannerInsert) => {
     try {
@@ -142,10 +121,8 @@ export default function AdminBanners() {
 
       if (error) throw error;
 
-      // Optimistically update local state
-      setBanners(prev => prev.map(b => 
-        b.id === id ? { ...b, is_active: !currentActive } : b
-      ));
+      // Refetch to get accurate server state
+      fetchBanners();
 
       toast({
         title: "Success",
@@ -158,25 +135,16 @@ export default function AdminBanners() {
         description: error.message || "Failed to update banner status",
         variant: "destructive",
       });
-      // Revert on error
-      await fetchBanners();
     }
   };
 
   const handleReorder = async (newOrder: Banner[]) => {
-    const previousBanners = [...banners];
-    
     try {
-      // Optimistically update UI
-      setBanners(newOrder);
-
-      // Update priorities in database
       const updates = newOrder.map((banner, index) => ({
         id: banner.id,
         priority: index + 1
       }));
 
-      // Batch update all priorities
       for (const update of updates) {
         const { error } = await supabase
           .from('banners')
@@ -185,6 +153,8 @@ export default function AdminBanners() {
 
         if (error) throw error;
       }
+
+      fetchBanners();
 
       toast({
         title: "Success",
@@ -197,13 +167,11 @@ export default function AdminBanners() {
         description: "Failed to save new order. Please try again.",
         variant: "destructive",
       });
-      // Revert to previous order
-      setBanners(previousBanners);
+      fetchBanners(); // Revert to server state
     }
   };
 
   const handleDuplicate = (banner: Banner) => {
-    // Create a copy of the banner data for creating a new banner
     const duplicateData: Partial<Banner> = {
       type: banner.type,
       name: banner.name ? `${banner.name} (Copy)` : null,
@@ -212,15 +180,14 @@ export default function AdminBanners() {
       logo_url_dark: banner.logo_url_dark,
       link: banner.link,
       priority: banner.priority + 1,
-      is_active: false, // Set to inactive by default for review
+      is_active: false,
     };
-
-    // Open the form dialog in create mode with duplicated data (cast as Banner to pass to modal)
     setEditingBanner(duplicateData as Banner);
     setDialogOpen(true);
   };
 
-  if (checking) {
+  // Show spinner while admin check OR session resolution is in flight
+  if (checking || isSessionPending) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -269,11 +236,29 @@ export default function AdminBanners() {
         </div>
       </div>
 
-      {loading ? (
+      {/* Error state with retry */}
+      {isError && (
+        <div className="flex flex-col items-center justify-center py-12 gap-4">
+          <AlertCircle className="h-10 w-10 text-destructive" />
+          <p className="text-muted-foreground">
+            {fetchError?.message ?? "Failed to load banners"}
+          </p>
+          <Button variant="outline" onClick={fetchBanners}>
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {/* Loading state */}
+      {!isError && loading && (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin" />
         </div>
-      ) : (
+      )}
+
+      {/* Table — shows "No banners found" only when query succeeded with 0 rows */}
+      {!isError && !loading && (
         <BannersTableDnd
           banners={banners}
           onEdit={(banner) => {
@@ -293,11 +278,9 @@ export default function AdminBanners() {
         banner={editingBanner}
         onSave={async (banner) => {
           try {
-            // Check if we're editing an existing banner (has id and created_at)
             if (editingBanner && 'id' in editingBanner && 'created_at' in editingBanner) {
               await handleUpdate(editingBanner.id, banner as BannerUpdate);
             } else {
-              // Creating new banner (including duplicates)
               await handleCreate(banner as BannerInsert);
             }
           } catch (error) {
