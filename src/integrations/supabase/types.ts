@@ -1244,6 +1244,57 @@ export type Database = {
         }
         Relationships: []
       }
+      templates: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          file_name: string | null
+          file_path: string
+          file_type: string | null
+          id: string
+          is_paid: boolean
+          preview_url: string | null
+          tags: string[] | null
+          thumbnail_path: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          file_name?: string | null
+          file_path: string
+          file_type?: string | null
+          id?: string
+          is_paid?: boolean
+          preview_url?: string | null
+          tags?: string[] | null
+          thumbnail_path?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          file_name?: string | null
+          file_path?: string
+          file_type?: string | null
+          id?: string
+          is_paid?: boolean
+          preview_url?: string | null
+          tags?: string[] | null
+          thumbnail_path?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       unsubscribe_tokens: {
         Row: {
           created_at: string
