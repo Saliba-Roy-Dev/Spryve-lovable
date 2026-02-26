@@ -187,6 +187,10 @@ const Navigation = () => {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
+                  {/* Templates */}
+                  <div className="flex items-center h-10">
+                    <NavLink href="/templates" label="Templates" activeMatch={/^\/templates/} />
+                  </div>
                   {/* Standard nav items */}
                   <div className="flex items-center h-10">
                     <NavLink href="/subscription" label={t('nav.spryvePro')} />
@@ -383,6 +387,14 @@ const Navigation = () => {
                     className={`w-full py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
                   >
                     {t('nav.buildLibrary')}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => handleMobileNav('/templates')}
+                    className={`w-full py-3 text-lg text-white/90 hover:text-cyan-300 transition-colors ${dir === 'rtl' ? 'text-right' : 'text-left'}`}
+                  >
+                    Templates
                   </button>
                 </li>
                 <li>

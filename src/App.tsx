@@ -44,6 +44,7 @@ const AdminNewsletter = lazy(() => import("./pages/AdminNewsletter"));
 const AdminNewsletterIssues = lazy(() => import("./pages/AdminNewsletterIssues"));
 const AdminUnsubscribeAnalytics = lazy(() => import("./pages/AdminUnsubscribeAnalytics"));
 const AdminComingSoon = lazy(() => import("./pages/AdminComingSoon"));
+const AdminTemplates = lazy(() => import("./pages/AdminTemplates"));
 
 // Lazy load secondary pages (not on critical path)
 const NewsletterDetail = lazy(() => import("./pages/NewsletterDetail"));
@@ -52,6 +53,7 @@ const Subscription = lazy(() => import("./pages/Subscription"));
 const SubscriptionManagement = lazy(() => import("./pages/SubscriptionManagement"));
 const SubscriptionSuccess = lazy(() => import("./pages/SubscriptionSuccess"));
 const Items = lazy(() => import("./pages/Items"));
+const Templates = lazy(() => import("./pages/Templates"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Signup = lazy(() => import("./pages/Signup"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -163,6 +165,7 @@ function AnimatedRoutes() {
               <Route path="/login" element={<Navigate to="/auth" replace />} />
               
               {/* Secondary pages - lazy loaded */}
+              <Route path="/templates" element={<Templates />} />
               <Route path="/subscription" element={<Subscription />} />
               <Route path="/subscription/success" element={<SubscriptionSuccess />} />
               <Route
@@ -361,6 +364,14 @@ function AnimatedRoutes() {
                     <AdminGuard>
                       <AdminComingSoon />
                     </AdminGuard>
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/admin/templates" 
+                element={
+                  <ProtectedRoute>
+                    <AdminTemplates />
                   </ProtectedRoute>
                 } 
               />
